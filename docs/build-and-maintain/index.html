@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/build-and-maintain/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -356,8 +356,10 @@
       <section class="slide slide--section" data-slide="0"
                data-title="工程的构建与维护" data-section="1">
         <div class="slide-inner"><h1>工程的构建与维护</h1>
-<div class="deck-fragment"><p>改动 <code>sum.h</code> 后，哪些源文件要重编译？如果有人把加号写成了减号，构建系统会提醒他吗？我们用同一个小工程分别检验这两个问题。</p></div>
-<div class="deck-fragment"><p>先读 <a href="/docs/linux-c/">Linux 下的 C 程序</a>，准备好 GCC、GNU Make 和 CMake 3.20 或更高版本。第三方库的管理另见 <a href="/docs/cpp-build-packages/">C++ 的构建与包管理</a>。</p></div>
+<div class="deck-fragment"><p>同一个求和工程，试两种改动。</p>
+<ul><li>改了 <code>sum.h</code>，哪些源文件会重编译？</li><li>把加号写成减号，<strong>构建能发现吗？</strong></li></ul></div>
+<div class="deck-fragment"><p>先读 <a href="/docs/linux-c/">Linux 下的 C 程序</a>，准备 GCC、GNU Make 和 CMake 3.20 或更高版本。</p>
+<p>需要第三方库时，再看 <a href="/docs/cpp-build-packages/">C++ 的构建与包管理</a>。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="314" height="314" loading="lazy" src="/assets/docs/memes/cat-build.webp" alt="三花猫扶着摇摇欲坠的积木" decoding="async"><figcaption>只改了一行头文件，半个项目都来加班。</figcaption></figure></div></div>
       </section>
       
@@ -365,47 +367,41 @@
                data-title="构建描述的是依赖关系">
         <div class="slide-inner"><h2>构建描述的是依赖关系</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="build-flow">
-<svg class="docfig" viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四步：预处理 → 编译 → 汇编 → 链接；每一步都是一次独立的程序调用">
+<svg class="docfig" viewBox="0 0 820 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GCC 可以一次完成四步。用 -E、-S、-c 分别停在预处理、编译和汇编之后。">
   <defs><marker id="fda0f858-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
-  <rect class="fg-box is-fg-muted" x="30" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="86.0" y="100.0" text-anchor="middle" font-size="15">foo.c</text>
-  <text class="fg-s" x="86.0" y="121.0" text-anchor="middle" font-size="12">源文件</text>
-  <text class="fg-s" x="86" y="170" text-anchor="middle" font-size="11">源文件</text>
-  <path class="fg-line" d="M 142 108 L 163 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box" x="163" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="219.0" y="100.0" text-anchor="middle" font-size="15">预处理</text>
-  <text class="fg-s" x="219.0" y="121.0" text-anchor="middle" font-size="12">cpp</text>
-  <text class="fg-note" x="219" y="170" text-anchor="middle" font-size="11">cpp</text>
-  <path class="fg-line" d="M 275 108 L 296 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box" x="296" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="352.0" y="100.0" text-anchor="middle" font-size="15">编译</text>
-  <text class="fg-s" x="352.0" y="121.0" text-anchor="middle" font-size="12">cc1</text>
-  <text class="fg-note" x="352" y="170" text-anchor="middle" font-size="11">cc1</text>
-  <path class="fg-line" d="M 408 108 L 429 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box" x="429" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="485.0" y="100.0" text-anchor="middle" font-size="15">汇编</text>
-  <text class="fg-s" x="485.0" y="121.0" text-anchor="middle" font-size="12">as</text>
-  <text class="fg-note" x="485" y="170" text-anchor="middle" font-size="11">as</text>
-  <path class="fg-line" d="M 541 108 L 562 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box is-accent" x="562" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="618.0" y="100.0" text-anchor="middle" font-size="15">链接</text>
-  <text class="fg-s" x="618.0" y="121.0" text-anchor="middle" font-size="12">ld</text>
-  <text class="fg-note" x="618" y="170" text-anchor="middle" font-size="11">ld</text>
-  <path class="fg-line" d="M 674 108 L 695 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box is-accent2" x="695" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="751.0" y="100.0" text-anchor="middle" font-size="15">a.out</text>
-  <text class="fg-s" x="751.0" y="121.0" text-anchor="middle" font-size="12">可执行文件</text>
-  <text class="fg-s" x="751" y="170" text-anchor="middle" font-size="11">可执行文件</text>
-  <text class="fg-note" x="30" y="216" text-anchor="start" font-size="12">平时说的「编译」其实只是第 2 步；gcc 是个驱动器，四步它都替你调。</text>
+  <rect class="fg-box is-fg-muted" x="22" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="78.0" y="48.0" text-anchor="middle" font-size="17">源文件</text>
+  <text class="fg-s" x="78.0" y="69.0" text-anchor="middle" font-size="14">hello.c</text>
+  <path class="fg-line" d="M 134 56 L 155 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box" x="155" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="211.0" y="48.0" text-anchor="middle" font-size="17">预处理</text>
+  <text class="fg-s" x="211.0" y="69.0" text-anchor="middle" font-size="14">hello.i</text>
+  <path class="fg-line" d="M 267 56 L 288 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box" x="288" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="344.0" y="48.0" text-anchor="middle" font-size="17">编译</text>
+  <text class="fg-s" x="344.0" y="69.0" text-anchor="middle" font-size="14">hello.s</text>
+  <path class="fg-line" d="M 400 56 L 421 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box" x="421" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="477.0" y="48.0" text-anchor="middle" font-size="17">汇编</text>
+  <text class="fg-s" x="477.0" y="69.0" text-anchor="middle" font-size="14">hello.o</text>
+  <path class="fg-line" d="M 533 56 L 554 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box is-accent" x="554" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="610.0" y="48.0" text-anchor="middle" font-size="17">链接</text>
+  <text class="fg-s" x="610.0" y="69.0" text-anchor="middle" font-size="14">解析符号</text>
+  <path class="fg-line" d="M 666 56 L 687 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box is-accent2" x="687" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="743.0" y="48.0" text-anchor="middle" font-size="17">可执行文件</text>
+  <text class="fg-s" x="743.0" y="69.0" text-anchor="middle" font-size="14">hello-stages</text>
 </svg>
-<figcaption>四步：预处理 → 编译 → 汇编 → 链接；每一步都是一次独立的程序调用</figcaption>
+<figcaption>GCC 可以一次完成四步。用 -E、-S、-c 分别停在预处理、编译和汇编之后。</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>源文件与头文件变化后，哪些目标需要重建？最终程序链接哪些库？</p></div>
-<div class="deck-fragment"><ul><li>编译器：把源代码转换为目标代码。</li></ul></div>
-<div class="deck-fragment"><ul><li>构建工具：根据依赖执行命令，例如 Make、Ninja。</li></ul></div>
-<div class="deck-fragment"><ul><li>构建配置工具：描述目标并生成构建系统，例如 CMake。</li></ul></div>
-<div class="deck-fragment"><ul><li>包管理工具：获取与配置第三方依赖。</li></ul></div>
-<div class="deck-fragment"><p>同一个工程可以用 CMake 生成 Makefile，再由 Make 调用编译器。下面分别尝试手写规则和生成规则。</p></div></div>
+<div class="deck-fragment"><p><strong>文件改了，谁需要重建？</strong> 先理清目标依赖哪些文件和库。</p></div>
+<div class="deck-fragment"><ul><li>编译器把源代码转换为目标代码。</li></ul></div>
+<div class="deck-fragment"><ul><li>Make、Ninja 根据依赖决定执行哪些命令。</li></ul></div>
+<div class="deck-fragment"><ul><li>CMake 根据工程配置生成构建文件。</li></ul></div>
+<div class="deck-fragment"><ul><li>包管理器获取并配置第三方依赖。</li></ul></div>
+<div class="deck-fragment"><p><strong>CMake 生成 Makefile，Make 调用编译器。</strong></p>
+<p>下面先手写规则，再让 CMake 生成规则。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -420,17 +416,19 @@
   tests/test_sum.c
   build/          # 手写 Makefile 的产物
   build-cmake/    # CMake 的独立构建目录</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>沿用 <a href="/docs/linux-c/">Linux 下的 C 程序</a> 中的 <code>sum.h</code>、<code>sum.c</code> 和 <code>main.c</code>。在一个新的空目录里执行下面的命令，之后所有构建命令都从这里运行。</p>
+<div class="deck-fragment"><ul><li>从 <a href="/docs/linux-c/">Linux 下的 C 程序</a> 取出 <code>sum.h</code>、<code>sum.c</code> 和 <code>main.c</code>。</li><li>在新的空目录中执行下面的命令。后续都从这里构建。</li></ul>
 <div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">mkdir <span class="tok-operator">-</span>p include src tests
 cp <span class="tok-string">&quot;$HOME/c-practice/sum.h&quot;</span> include<span class="tok-operator">/</span>
 cp <span class="tok-string">&quot;$HOME/c-practice/main.c&quot;</span> <span class="tok-string">&quot;$HOME/c-practice/sum.c&quot;</span> src<span class="tok-operator">/</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>两个构建目录分开存放，互不覆盖。README 要让第一次打开仓库的人能从源码运行到看到 <code>5</code>。</p></div></div>
+<div class="deck-fragment"><p>两种构建方式<strong>各用一个目录</strong>，避免互相覆盖。</p>
+<p>写完 README，请同学照着操作。能从源码跑出 <code>5</code> 吗？</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="用 Make 描述文件依赖">
         <div class="slide-inner"><h2>用 Make 描述文件依赖</h2>
-<div class="deck-fragment"><p>将下面的规则保存到 <code>Makefile</code>。命令行开头使用 <strong>Tab</strong>。<code>-Iinclude</code> 让编译器在 <code>include</code> 目录里查找 <code>sum.h</code>。</p></div>
+<div class="deck-fragment"><p>把规则存为 <code>Makefile</code>。命令行开头用 <strong>Tab</strong>。</p>
+<p><code>-Iinclude</code> 让编译器去 <code>include</code> 找 <code>sum.h</code>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="makefile" data-lines="10"><div class="code-head"><span class="code-lang">makefile</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-makefile"><span class="tok-type">CC</span> <span class="tok-punct">=</span> cc
 <span class="tok-type">CFLAGS</span> <span class="tok-punct">=</span> -std<span class="tok-punct">=</span>c17 -<span class="tok-type">Wall</span> -<span class="tok-type">Wextra</span> -g
 <span class="tok-key">all</span><span class="tok-punct">:</span> build/app
@@ -441,7 +439,7 @@ build/%.o<span class="tok-punct">:</span> src/%.c <span class="tok-keyword">incl
 <span class="tok-key">build</span><span class="tok-punct">:</span>
 	mkdir -p build
 .<span class="tok-type">PHONY</span><span class="tok-punct">:</span> all</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>$@</code> 表示目标，<code>$&lt;</code> 表示首个依赖，<code>$^</code> 列出不重复的普通依赖。竖线右侧的 <code>build</code> 必须先建好，目录时间戳变化不会单独触发重编译。</p></div></div>
+<div class="deck-fragment"><ul><li><code>$@</code> 是目标，<code>$&lt;</code> 是首个依赖，<code>$^</code> 列出不重复的普通依赖。</li><li>竖线后的 <code>build</code> 必须先创建。只改目录时间戳不会触发重编译。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -452,7 +450,8 @@ build/%.o<span class="tok-punct">:</span> src/%.c <span class="tok-keyword">incl
 make <span class="tok-operator">-</span>n
 make <span class="tok-operator">-</span>n <span class="tok-operator">-</span><span class="tok-type">W</span> src<span class="tok-operator">/</span>sum.c
 make <span class="tok-operator">-</span>n <span class="tok-operator">-</span><span class="tok-type">W</span> include<span class="tok-operator">/</span>sum.h</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<div class="deck-fragment"><p>首次构建后，程序应打印 <code>5</code>。<code>-n</code> 显示将执行的命令，<code>-W</code> 让 Make 假定指定文件刚刚更新，无需真的修改源码。</p></div>
+<div class="deck-fragment"><p>首次构建后，程序应打印 <strong><code>5</code></strong>。要预演一次修改，可组合两个选项。</p>
+<ul><li><code>-n</code> 只显示将要执行的命令。</li><li><code>-W</code> 让 Make 把指定文件当作刚更新过。</li></ul></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>假定的改动</th><th>重新编译</th><th>重新链接</th></tr></thead>
 <tbody>
@@ -460,7 +459,8 @@ make <span class="tok-operator">-</span>n <span class="tok-operator">-</span><sp
 <tr><td><code>src/sum.c</code></td><td><code>sum.c</code></td><td>是</td></tr>
 <tr><td><code>include/sum.h</code></td><td><code>sum.c</code> 和 <code>main.c</code></td><td>是</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>两个源文件都包含头文件。若将来新增更多头文件，应启用自动依赖跟踪，避免手写列表遗漏依赖。</p></div></div>
+<div class="deck-fragment"><p><strong>两个源文件都包含 <code>sum.h</code>，因此都要重编译。</strong></p>
+<p>头文件多起来后，启用自动依赖跟踪，避免手写遗漏。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -503,7 +503,7 @@ make <span class="tok-operator">-</span>n <span class="tok-operator">-</span><sp
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build-cmake
 cmake <span class="tok-operator">--</span>build build-cmake
 .<span class="tok-operator">/</span>build-cmake<span class="tok-operator">/</span>app</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>sum</code> 把 <code>include</code> 声明为 <code>PUBLIC</code>，链接它的 <code>app</code> 就能找到 <code>sum.h</code>。在 Linux 上用默认单配置生成器，应用同样输出 <code>5</code>。</p></div></div>
+<div class="deck-fragment"><ul><li><code>sum</code> 用 <strong><code>PUBLIC</code></strong> 公开 <code>include</code> 目录。</li><li><code>app</code> 链接 <code>sum</code> 后就能找到 <code>sum.h</code>。</li><li>Linux 默认单配置构建下，程序仍应输出 <code>5</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -519,36 +519,37 @@ cmake <span class="tok-operator">--</span>build build-cmake
 <tr><td>性能问题</td><td>profiler / perf</td><td>采样热点、计数器</td></tr>
 <tr><td>并发协议性质</td><td>SPIN 等模型检查器</td><td>有限模型内的反例或验证</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>静态分析、动态检测与模型检查各有边界，不能互相替代。</p></div></div>
+<div class="deck-fragment"><p>选工具前，先说清<strong>要验证哪一种错误</strong>。每种工具都有检查边界。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
                data-title="调试和性能分析分开进行">
         <div class="slide-inner"><h2>调试和性能分析分开进行</h2>
-<div class="deck-fragment"><p>先确认结果正确，再决定哪里值得优化。</p></div>
+<div class="deck-fragment"><p><strong>先验证结果，再优化耗时。</strong></p></div>
 <div class="deck-fragment"><ol><li>定义负载、数据规模和性能指标。</li></ol></div>
 <div class="deck-fragment"><ol start="2"><li>在带调试符号的优化构建上采样。</li></ol></div>
 <div class="deck-fragment"><ol start="3"><li>检查 CPU、I/O、锁等待或内存是否是瓶颈。</li></ol></div>
 <div class="deck-fragment"><ol start="4"><li>每次优化后复测正确性与耗时分布。</li></ol></div>
-<div class="deck-fragment"><p><code>perf</code> 受内核、权限与硬件事件支持影响；权限失败不是程序本身的故障。
-不要根据一次耗时就宣布“快了两倍”。</p></div></div>
+<div class="deck-fragment"><ul><li><code>perf</code> 采样失败时，先查内核、权限和硬件事件支持。</li><li><strong>多测几次，看耗时分布。</strong> 一次跑得快不代表性能翻倍。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="测试覆盖行为边界">
         <div class="slide-inner"><h2>测试覆盖行为边界</h2>
-<div class="deck-fragment"><ul><li>单元测试：算法与局部接口。</li></ul></div>
-<div class="deck-fragment"><ul><li>集成测试：模块接线、文件格式、通信契约。</li></ul></div>
-<div class="deck-fragment"><ul><li>回归测试：已修复缺陷的触发条件。</li></ul></div>
-<div class="deck-fragment"><ul><li>系统验证：在目标环境下的完整任务。</li></ul></div>
-<div class="deck-fragment"><p>测试应有明确预期，失败时返回非零状态。发布构建里不要只依赖可能被关闭的 <code>assert</code>。</p></div>
-<div class="deck-fragment"><p>持续集成服务应从干净目录执行配置、构建和测试，避免依赖开发机残留文件。</p></div></div>
+<div class="deck-fragment"><ul><li><strong>单元测试</strong>检查算法与局部接口。</li></ul></div>
+<div class="deck-fragment"><ul><li><strong>集成测试</strong>核对模块接线、文件格式和通信约定。</li></ul></div>
+<div class="deck-fragment"><ul><li><strong>回归测试</strong>重放曾触发缺陷的输入。</li></ul></div>
+<div class="deck-fragment"><ul><li><strong>系统验证</strong>在目标环境跑完整任务。</li></ul></div>
+<div class="deck-fragment"><p>先写出预期。<strong>失败就返回非零状态。</strong></p>
+<p>发布构建可能关闭 <code>assert</code>，别只靠它判定成败。</p></div>
+<div class="deck-fragment"><p>持续集成要从空目录配置、构建和测试，避免沿用开发机的旧文件。</p></div></div>
       </section>
       
       <section class="slide" data-slide="9"
                data-title="给求和程序加一道回归测试">
         <div class="slide-inner"><h2>给求和程序加一道回归测试</h2>
-<p>将下面的文件保存为 <code>tests/test_sum.c</code>。测试的退出状态直接反映计算是否正确，发布构建也会检查。</p>
+<p>将文件保存为 <code>tests/test_sum.c</code>。</p>
+<p><strong>用退出状态报告结果</strong>，发布构建也会执行检查。</p>
 <div class="code-block" data-lang="c" data-lines="7"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &quot;sum.h&quot;
 int main(void) {
     if (sum(2, 3) != 5) return 1;
@@ -569,8 +570,10 @@ int main(void) {
 <div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build-cmake
 cmake <span class="tok-operator">--</span>build build-cmake
 ctest <span class="tok-operator">--</span>test-dir build-cmake <span class="tok-operator">--</span>output-on-failure</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<div class="deck-fragment"><p>先确认运行了 <strong>1 项测试</strong>，并且名称为 <code>arithmetic</code>。如果显示 <code>No tests were found</code>，检查是否启用了测试并重新执行配置命令。</p></div>
-<div class="deck-fragment"><ol><li>在练习副本里把 <code>a + b</code> 暂时改为 <code>a - b</code>。</li><li>重做构建并运行 CTest。编译仍能成功，但首个样例得到 −1，测试应失败。</li><li>恢复加法并重新构建，确认测试重新通过。只有执行了构建，测试的才是刚修改的实现。</li></ol></div></div>
+<div class="deck-fragment"><p>确认 CTest 运行了 <strong>1 项测试</strong>，名字是 <code>arithmetic</code>。</p>
+<p>若显示 <code>No tests were found</code>，先启用测试，再重新配置。</p></div>
+<div class="deck-fragment"><ol><li>在练习副本中，把 <code>a + b</code> 改成 <code>a - b</code>。</li><li>重新构建并跑 CTest。首例得到 −1，应该<strong>编译成功、测试失败</strong>。</li><li>恢复加法，重新构建。测试应再次通过。</li></ol>
+<p>每次改源码后都要重新构建，否则测的还是旧程序。</p></div></div>
       </section>
       
       <section class="slide" data-slide="11"
@@ -580,8 +583,8 @@ ctest <span class="tok-operator">--</span>test-dir build-cmake <span class="tok-
 <span class="tok-comment">// 返回：均值；包含非有限值时报告输入错误。</span>
 <span class="tok-comment">// 所有权：只读取数据，不保存调用者的地址。</span>
 <span class="tok-keyword">double</span> <span class="tok-function">mean_distance</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">vector</span><span class="tok-operator">&lt;</span><span class="tok-keyword">double</span><span class="tok-operator">&gt;&amp;</span> samples<span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>Doxygen 等工具能提取注释，不能替你决定接口约定。
-示例、单位、错误路径、线程安全性与生命周期，通常比重复函数名更有用。</p></div></div>
+<div class="deck-fragment"><p>Doxygen 能提取注释，<strong>接口约定要由作者写清楚</strong>。</p>
+<ul><li>参数用什么单位？失败时怎样报告？</li><li>能否并发调用？返回的对象能用多久？</li><li>给出一个调用示例，让读者能照着验证。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="12"
@@ -592,17 +595,15 @@ git diff
 git add src<span class="tok-operator">/</span>sum.c tests<span class="tok-operator">/</span>test_sum.c
 git diff <span class="tok-operator">--</span>staged
 git commit <span class="tok-operator">-</span>m <span class="tok-string">&quot;Cover positive, negative and zero sums&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>以上示例假设已在 Git 仓库中，且构建配置等文件已纳入版本管理。提交前先查看暂存内容，确认包含测试所需的配置。
-调查回归可使用 <code>git bisect</code>，但需要稳定的通过/失败判据。</p></div></div>
+<div class="deck-fragment"><ul><li>在 Git 仓库中练习，确保构建配置也已纳入版本管理。</li><li>提交前查看暂存内容，核对测试所需的配置。</li><li>想用 <code>git bisect</code> 定位回归，先准备<strong>稳定的通过和失败判据</strong>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="13"
                data-title="环境可复现不止靠容器">
         <div class="slide-inner"><h2>环境可复现不止靠容器</h2>
-<div class="deck-fragment"><p>记录编译器、依赖版本、构建选项、目标架构与测试数据。</p></div>
-<div class="deck-fragment"><p>容器封装用户空间，不自动固定宿主内核、GPU 驱动或硬件时序。
-镜像应记录来源与版本；项目依赖仍应明确声明，构建不要依靠交互式手工安装的残留状态。</p></div>
-<div class="deck-fragment"><p>涉及硬件的测试，在报告中区分“容器内通过”和“目标设备通过”。</p></div>
+<div class="deck-fragment"><p><strong>复现一次构建</strong>，先记下编译器、依赖版本、构建选项、目标架构和测试数据。</p></div>
+<div class="deck-fragment"><ul><li>容器封装用户空间。宿主内核、GPU 驱动和硬件时序仍会变化。</li><li>记录镜像来源和版本，在工程中声明依赖。</li><li>从干净镜像重建一次，排除手动安装留下的文件。</li></ul></div>
+<div class="deck-fragment"><p>硬件测试报告要分开写<strong>容器内结果</strong>和<strong>目标设备结果</strong>。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="314" height="314" loading="lazy" src="/assets/docs/memes/cat-works.webp" alt="三花猫得意地敲键盘" decoding="async"><figcaption>在我电脑上能跑。要不把我电脑也发版？</figcaption></figure></div></div>
       </section>
       
@@ -617,13 +618,13 @@ git commit <span class="tok-operator">-</span>m <span class="tok-string">&quot;C
 <tr><td>泛型</td><td>多种类型共享算法</td><td>控制模板复杂度与诊断成本</td></tr>
 <tr><td>函数式思想</td><td>纯计算、不可变数据</td><td>管理复制与外部副作用</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>一个工程可以组合多种方法，不必把所有模块写成同一种形状。</p></div></div>
+<div class="deck-fragment"><p>看清每个模块会怎样变化，再决定采用哪种写法。一个工程可以组合多种方法。</p></div></div>
       </section>
       
       <section class="slide" data-slide="15"
                data-title="设计模式用来解决具体变化">
         <div class="slide-inner"><h2>设计模式用来解决具体变化</h2>
-<div class="deck-fragment"><p>机器人日志可以写终端、文件或网络：把“写入目的地”作为可替换策略。</p></div>
+<div class="deck-fragment"><p>机器人日志要写到终端、文件或网络。<strong>把写入目的地做成可替换的策略。</strong></p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="7"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">struct</span> <span class="tok-type">Sink</span> <span class="tok-punct">{</span>
     <span class="tok-keyword">virtual</span> <span class="tok-operator">~</span><span class="tok-function">Sink</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-operator">=</span> <span class="tok-keyword">default</span><span class="tok-punct">;</span>
     <span class="tok-keyword">virtual</span> <span class="tok-keyword">void</span> <span class="tok-function">write</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">string</span><span class="tok-operator">&amp;</span> text<span class="tok-punct">)</span> <span class="tok-operator">=</span> <span class="tok-number">0</span><span class="tok-punct">;</span>
@@ -631,14 +632,16 @@ git commit <span class="tok-operator">-</span>m <span class="tok-string">&quot;C
 <span class="tok-keyword">void</span> <span class="tok-function">report</span><span class="tok-punct">(</span><span class="tok-type">Sink</span><span class="tok-operator">&amp;</span> sink<span class="tok-punct">,</span> <span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">string</span><span class="tok-operator">&amp;</span> message<span class="tok-punct">)</span> <span class="tok-punct">{</span>
     sink<span class="tok-punct">.</span><span class="tok-function">write</span><span class="tok-punct">(</span>message<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>片段需包含 <code>&lt;string&gt;</code> 并由具体 Sink 实现 <code>write</code>。小项目也可传回调，不必为了模式添加继承。</p></div></div>
+<div class="deck-fragment"><ul><li>包含 <code>&lt;string&gt;</code>，由具体的 <code>Sink</code> 实现 <code>write</code>。</li><li>若只需换一个函数，传回调就够了。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="16"
                data-title="练习：交付一个小工程">
         <div class="slide-inner"><h2>练习：交付一个小工程</h2>
-<div class="deck-fragment"><p>试着给小库增加 <code>difference(a, b)</code>，返回 <code>a - b</code>，约定结果在 <code>int</code> 范围内。保留求和接口，在 <code>test_sum.c</code> 中新增两个交换参数顺序的样例。</p></div>
-<div class="deck-fragment"><p>例如 <code>difference(2, 5)</code> 应为 −3，<code>difference(5, 2)</code> 应为 3。若两个结果都是 3，检查是否错误地取了绝对值。再逐项验收。</p></div>
+<div class="deck-fragment"><p>保留求和接口，新增 <code>difference(a, b)</code> 返回 <code>a - b</code>。约定结果在 <code>int</code> 范围内。</p>
+<p>在 <code>test_sum.c</code> 中<strong>交换实参顺序</strong>，补两个用例。</p></div>
+<div class="deck-fragment"><ul><li><code>difference(2, 5)</code> 应返回 −3。</li><li><code>difference(5, 2)</code> 应返回 3。</li></ul>
+<p>若两次都得到 3，检查是否误取绝对值。最后逐项验收。</p></div>
 <div class="deck-fragment"><ol><li>在新构建目录中成功配置和构建。</li></ol></div>
 <div class="deck-fragment"><ol start="2"><li>修改头文件会触发相关目标重编译。</li></ol></div>
 <div class="deck-fragment"><ol start="3"><li>人为改错算法后测试必须失败。</li></ol></div>
@@ -1181,10 +1184,10 @@ git commit <span class="tok-operator">-</span>m <span class="tok-string">&quot;C
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

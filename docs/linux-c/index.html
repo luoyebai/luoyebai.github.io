@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/linux-c/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -320,26 +320,28 @@
       <section class="slide slide--section" data-slide="0"
                data-title="在 Linux 下编写 C 程序" data-section="1">
         <div class="slide-inner"><h1>在 Linux 下编写 C 程序</h1>
-<div class="deck-fragment"><p>打开 <a href="/docs/linux-intro/">上一课</a> 准备好的 Bash 终端。示例以 Ubuntu 或 Debian 上的 GCC 为准。</p></div>
-<div class="deck-fragment"><p>我们会做两次构建。第一次只有一个源文件，第二次把函数拆到另一个文件里，看看为什么“已经声明过”仍可能无法链接。</p></div>
+<div class="deck-fragment"><p>打开 <a href="/docs/linux-intro/">上一课</a> 的 Bash 终端，在 Ubuntu 或 Debian 中使用 GCC。</p></div>
+<div class="deck-fragment"><p>先构建单文件程序，再把求和函数拆到另一个文件里。</p>
+<p><strong>明明声明了函数，为什么还会链接失败？</strong></p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="418" height="418" loading="lazy" src="/assets/docs/memes/dev-link.webp" alt="程序员试着拼合两块拼图" decoding="async"><figcaption>头文件说认识这个函数，链接器说让它本人来。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
                data-title="准备工具">
         <div class="slide-inner"><h2>准备工具</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">sudo apt update
+<div class="deck-fragment"><p>已安装编译器和 GDB 的读者可跳过前两条命令。</p>
+<div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">sudo apt update
 sudo apt install build-essential gdb
 mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$HOME/c-practice&quot;</span>
 cd <span class="tok-string">&quot;$HOME/c-practice&quot;</span>
 cc <span class="tok-operator">--</span>version</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>已有编译器和 GDB 就跳过两条安装命令。余下操作使用普通用户，在 <code>$HOME/c-practice</code> 里完成。</p></div></div>
+<div class="deck-fragment"><p>接下来用普通用户在 <code>$HOME/c-practice</code> 中操作。能看到编译器版本号，就可以写第一个程序了。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="第一个程序">
         <div class="slide-inner"><h2>第一个程序</h2>
-<div class="deck-fragment"><p>保存为 <code>hello.c</code>：</p></div>
+<div class="deck-fragment"><p>把下面的代码保存为 <code>hello.c</code>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="6"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;stdio.h&gt;
 
 int main(void) {
@@ -350,66 +352,60 @@ int main(void) {
 cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span><span class="tok-type">Wpedantic</span> <span class="tok-operator">-</span>g hello.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>hello
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>hello
 printf <span class="tok-string">&#x27;exit status: %s\n&#x27;</span> <span class="tok-string">&quot;$?&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>预期看到 <code>Hello, C!</code> 和 <code>exit status: 0</code>。<code>$?</code> 保存刚才那条命令的退出状态。若中途执行了 <code>ls</code>，读到的就是 <code>ls</code> 的状态。</p></div></div>
+<div class="deck-fragment"><ul><li>屏幕先打印 <code>Hello, C!</code>，接着显示 <code>exit status: 0</code>。</li><li><strong><code>$?</code> 只保留上一条命令的退出状态</strong>。中途若执行了 <code>ls</code>，读到的就是 <code>ls</code> 的状态。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="从源码到可执行文件">
         <div class="slide-inner"><h2>从源码到可执行文件</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="build-flow">
-<svg class="docfig" viewBox="0 0 820 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四步：预处理 → 编译 → 汇编 → 链接；每一步都是一次独立的程序调用">
+<svg class="docfig" viewBox="0 0 820 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GCC 可以一次完成四步。用 -E、-S、-c 分别停在预处理、编译和汇编之后。">
   <defs><marker id="fda0f858-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
-  <rect class="fg-box is-fg-muted" x="30" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="86.0" y="100.0" text-anchor="middle" font-size="15">foo.c</text>
-  <text class="fg-s" x="86.0" y="121.0" text-anchor="middle" font-size="12">源文件</text>
-  <text class="fg-s" x="86" y="170" text-anchor="middle" font-size="11">源文件</text>
-  <path class="fg-line" d="M 142 108 L 163 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box" x="163" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="219.0" y="100.0" text-anchor="middle" font-size="15">预处理</text>
-  <text class="fg-s" x="219.0" y="121.0" text-anchor="middle" font-size="12">cpp</text>
-  <text class="fg-note" x="219" y="170" text-anchor="middle" font-size="11">cpp</text>
-  <path class="fg-line" d="M 275 108 L 296 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box" x="296" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="352.0" y="100.0" text-anchor="middle" font-size="15">编译</text>
-  <text class="fg-s" x="352.0" y="121.0" text-anchor="middle" font-size="12">cc1</text>
-  <text class="fg-note" x="352" y="170" text-anchor="middle" font-size="11">cc1</text>
-  <path class="fg-line" d="M 408 108 L 429 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box" x="429" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="485.0" y="100.0" text-anchor="middle" font-size="15">汇编</text>
-  <text class="fg-s" x="485.0" y="121.0" text-anchor="middle" font-size="12">as</text>
-  <text class="fg-note" x="485" y="170" text-anchor="middle" font-size="11">as</text>
-  <path class="fg-line" d="M 541 108 L 562 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box is-accent" x="562" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="618.0" y="100.0" text-anchor="middle" font-size="15">链接</text>
-  <text class="fg-s" x="618.0" y="121.0" text-anchor="middle" font-size="12">ld</text>
-  <text class="fg-note" x="618" y="170" text-anchor="middle" font-size="11">ld</text>
-  <path class="fg-line" d="M 674 108 L 695 108" fill="none" marker-end="url(#fda0f858-a)"/>
-  <rect class="fg-box is-accent2" x="695" y="70" width="112" height="76" rx="9"/>
-  <text class="fg-t" x="751.0" y="100.0" text-anchor="middle" font-size="15">a.out</text>
-  <text class="fg-s" x="751.0" y="121.0" text-anchor="middle" font-size="12">可执行文件</text>
-  <text class="fg-s" x="751" y="170" text-anchor="middle" font-size="11">可执行文件</text>
-  <text class="fg-note" x="30" y="216" text-anchor="start" font-size="12">平时说的「编译」其实只是第 2 步；gcc 是个驱动器，四步它都替你调。</text>
+  <rect class="fg-box is-fg-muted" x="22" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="78.0" y="48.0" text-anchor="middle" font-size="17">源文件</text>
+  <text class="fg-s" x="78.0" y="69.0" text-anchor="middle" font-size="14">hello.c</text>
+  <path class="fg-line" d="M 134 56 L 155 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box" x="155" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="211.0" y="48.0" text-anchor="middle" font-size="17">预处理</text>
+  <text class="fg-s" x="211.0" y="69.0" text-anchor="middle" font-size="14">hello.i</text>
+  <path class="fg-line" d="M 267 56 L 288 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box" x="288" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="344.0" y="48.0" text-anchor="middle" font-size="17">编译</text>
+  <text class="fg-s" x="344.0" y="69.0" text-anchor="middle" font-size="14">hello.s</text>
+  <path class="fg-line" d="M 400 56 L 421 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box" x="421" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="477.0" y="48.0" text-anchor="middle" font-size="17">汇编</text>
+  <text class="fg-s" x="477.0" y="69.0" text-anchor="middle" font-size="14">hello.o</text>
+  <path class="fg-line" d="M 533 56 L 554 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box is-accent" x="554" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="610.0" y="48.0" text-anchor="middle" font-size="17">链接</text>
+  <text class="fg-s" x="610.0" y="69.0" text-anchor="middle" font-size="14">解析符号</text>
+  <path class="fg-line" d="M 666 56 L 687 56" fill="none" marker-end="url(#fda0f858-a)"/>
+  <rect class="fg-box is-accent2" x="687" y="18" width="112" height="76" rx="9"/>
+  <text class="fg-t" x="743.0" y="48.0" text-anchor="middle" font-size="17">可执行文件</text>
+  <text class="fg-s" x="743.0" y="69.0" text-anchor="middle" font-size="14">hello-stages</text>
 </svg>
-<figcaption>四步：预处理 → 编译 → 汇编 → 链接；每一步都是一次独立的程序调用</figcaption>
+<figcaption>GCC 可以一次完成四步。用 -E、-S、-c 分别停在预处理、编译和汇编之后。</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>预处理展开头文件与宏；编译形成汇编表示；汇编产生目标文件；链接解析符号并组合程序。</p></div>
+<div class="deck-fragment"><ul><li><strong>预处理与编译</strong>　展开头文件和宏，再把源码转成汇编代码。</li><li><strong>汇编与链接</strong>　生成目标文件，再解析符号引用，得到可执行文件。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span><span class="tok-type">E</span> hello.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>hello.i
 cc <span class="tok-operator">-</span><span class="tok-type">S</span> build<span class="tok-operator">/</span>hello.i <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>hello.s
 cc <span class="tok-operator">-</span>c build<span class="tok-operator">/</span>hello.s <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>hello.o
 cc build<span class="tok-operator">/</span>hello.o <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>hello-stages
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>hello-stages</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>下一条命令读取上一条的产物。用 <code>file build/hello.o build/hello-stages</code> 查看区别，前者是可重定位目标文件，后者是可执行程序。保留最早带 <code>-g</code> 的 <code>build/hello</code> 供调试。</p></div></div>
+<div class="deck-fragment"><p>用 <code>file build/hello.o build/hello-stages</code> 对比产物。</p>
+<ul><li><code>hello.o</code> 可重定位，<strong><code>hello-stages</code> 才能直接运行</strong>。</li><li>调试请保留之前用 <code>-g</code> 构建的 <code>build/hello</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="声明、定义与链接">
         <div class="slide-inner"><h2>声明、定义与链接</h2>
-<div class="deck-fragment"><p><code>sum.h</code> 声明接口：</p></div>
+<div class="deck-fragment"><p>在 <code>sum.h</code> 中<strong>声明</strong>函数，写明参数和返回类型。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="4"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#ifndef SUM_H
 #define SUM_H
 int sum(int a, int b);
 #endif</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>新建 <code>sum.c</code>，这里约定两数之和在 <code>int</code> 范围内。</p>
+<div class="deck-fragment"><p>在 <code>sum.c</code> 中<strong>定义</strong>函数。这里约定两数之和在 <code>int</code> 范围内。</p>
 <div class="code-block" data-lang="c" data-lines="2"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &quot;sum.h&quot;
 int sum(int a, int b) { return a + b; }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div></div>
       </section>
@@ -417,7 +413,7 @@ int sum(int a, int b) { return a + b; }</code></pre><button class="code-more" ty
       <section class="slide" data-slide="5"
                data-title="让链接器找到函数">
         <div class="slide-inner"><h2>让链接器找到函数</h2>
-<p>新建 <code>main.c</code>。编译器看到了 <code>sum</code> 的声明，可以检查调用时的参数和返回类型。</p>
+<p>新建 <code>main.c</code>，引入 <code>sum.h</code>。编译器据此检查 <code>sum</code> 的参数和返回类型。</p>
 <div class="code-block" data-lang="c" data-lines="6"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;stdio.h&gt;
 #include &quot;sum.h&quot;
 int main(void) {
@@ -428,21 +424,21 @@ int main(void) {
 cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>c sum.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>sum.o
 cc build<span class="tok-operator">/</span>main.o build<span class="tok-operator">/</span>sum.o <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>sum-demo
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>sum-demo</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>正常输出是 <code>5</code>。现在单独执行 <code>cc build/main.o -o build/missing-sum</code>。报错中会出现 <code>sum</code>，因为链接器收到的目标文件里只有对它的调用，缺少定义。</p></div></div>
+<div class="deck-fragment"><ul><li>两个目标文件一起链接，运行结果为 <strong>5</strong>。</li><li>试试只链接一个文件，执行 <code>cc build/main.o -o build/missing-sum</code>。</li><li>链接器找不到 <code>sum</code>，因为 <code>main.o</code> 里只有调用，<strong>定义在 <code>sum.o</code> 里</strong>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="6"
                data-title="按错误阶段定位">
         <div class="slide-inner"><h2>按错误阶段定位</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>阶段</th><th>例子</th><th>方向</th></tr></thead>
+<thead><tr><th>阶段</th><th>现象</th><th>先查什么</th></tr></thead>
 <tbody>
 <tr><td>编译</td><td>缺分号、类型不匹配</td><td>查看第一条诊断与源码位置</td></tr>
-<tr><td>链接</td><td><code>undefined reference</code></td><td>是否提供定义、链接对应库</td></tr>
-<tr><td>加载</td><td>找不到共享库</td><td>安装布局与运行时搜索路径</td></tr>
+<tr><td>链接</td><td><code>undefined reference</code></td><td>是否提供了函数定义、链接了所需的库</td></tr>
+<tr><td>加载</td><td>找不到共享库</td><td>库的安装位置与运行时搜索路径</td></tr>
 <tr><td>运行</td><td>崩溃、错误输出</td><td>输入、状态、边界与生命周期</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>先读最早的错误；后续几十条可能只是同一个错误引起的连锁反应。</p></div>
+<div class="deck-fragment"><p><strong>先修第一条错误，再重新构建</strong>。后面的几十条诊断可能都由它引起。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="418" height="418" loading="lazy" src="/assets/docs/memes/dev-semicolon.webp" alt="程序员被成卷的报错淹没" decoding="async"><figcaption>漏了一个分号，编译器给我回了篇论文。</figcaption></figure></div></div>
       </section>
       
@@ -450,14 +446,14 @@ cc build<span class="tok-operator">/</span>main.o build<span class="tok-operator
                data-title="用断点观察程序">
         <div class="slide-inner"><h2>用断点观察程序</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">gdb .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>hello</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>在 GDB 提示符下逐条输入。<code>break main</code> 在入口设置断点，<code>next</code> 执行一行，<code>backtrace</code> 显示当前调用栈。</p></div>
+<div class="deck-fragment"><p>在 GDB 提示符下逐条输入下面的命令。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="6"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">break main
 run
 next
 backtrace
 continue
 quit</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>编译时使用 <code>-g</code> 保留调试信息；优化可能让变量或语句位置不再直观，初学可以先用 <code>-O0</code>。</p></div></div>
+<div class="deck-fragment"><ul><li><code>break main</code> 在入口设断点，<code>run</code> 启动程序。</li><li><code>next</code> 执行一行，<code>backtrace</code> 查看当前调用栈。</li><li>用 <code>-g</code> 保留调试信息。初学可配合 <code>-O0</code>，避免优化改变变量和语句的位置。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -466,14 +462,14 @@ quit</code></pre><button class="code-more" type="button" data-fold aria-label="�
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>g <span class="tok-operator">-</span><span class="tok-type">O1</span> \
   <span class="tok-operator">-</span>fsanitize<span class="tok-operator">=</span>address<span class="tok-punct">,</span>undefined hello.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>hello-check
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>hello-check</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>AddressSanitizer 帮助检测越界、释放后使用等错误；UBSan 检测部分未定义行为。</p></div>
-<div class="deck-fragment"><p>没有报告不代表不存在错误；工具只检查实际执行到的路径，并且各平台支持不同。</p></div></div>
+<div class="deck-fragment"><ul><li>AddressSanitizer 可发现越界访问、释放后继续使用内存等错误。</li><li>UBSan 可发现部分未定义行为。</li></ul></div>
+<div class="deck-fragment"><p><strong>没报错也要换输入再试</strong>。工具只检查执行过的路径，支持范围也因平台而异。</p></div></div>
       </section>
       
       <section class="slide" data-slide="9"
                data-title="换成一组数，测试空输入">
         <div class="slide-inner"><h2>换成一组数，测试空输入</h2>
-<div class="deck-fragment"><p>新建 <code>test_values.c</code>，其中 <code>n</code> 是可读元素个数。没有元素时允许传入空指针。</p>
+<div class="deck-fragment"><p>新建 <code>test_values.c</code>。<code>n</code> 表示可读元素个数，<strong>只有 <code>n</code> 为 0 时才允许传空指针</strong>。</p>
 <div class="code-block" data-lang="c" data-lines="13"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;assert.h&gt;
 #include &lt;stddef.h&gt;
 int sum_small(const int *a, size_t n) {
@@ -489,18 +485,20 @@ int main(void) {
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> test_values.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>test_values
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>test_values <span class="tok-operator">&amp;&amp;</span> echo <span class="tok-string">&quot;checks passed&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>每次累加都应在 <code>int</code> 范围内。<code>assert</code> 可被 <code>NDEBUG</code> 禁用，面向外部输入还要单独校验长度和数值范围。</p></div></div>
+<ul><li>两条断言分别验证求和结果是 <code>5</code>、空输入返回 <code>0</code>。</li><li>定义 <code>NDEBUG</code> 可禁用 <code>assert</code>。外部输入须另查长度和数值范围，确保每次累加都在 <code>int</code> 范围内。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="10"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
-<div class="deck-fragment"><p>保留前面的 <code>sum.c</code> 和 <code>sum.h</code>。把 <code>sum_small</code> 移到独立的 <code>values.c</code>，在 <code>values.h</code> 中包含 <code>&lt;stddef.h&gt;</code> 并声明函数。让 <code>values.c</code> 与 <code>test_values.c</code> 都包含 <code>"values.h"</code>。</p></div>
-<div class="deck-fragment"><p><code>test_values.c</code> 中仅保留测试入口和必要的头文件。若链接器提示重复定义，检查是否还保留了旧的函数体。</p></div>
+<div class="deck-fragment"><p>保留原来的 <code>sum.c</code> 和 <code>sum.h</code>，单独拆出数组求和函数。</p>
+<ol><li>把 <code>sum_small</code> 的函数体移到 <code>values.c</code>。</li><li>在 <code>values.h</code> 里包含 <code>&lt;stddef.h&gt;</code> 并声明函数。</li><li>在 <code>values.c</code> 和 <code>test_values.c</code> 中都包含 <code>"values.h"</code>。</li></ol></div>
+<div class="deck-fragment"><p><code>test_values.c</code> 只留测试入口和必要的头文件。若提示<strong>重复定义</strong>，检查是否忘了移除原函数体。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>g <span class="tok-operator">-</span>c values.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>values.o
 cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>g test_values.c build<span class="tok-operator">/</span>values.o <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>test_values
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>test_values <span class="tok-operator">&amp;&amp;</span> echo <span class="tok-string">&quot;checks passed&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>接着读 <a href="/docs/pointers/">指针与数组边界</a>，看看为什么要显式传 <code>n</code>。工具用法见 <a href="https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html" target="_blank" rel="noopener" class="site-link" data-site="gcc.gnu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-gnu"/></svg>GCC 编译选项</a>、<a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/" target="_blank" rel="noopener">GDB 手册</a>、<a href="https://clang.llvm.org/docs/AddressSanitizer.html" target="_blank" rel="noopener" class="site-link" data-site="clang.llvm.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-llvm"/></svg>Clang AddressSanitizer</a>。</p></div></div>
+<div class="deck-fragment"><p>为什么要显式传入 <code>n</code>？接着读 <a href="/docs/pointers/">指针与数组边界</a>。</p>
+<p>查工具用法可看 <a href="https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html" target="_blank" rel="noopener" class="site-link" data-site="gcc.gnu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-gnu"/></svg>GCC 编译选项</a>、<a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/" target="_blank" rel="noopener">GDB 手册</a> 和 <a href="https://clang.llvm.org/docs/AddressSanitizer.html" target="_blank" rel="noopener" class="site-link" data-site="clang.llvm.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-llvm"/></svg>Clang AddressSanitizer</a>。</p></div></div>
       </section>
       
     </div>
@@ -1038,10 +1036,10 @@ cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

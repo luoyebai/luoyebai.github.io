@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/ros-tools/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -332,7 +332,7 @@
       <section class="slide slide--section" data-slide="0"
                data-title="看得见话题，为什么收不到数据？" data-section="1">
         <div class="slide-inner"><h1>看得见话题，为什么收不到数据？</h1>
-<div class="deck-fragment"><p>在 ROS 2 Jazzy 中，相机驱动正在运行，<code>/image_raw</code> 也出现在列表里，检测器却一直没有输出。先确认接口和传输约定，再检查消息时间与坐标变换。</p></div>
+<div class="deck-fragment"><ul><li>在 ROS 2 Jazzy 中，相机驱动在运行，列表里也有 <code>/image_raw</code>。</li><li>检测器却没有输出。问题出在消息传输，还是坐标变换？</li><li>先查接口和 QoS，再核对时间戳和 TF。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="309" height="314" loading="lazy" src="/assets/docs/memes/bot-headphones.webp" alt="机器人戴着没插线的耳机" decoding="async"><figcaption>话题听了半天，耳机还没插上。</figcaption></figure></div></div>
       </section>
       
@@ -346,17 +346,15 @@
 <tr><td>Service</td><td>较快完成的请求与响应</td><td>查询配置、复位请求</td></tr>
 <tr><td>Action</td><td>有反馈、结果和取消请求的任务</td><td>导航到目标、执行轨迹</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>服务可以异步调用，不必阻塞线程；动作的取消也需要服务端接受并实施。
-Action 协议由三个服务与两个话题组成。不要按固定的“10 Hz / 1 秒”阈值机械分类。</p></div></div>
+<div class="deck-fragment"><ul><li>Service 支持异步调用，等待答复时线程可以继续工作。</li><li>Action 底层使用三个服务和两个话题。</li><li>发出取消请求后，还要等服务端接受并执行。</li><li><strong>按任务需要选接口</strong>，别用 10 Hz 或 1 秒划分界线。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="可靠传输不等于任务已完成">
         <div class="slide-inner"><h2>可靠传输不等于任务已完成</h2>
-<div class="deck-fragment"><p><code>reliable</code> 处理的是通信层可靠性，不代表执行器已成功动作。</p></div>
-<div class="deck-fragment"><p>重要命令应有明确的确认、结果、超时和重复请求处理方式。
-周期性发布状态有助于观察当前情况，但状态消息同样可能丢失或过期。</p></div>
-<div class="deck-fragment"><p>例如“使能”应结合设备反馈判断，不应只凭 publish 返回就认定成功。</p></div>
+<div class="deck-fragment"><p><code>reliable</code> 约定的是消息传输可靠性。执行器有没有动作，还要看反馈。</p></div>
+<div class="deck-fragment"><ul><li>重要命令要约定如何确认接收、怎样报告执行结果。</li><li>还要规定等待多久算超时，重复请求如何处理。</li><li>周期状态能反映设备情况，但也可能丢失或过期。</li></ul></div>
+<div class="deck-fragment"><p>例如，发送使能命令后，<strong>以设备反馈确认是否使能</strong>。仅看 publish 返回还不够。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="314" height="314" loading="lazy" src="/assets/docs/memes/bot-inbox.webp" alt="机器人抱着信封等回音" decoding="async"><figcaption>消息已签收。机械臂说它还没动。</figcaption></figure></div></div>
       </section>
       
@@ -387,9 +385,8 @@ Action 协议由三个服务与两个话题组成。不要按固定的“10 Hz /
 </svg>
 <figcaption>QoS 不匹配时连接根本建立不起来：RELIABLE 的订阅者接不上 BEST_EFFORT 的发布者</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>Reliability 与 durability 等策略参与端点兼容；history/depth 控制缓存，<strong>不是发布深度必须大于订阅深度</strong>。</p></div>
-<div class="deck-fragment"><p>Deadline 用于表达期望周期及检测错过期限，不负责强制调度回调。
-Lifespan 限制消息有效期；可靠传输不能使过期数据重新有效。</p></div></div>
+<div class="deck-fragment"><ul><li>端点能否匹配，要看 reliability、durability 等策略。</li><li>history 和 depth 控制缓存，<strong>两端的 depth 不必相等</strong>，发布端也可以更小。</li></ul></div>
+<div class="deck-fragment"><ul><li>Deadline 约定更新周期，便于发现超期，但不强制调度回调。</li><li>Lifespan 限制消息有效期，可靠传输也无法让过期数据重新有效。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -403,8 +400,8 @@ Lifespan 限制消息有效期；可靠传输不能使过期数据重新有效�
 <tr><td>reliable</td><td>best_effort</td><td>是</td></tr>
 <tr><td>reliable</td><td>reliable</td><td>是</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>发布者提供的保证至少要达到订阅者的要求。要求可靠传输的检测器接不上只提供尽力传输的相机。若业务允许丢帧，可把订阅者调整为 <code>best_effort</code>。</p></div>
-<div class="deck-fragment"><p>双方都明确设置了 deadline 时，发布方提供的间隔应不大于订阅方请求的间隔。例如发布方承诺每 20 ms 更新，无法满足每 10 ms 更新的要求。</p></div></div>
+<div class="deck-fragment"><ul><li><strong>发布方提供的保证，至少要达到订阅方的要求。</strong></li><li>相机只提供尽力传输，要求可靠传输的检测器就接不上。</li><li>业务允许丢帧时，可把检测器的订阅策略改为 <code>best_effort</code>。</li></ul></div>
+<div class="deck-fragment"><ul><li>如果双方都指定了 deadline，发布方承诺的间隔要小于或等于订阅方的要求。</li><li>例如，发布方只保证每 20 ms 更新一次，满足不了 10 ms 的要求。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -418,13 +415,13 @@ Lifespan 限制消息有效期；可靠传输不能使过期数据重新有效�
 <tr><td>transient_local</td><td>volatile</td><td>只收新消息</td></tr>
 <tr><td>transient_local</td><td>transient_local</td><td>可收缓存中的旧消息与新消息</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>设想一张只发布一次的地图。订阅者启动得晚，双方都选 <code>transient_local</code> 时才有机会补收旧地图。还要确认原发布者仍在运行、样本还在缓存中且没有过期。</p></div></div>
+<div class="deck-fragment"><ul><li>地图只发一次，后来启动的订阅者怎样补收？</li><li>先确认<strong>双方都选择了 <code>transient_local</code></strong>。</li><li>再确认原发布者仍在运行，缓存里的地图还没过期。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="6"
                data-title="交互实验：让相机和检测器匹配">
         <div class="slide-inner"><h2>交互实验：让相机和检测器匹配</h2>
-<div class="deck-fragment"><p>先勾选发布方的可靠传输，再让订阅方要求历史消息。哪一步会让通信再次中断？</p></div>
+<div class="deck-fragment"><ul><li>先勾选“发布方可靠传输”，再勾选“订阅方要求历史”。</li><li>观察输出，哪一步让通信再次中断？</li></ul></div>
 <div class="deck-fragment"><div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">function</span> <span class="tok-function">compatible</span><span class="tok-punct">(</span>pub<span class="tok-punct">,</span> sub<span class="tok-punct">)</span> <span class="tok-punct">{</span>
   <span class="tok-keyword">return</span> <span class="tok-operator">!</span><span class="tok-punct">(</span>sub<span class="tok-punct">.</span>reliability <span class="tok-operator">===</span> <span class="tok-string">&#x27;reliable&#x27;</span> <span class="tok-operator">&amp;&amp;</span> pub<span class="tok-punct">.</span>reliability <span class="tok-operator">===</span> <span class="tok-string">&#x27;best_effort&#x27;</span><span class="tok-punct">)</span>
     <span class="tok-operator">&amp;&amp;</span> <span class="tok-operator">!</span><span class="tok-punct">(</span>sub<span class="tok-punct">.</span>durability <span class="tok-operator">===</span> <span class="tok-string">&#x27;transient_local&#x27;</span> <span class="tok-operator">&amp;&amp;</span> pub<span class="tok-punct">.</span>durability <span class="tok-operator">===</span> <span class="tok-string">&#x27;volatile&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
@@ -468,7 +465,7 @@ root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span
 <span class="tok-punct">}</span>
 root<span class="tok-punct">.</span><span class="tok-function">addEventListener</span><span class="tok-punct">(</span><span class="tok-string">&#x27;change&#x27;</span><span class="tok-punct">,</span> inspect<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-function">inspect</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"function compatible(pub, sub) {\n  return !(sub.reliability === 'reliable' && pub.reliability === 'best_effort')\n    && !(sub.durability === 'transient_local' && pub.durability === 'volatile');\n}\nconst cases = [\n  ['reliable', 'best_effort', 'volatile', 'volatile', true],\n  ['best_effort', 'reliable', 'volatile', 'volatile', false],\n  ['reliable', 'reliable', 'volatile', 'transient_local', false],\n  ['reliable', 'reliable', 'transient_local', 'transient_local', true],\n];\nfor (const [p, s, pd, sd, expected] of cases) {\n  const result = compatible({reliability:p, durability:pd}, {reliability:s, durability:sd});\n  if (result !== expected) throw new Error('compatibility regression');\n}\nconst root = demo.root;\nroot.innerHTML = `\n  \u003cdiv class=\"demo-controls\">\n    \u003clabel>\u003cinput id=\"pubR\" type=\"checkbox\">发布方可靠传输\u003c/label>\n    \u003clabel>\u003cinput id=\"subR\" type=\"checkbox\" checked>订阅方要求可靠\u003c/label>\n  \u003c/div>\n  \u003cdiv class=\"demo-controls\">\n    \u003clabel>\u003cinput id=\"pubD\" type=\"checkbox\">发布方保留历史\u003c/label>\n    \u003clabel>\u003cinput id=\"subD\" type=\"checkbox\">订阅方要求历史\u003c/label>\n  \u003c/div>\n  \u003coutput aria-live=\"polite\">\u003c/output>`;\nfunction policy(side) {\n  const on = key => root.querySelector('#' + side + key).checked;\n  return {\n    reliability: on('R') ? 'reliable' : 'best_effort',\n    durability: on('D') ? 'transient_local' : 'volatile'\n  };\n}\nfunction inspect() {\n  const p = policy('pub'), s = policy('sub');\n  const missing = [];\n  if (p.reliability !== s.reliability && s.reliability === 'reliable') missing.push('可靠传输');\n  if (p.durability !== s.durability && s.durability === 'transient_local') missing.push('历史样本');\n  root.querySelector('output').textContent = compatible(p, s)\n    ? s.durability === 'volatile' ? '匹配，只收新消息' : '匹配，可接收仍在缓存中的历史消息'\n    : '不匹配，发布方未提供' + missing.join('和');\n}\nroot.addEventListener('change', inspect);\ninspect();"</script></div></div>
-<div class="deck-fragment"><p>第二步会让双方的持久性策略不匹配。恢复通信可以让发布方也保留历史，或让订阅方只收新消息。实验只检查两个策略，实际排查还需核对 liveliness、deadline 等设置。</p></div></div>
+<div class="deck-fragment"><ul><li>第二步出现<strong>持久性不匹配</strong>。订阅方要旧消息，发布方却没有保留。</li><li>可以让发布方也保留历史，或让订阅方只收新消息。</li><li>实验只检查两项策略，实际还要核对 liveliness、deadline 等。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -480,8 +477,8 @@ ros2 topic info <span class="tok-operator">/</span>image_raw <span class="tok-op
 ros2 topic echo <span class="tok-operator">/</span>image_raw <span class="tok-operator">--</span>field header <span class="tok-operator">--</span>once \
   <span class="tok-operator">--</span>qos-reliability best_effort
 ros2 topic hz <span class="tok-operator">/</span>image_raw</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>--field header</code> 只打印消息头，避免整帧图像刷屏。如果能看到时间戳和坐标系，而业务回调没触发，先比对 <code>--verbose</code> 列出的订阅类型与 QoS。</p></div>
-<div class="deck-fragment"><p>若发布端计数为 0，检查驱动、实际命名空间与 <code>ROS_DOMAIN_ID</code>。若端点和 QoS 都正常，再查执行器是否被耗时回调阻塞。<code>hz</code> 反映命令行订阅者的接收速率，受网络和负载影响。</p></div></div>
+<div class="deck-fragment"><ul><li><code>--field header</code> 只打印消息头，避免整帧图像刷屏。</li><li>能读到时间戳和坐标系，业务回调却没触发？</li><li>先用 <code>--verbose</code> 核对检测器订阅的类型和 QoS。</li></ul></div>
+<div class="deck-fragment"><ul><li>发布端为 0 时，查驱动、实际命名空间和 <code>ROS_DOMAIN_ID</code>。</li><li>端点和 QoS 都正常，再看耗时回调是否阻塞了执行器。</li><li><code>hz</code> 测的是<strong>命令行订阅者的接收速率</strong>，受网络和负载影响。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -512,20 +509,17 @@ ros2 topic hz <span class="tok-operator">/</span>image_raw</code></pre><button c
 </svg>
 <figcaption>tf2 维护一棵坐标树：任何两个坐标系之间的变换都可以沿树算出来，且不能有环</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>常见链路：<code>map → odom → base_link → camera_link</code>。
-每个子坐标系应只有一个父坐标系，避免环与重复发布者。</p></div>
+<div class="deck-fragment"><ul><li>常见链路为 <code>map → odom → base_link → camera_link</code>。</li><li>每个子坐标系只应有一个父坐标系，整棵树不能有环。</li><li>同一段变换也要避免多个节点重复发布。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">ros2 run tf2_ros tf2_echo base_link camera_link
 ros2 run tf2_tools view_frames</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>环、断树和时间过期是不同问题。<code>TF_OLD_DATA</code> 通常指旧时间数据，不能直接当成“存在环”的诊断。</p></div></div>
+<div class="deck-fragment"><ul><li>用树形图排查环路和断开的分支。</li><li><code>TF_OLD_DATA</code> 通常提示变换时间过旧，不能据此判定树中有环。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="9"
                data-title="静态、动态与时钟">
         <div class="slide-inner"><h2>静态、动态与时钟</h2>
-<div class="deck-fragment"><p>固定安装关系用静态 TF；关节和机器人位姿随时间变化，用动态 TF。
-静态 TF 表达时间不变的关系，并通过持久化策略供晚加入者获取。</p></div>
-<div class="deck-fragment"><p>多机需同步时钟；仿真与 rosbag 回放按配置统一 <code>use_sim_time</code> 和 <code>/clock</code>。
-消息存在却查询不到 TF，先检查采样时间是否落在变换缓冲范围内。</p></div></div>
+<div class="deck-fragment"><ul><li>固定相机的安装位姿不变，用<strong>静态 TF</strong> 表达。</li><li>持久化策略让晚加入的节点也能取得这段变换。</li><li>关节角度和机器人位姿随时间变化，要用动态 TF。</li></ul></div>
+<div class="deck-fragment"><ul><li>多机运行先同步时钟。</li><li>仿真和 rosbag 回放要统一 <code>use_sim_time</code> 与 <code>/clock</code>。</li><li>收到消息却查不到 TF，先看采样时刻是否在变换缓存范围内。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="10"
@@ -535,14 +529,14 @@ ros2 run tf2_tools view_frames</code></pre><button class="code-more" type="butto
 <span class="tok-comment"># 待录够数据后按 Ctrl+C</span>
 ros2 bag info scan_run
 ros2 bag play scan_run <span class="tok-operator">--</span>clock</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>scan_run</code> 是本次新建目录，重复录制时换一个名字。先在 <code>info</code> 输出中确认 <code>/scan</code> 与 <code>/tf_static</code> 有消息，再回放。排查相机时，把 <code>/scan</code> 换成实际图像话题，并按需加入 <code>/camera_info</code>。</p></div>
-<div class="deck-fragment"><p>回放时停掉原始传感器与重复的 TF 发布者。让使用录包时间的节点统一设置 <code>use_sim_time=true</code>，由播放器发布 <code>/clock</code>。</p></div></div>
+<div class="deck-fragment"><ul><li><code>scan_run</code> 是新建的录包目录，再录一次要换名。</li><li>回放前先看 <code>info</code>，确认 <code>/scan</code> 和 <code>/tf_static</code> 都录到了消息。</li><li>排查相机时，把 <code>/scan</code> 换成图像话题，按需加入 <code>/camera_info</code>。</li></ul></div>
+<div class="deck-fragment"><ul><li>回放前停掉原传感器和重复的 TF 发布者。</li><li>让播放器发布 <code>/clock</code>，使用录包时间的节点统一设置 <code>use_sim_time=true</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="11"
                data-title="launch 描述接线">
         <div class="slide-inner"><h2>launch 描述接线</h2>
-<div class="deck-fragment"><p>下面是结构示意；<code>camera</code> 与 <code>detector</code> 需替换为实际安装的包和可执行程序。</p></div>
+<div class="deck-fragment"><p>这是启动文件示例。请把 <code>camera</code>、<code>detector</code> 及对应的可执行程序名换成已安装的名称。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="8"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">from</span> launch <span class="tok-keyword">import</span> <span class="tok-type">LaunchDescription</span>
 <span class="tok-keyword">from</span> launch_ros<span class="tok-punct">.</span>actions <span class="tok-keyword">import</span> <span class="tok-type">Node</span>
 <span class="tok-keyword">def</span> <span class="tok-function">generate_launch_description</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
@@ -551,15 +545,15 @@ ros2 bag play scan_run <span class="tok-operator">--</span>clock</code></pre><bu
         <span class="tok-function">Node</span><span class="tok-punct">(</span>package<span class="tok-operator">=</span><span class="tok-string">&#x27;detector&#x27;</span><span class="tok-punct">,</span> executable<span class="tok-operator">=</span><span class="tok-string">&#x27;detect_node&#x27;</span><span class="tok-punct">,</span>
              remappings<span class="tok-operator">=</span><span class="tok-punct">[</span><span class="tok-punct">(</span><span class="tok-string">&#x27;image_raw&#x27;</span><span class="tok-punct">,</span> <span class="tok-string">&#x27;/robot1/image_raw&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">]</span><span class="tok-punct">)</span><span class="tok-punct">,</span>
     <span class="tok-punct">]</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>参数配置算法行为，命名空间与重映射配置连接关系。日志中保留节点名、时间和关键状态变化。</p></div></div>
+<div class="deck-fragment"><ul><li>参数控制算法行为，命名空间和重映射决定节点怎样连接。</li><li>例如，相机在 <code>robot1</code> 下发布，检测器将 <code>image_raw</code> 重映射到 <code>/robot1/image_raw</code>。</li><li>日志要保留节点名、时间和关键状态变化，方便核对。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="12"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
-<div class="deck-fragment"><p>发布者是 reliable、depth=1；订阅者是 best_effort、depth=10，仅这两项会导致不兼容吗？</p></div>
-<div class="deck-fragment"><p><strong>答案</strong>：不会。可靠性组合兼容，depth 差异本身不是端点兼容条件；仍需检查其他策略与实际处理速度。</p></div>
-<div class="deck-fragment"><p>进一步查阅 <a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy 录包和回放</a>、<a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 QoS 官方说明</a>、<a href="https://design.ros2.org/articles/actions.html" target="_blank" rel="noopener" class="site-link" data-site="design.ros2.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Action 设计</a>、<a href="https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>tf2 教程</a>。</p></div></div>
+<div class="deck-fragment"><ul><li>发布者选 reliable，depth 设为 1。</li><li>订阅者选 best_effort，depth 设为 10。</li><li>只考虑这两项，双方能匹配吗？</li></ul></div>
+<div class="deck-fragment"><ul><li><strong>能匹配。</strong> 发布端的可靠性满足要求，depth 差异不影响匹配。</li><li>要判断数据能否及时处理，还要查其他策略和实际处理速度。</li></ul></div>
+<div class="deck-fragment"><ul><li>排查传输问题可参照 <a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy 录包和回放</a> 和 <a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 QoS 官方说明</a>。</li><li>任务取消与坐标查询可查阅 <a href="https://design.ros2.org/articles/actions.html" target="_blank" rel="noopener" class="site-link" data-site="design.ros2.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Action 设计</a> 和 <a href="https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>tf2 教程</a>。</li></ul></div></div>
       </section>
       
     </div>
@@ -1097,11 +1091,11 @@ ros2 bag play scan_run <span class="tok-operator">--</span>clock</code></pre><bu
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
-<script src="/assets/demo.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
+<script src="/assets/demo.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/pointers/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -326,8 +326,10 @@
       <section class="slide slide--section" data-slide="0"
                data-title="指针：地址之外还有边界" data-section="1">
         <div class="slide-inner"><h1>指针：地址之外还有边界</h1>
-<div class="deck-fragment"><p>数组里只有三个元素。指针向后走第三步时，还能比较位置吗？还能读取数据吗？试着先在纸上画四个刻度，再看结果。</p></div>
-<div class="deck-fragment"><p>练习沿用 <a href="/docs/linux-c/">上一课</a> 的 C17 编译环境。每次解引用前都要确认三件事，指向哪个对象、当前位置是否有效、对象是否仍然存活。</p></div>
+<div class="deck-fragment"><p>画四个刻度，前三格各放一个元素。</p>
+<p><strong>从首元素往后走三步，还能比较位置吗？还能读取数据吗？</strong></p></div>
+<div class="deck-fragment"><p>沿用 <a href="/docs/linux-c/">上一课</a> 的 C17 环境。每次解引用前，先问自己三件事。</p>
+<ul><li>指向哪个对象？</li><li>位置在边界内吗？</li><li>对象还活着吗？</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="314" height="313" loading="lazy" src="/assets/docs/memes/cat-empty.webp" alt="三花猫盯着空纸箱" decoding="async"><figcaption>尾后指针有门牌，敲门可没人。</figcaption></figure></div></div>
       </section>
       
@@ -343,7 +345,8 @@ int main(void) {
     printf(&quot;%p\n&quot;, (void *)p);
     return 0;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>把代码存为 <code>example.c</code>。第一行输出 <code>43</code>，因为 <code>*p</code> 和 <code>value</code> 访问同一个对象。第二行用 <code>%p</code> 打印转换成 <code>void *</code> 的地址，格式和数值都可能随环境改变。</p></div></div>
+<div class="deck-fragment"><p>把代码存为 <code>example.c</code>，对照两行输出。</p>
+<ul><li>第一行是 <code>43</code>。<strong><code>*p</code> 和 <code>value</code> 访问同一个对象。</strong></li><li>第二行是地址。转为 <code>void *</code> 后用 <code>%p</code> 打印，格式和数值因环境而异。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -384,9 +387,9 @@ int main(void) {
 </svg>
 <figcaption>常见进程地址空间示意；具体布局与增长方向依赖平台，不是 C 语言保证</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>进程通常有代码、静态存储、栈和动态分配区域；具体地址、增长方向与布局依赖平台。</p></div>
-<div class="deck-fragment"><p>C 语言规定对象的存储期和访问规则，不保证某个局部变量一定放在某个栈地址。</p></div>
-<div class="deck-fragment"><p>知道一个数字“看起来像地址”，不代表程序有权通过它访问对象。</p></div></div>
+<div class="deck-fragment"><p>进程通常包含代码区、静态存储区、栈和动态分配区。</p></div>
+<div class="deck-fragment"><ul><li>C 语言规定对象的<strong>存储期和访问规则</strong>。</li><li>平台决定具体布局和增长方向。局部变量没有固定的栈地址。</li></ul></div>
+<div class="deck-fragment"><p>一个数字像地址，也得先确认<strong>指针有效、对象还活着</strong>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -395,10 +398,11 @@ int main(void) {
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="3"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">int a[3] = {10, 20, 30};
 int *p = a;             /* 此处数组转换为首元素指针 */
 size_t bytes = sizeof a; /* 3 * sizeof(int) */</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>数组拥有连续的元素存储；指针变量保存指针值。</p></div>
-<div class="deck-fragment"><p>在 <code>sizeof a</code> 和 <code>&amp;a</code> 等语境中，数组不会转换为首元素指针。
-<code>&amp;a</code> 的类型是 <code>int (*)[3]</code>，读作“指向含三个 int 的数组的指针”。<code>a + 1</code> 跨过一个元素，<code>&amp;a + 1</code> 跨过整个数组。</p></div>
-<div class="deck-fragment"><p>给上面的片段包含 <code>&lt;stddef.h&gt;</code> 以声明 <code>size_t</code>。若一个 <code>int</code> 占 4 字节，数组占 12 字节。<code>sizeof p</code> 只告诉你指针本身有多大。</p></div></div>
+<div class="deck-fragment"><p>数组连续存放元素，指针变量存放指针值。</p></div>
+<div class="deck-fragment"><p><strong>指针加一，跨过多远？</strong></p>
+<ul><li><code>a + 1</code> 跨过一个 <code>int</code>。</li><li><code>&amp;a + 1</code> 跨过整个数组。<code>&amp;a</code> 的类型是 <code>int (*)[3]</code>。</li></ul></div>
+<div class="deck-fragment"><p><code>sizeof a</code> 和 <code>&amp;a</code> 都保留数组类型，不会转为首元素指针。</p>
+<ul><li>若每个 <code>int</code> 占 4 字节，<code>sizeof a</code> 就是 12。</li><li><code>sizeof p</code> 只给出指针大小。使用 <code>size_t</code> 请包含 <code>&lt;stddef.h&gt;</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -441,14 +445,14 @@ int *end = a + 3;       /* 可以形成尾后指针 */
 for (; p != end; ++p) {
     printf(&quot;%d\n&quot;, *p); /* 只解引用有效元素 */
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>尾后指针可用于比较与循环终止，<strong>不能解引用</strong>。<code>a + 4</code> 本身就越过允许的运算范围。
-这个循环只读取 10、20、30，停在 <code>p == end</code> 的位置。</p></div></div>
+<div class="deck-fragment"><ul><li>循环依次读取 10、20、30，在 <code>p == end</code> 时停止。</li><li><code>a + 3</code> 是尾后指针。<strong>能比较，不能解引用。</strong></li><li>计算 <code>a + 4</code> 本身就已越界。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5"
                data-title="移动指针，哪一步不能再读？">
         <div class="slide-inner"><h2>移动指针，哪一步不能再读？</h2>
-<p>拖动滑块，依次看 <code>a + 2</code>、<code>a + 3</code>、<code>a + 4</code>。这是位置示意图，不会构造或读取真实内存地址。</p>
+<p>拖动滑块，依次试试 <code>a + 2</code>、<code>a + 3</code> 和 <code>a + 4</code>。</p>
+<p>这里只模拟位置，不访问真实内存。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
 root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">&#x27;&lt;label&gt;偏移量 &lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;4&quot; value=&quot;2&quot;&gt;&lt;output&gt;&lt;/output&gt;&lt;/label&gt;&#x27;</span> <span class="tok-operator">+</span>
   <span class="tok-string">&#x27;&lt;div style=&quot;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0&quot;&gt;&lt;/div&gt;&#x27;</span> <span class="tok-operator">+</span>
@@ -478,20 +482,20 @@ root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span
 <span class="tok-punct">}</span>
 range<span class="tok-punct">.</span>oninput <span class="tok-operator">=</span> draw<span class="tok-punct">;</span>
 <span class="tok-function">draw</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const root = demo.root;\nroot.innerHTML = '\u003clabel>偏移量 \u003cinput type=\"range\" min=\"0\" max=\"4\" value=\"2\">\u003coutput>\u003c/output>\u003c/label>' +\n  '\u003cdiv style=\"display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0\">\u003c/div>' +\n  '\u003cdiv role=\"status\">\u003c/div>';\nconst values = [10, 20, 30];\nconst cells = root.querySelector('div');\nconst range = root.querySelector('input');\nconst status = root.querySelector('[role=status]');\n['10', '20', '30', '尾后', '越界'].forEach((text, i) => {\n  const cell = document.createElement('div');\n  cell.textContent = text;\n  cell.style.cssText = 'padding:10px 0;text-align:center;border-radius:7px;' +\n    'border:1px ' + (i \u003c values.length ? 'solid' : 'dashed') + ' var(--border-2)';\n  cells.append(cell);\n});\nfunction draw() {\n  const n = range.valueAsNumber;\n  root.querySelector('output').textContent = 'a + ' + n;\n  [...cells.children].forEach((cell, i) => {\n    cell.style.background = i === n ? 'var(--accent-softer)' : 'transparent';\n    cell.style.outline = i === n ? '2px solid var(--accent)' : '';\n  });\n  status.textContent = n \u003c values.length\n    ? '可读元素，*(a + ' + n + ') 的值是 ' + values[n] + '。'\n    : n === values.length ? '尾后指针可比较，到这里应停止循环。'\n    : '已超出允许范围。即使不解引用，也不能计算这个指针。';\n}\nrange.oninput = draw;\ndraw();"</script></div>
-<div class="deck-fragment"><p>图中只有三个实线框代表数组元素。虚线框用于说明边界，尾后没有第四个元素。</p></div></div>
+<div class="deck-fragment"><p><strong>实线框才有元素。</strong> 虚线只标边界，数组没有第四个元素。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
                data-title="越界时，为什么有时看不出错误">
         <div class="slide-inner"><h2>越界时，为什么有时看不出错误</h2>
-<div class="deck-fragment"><p>越界读取属于未定义行为。即使这次输出恰好符合预期，C 语言也不保证下一次仍有相同结果。</p></div>
-<div class="deck-fragment"><ul><li>有时崩溃，有时输出看似正常，有时优化后出现不同结果。</li></ul></div>
-<div class="deck-fragment"><ul><li>栈保护、操作系统页权限和地址消毒器是检测手段，不会让越界变成合法。</li></ul></div>
-<div class="deck-fragment"><ul><li>加上无限循环或关闭优化，也不能修复越界。</li></ul></div>
+<div class="deck-fragment"><p><strong>越界读取属于未定义行为。</strong> 一次输出正确，推不出下一次的结果。</p></div>
+<div class="deck-fragment"><ul><li>程序可能崩溃，也可能在开启优化后才出现异常。</li></ul></div>
+<div class="deck-fragment"><ul><li>栈保护、页权限和地址消毒器能发现部分错误。</li></ul></div>
+<div class="deck-fragment"><ul><li>关闭优化或加上无限循环，都修不好越界。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>g <span class="tok-operator">-</span><span class="tok-type">O1</span> \
   <span class="tok-operator">-</span>fsanitize<span class="tok-operator">=</span>address<span class="tok-punct">,</span>undefined example.c <span class="tok-operator">-</span>o example
 .<span class="tok-operator">/</span>example</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>这些工具不能发现所有错误，仍需检查长度和生命周期。</p></div>
+<div class="deck-fragment"><p>排查时先核对<strong>数组长度</strong>和<strong>对象生命周期</strong>。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/cat-smoke.webp" alt="三花猫惊恐地看着冒烟的电脑" decoding="async"><figcaption>越界居然没崩？这次的运气可不写进标准。</figcaption></figure></div></div>
       </section>
       
@@ -503,9 +507,10 @@ int *bad(void) {
     int temporary = 7;
     return &amp;temporary;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>temporary</code> 在函数返回时结束生命周期。只需要结果时，直接写 <code>int answer(void) { return 7; }</code>。返回值由调用者接收，无需保存已经失效的地址。</p></div>
-<div class="deck-fragment"><p>其他常见失效：<code>free</code> 后使用、释放两次、<code>realloc</code> 成功后继续使用旧地址。
-把一个变量赋成 <code>NULL</code>，不会自动清除其他别名中的旧地址。</p></div>
+<div class="deck-fragment"><p><code>temporary</code> 在函数返回时就失效了。</p>
+<p><strong>只需要数值，就直接返回它。</strong></p>
+<p><code>int answer(void) { return 7; }</code></p></div>
+<div class="deck-fragment"><ul><li><code>free</code> 后别再使用或重复释放。</li><li><code>realloc</code> 成功后，改用它返回的新指针。</li><li>给一个指针赋 <code>NULL</code>，不会清掉其他别名里的旧地址。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-ghost.webp" alt="三花猫追着幽灵跑" decoding="async"><figcaption>对象下班了，指针还在打卡。</figcaption></figure></div></div>
       </section>
       
@@ -526,7 +531,9 @@ int main(void) {
     free(a);
     return 0;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>这段代码固定申请 4 个元素。如果 <code>n</code> 来自外部，访问 <code>a[0]</code> 前还需确认 <code>n &gt; 0</code>。改用 <code>malloc(n * sizeof *a)</code> 时，先检查 <code>n &lt;= SIZE_MAX / sizeof *a</code>，<code>SIZE_MAX</code> 由 <code>&lt;stdint.h&gt;</code> 提供。</p></div></div>
+<div class="deck-fragment"><p>示例固定申请 4 个元素。若 <code>n</code> 来自外部，先过两道检查。</p>
+<ul><li>访问 <code>a[0]</code> 前，确认 <strong><code>n &gt; 0</code></strong>。</li><li>使用 <code>malloc(n * sizeof *a)</code> 前，确认 <strong><code>n &lt;= SIZE_MAX / sizeof *a</code></strong>，防止乘法溢出。</li></ul>
+<p><code>SIZE_MAX</code> 由 <code>&lt;stdint.h&gt;</code> 提供。</p></div></div>
       </section>
       
       <section class="slide" data-slide="9"
@@ -538,9 +545,10 @@ void zero(int *values, size_t count) {
         values[i] = 0;
     }
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>调用者必须保证前 <code>count</code> 个元素可写；<code>count == 0</code> 时函数不会解引用。
-参数写成 <code>int values[]</code> 仍会调整为指针，不能在函数里用 <code>sizeof values</code> 推算数组长度。</p></div>
-<div class="deck-fragment"><p>在数组定义处调用 <code>zero(a, sizeof a / sizeof a[0])</code>，长度在数组还保留完整类型的位置算好，再传入函数。只读接口可用 <code>const int *</code>。</p></div></div>
+<div class="deck-fragment"><ul><li>调用者保证前 <code>count</code> 个元素可写。传入 0 时不会解引用。</li><li>形参 <code>int values[]</code> 会调整为指针，<code>sizeof values</code> 算不出数组长度。</li></ul></div>
+<div class="deck-fragment"><p><strong>在数组定义处算好长度，再传入函数。</strong></p>
+<p><code>zero(a, sizeof a / sizeof a[0])</code></p>
+<p>如果只读数据，形参可用 <code>const int *</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="10"
@@ -554,14 +562,14 @@ int twice(int x) { return 2 * x; }
 int apply(int (*operation)(int), int x) {
     return operation(x); /* operation 必须指向有效函数 */
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>把以下代码接在这几个定义后面，在文件头加入 <code>#include &lt;stddef.h&gt;</code>。</p>
+<div class="deck-fragment"><p>文件开头加入 <code>#include &lt;stddef.h&gt;</code>，再把下面的代码接在函数定义之后。</p>
 <div class="code-block" data-lang="c" data-lines="6"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">int main(void) {
     int value = 7;
     int *p = NULL;
     point_to(&amp;p, &amp;value);
     return p == &amp;value &amp;&amp; apply(twice, *p) == 14 ? 0 : 1;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>&amp;p</code> 让 <code>point_to</code> 能改写调用者的指针。<code>twice</code> 交给 <code>apply</code> 后，函数会取出 <code>*p</code> 的值 7，把它作为参数传给 <code>twice</code>。</p></div></div>
+<div class="deck-fragment"><ul><li><strong>二级指针</strong>用来改写 <code>p</code>。把 <code>&amp;p</code> 传给 <code>point_to</code>。</li><li><strong>函数指针</strong>决定调用谁。<code>apply</code> 把 <code>*p</code> 的值 7 交给 <code>twice</code>，得到 14。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="11"
@@ -576,7 +584,8 @@ int apply(int (*operation)(int), int x) {
 <tr><td><code>*(a + 2)</code></td><td>越界解引用，未定义行为</td></tr>
 <tr><td><code>sizeof a / sizeof a[0]</code></td><td>在这里得到元素数 2</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>相关条款可查 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener" class="site-link" data-site="www.open-std.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C11 委员会草案 N1570</a>，6.2.4 生命周期、6.5.6 指针运算、6.7.6.3 参数调整。</p></div></div>
+<div class="deck-fragment"><p>查阅 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener" class="site-link" data-site="www.open-std.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C11 委员会草案 N1570</a> 时，可按章节定位。</p>
+<ul><li>6.2.4　对象的生命周期</li><li>6.5.6　指针运算</li><li>6.7.6.3　参数类型调整</li></ul></div></div>
       </section>
       
     </div>
@@ -1114,11 +1123,11 @@ int apply(int (*operation)(int), int x) {
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
-<script src="/assets/demo.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
+<script src="/assets/demo.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

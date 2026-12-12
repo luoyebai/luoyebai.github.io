@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/python-first/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -332,28 +332,28 @@
       <section class="slide slide--section" data-slide="0"
                data-title="用 Python 写一个温度换算器" data-section="1">
         <div class="slide-inner"><h1>用 Python 写一个温度换算器</h1>
-<div class="deck-fragment"><p>温度计读到 25 °C，显示屏要显示多少 °F？用 Python 3 写一个换算函数，再让程序自己检查答案。</p></div>
-<div class="deck-fragment"><p>先拿两个容易核对的点做测试。0 °C 对应 32 °F，100 °C 对应 212 °F。输入每变 1 °C，输出就变 1.8 °F。</p></div>
+<div class="deck-fragment"><p>把 25 °C 换成华氏度是多少？用 Python 3 写个能自测的换算器。</p></div>
+<div class="deck-fragment"><ul><li>先验算两个点。0 °C 对应 32 °F，100 °C 对应 212 °F。</li><li>摄氏温度每升高 1 °C，华氏温度就升高 <strong>1.8 °F</strong>。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="389" height="418" loading="lazy" src="/assets/docs/memes/dev-hot.webp" alt="程序员被温度计的读数吓到" decoding="async"><figcaption>看到 77 度先别慌，看看后面是不是 °F。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
                data-title="建立独立环境">
         <div class="slide-inner"><h2>建立独立环境</h2>
-<div class="deck-fragment"><p>Linux / macOS：</p></div>
+<div class="deck-fragment"><p>在 Linux 或 macOS 上，进入项目目录，创建并激活虚拟环境。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">python3 <span class="tok-operator">-</span>m venv .venv
 <span class="tok-keyword">source</span> .venv<span class="tok-operator">/</span>bin<span class="tok-operator">/</span>activate
 python <span class="tok-operator">--</span>version</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>Windows PowerShell（已安装 Python 3）：</p></div>
+<div class="deck-fragment"><p>Windows 装好 Python 3 后，在项目目录打开 PowerShell。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="powershell" data-lines="2"><div class="code-head"><span class="code-lang">powershell</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-powershell">py <span class="tok-operator">-</span><span class="tok-number">3</span> <span class="tok-operator">-</span>m venv <span class="tok-punct">.</span>venv
 <span class="tok-punct">.</span>\<span class="tok-punct">.</span>venv\<span class="tok-type">Scripts</span>\python<span class="tok-punct">.</span>exe <span class="tok-operator">--</span>version</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>以下命令中的 <code>python</code> 指项目解释器。Windows 上可直接用 <code>.\.venv\Scripts\python.exe</code>，无需激活。运行 <code>python -c "import sys; print(sys.executable)"</code>，确认路径指向项目的 <code>.venv</code>。</p></div></div>
+<div class="deck-fragment"><ul><li>下文的 <code>python</code> 指项目解释器。Windows 可直接用 <code>.\.venv\Scripts\python.exe</code>。</li><li>运行 <code>python -c "import sys; print(sys.executable)"</code>，核对路径是否指向项目的 <code>.venv</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="第一个可验证的脚本">
         <div class="slide-inner"><h2>第一个可验证的脚本</h2>
-<div class="deck-fragment"><p>保存为 <code>temperature.py</code>：</p></div>
+<div class="deck-fragment"><p>把换算函数和两条测试一起存为 <code>temperature.py</code>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="7"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">celsius_to_fahrenheit</span><span class="tok-punct">(</span>celsius<span class="tok-punct">)</span><span class="tok-punct">:</span>
     <span class="tok-keyword">return</span> celsius <span class="tok-operator">*</span> <span class="tok-number">9</span> <span class="tok-operator">/</span> <span class="tok-number">5</span> <span class="tok-operator">+</span> <span class="tok-number">32</span>
 
@@ -361,20 +361,18 @@ python <span class="tok-operator">--</span>version</code></pre><button class="co
     <span class="tok-keyword">assert</span> <span class="tok-function">celsius_to_fahrenheit</span><span class="tok-punct">(</span><span class="tok-number">0</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-number">32</span>
     <span class="tok-keyword">assert</span> <span class="tok-function">celsius_to_fahrenheit</span><span class="tok-punct">(</span><span class="tok-number">100</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-number">212</span>
     <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-function">celsius_to_fahrenheit</span><span class="tok-punct">(</span><span class="tok-number">25</span><span class="tok-punct">)</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>运行 <code>python temperature.py</code>，预期输出 <code>77.0</code>。
-Windows 未激活环境时运行 <code>.\.venv\Scripts\python.exe temperature.py</code>。</p></div>
-<div class="deck-fragment"><p>把 <code>+ 32</code> 临时改成 <code>+ 30</code>，再运行一次。第一条断言会在打印结果前抛出 <code>AssertionError</code>。改回去再继续。练习时不要加 <code>-O</code>，优化模式会跳过 <code>assert</code>。</p></div></div>
+<div class="deck-fragment"><ul><li>运行 <code>python temperature.py</code>，预期输出 <code>77.0</code>。</li><li>Windows 未激活环境时，运行 <code>.\.venv\Scripts\python.exe temperature.py</code>。</li></ul></div>
+<div class="deck-fragment"><ul><li>把 <code>+ 32</code> 换成 <code>+ 30</code>，第一条断言会抛出 <code>AssertionError</code>。</li><li>程序在打印前就停了。把公式改回去再继续。</li><li>练习时别加 <code>-O</code>，它会跳过 <code>assert</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="类型属于对象">
         <div class="slide-inner"><h2>类型属于对象</h2>
-<div class="deck-fragment"><p>常见 CPython 实现先把源码编译为字节码，再执行；“逐行直接解释源码”并不准确。
-Python 是动态类型语言，名称可以绑定到不同类型的对象。</p></div>
+<div class="deck-fragment"><ul><li>常用的 CPython 会先把源码编译成字节码，再执行字节码。</li><li>Python 用动态类型，同一个名字可以先指向整数，再指向字符串。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="3"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">value <span class="tok-operator">=</span> <span class="tok-number">3</span>
 value <span class="tok-operator">=</span> <span class="tok-string">&#x27;three&#x27;</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-builtin">type</span><span class="tok-punct">(</span>value<span class="tok-punct">)</span><span class="tok-punct">)</span>  <span class="tok-comment"># &lt;class &#x27;str&#x27;&gt;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>类型注解表达意图，普通解释器不会自动把所有注解变成运行时校验。</p></div></div>
+<div class="deck-fragment"><p>类型注解能告诉读者预期的类型，解释器默认不会据此检查传入的值。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -407,21 +405,21 @@ b<span class="tok-punct">.</span><span class="tok-function">append</span><span c
 <span class="tok-keyword">assert</span> a <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">]</span>
 b <span class="tok-operator">=</span> <span class="tok-punct">[</span><span class="tok-number">9</span><span class="tok-punct">]</span>
 <span class="tok-keyword">assert</span> a <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">]</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>执行 <code>append</code> 时，<code>a</code> 和 <code>b</code> 指向同一个列表。执行 <code>b = [9]</code> 后，只有 <code>b</code> 指向新列表。</p></div></div>
+<div class="deck-fragment"><ul><li><code>a</code> 和 <code>b</code> 指向<strong>同一个列表</strong>，<code>append</code> 加入的 3 两边都看得见。</li><li><code>b = [9]</code> 只让 <code>b</code> 指向新列表，<code>a</code> 仍指向原列表。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5"
                data-title="复制了一层，为什么原数据还会变？">
         <div class="slide-inner"><h2>复制了一层，为什么原数据还会变？</h2>
-<div class="deck-fragment"><p>先猜猜最后两行各会打印什么。</p></div>
+<div class="deck-fragment"><p>先猜猜，原列表和副本里各有几组读数？哪一组会多出 20？</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="6"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">readings <span class="tok-operator">=</span> <span class="tok-punct">[</span><span class="tok-punct">[</span><span class="tok-number">18</span><span class="tok-punct">,</span> <span class="tok-number">19</span><span class="tok-punct">]</span><span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-number">23</span><span class="tok-punct">]</span><span class="tok-punct">]</span>
 copy <span class="tok-operator">=</span> <span class="tok-builtin">list</span><span class="tok-punct">(</span>readings<span class="tok-punct">)</span>
 copy<span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">]</span><span class="tok-punct">.</span><span class="tok-function">append</span><span class="tok-punct">(</span><span class="tok-number">20</span><span class="tok-punct">)</span>
 copy<span class="tok-punct">.</span><span class="tok-function">append</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-number">28</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span>readings<span class="tok-punct">)</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span>copy<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>原列表变成 <code>[[18, 19, 20], [23]]</code>，只有副本多出第三组 <code>[28]</code>。<code>list()</code> 新建外层列表，里面的两组读数依然共享。</p></div>
-<div class="deck-fragment"><p>这里的读数都是数字。要单独修改每组记录，可以改用 <code>copy = [group.copy() for group in readings]</code>，再运行同一段代码。</p></div></div>
+<div class="deck-fragment"><ul><li><code>list()</code> 只复制<strong>外层列表</strong>，两边仍共享里面的两组读数。</li><li>第一组加了 20，原列表也变成 <code>[[18, 19, 20], [23]]</code>。</li><li>新增的第三组 <code>[28]</code> 只在副本中出现。</li></ul></div>
+<div class="deck-fragment"><ul><li>每组里都是数字，想单独修改，就把每组也复制一份。</li><li>换成 <code>copy = [group.copy() for group in readings]</code>，再跑一次。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -436,7 +434,7 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 
 <span class="tok-keyword">assert</span> <span class="tok-function">positive_values</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-operator">-</span><span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">,</span> <span class="tok-number">5</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">3</span><span class="tok-punct">,</span> <span class="tok-number">5</span><span class="tok-punct">]</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">positive_values</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-punct">]</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>用四个空格缩进。先把输入输出约定写清楚，再决定是否改成列表推导式。</p></div></div>
+<div class="deck-fragment"><ul><li>每层缩进四个空格。循环逐个读数，只保留正数。</li><li>结果保留原顺序，空输入得到空列表。</li><li>说清这两条规则，再试着改成列表推导式。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -450,8 +448,7 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 
 <span class="tok-keyword">assert</span> <span class="tok-function">append_value</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">]</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">append_value</span><span class="tok-punct">(</span><span class="tok-number">2</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">2</span><span class="tok-punct">]</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>把默认值写成 <code>items=[]</code> 会让多次调用共享一个列表。
-本例传入现有列表时会修改它，应在接口说明中明确这一点。</p></div>
+<div class="deck-fragment"><ul><li>如果写成 <code>items=[]</code>，省略参数的调用会共用同一个列表。</li><li>用 <code>None</code> 占位，省略参数时再建新列表。</li><li>传入现成列表时，函数会<strong>直接修改它</strong>，要写进接口说明。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="418" height="418" loading="lazy" src="/assets/docs/memes/dev-gift.webp" alt="程序员打开礼物盒" decoding="async"><figcaption>说好每次给我个空盒子，上次的东西怎么还在？</figcaption></figure></div></div>
       </section>
       
@@ -461,27 +458,27 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>异常</th><th>常见调查方向</th></tr></thead>
 <tbody>
-<tr><td><code>TypeError</code></td><td>实际对象类型是否符合操作要求</td></tr>
-<tr><td><code>ValueError</code></td><td>类型可接受，但内容不符合约定</td></tr>
-<tr><td><code>UnboundLocalError</code></td><td>局部名称是否在读取前完成赋值</td></tr>
-<tr><td><code>ModuleNotFoundError</code></td><td>解释器环境、模块名和安装位置</td></tr>
+<tr><td><code>TypeError</code></td><td>操作是否支持这个类型？比如数字加字符串</td></tr>
+<tr><td><code>ValueError</code></td><td>类型合适，内容能用吗？比如把空串转成数字</td></tr>
+<tr><td><code>UnboundLocalError</code></td><td>走到这个分支时，局部变量赋过值吗？</td></tr>
+<tr><td><code>ModuleNotFoundError</code></td><td>模块名拼对了吗？当前环境装了这个包吗？</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>从异常末行往上读，找出自己写的调用位置。若值意外变成 <code>None</code>，检查产生它的函数是否漏写了 <code>return</code>。</p></div></div>
+<div class="deck-fragment"><ul><li>从报错最后一行往上读，找到自己写的那行调用。</li><li>若结果意外变成 <code>None</code>，看看函数有没有分支漏写 <code>return</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="9"
                data-title="模块与入口">
         <div class="slide-inner"><h2>模块与入口</h2>
-<div class="deck-fragment"><p>在 <code>temperature.py</code> 旁边新建 <code>report.py</code>，把下面两行写进去，再运行 <code>python report.py</code>。</p></div>
+<div class="deck-fragment"><ul><li>在 <code>temperature.py</code> 旁新建 <code>report.py</code>。</li><li>写入下面两行，运行 <code>python report.py</code>。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="2"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">from</span> temperature <span class="tok-keyword">import</span> celsius_to_fahrenheit
 <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-function">celsius_to_fahrenheit</span><span class="tok-punct">(</span><span class="tok-operator">-</span><span class="tok-number">40</span><span class="tok-punct">)</span><span class="tok-punct">)</span>  <span class="tok-comment"># -40.0</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>只会看到 <code>-40.0</code>，没有 <code>77.0</code>。导入时，<code>temperature.py</code> 里的 <code>__name__</code> 是 <code>temperature</code>，入口判断后的演示代码会跳过。函数定义仍然可用。</p></div></div>
+<div class="deck-fragment"><ul><li>只看到 <code>-40.0</code>。之前的 <code>77.0</code> 去哪儿了？</li><li>导入 <code>temperature.py</code> 时，<code>__name__</code> 的值是 <code>temperature</code>。</li><li>函数定义照常执行，<strong>入口里的演示代码</strong>会被跳过。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="10"
                data-title="处理一行输入中的错误">
         <div class="slide-inner"><h2>处理一行输入中的错误</h2>
-<div class="deck-fragment"><p>继续在 <code>report.py</code> 里调用刚导入的函数。输入来自文本，先把它转为数字。</p></div>
+<div class="deck-fragment"><p>在 <code>report.py</code> 里保留导入语句，把原来的打印语句换成下面的循环。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="7"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">for</span> raw <span class="tok-keyword">in</span> <span class="tok-punct">[</span><span class="tok-string">&quot;25&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;零&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;-40&quot;</span><span class="tok-punct">]</span><span class="tok-punct">:</span>
     <span class="tok-keyword">try</span><span class="tok-punct">:</span>
         value <span class="tok-operator">=</span> <span class="tok-builtin">float</span><span class="tok-punct">(</span>raw<span class="tok-punct">)</span>
@@ -489,7 +486,7 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
         <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-string">&quot;无法解析&quot;</span><span class="tok-punct">,</span> <span class="tok-builtin">repr</span><span class="tok-punct">(</span>raw<span class="tok-punct">)</span><span class="tok-punct">)</span>
         <span class="tok-keyword">continue</span>
     <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-function">celsius_to_fahrenheit</span><span class="tok-punct">(</span>value<span class="tok-punct">)</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>依次得到 <code>77.0</code>、两行错误提示和 <code>-40.0</code>。<code>repr</code> 让空字符串也能看见。这里仅处理数字格式错误，让换算逻辑中的异常单独暴露出来。</p></div></div>
+<div class="deck-fragment"><ul><li>先输出 <code>77.0</code>，中间报两次格式错误，最后输出 <code>-40.0</code>。</li><li><code>repr</code> 给空字符串加上引号，方便看出是哪一项出错。</li><li>只捕获转数字时的错误，换算函数本身的异常仍会报出来。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="11"
@@ -499,14 +496,13 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 <span class="tok-keyword">from</span> decimal <span class="tok-keyword">import</span> <span class="tok-type">Decimal</span>
 <span class="tok-keyword">assert</span> math<span class="tok-punct">.</span><span class="tok-function">isclose</span><span class="tok-punct">(</span><span class="tok-number">0.1</span> <span class="tok-operator">+</span> <span class="tok-number">0.2</span><span class="tok-punct">,</span> <span class="tok-number">0.3</span><span class="tok-punct">,</span> rel_tol<span class="tok-operator">=</span><span class="tok-number">1e-9</span><span class="tok-punct">,</span> abs_tol<span class="tok-operator">=</span><span class="tok-number">1e-12</span><span class="tok-punct">)</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">Decimal</span><span class="tok-punct">(</span><span class="tok-string">&#x27;0.1&#x27;</span><span class="tok-punct">)</span> <span class="tok-operator">+</span> <span class="tok-function">Decimal</span><span class="tok-punct">(</span><span class="tok-string">&#x27;0.2&#x27;</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-function">Decimal</span><span class="tok-punct">(</span><span class="tok-string">&#x27;0.3&#x27;</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>浮点容差要对应业务单位与规模；接近零时尤其要考虑绝对容差。
-Decimal 也有精度上下文，不等于所有计算无限精确。比较值用 <code>==</code>，判断单例空值用 <code>is None</code>。</p></div></div>
+<div class="deck-fragment"><ul><li>浮点比较要看单位和量级。数值接近零时，尤其要设好<strong>绝对容差</strong>。</li><li>Decimal 适合十进制运算，结果仍受精度设置影响。</li><li>比较值是否相等用 <code>==</code>，判断空值用 <code>is None</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="12"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
-<div class="deck-fragment"><p>给 <code>temperature.py</code> 增加批量换算函数。把函数定义放在入口判断前面，测试放在入口判断内。空列表应得到空列表，原数据应保持不变。</p></div>
+<div class="deck-fragment"><ul><li>把批量换算函数写在 <code>temperature.py</code> 的入口判断前。</li><li>在入口判断内加测试。空列表要返回空列表，原数据要保持不变。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="8"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">convert_all</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">:</span>
     <span class="tok-keyword">return</span> <span class="tok-punct">[</span><span class="tok-function">celsius_to_fahrenheit</span><span class="tok-punct">(</span>x<span class="tok-punct">)</span> <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> values<span class="tok-punct">]</span>
 
@@ -515,8 +511,8 @@ Decimal 也有精度上下文，不等于所有计算无限精确。比较值用
     <span class="tok-keyword">assert</span> <span class="tok-function">convert_all</span><span class="tok-punct">(</span>samples<span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">32.0</span><span class="tok-punct">,</span> <span class="tok-number">212.0</span><span class="tok-punct">,</span> <span class="tok-operator">-</span><span class="tok-number">40.0</span><span class="tok-punct">]</span>
     <span class="tok-keyword">assert</span> <span class="tok-function">convert_all</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-punct">]</span>
     <span class="tok-keyword">assert</span> samples <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">,</span> <span class="tok-number">100</span><span class="tok-punct">,</span> <span class="tok-operator">-</span><span class="tok-number">40</span><span class="tok-punct">]</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>三条断言分别检查换算结果、空输入和原列表。程序不额外打印信息就能通过。</p></div>
-<div class="deck-fragment"><p>参考：<a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>Python 教程</a>、<a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>venv</a>、<a href="https://docs.python.org/3/tutorial/floatingpoint.html" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>浮点说明</a>。</p></div></div>
+<div class="deck-fragment"><p>三条断言依次核对换算结果、空输入和原列表。全部通过时不会多打印一行。</p></div>
+<div class="deck-fragment"><p>延伸阅读 · <a href="https://docs.python.org/3/tutorial/" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>Python 教程</a>、<a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>venv</a>、<a href="https://docs.python.org/3/tutorial/floatingpoint.html" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>浮点说明</a></p></div></div>
       </section>
       
     </div>
@@ -1054,10 +1050,10 @@ Decimal 也有精度上下文，不等于所有计算无限精确。比较值用
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

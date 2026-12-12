@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/ros-sim/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -326,19 +326,19 @@
       <section class="slide slide--section" data-slide="0"
                data-title="物理步长减半，控制器也变快了吗？" data-section="1">
         <div class="slide-inner"><h1>物理步长减半，控制器也变快了吗？</h1>
-<div class="deck-fragment"><p>两次实验使用同一个控制器，第二次把仿真步长从 1 ms 调到 0.5 ms。跟踪误差变小了，能把改善归给积分精度吗？</p></div>
-<div class="deck-fragment"><p>先检查控制器多久更新一次，再核对模型参数与记录方式。只有知道两次实验具体改了什么，结果才有可比性。</p></div>
+<div class="deck-fragment"><ul><li>同一套控制器，把仿真步长从 1 ms 减到 0.5 ms，跟踪误差变小了。</li><li>能据此断定是积分精度提高了吗？</li></ul></div>
+<div class="deck-fragment"><ul><li><strong>先查控制器多久更新一次</strong>，再核对模型参数和记录方式。</li><li>弄清哪些条件发生了变化，才能解释误差差异。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/bot-ruler.webp" alt="机器人拿着尺子量步长" decoding="async"><figcaption>物理引擎多走了一步，控制器也要跟着加班吗？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
                data-title="先定义要验证的事情">
         <div class="slide-inner"><h2>先定义要验证的事情</h2>
-<div class="deck-fragment"><ul><li>系统集成：节点、话题、坐标和启动配置是否正确？</li></ul></div>
-<div class="deck-fragment"><ul><li>控制：在设定的动力学与噪声下，跟踪误差和稳定性怎样？</li></ul></div>
-<div class="deck-fragment"><ul><li>感知：渲染数据是否覆盖实际光照、视角与材质？</li></ul></div>
-<div class="deck-fragment"><ul><li>学习：训练分布是否覆盖部署条件？</li></ul></div>
-<div class="deck-fragment"><p>记录版本、随机种子、时间步和初始状态；不同硬件或引擎版本不保证逐位相同结果。</p></div></div>
+<div class="deck-fragment"><ul><li>联调系统时，核对节点、话题、坐标系和启动配置。</li></ul></div>
+<div class="deck-fragment"><ul><li>测控制器时，关注给定动力学和噪声下的跟踪误差与稳定性。</li></ul></div>
+<div class="deck-fragment"><ul><li>测感知时，看渲染结果能否覆盖真实光照、视角和材质。</li></ul></div>
+<div class="deck-fragment"><ul><li>训练策略时，检查训练分布能否覆盖部署条件。</li></ul></div>
+<div class="deck-fragment"><ul><li>记下版本、随机种子、时间步和初始状态。</li><li>更换硬件或引擎版本后，计算结果未必逐位相同。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -352,7 +352,7 @@
 <tr><td>Isaac Sim / Isaac Lab</td><td>传感器合成、机器人与学习工作流</td><td>GPU、显存、并行方式</td></tr>
 <tr><td>PyBullet</td><td>快速物理原型</td><td>API、模型导入与维护需求</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>本课使用 ROS 2 Jazzy，可搭配 Gazebo Harmonic。比较不同工具的速度时，记录机器人数量、接触数量、硬件和渲染设置。</p></div></div>
+<div class="deck-fragment"><ul><li>本课用 ROS 2 Jazzy，可搭配 Gazebo Harmonic。</li><li>比较速度时，记下机器人和接触点数量、硬件与渲染设置。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -383,15 +383,15 @@
 </svg>
 <figcaption>仿真循环：物理步进 → 推进仿真时钟 → 发布传感器数据 → 执行器指令回灌</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>物理步长、控制周期、渲染周期可以不同。例如物理 1 ms、控制 10 ms，控制每 10 个物理步更新一次。</p></div>
-<div class="deck-fragment"><p>固定步长下，控制周期等于物理步长乘以相邻控制更新之间的步数。每 10 步更新一次，物理步长减半，控制周期也会减半。若使用自适应积分，应按实际仿真时间调度。</p></div>
-<div class="deck-fragment"><p>ROS 节点需要仿真时间时设置 <code>use_sim_time=true</code>，并确认 <code>/clock</code> 确实发布。</p></div></div>
+<div class="deck-fragment"><ul><li>物理引擎每步推进 1 ms，控制器每 10 ms 更新一次。</li><li>这样每走 10 个物理步，控制器才发一次新指令。</li><li>画面可以按自己的渲染周期刷新。</li></ul></div>
+<div class="deck-fragment"><ul><li>固定步长时，<strong>控制周期 = 物理步长 × 两次更新间的步数</strong>。</li><li>如果始终每 10 步更新，步长减半，控制周期也减半。</li><li>使用自适应积分时，应按实际仿真时间调度控制器。</li></ul></div>
+<div class="deck-fragment"><p>需要仿真时间的 ROS 节点应设置 <code>use_sim_time=true</code>，并确认能收到 <code>/clock</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="40 ms 内更新了几次？">
         <div class="slide-inner"><h2>40 ms 内更新了几次？</h2>
-<div class="deck-fragment"><p>每个点代表一次控制更新，计入 0 ms，截止到 40 ms 之前。先把物理步长调成 0.5 ms，再勾选固定控制周期。</p></div>
+<div class="deck-fragment"><ul><li>每个点代表一次控制更新，计入 0 ms，不计 40 ms。</li><li>把步长调到 0.5 ms，数一数点，再勾选固定控制周期。</li></ul></div>
 <div class="deck-fragment"><div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
 root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
   &lt;label&gt;物理步长
@@ -421,7 +421,7 @@ root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span
 <span class="tok-punct">}</span>
 root<span class="tok-punct">.</span><span class="tok-function">addEventListener</span><span class="tok-punct">(</span><span class="tok-string">&#x27;change&#x27;</span><span class="tok-punct">,</span> redraw<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-function">redraw</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const root = demo.root;\nroot.innerHTML = `\n  \u003clabel>物理步长\n    \u003cselect aria-label=\"物理步长，毫秒\">\n      \u003coption>1\u003c/option>\u003coption>0.5\u003c/option>\u003coption>0.25\u003c/option>\n    \u003c/select> ms\n  \u003c/label>\n  \u003cp>\u003clabel>\u003cinput type=\"checkbox\">把控制周期固定为 10 ms\u003c/label>\u003c/p>\n  \u003csvg viewBox=\"0 0 360 46\" role=\"img\" aria-label=\"40 毫秒内每次控制更新的位置\">\u003c/svg>\n  \u003coutput aria-live=\"polite\">\u003c/output>`;\nfunction redraw() {\n  const step = Number(root.querySelector('select').value);\n  const n = root.querySelector('input').checked ? 10 / step : 10;\n  const period = n * step;\n  const svg = root.querySelector('svg');\n  svg.innerHTML = '\u003cpath d=\"M8 24H352\" stroke=\"currentColor\" opacity=\".3\"/>';\n  for (let t = 0; t \u003c 40; t += period) {\n    const dot = document.createElementNS(svg.namespaceURI, \"circle\");\n    dot.setAttribute(\"cx\", 8 + t * 8.6);\n    dot.setAttribute(\"cy\", 24);\n    dot.setAttribute(\"r\", 4);\n    dot.setAttribute(\"fill\", \"var(--accent)\");\n    svg.append(dot);\n  }\n  root.querySelector('output').textContent =\n    `每 ${n} 步更新，周期 ${period} ms，频率 ${1000 / period} Hz`;\n}\nroot.addEventListener('change', redraw);\nredraw();"</script></div></div>
-<div class="deck-fragment"><p>每 10 步更新时，点数由 4 个变成 8 个。每 20 步更新才会恢复到 4 个。这里计算的是仿真时间内的频率，电脑实际花了多少时间要另行测量。</p></div></div>
+<div class="deck-fragment"><ul><li>每 10 步更新一次，点数就从 <strong>4 个增加到 8 个</strong>。</li><li>固定 10 ms 的控制周期后，每 20 步才更新一次，点数回到 4 个。</li><li>这只是仿真时间内的频率，电脑实际耗时要另测。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -452,7 +452,7 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
 </svg>
 <figcaption>URDF 是一棵树：link 是刚体，joint 连接父子 link 并给出类型与轴</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>link 描述刚体；joint 描述父子关系与运动约束。模型一般组织为树。</p></div>
+<div class="deck-fragment"><ul><li>link 表示刚体，joint 连接父子刚体并约束它们的相对运动。</li><li>把这些连接画出来，通常就得到一棵树。</li></ul></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>joint 类型</th><th>自由度</th></tr></thead>
 <tbody>
@@ -461,13 +461,13 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
 <tr><td>planar</td><td>3：平面内两平移、一旋转</td></tr>
 <tr><td>floating</td><td>6</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>不同解析器或仿真插件对关节类型的支持可能不同。</p></div></div>
+<div class="deck-fragment"><p>导入前先确认解析器和仿真插件支持模型里的关节类型。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
                data-title="惯性、可视与碰撞是三件事">
         <div class="slide-inner"><h2>惯性、可视与碰撞是三件事</h2>
-<div class="deck-fragment"><p>下面是质量 1 kg、边长 0.2 m 的均匀立方体 link，可用于模型检查：</p></div>
+<div class="deck-fragment"><p>用质量 1 kg、边长 0.2 m 的均匀立方体，分别检查惯性、外观和碰撞几何。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="xml" data-lines="11"><div class="code-head"><span class="code-lang">xml</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-xml"><span class="tok-keyword">&lt;robot</span> <span class="tok-key">name</span><span class="tok-punct">=</span><span class="tok-string">&quot;box&quot;</span><span class="tok-punct">&gt;</span>
   <span class="tok-keyword">&lt;link</span> <span class="tok-key">name</span><span class="tok-punct">=</span><span class="tok-string">&quot;base_link&quot;</span><span class="tok-punct">&gt;</span>
     <span class="tok-keyword">&lt;inertial</span><span class="tok-punct">&gt;</span>
@@ -479,29 +479,28 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
     <span class="tok-keyword">&lt;collision</span><span class="tok-punct">&gt;</span><span class="tok-keyword">&lt;geometry</span><span class="tok-punct">&gt;</span><span class="tok-keyword">&lt;box</span> <span class="tok-key">size</span><span class="tok-punct">=</span><span class="tok-string">&quot;0.2 0.2 0.2&quot;</span><span class="tok-punct">/</span><span class="tok-punct">&gt;</span><span class="tok-keyword">&lt;/geometry</span><span class="tok-punct">&gt;</span><span class="tok-keyword">&lt;/collision</span><span class="tok-punct">&gt;</span>
   <span class="tok-keyword">&lt;/link</span><span class="tok-punct">&gt;</span>
 <span class="tok-keyword">&lt;/robot</span><span class="tok-punct">&gt;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>三个对角项为什么相同？均匀立方体绕过质心且平行于棱的任一轴，惯量均为 <code>m × (a² + a²) / 12</code>。代入 <code>m = 1 kg</code> 和 <code>a = 0.2 m</code>，得到约 <code>0.006667 kg·m²</code>。</p></div></div>
+<div class="deck-fragment"><ul><li>三条轴都过质心，且分别平行于立方体的三条棱。</li><li>由于对称性，三个对角项都等于 <code>m × (a² + a²) / 12</code>。</li><li>代入 <code>m = 1 kg</code> 和 <code>a = 0.2 m</code>，每项约为 <code>0.006667 kg·m²</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="7"
                data-title="origin 与 axis 各在哪个坐标系">
         <div class="slide-inner"><h2>origin 与 axis 各在哪个坐标系</h2>
-<div class="deck-fragment"><p>joint 的 <code>origin</code> 描述关节坐标系相对父 link 的位姿；<code>axis</code> 表达在关节坐标系中。
-inertial 的 origin 描述质心与惯性坐标系；visual/collision 也各有自己的偏移。</p></div>
-<div class="deck-fragment"><p>使用 Xacro 复用参数和重复结构，然后展开为 URDF 检查。</p></div>
+<div class="deck-fragment"><ul><li>joint 的 <code>origin</code> 给出关节坐标系相对父 link 的位姿。</li><li><code>axis</code> 的方向要在<strong>关节坐标系</strong>中读取。</li><li>inertial 的 origin 给出质心位置和惯性坐标系的朝向。</li><li>visual 和 collision 可以各自设置几何偏移。</li></ul></div>
+<div class="deck-fragment"><p>用 Xacro 复用参数和重复结构，检查前先展开成 URDF。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">xacro robot.urdf.xacro <span class="tok-operator">&gt;</span> robot.urdf
 check_urdf robot.urdf</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>check_urdf</code> 检查解析与树结构，不自动替你汇总质量或证明惯量正确。</p></div></div>
+<div class="deck-fragment"><ul><li><code>check_urdf</code> 能检查文件能否解析、树结构是否成立。</li><li>总质量要另外计算，惯量也要单独核对。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="可视化不等于物理验证">
         <div class="slide-inner"><h2>可视化不等于物理验证</h2>
-<div class="deck-fragment"><p>RViz 展示模型与数据，不执行刚体动力学，不能用“在 RViz 中是否掉落”判断质量。</p></div>
-<div class="deck-fragment"><p>分层检查：</p></div>
-<div class="deck-fragment"><ol><li>RViz 中查看 TF、关节轴和几何位置。</li></ol></div>
-<div class="deck-fragment"><ol start="2"><li>从 CAD 或独立计算核对质量、质心、惯性。</li></ol></div>
-<div class="deck-fragment"><ol start="3"><li>在物理仿真器中检查静止支撑、自由运动与接触。</li></ol></div>
-<div class="deck-fragment"><ol start="4"><li>逐个加入执行器、传感器和控制器，观察何时开始异常。</li></ol></div>
+<div class="deck-fragment"><ul><li>RViz 只展示模型和数据，不计算刚体动力学。</li><li><strong>模型没有掉下来，不能证明质量参数正确。</strong></li></ul></div>
+<div class="deck-fragment"><p>下面按顺序检查，看看异常最早出现在哪一步。</p></div>
+<div class="deck-fragment"><ol><li>在 RViz 里核对 TF、关节轴和几何位置。</li></ol></div>
+<div class="deck-fragment"><ol start="2"><li>对照 CAD 数据或独立计算结果，核对质量、质心和惯量。</li></ol></div>
+<div class="deck-fragment"><ol start="3"><li>在物理仿真器里测试静止支撑、自由运动和接触。</li></ol></div>
+<div class="deck-fragment"><ol start="4"><li>逐个加入执行器、传感器和控制器，每加一个就复测。</li></ol></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="311" height="313" loading="lazy" src="/assets/docs/memes/bot-gravity.webp" alt="机器人一头栽倒在地" decoding="async"><figcaption>在 RViz 里站得稳，是因为重力没来上班。</figcaption></figure></div></div>
       </section>
       
@@ -536,25 +535,25 @@ check_urdf robot.urdf</code></pre><button class="code-more" type="button" data-f
 </svg>
 <figcaption>域随机化覆盖测量得到的不确定范围，有助于鲁棒性，但不保证真机性能</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>摩擦、接触、背隙、柔性、执行器饱和、通信与计算延迟、传感器噪声，都可能影响结果。</p></div>
-<div class="deck-fragment"><p>把“慢半拍”写成可验证的假设。若测得链路延迟约 20 ms，在 10 ms 的控制周期下，相当于两次更新。可以在仿真里加入这段延迟，观察响应相位能否对上。</p></div></div>
+<div class="deck-fragment"><ul><li>机械结构方面，检查摩擦、接触、背隙和柔性。</li><li>驱动与通信方面，检查执行器饱和、计算和通信延迟。</li><li>观测有偏差时，也要核对传感器噪声。</li></ul></div>
+<div class="deck-fragment"><ul><li>例如实机动作总慢半拍，先测链路延迟。</li><li>测得 20 ms 延迟，按 10 ms 控制周期算，就落后了<strong>两次更新</strong>。</li><li>在仿真里加上这段延迟，再看响应相位能否对上。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="10"
                data-title="系统辨识与域随机化">
         <div class="slide-inner"><h2>系统辨识与域随机化</h2>
-<div class="deck-fragment"><p>先用实测数据确定参数和不确定范围，再进行随机化训练或鲁棒性验证。</p></div>
-<div class="deck-fragment"><ul><li>区分训练样本与验证轨迹。</li></ul></div>
-<div class="deck-fragment"><ul><li>记录随机分布、范围和相关性。</li></ul></div>
-<div class="deck-fragment"><ul><li>不只检查奖励，还检查误差、饱和、接触和超时。</li></ul></div>
-<div class="deck-fragment"><ul><li>对最差场景与失败案例单独分析。</li></ul></div>
-<div class="deck-fragment"><p>区间太窄可能覆盖不足，太宽可能让任务过于保守；需要实验确定，而不是越随机越好。</p></div></div>
+<div class="deck-fragment"><p>先用实测数据估计参数和不确定范围，再做随机化训练或鲁棒性验证。</p></div>
+<div class="deck-fragment"><ul><li>留出一组独立轨迹用于验证，避免和训练样本混用。</li></ul></div>
+<div class="deck-fragment"><ul><li>记录每个参数的分布、范围以及参数间的相关性。</li></ul></div>
+<div class="deck-fragment"><ul><li>除了奖励，还要看误差、饱和、接触和超时。</li></ul></div>
+<div class="deck-fragment"><ul><li>单独分析表现最差的场景，复查每个失败案例。</li></ul></div>
+<div class="deck-fragment"><ul><li>范围过窄会漏掉真实工况，过宽又可能让策略过于保守。</li><li><strong>用验证结果来选范围</strong>，逐步调整。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="11"
                data-title="练习与验收">
         <div class="slide-inner"><h2>练习与验收</h2>
-<div class="deck-fragment"><p>把开头的问题做成三组实验。保持初始状态、输入轨迹、随机种子和仿真时长相同。用相同的仿真时间点比较跟踪误差、能量趋势和接触状态。</p></div>
+<div class="deck-fragment"><ul><li>三组实验使用相同的初始状态、输入轨迹、随机种子和仿真时长。</li><li>在相同的仿真时刻对比跟踪误差、能量趋势和接触状态。</li></ul></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>组别</th><th>物理步长</th><th>每次更新的步数</th><th>控制周期</th></tr></thead>
 <tbody>
@@ -562,8 +561,8 @@ check_urdf robot.urdf</code></pre><button class="code-more" type="button" data-f
 <tr><td>B</td><td>0.5 ms</td><td>10</td><td>5 ms</td></tr>
 <tr><td>C</td><td>0.5 ms</td><td>20</td><td>10 ms</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>比较 A 和 C 可以考察物理步长的影响，比较 B 和 C 可以考察控制更新频率。A 和 B 同时改变了两项条件，单靠这组对照无法解释误差改善。</p></div>
-<div class="deck-fragment"><p>在 <a href="/lab/ankle/">并联踝实验台</a> 观察两台电机与足端姿态的关系，把看到的运动方向和模型中的 <code>axis</code> 对照。</p></div>
+<div class="deck-fragment"><ul><li><strong>对比 A 和 C</strong>，控制周期相同，可以看物理步长的影响。</li><li>对比 B 和 C，物理步长相同，可以看控制更新频率的影响。</li><li>A 和 B 两项都变了，单看这两组无法判断误差为什么变小。</li></ul></div>
+<div class="deck-fragment"><ul><li>在 <a href="/lab/ankle/">并联踝实验台</a> 分别调节两台电机，观察足端姿态怎样变化。</li><li>把实际运动方向和模型中的 <code>axis</code> 对照。</li></ul></div>
 <div class="deck-fragment"><p>参考：<a href="https://gazebosim.org/docs/harmonic/ros_installation/" target="_blank" rel="noopener">Gazebo 与 ROS 版本配对</a>、<a href="https://mujoco.readthedocs.io/en/stable/computation/index.html" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo 计算模型</a>、<a href="https://docs.ros.org/en/jazzy/Tutorials/Intermediate/URDF/URDF-Main.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>URDF</a>。</p></div></div>
       </section>
       
@@ -1102,11 +1101,11 @@ check_urdf robot.urdf</code></pre><button class="code-more" type="button" data-f
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
-<script src="/assets/demo.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
+<script src="/assets/demo.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

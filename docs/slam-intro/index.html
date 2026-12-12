@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/slam-intro/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -338,8 +338,8 @@
       <section class="slide slide--section" data-slide="0"
                data-title="绕一圈回到起点，地图为什么对不上？" data-section="1">
         <div class="slide-inner"><h1>绕一圈回到起点，地图为什么对不上？</h1>
-<div class="deck-fragment"><p>机器人从门口出发，沿走廊走一圈又看见同一扇门。里程计却说还差 20 cm 才到起点。该移动地图上的门，还是修正走过的轨迹？</p></div>
-<div class="deck-fragment"><p>SLAM 是同步定位与建图（Simultaneous Localization and Mapping）。它同时估计环境地图与运动轨迹。先用一维算例看误差如何分摊，再用 ROS 2 Jazzy、二维激光与 SLAM Toolbox 核查输入。</p></div>
+<div class="deck-fragment"><ul><li>机器人绕走廊一圈，又看见了出发时的那扇门。</li><li>里程计却说还差 <strong>20 cm</strong> 才到起点。</li><li>该挪动地图上的门，还是修正走过的轨迹？</li></ul></div>
+<div class="deck-fragment"><ul><li>SLAM 指同步定位与建图（Simultaneous Localization and Mapping）。</li><li>用一维算例看看，轨迹和地图一起估计时，误差如何分摊。</li><li>再用 ROS 2 Jazzy、二维激光和 SLAM Toolbox 核查建图输入。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="309" height="313" loading="lazy" src="/assets/docs/memes/bot-drift.webp" alt="机器人原地转晕了" decoding="async"><figcaption>门说我到家了，里程计让我再走二十厘米。</figcaption></figure></div></div>
       </section>
       
@@ -354,16 +354,14 @@
 <tr><td>SLAM</td><td>地图未知时，轨迹和地图如何一起估计？</td></tr>
 <tr><td>导航</td><td>如何规划并控制机器人到达目标？</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>SLAM 地图可以供导航使用，但 SLAM 本身不保证避障、路径规划或运动安全。</p></div></div>
+<div class="deck-fragment"><p>导航可以使用 SLAM 生成的地图。路径规划、避障和运动安全仍需单独处理。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="为什么会漂移">
         <div class="slide-inner"><h2>为什么会漂移</h2>
-<div class="deck-fragment"><p>轮编码器、IMU、图像和激光都存在噪声、偏差或退化条件。
-把局部运动估计不断累积，会使全局轨迹逐渐偏离。</p></div>
-<div class="deck-fragment"><p>例如轮滑会破坏纯轮速里程计；长直走廊可能让激光匹配在某个方向约束不足。
-增加传感器不自动消除问题，还需要时间同步、标定与合理融合。</p></div>
+<div class="deck-fragment"><ul><li>轮编码器、IMU、相机和激光都可能有噪声或偏差。</li><li>每次只错一点，局部误差不断累积，全局轨迹就会逐渐偏离。</li></ul></div>
+<div class="deck-fragment"><ul><li>轮子打滑时，按轮速推算的路程可能比实际走得更远。</li><li>在长直走廊里，激光很难凭两侧平行墙面判断前进了多远。</li><li>增加传感器后，仍要做好时间同步、标定和数据融合。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="321" height="313" loading="lazy" src="/assets/docs/memes/bot-wheel.webp" alt="机器人追赶滚走的轮子" decoding="async"><figcaption>轮子转了三圈，地板说我没动。</figcaption></figure></div></div>
       </section>
       
@@ -373,23 +371,20 @@
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">传感器 → 特征或扫描匹配 → 局部运动约束
 历史观测 → 回环候选 → 几何验证
 所有约束 → 后端优化 → 更新轨迹与地图</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>回环表示“可能再次看到了同一个地方”，必须验证。
-错误回环会把地图拉歪，不能只看是否出现闭合就判断系统变好了。</p></div></div>
+<div class="deck-fragment"><ul><li>再次看见相似的门，只能提出一个<strong>回环候选</strong>。</li><li>先用几何关系验证，认错门反而会把地图拉歪。</li><li>轨迹画成闭环，并不能证明地图更准。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="位姿图：点与边分别是什么">
         <div class="slide-inner"><h2>位姿图：点与边分别是什么</h2>
-<div class="deck-fragment"><p>点代表待估计位姿，边代表里程计或回环测量的相对关系。
-优化寻找一组位姿，让预测关系与观测关系的加权残差尽量小。</p></div>
-<div class="deck-fragment"><p>需要固定一个参考坐标来消除整体平移和旋转的不确定性。
-权重来自测量可信程度；鲁棒损失可减弱异常边影响，但不能代替错误数据排查。</p></div></div>
+<div class="deck-fragment"><ul><li>图里的点代表待估计的位姿。</li><li>连接两点的边，记录里程计或回环测得的相对变化。</li><li>优化器调整各点的位姿，让预测与观测之间的加权残差尽量小。</li></ul></div>
+<div class="deck-fragment"><ul><li><strong>先固定一个参考位姿</strong>，消除整张图平移和旋转的自由度。</li><li>越可信的观测，通常给越大的权重。</li><li>鲁棒损失能减弱异常边的影响，错在哪里还要单独查。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5"
                data-title="把 20 cm 的偏差分给谁？">
         <div class="slide-inner"><h2>把 20 cm 的偏差分给谁？</h2>
-<div class="deck-fragment"><p>在一条直线上，起点固定为 0，折返点坐标记为 <code>a</code>，终点记为 <code>b</code>，单位都是米。里程计说前进了 1 m，再倒退 0.8 m。回环观测说终点与起点重合。</p></div>
+<div class="deck-fragment"><ul><li>在直线上把起点固定为 0，折返点记作 <code>a</code>，终点记作 <code>b</code>，单位为米。</li><li>里程计测到前进 1 m、倒退 0.8 m，算下来还差 0.2 m。</li><li>回环观测却说终点和起点重合。</li></ul></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>观测</th><th>预测减观测</th></tr></thead>
 <tbody>
@@ -397,14 +392,14 @@
 <tr><td>回程位移 −0.8 m</td><td><code>b − a + 0.8</code></td></tr>
 <tr><td>回环位移 0 m</td><td><code>b</code></td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>两段里程计权重都取 1，回环权重为 <code>w</code>。把三个残差平方后加权相加，得到需要最小化的量。</p></div>
+<div class="deck-fragment"><ul><li>两段里程计的权重各取 1，回环权重取 <code>w</code>。</li><li>将三个残差分别平方、乘以权重再相加，求下面这个量的最小值。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="1"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">J = (a − 1)² + (b − a + 0.8)² + w × b²</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div></div>
       </section>
       
       <section class="slide" data-slide="6"
                data-title="只改回环权重，轨迹如何移动？">
         <div class="slide-inner"><h2>只改回环权重，轨迹如何移动？</h2>
-<div class="deck-fragment"><p>两排线画的是同一条直路，分开画便于比较去程和回程。权重从 0 调到 1 时，除了终点，折返点也会移动吗？</p></div>
+<div class="deck-fragment"><ul><li>上下两行画的是同一条直路，上面是去程，下面是回程。</li><li>把权重从 0 调到 1，观察终点和折返点，两个点都会动吗？</li></ul></div>
 <div class="deck-fragment"><div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
 root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
   &lt;label&gt;回环权重 &lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;4&quot; step=&quot;0.1&quot; value=&quot;0&quot;&gt;&lt;/label&gt;
@@ -434,18 +429,18 @@ root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span
 <span class="tok-punct">}</span>
 input<span class="tok-punct">.</span><span class="tok-function">addEventListener</span><span class="tok-punct">(</span><span class="tok-string">&#x27;input&#x27;</span><span class="tok-punct">,</span> solve<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-function">solve</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const root = demo.root;\nroot.innerHTML = `\n  \u003clabel>回环权重 \u003cinput type=\"range\" min=\"0\" max=\"4\" step=\"0.1\" value=\"0\">\u003c/label>\n  \u003csvg viewBox=\"0 0 356 112\" role=\"img\" aria-label=\"上图出发到折返点，下图折返回终点，虚线为起点\">\n    \u003cg fill=\"currentColor\" font-size=\"14\">\n      \u003ctext x=\"3\" y=\"34\">去程\u003c/text>\u003ctext x=\"3\" y=\"76\">回程\u003c/text>\n      \u003ctext x=\"48\" y=\"103\" text-anchor=\"middle\">0 m\u003c/text>\n      \u003ctext x=\"320\" y=\"103\" text-anchor=\"middle\">1 m\u003c/text>\n    \u003c/g>\n    \u003cpath d=\"M48 8V86M320 8V86\" stroke=\"currentColor\" stroke-dasharray=\"4 3\" opacity=\".55\"/>\n    \u003cpath id=\"track\" stroke=\"var(--accent)\" stroke-width=\"3\" fill=\"none\"/>\n    \u003ccircle cx=\"48\" cy=\"30\" r=\"5\" fill=\"currentColor\"/>\n    \u003ccircle id=\"end\" cy=\"72\" r=\"6\" fill=\"var(--accent)\"/>\n  \u003c/svg>\n  \u003coutput aria-live=\"polite\">\u003c/output>`;\nconst input = root.querySelector('input');\nfunction solve() {\n  const w = input.valueAsNumber;\n  const end = 0.2 / (1 + 2 * w);\n  const turn = 0.9 + end / 2;\n  const x = m => 48 + 272 * m;\n  root.querySelector('#track').setAttribute('d',\n    `M48 30H${x(turn)}V72H${x(end)}`);\n  root.querySelector('#end').setAttribute('cx', x(end));\n  root.querySelector('output').textContent =\n    `权重 ${w.toFixed(1)}，折返点 ${turn.toFixed(3)} m，终点 ${end.toFixed(3)} m`;\n}\ninput.addEventListener('input', solve);\nsolve();"</script></div></div>
-<div class="deck-fragment"><p>令 <code>J</code> 对 <code>a</code> 和 <code>b</code> 的偏导为零，得到 <code>a = 0.9 + b / 2</code> 和 <code>b = 0.2 / (1 + 2w)</code>。取 <code>w = 1</code>，折返点从 1 m 移到约 0.933 m，终点从 0.2 m 移到约 0.067 m。</p></div>
-<div class="deck-fragment"><p>权重越大，终点越靠近起点。若认错了门，这条约束越强，错误修正也越大。真实系统还要估计方向，并用观测验证候选回环。</p></div></div>
+<div class="deck-fragment"><ul><li>令 <code>J</code> 对 <code>a</code> 和 <code>b</code> 的偏导都等于零。</li><li>解得 <code>a = 0.9 + b / 2</code> 和 <code>b = 0.2 / (1 + 2w)</code>。</li><li>取 <code>w = 1</code>，<strong>折返点也会移动</strong>，从 1 m 移到约 0.933 m。</li><li>终点则从 0.2 m 移到约 0.067 m。</li></ul></div>
+<div class="deck-fragment"><ul><li>回环权重越大，终点就越靠近起点。</li><li>一旦认错门，权重越大，轨迹被拉偏得越厉害。</li><li>实际系统还要估计方向，并用观测验证候选回环。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="7"
                data-title="坐标树与发布责任">
         <div class="slide-inner"><h2>坐标树与发布责任</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="1"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">map → odom → base_link → laser</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>里程计提供 <code>odom → base_link</code>：短期连续，允许慢慢漂移。</li></ul></div>
-<div class="deck-fragment"><ul><li>SLAM 提供 <code>map → odom</code>：校正全局漂移，优化时可能调整。</li></ul></div>
-<div class="deck-fragment"><ul><li>机器人模型提供 <code>base_link → laser</code>：实际安装关系。</li></ul></div>
-<div class="deck-fragment"><p>每条关系指定一个发布者，避免另一个定位节点同时发布冲突的 <code>map → odom</code>。</p></div></div>
+<div class="deck-fragment"><ul><li>里程计发布 <code>odom → base_link</code>，短期连续，长期可能漂移。</li></ul></div>
+<div class="deck-fragment"><ul><li>SLAM 调整 <code>map → odom</code>，通过优化校正全局漂移。</li></ul></div>
+<div class="deck-fragment"><ul><li>机器人模型给出 <code>base_link → laser</code>，描述激光雷达的安装位姿。</li></ul></div>
+<div class="deck-fragment"><p><strong>每条变换只指定一个发布者</strong>，尤其要避免定位节点和 SLAM 同时发布 <code>map → odom</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -456,41 +451,39 @@ ros2 topic echo <span class="tok-operator">/</span>scan <span class="tok-operato
 ros2 topic hz <span class="tok-operator">/</span>scan
 ros2 run tf2_ros tf2_echo odom base_link
 ros2 run tf2_ros tf2_echo base_link laser</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>先从消息头读出 <code>frame_id</code>，把命令里的 <code>laser</code> 换成该值。<code>hz</code> 和 <code>tf2_echo</code> 会持续输出，观察一段时间后按 Ctrl+C，再运行下一条。</p></div>
-<div class="deck-fragment"><p>能查到最新变换，还要核对扫描时刻的 TF、实际安装方向和传感器坐标。若消息一直没有输出，可回到 <a href="/docs/ros-tools/">节点和工具</a> 检查 QoS。</p></div></div>
+<div class="deck-fragment"><ul><li>从消息头读出 <code>frame_id</code>，用它替换命令里的 <code>laser</code>。</li><li><code>hz</code> 和 <code>tf2_echo</code> 会持续输出，观察片刻后按 Ctrl+C 再执行下一条。</li></ul></div>
+<div class="deck-fragment"><ul><li>查到最新变换后，还要看<strong>扫描时刻的 TF 是否可用</strong>。</li><li>对照传感器实际安装方向，核对坐标系。</li><li>如果一直收不到消息，参照 <a href="/docs/ros-tools/">节点和工具</a> 排查 QoS。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="9"
                data-title="安装与复制参数">
         <div class="slide-inner"><h2>安装与复制参数</h2>
-<div class="deck-fragment"><p>以下假设 ROS 官方 apt 源已配置，传感器或仿真已能提供上一页的输入。</p></div>
+<div class="deck-fragment"><p>先配置好 ROS 官方 apt 源，确认传感器或仿真能提供上一页的输入。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">sudo apt install ros-jazzy-slam-toolbox ros-jazzy-nav2-map-server
 <span class="tok-keyword">source</span> <span class="tok-operator">/</span>opt<span class="tok-operator">/</span>ros<span class="tok-operator">/</span>jazzy<span class="tok-operator">/</span>setup.bash
 mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$HOME/slam-lab&quot;</span>
 cd <span class="tok-string">&quot;$HOME/slam-lab&quot;</span>
 cp <span class="tok-string">&quot;$(ros2 pkg prefix slam_toolbox)/share/slam_toolbox/config/mapper_params_online_async.yaml&quot;</span> mapper.yaml</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>检查文件中的 <code>map_frame</code>、<code>odom_frame</code>、<code>base_frame</code>、<code>scan_topic</code>，按实际系统修改，不直接改系统安装目录。</p></div></div>
+<div class="deck-fragment"><ul><li>只编辑刚复制的 <code>mapper.yaml</code>，保留系统安装目录中的原文件。</li><li>核对 <code>map_frame</code>、<code>odom_frame</code> 和 <code>base_frame</code>，让它们与 TF 树一致。</li><li>把 <code>scan_topic</code> 设为实际的激光话题名。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="10"
                data-title="启动并观察">
         <div class="slide-inner"><h2>启动并观察</h2>
-<div class="deck-fragment"><p>在仿真环境或使用 <code>/clock</code> 的录包回放中，从已加载 ROS 环境的终端启动建图。</p></div>
+<div class="deck-fragment"><p>先在终端加载 ROS 环境。以下命令适用于仿真或发布 <code>/clock</code> 的录包回放。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">ros2 launch slam_toolbox online_async_launch.py \
   slam_params_file:<span class="tok-operator">=</span><span class="tok-string">&quot;$HOME/slam-lab/mapper.yaml&quot;</span> use_sim_time:<span class="tok-operator">=</span>true</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>实机使用系统时间时改为 <code>use_sim_time:=false</code>，其他节点保持一致。
-在 RViz 以 <code>map</code> 为 Fixed Frame，显示 Map、LaserScan 和 TF。</p></div>
-<div class="deck-fragment"><p>先在仿真或录包里看一小段直路，检查激光点能否贴住墙面。回到起点附近时，对照同一扇门的两次观测，同时观察 <code>map → odom</code> 有没有调整。</p></div></div>
+<div class="deck-fragment"><ul><li>若实机使用系统时间，把参数改为 <code>use_sim_time:=false</code>，其他节点也要一致。</li><li>在 RViz 中把 Fixed Frame 设为 <code>map</code>，显示 Map、LaserScan 和 TF。</li></ul></div>
+<div class="deck-fragment"><ul><li>先回放或仿真一小段直路，看激光点是否贴合墙面。</li><li>回到起点附近时，对比同一扇门的两次观测。</li><li>同时查看 <code>map → odom</code> 有没有调整。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="11"
                data-title="保存地图不等于保存全部 SLAM 状态">
         <div class="slide-inner"><h2>保存地图不等于保存全部 SLAM 状态</h2>
-<div class="deck-fragment"><p>在地图已发布、map saver 可正常订阅后：</p></div>
+<div class="deck-fragment"><p>确认地图已发布，map saver 能正常订阅，再运行保存命令。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$HOME/slam-lab/maps&quot;</span>
 ros2 run nav2_map_server map_saver_cli <span class="tok-operator">-</span>f <span class="tok-string">&quot;$HOME/slam-lab/maps/room&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>输出 YAML 与栅格图像，可供地图定位与导航使用。
-如果要继续优化或增量建图，还需 SLAM Toolbox 的 pose graph 序列化；栅格地图不能恢复完整约束图。</p></div></div>
+<div class="deck-fragment"><ul><li>保存得到的 YAML 和栅格图像可用于定位与导航。</li><li>要继续优化或增量建图，用 SLAM Toolbox 序列化位姿图（pose graph）。</li><li><strong>仅凭栅格地图，无法还原完整约束图。</strong></li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="12"
@@ -504,15 +497,15 @@ ros2 run nav2_map_server map_saver_cli <span class="tok-operator">-</span>f <spa
 <tr><td>回环后突然折叠</td><td>错误回环、异常约束</td></tr>
 <tr><td>TF 超时</td><td>时间源、缓冲范围、缺失变换</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>同一现象可能有多种原因。例如墙面双影仅在转弯时变重，可先比较扫描时间与 TF 时间。用同一份录包一次只改一项参数，保留前后结果。</p></div></div>
+<div class="deck-fragment"><ul><li>同一种现象可能有多种原因。</li><li>如果墙面双影只在转弯时加重，先对照扫描时间和 TF 时间。</li><li>用同一份录包，每次只改一项参数，保留前后结果。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="13"
                data-title="验收与参考">
         <div class="slide-inner"><h2>验收与参考</h2>
-<div class="deck-fragment"><p>练习：在一段包含回环的录包中，比较起终点附近墙面、重复结构和轨迹连续性。</p></div>
-<div class="deck-fragment"><p>在回环前后各保存一张同尺度截图。选同一段墙或同一扇门，量两次观测的间隔。如果地图分辨率是 0.05 m/格，双影从 4 格缩到 1 格，图上间隔就从 20 cm 减为 5 cm。</p></div>
-<div class="deck-fragment"><p>这说明两次观测在地图上更一致。定位误差要与独立真值比较，并注明时间同步和坐标对齐方式。</p></div>
+<div class="deck-fragment"><p>选一段包含回环的录包，检查起终点附近的墙面、重复结构和轨迹连续性。</p></div>
+<div class="deck-fragment"><ul><li>在回环前后各截一张图，保持比例尺一致。</li><li>选同一段墙或同一扇门，量两次观测之间隔了几格。</li><li>若每格为 0.05 m，双影从 4 格缩到 1 格，间隔就从 <strong>20 cm 减到 5 cm</strong>。</li></ul></div>
+<div class="deck-fragment"><ul><li>双影缩小说明两次观测更一致，不能据此断定定位误差只有 5 cm。</li><li>评估定位误差要对照独立真值，并说明时间同步和坐标对齐方法。</li></ul></div>
 <div class="deck-fragment"><p>参考：<a href="https://github.com/SteveMacenski/slam_toolbox" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>SLAM Toolbox 项目与说明</a>、<a href="https://github.com/SteveMacenski/slam_toolbox/blob/jazzy/launch/online_async_launch.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Jazzy 启动文件</a>、<a href="https://www.ros.org/reps/rep-0105.html" target="_blank" rel="noopener" class="site-link" data-site="www.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>REP-105 坐标约定</a>。</p></div></div>
       </section>
       
@@ -1051,11 +1044,11 @@ ros2 run nav2_map_server map_saver_cli <span class="tok-operator">-</span>f <spa
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
-<script src="/assets/demo.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
+<script src="/assets/demo.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

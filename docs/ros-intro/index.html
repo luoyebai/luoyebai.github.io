@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/ros-intro/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -320,8 +320,8 @@
       <section class="slide slide--section" data-slide="0"
                data-title="两个终端，第一条 ROS 2 消息" data-section="1">
         <div class="slide-inner"><h1>两个终端，第一条 ROS 2 消息</h1>
-<div class="deck-fragment"><p>一个 C++ 程序每隔一会儿发出一句问候，Python 程序负责接收。它们用什么名字找到对方，怎样约定数据格式？</p></div>
-<div class="deck-fragment"><p>本系列使用 <strong>Ubuntu 24.04 和 ROS 2 Jazzy</strong>。ROS 提供通信、工具和开发约定，进程调度与内存管理由操作系统负责。先按官方说明安装 ROS 2。</p></div>
+<div class="deck-fragment"><ul><li>C++ 定时发出问候，Python 在另一个终端接收。</li><li>两个程序怎样找到彼此，又怎样读懂同一条消息？</li></ul></div>
+<div class="deck-fragment"><ul><li>本系列使用 <strong>Ubuntu 24.04 和 ROS 2 Jazzy</strong>，请按官方说明安装。</li><li>ROS 提供通信接口、开发工具和约定。</li><li>进程调度与内存管理仍由操作系统负责。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-hello.webp" alt="三花猫用喇叭喊话" decoding="async"><figcaption>C++ 喊了声 hello，Python 在隔壁话题等了一宿。</figcaption></figure></div></div>
       </section>
       
@@ -354,58 +354,55 @@
 </svg>
 <figcaption>ROS 2 的计算图：节点之间靠话题（多对多）、服务（一问一答）、动作（长任务）连接</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>相机驱动发布图像，检测模块输出目标，规划器生成轨迹，控制器跟踪指令。</p></div>
-<div class="deck-fragment"><p>统一消息接口与通信机制，可以让模块分别开发与替换。
-ROS 生态包含驱动和算法包，但具体硬件兼容性、控制性能和系统可靠性仍需验证。</p></div></div>
+<div class="deck-fragment"><ul><li>相机驱动发布图像，检测模块从图像中找出目标。</li><li>规划器据此生成轨迹，控制器跟踪轨迹。</li></ul></div>
+<div class="deck-fragment"><ul><li>约定好消息接口后，各模块就能独立开发和替换。</li><li>选用现成的驱动或算法包，也要验证硬件兼容性、控制性能和系统可靠性。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="节点不等于进程">
         <div class="slide-inner"><h2>节点不等于进程</h2>
-<div class="deck-fragment"><ul><li><strong>节点</strong>：有名称、参数和通信接口的逻辑组件。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>进程</strong>：操作系统管理的执行容器，一个进程可以包含多个节点。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>话题</strong>：按名称与消息类型组织的数据流。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>包</strong>：源码、接口、配置和可执行程序的组织单位。</li></ul></div>
-<div class="deck-fragment"><p>独立进程便于隔离故障；组合节点可以减少部分通信开销，但共享崩溃影响与执行资源。</p></div></div>
+<div class="deck-fragment"><ul><li><strong>节点</strong>有自己的名称、参数和通信接口。</li></ul></div>
+<div class="deck-fragment"><ul><li>操作系统管理进程，一个进程可以运行多个节点。</li></ul></div>
+<div class="deck-fragment"><ul><li><strong>话题</strong>按名称和消息类型组织数据流。</li></ul></div>
+<div class="deck-fragment"><ul><li>一个包可以包含源码、接口、配置和可执行程序。</li></ul></div>
+<div class="deck-fragment"><ul><li>分进程运行，单个进程崩溃时更容易隔离故障。</li><li>同一进程内组合节点，可以减少部分通信开销。</li><li>组合节点共用执行资源，进程崩溃时也会一起停下。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="先运行官方示例">
         <div class="slide-inner"><h2>先运行官方示例</h2>
-<div class="deck-fragment"><p>安装了示例包后，在两个终端分别执行：</p></div>
+<div class="deck-fragment"><p>安装好示例包后，先在终端一启动发布者，再在终端二启动订阅者。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-keyword">source</span> <span class="tok-operator">/</span>opt<span class="tok-operator">/</span>ros<span class="tok-operator">/</span>jazzy<span class="tok-operator">/</span>setup.bash
 ros2 run demo_nodes_cpp talker</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-keyword">source</span> <span class="tok-operator">/</span>opt<span class="tok-operator">/</span>ros<span class="tok-operator">/</span>jazzy<span class="tok-operator">/</span>setup.bash
 ros2 run demo_nodes_py listener</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>第二个终端会陆续打印带递增编号的 <code>Hello World</code>。先保持两个程序运行，下一页会用到它们。若提示找不到包，先对照 <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy 安装文档</a> 检查环境和示例包。</p></div></div>
+<div class="deck-fragment"><ul><li>终端二应连续打印 <code>Hello World</code>，每条消息的编号依次递增。</li><li><strong>两个程序都先别关</strong>，下一页还要查看它们的连接。</li><li>如果找不到包，按 <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy 安装文档</a> 核对环境和示例包。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="让通信可观察">
         <div class="slide-inner"><h2>让通信可观察</h2>
-<div class="deck-fragment"><p>打开第三个终端，按从上到下的顺序查看节点、话题、端点和实际消息。</p></div>
+<div class="deck-fragment"><p>打开第三个终端，依次查看节点、话题、通信端点和消息内容。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-keyword">source</span> <span class="tok-operator">/</span>opt<span class="tok-operator">/</span>ros<span class="tok-operator">/</span>jazzy<span class="tok-operator">/</span>setup.bash
 ros2 node list
 ros2 topic list <span class="tok-operator">-</span>t
 ros2 topic info <span class="tok-operator">/</span>chatter <span class="tok-operator">--</span>verbose
 ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-operator">--</span>once</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>在列表里找 <code>/chatter [std_msgs/msg/String]</code>。只有上面两个示例运行时，应能看到一个发布端和一个订阅端。最后一条命令收到一条消息就退出。</p></div>
-<div class="deck-fragment"><p>按 Ctrl+C 停下第一个终端里的 talker，保留 listener。等发现信息更新后，再查 <code>topic info</code>。即使还能看到话题名，发布端计数也会降为 0。</p></div></div>
+<div class="deck-fragment"><ul><li>在话题列表中找到 <code>/chatter [std_msgs/msg/String]</code>。</li><li>只运行这两个示例时，应有 <strong>1 个发布端和 1 个订阅端</strong>。</li><li>最后一条命令打印一条消息后就会退出。</li></ul></div>
+<div class="deck-fragment"><ul><li>在终端一按 Ctrl+C 停掉 talker，保留 listener。</li><li>等节点发现信息更新，再查 <code>topic info</code>。</li><li>此时话题名仍在，<strong>发布端却已降为 0</strong>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5"
                data-title="时间戳不是所有消息都有">
         <div class="slide-inner"><h2>时间戳不是所有消息都有</h2>
-<div class="deck-fragment"><p><code>std_msgs/msg/String</code> 只有字符串内容，没有 Header。
-图像和点云等常用消息包含 Header，供接收方解释采样时间与坐标系。</p></div>
-<div class="deck-fragment"><p>录包时的接收时间，也不一定等于传感器采样时间。
-多机时钟和仿真 <code>/clock</code> 必须统一，否则数据可能存在却无法在对应时间查询 TF。</p></div></div>
+<div class="deck-fragment"><ul><li><code>std_msgs/msg/String</code> 只含字符串，没有消息头。</li><li>图像和点云通常带有 Header，标明采样时间和坐标系。</li></ul></div>
+<div class="deck-fragment"><ul><li><strong>录包接收时间与传感器采样时间可能不同。</strong></li><li>多台主机要对时，仿真节点要共用同一套 <code>/clock</code>。</li><li>时钟对不上，即使收到数据，也可能查不到采样时刻的 TF。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="6"
                data-title="一个完整的 Python 发布节点">
         <div class="slide-inner"><h2>一个完整的 Python 发布节点</h2>
-<div class="deck-fragment"><p>把下面的代码保存为 <code>talker.py</code>，在刚才第一个终端运行 <code>python3 talker.py</code>。第二个终端的 listener 可以继续使用。</p></div>
+<div class="deck-fragment"><p>保存为 <code>talker.py</code>。终端一运行 <code>python3 talker.py</code>，终端二保留 listener。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="24"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> rclpy
 <span class="tok-keyword">from</span> rclpy<span class="tok-punct">.</span>node <span class="tok-keyword">import</span> <span class="tok-type">Node</span>
 <span class="tok-keyword">from</span> rclpy<span class="tok-punct">.</span>executors <span class="tok-keyword">import</span> <span class="tok-type">ExternalShutdownException</span>
@@ -430,34 +427,32 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 
 <span class="tok-keyword">if</span> __name__ <span class="tok-operator">==</span> <span class="tok-string">&#x27;__main__&#x27;</span><span class="tok-punct">:</span>
     <span class="tok-function">main</span><span class="tok-punct">(</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>listener 现在收到的是 <code>hello</code>。<code>0.5</code> 是以秒为单位的定时周期，<code>spin</code> 负责调度回调。用 <code>ros2 topic hz /chatter</code> 观察几秒，接收频率应接近 2 Hz，个别间隔会波动。</p></div></div>
+<div class="deck-fragment"><ul><li><code>spin</code> 调度定时器回调，listener 约每 0.5 秒收到一次 <code>hello</code>。</li><li>终端三运行 <code>ros2 topic hz /chatter</code>。观察几秒，频率应接近 <strong>2 Hz</strong>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="7"
                data-title="ROS 1 与 ROS 2 的区别">
         <div class="slide-inner"><h2>ROS 1 与 ROS 2 的区别</h2>
-<div class="deck-fragment"><p>ROS 1 Noetic 已于 2025 年 5 月 31 日结束官方支持。新项目应结合驱动与依赖优先评估受支持的 ROS 2 发行版。</p></div>
-<div class="deck-fragment"><p>ROS 2 通过 RMW 抽象通信实现，常见实现基于 DDS；具体发现与传输配置取决于所用 RMW。
-QoS、生命周期与安全机制提供配置能力，但不会自动带来硬实时性或完整系统安全。</p></div>
-<div class="deck-fragment"><p>ROS 1 的 master 故障会影响注册与发现；已建立的连接不一定立即停止。ROS 1 也存在 nodelet 组合方式。</p></div></div>
+<div class="deck-fragment"><ul><li>ROS 1 Noetic 的官方支持已于 2025 年 5 月 31 日结束。</li><li>新项目先核对驱动和依赖，优先评估仍受支持的 ROS 2 发行版。</li></ul></div>
+<div class="deck-fragment"><ul><li>ROS 2 用 RMW 统一通信接口，常见实现基于 DDS。</li><li>节点如何发现彼此、怎样传输数据，取决于所选的 RMW。</li><li>可配置 QoS、生命周期与安全机制，硬实时性和系统安全还需单独验证。</li></ul></div>
+<div class="deck-fragment"><ul><li>ROS 1 的 master 故障会影响注册与发现，已有连接可能继续通信。</li><li>ROS 1 也能用 nodelet 在同一进程中组合多个组件。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="发现与 QoS 是不同的检查层">
         <div class="slide-inner"><h2>发现与 QoS 是不同的检查层</h2>
-<div class="deck-fragment"><ol><li>网络、域与发现配置决定端点是否能够看见彼此。</li></ol></div>
-<div class="deck-fragment"><ol start="2"><li>话题名和类型决定要连接哪种数据。</li></ol></div>
-<div class="deck-fragment"><ol start="3"><li>QoS 兼容规则决定端点能否通信。</li></ol></div>
-<div class="deck-fragment"><ol start="4"><li>Executor 与回调执行决定数据何时被业务处理。</li></ol></div>
-<div class="deck-fragment"><p>可靠发布者可以匹配 best-effort 订阅者；best-effort 发布者不能满足 reliable 订阅者。
-不兼容可通过事件或部分实现的警告发现，不能一概说“默认永远不报错”。</p></div>
+<div class="deck-fragment"><ol><li><strong>能发现对方吗？</strong> 先核对网络、域和发现配置。</li></ol></div>
+<div class="deck-fragment"><ol start="2"><li>双方的话题名和消息类型是否一致？</li></ol></div>
+<div class="deck-fragment"><ol start="3"><li>发布端的 QoS 能满足订阅端的要求吗？</li></ol></div>
+<div class="deck-fragment"><ol start="4"><li>Executor 何时调度回调，业务代码何时处理消息？</li></ol></div>
+<div class="deck-fragment"><ul><li>reliable 发布者可以匹配 best-effort 订阅者。</li><li>反过来，best-effort 发布者<strong>无法满足 reliable 订阅者的要求</strong>。</li><li>可监听 QoS 不兼容事件，部分实现也会打印警告。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="318" height="314" loading="lazy" src="/assets/docs/memes/cat-plugs.webp" alt="三花猫用力对接两个插头" decoding="async"><figcaption>话题名对上了，QoS 还没谈拢。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="9"
                data-title="浏览器实验：取消一个订阅">
         <div class="slide-inner"><h2>浏览器实验：取消一个订阅</h2>
-<div class="deck-fragment"><p>这里模拟同步发布订阅关系，不模拟 DDS 的网络、队列或 QoS。</p></div>
+<div class="deck-fragment"><p>这个实验只演示同步发布和订阅，省略了 DDS 网络、队列和 QoS。</p></div>
 <div class="deck-fragment"><div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> listeners <span class="tok-operator">=</span> <span class="tok-keyword">new</span> <span class="tok-builtin">Set</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-keyword">const</span> subscribe <span class="tok-operator">=</span> callback <span class="tok-operator">=&gt;</span> <span class="tok-punct">{</span>
   listeners<span class="tok-punct">.</span><span class="tok-function">add</span><span class="tok-punct">(</span>callback<span class="tok-punct">)</span><span class="tok-punct">;</span>
@@ -470,18 +465,18 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
   <span class="tok-function">publish</span><span class="tok-punct">(</span>frame<span class="tok-punct">)</span><span class="tok-punct">;</span>
   <span class="tok-keyword">if</span> <span class="tok-punct">(</span>frame <span class="tok-operator">===</span> <span class="tok-number">2</span><span class="tok-punct">)</span> <span class="tok-function">stopDetection</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const listeners = new Set();\nconst subscribe = callback => {\n  listeners.add(callback);\n  return () => listeners.delete(callback);\n};\nconst publish = message => listeners.forEach(fn => fn(message));\nconst stopDetection = subscribe(n => demo.log('检测器收到', n));\nsubscribe(n => demo.log('录制器收到', n));\nfor (let frame = 1; frame \u003c= 4; frame++) {\n  publish(frame);\n  if (frame === 2) stopDetection();\n}"</script></div></div>
-<div class="deck-fragment"><p>预期：检测器收到第 1、2 帧；录制器收到全部 4 帧。修改订阅关系不需要改变发布循环。</p></div></div>
+<div class="deck-fragment"><ul><li>第 2 帧发布后，检测器退订，只收到前两帧。</li><li>录制器仍收到全部 4 帧，发布循环无需修改。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="10"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
-<div class="deck-fragment"><p>把 <code>talker.py</code> 里的 <code>chatter</code> 改成 <code>status</code> 并重启它。原 listener 还能收到 <code>hello</code> 吗？怎样在不改 listener 源码的情况下恢复通信？</p></div>
-<div class="deck-fragment"><p>原 listener 仍订阅 <code>/chatter</code>，收不到新消息。按 Ctrl+C 停止它，在第二个终端用重映射重新启动。中间的 <code>:=</code> 左侧是程序使用的旧名，右侧是新名。</p></div>
+<div class="deck-fragment"><ul><li>把 <code>talker.py</code> 里的 <code>chatter</code> 改为 <code>status</code>，重启发布者。</li><li>原 listener 还能收到 <code>hello</code> 吗？不改它的源码，怎么恢复通信？</li></ul></div>
+<div class="deck-fragment"><ul><li>listener 仍在订阅 <code>/chatter</code>，所以收不到新消息。</li><li>在终端二按 Ctrl+C 停掉它，按下面的命令重启。</li><li>重映射符号 <code>:=</code> 左边写程序里的旧名，右边写新名。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">ros2 run demo_nodes_py listener <span class="tok-operator">--</span>ros-args <span class="tok-operator">-</span>r chatter:<span class="tok-operator">=</span>status</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>listener 应再次打印 <code>hello</code>。用第三个终端运行 <code>ros2 topic info /status --verbose</code> 复核端点。实验结束后，用 Ctrl+C 分别停止程序。</p></div>
+<div class="deck-fragment"><ul><li>listener 应再次打印 <code>hello</code>。</li><li>在终端三运行 <code>ros2 topic info /status --verbose</code>，核对两个端点。</li><li>实验结束后，在各终端按 Ctrl+C 停止程序。</li></ul></div>
 <div class="deck-fragment"><p>接着阅读 <a href="/docs/ros-tools/">节点和工具</a>。</p></div>
-<div class="deck-fragment"><p>延伸阅读可从 <a href="https://github.com/ros2/demos/blob/jazzy/demo_nodes_py/demo_nodes_py/topics/talker.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Jazzy Python 发布示例</a>、<a href="https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 节点概念</a>、<a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>QoS</a>、<a href="https://www.ros.org/blog/noetic-eol/" target="_blank" rel="noopener" class="site-link" data-site="www.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Noetic 支持结束公告</a>。</p></div></div>
+<div class="deck-fragment"><ul><li>示例和概念见 <a href="https://github.com/ros2/demos/blob/jazzy/demo_nodes_py/demo_nodes_py/topics/talker.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Jazzy Python 发布示例</a> 与 <a href="https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 节点概念</a>。</li><li>另可查阅 <a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>QoS</a> 和 <a href="https://www.ros.org/blog/noetic-eol/" target="_blank" rel="noopener" class="site-link" data-site="www.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Noetic 支持结束公告</a>。</li></ul></div></div>
       </section>
       
     </div>
@@ -1014,11 +1009,11 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
-<script src="/assets/demo.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
+<script src="/assets/demo.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

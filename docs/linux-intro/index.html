@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/linux-intro/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -320,27 +320,29 @@
       <section class="slide slide--section" data-slide="0"
                data-title="从 Windows 到 Linux" data-section="1">
         <div class="slide-inner"><h1>从 Windows 到 Linux</h1>
-<div class="deck-fragment"><p>你拿到一份机器人运行日志。想在不改原件的情况下查看它、复制一份，再核对行数。这节课从打开终端开始，带你走完这几步。</p></div>
-<div class="deck-fragment"><p>示例以 Ubuntu 24.04 LTS 的 Bash 终端为教学环境；其他发行版的软件包命令可能不同。</p></div>
+<div class="deck-fragment"><p>拿到一份机器人运行日志，怎样<strong>保留原件</strong>，再确认副本有多少行？</p></div>
+<div class="deck-fragment"><ul><li>练习环境为 Ubuntu 24.04 LTS 和 Bash。</li><li>换用其他发行版时，注意包管理命令的差异。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-logs.webp" alt="三花猫埋在纸堆里" decoding="async"><figcaption>说好看最后十行，怎么整晚的日志都来了？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
                data-title="Linux、发行版与桌面">
         <div class="slide-inner"><h2>Linux、发行版与桌面</h2>
-<div class="deck-fragment"><ul><li><strong>Linux 内核</strong>管理进程、内存、设备和文件系统接口。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>发行版</strong>把内核、用户空间工具、包管理器和默认配置组合起来。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>桌面环境</strong>提供图形交互，但服务器也可以不安装桌面。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>Shell</strong>解释命令；终端提供输入和显示窗口。</li></ul></div>
-<div class="deck-fragment"><p>在 Windows Terminal 里既能打开 PowerShell，也能打开 Ubuntu 的 Bash。看起来是同一个窗口，解释命令的程序却不同。</p></div></div>
+<div class="deck-fragment"><ul><li><strong>Linux 内核</strong>管理进程、内存和设备，提供文件系统接口。</li></ul></div>
+<div class="deck-fragment"><ul><li>发行版把内核、用户空间工具、包管理器和默认配置打包在一起。</li></ul></div>
+<div class="deck-fragment"><ul><li>桌面环境提供图形界面，服务器可以不装桌面。</li></ul></div>
+<div class="deck-fragment"><ul><li>终端负责输入和显示，<strong>Shell 负责解释命令</strong>。</li></ul></div>
+<div class="deck-fragment"><p>在 Windows Terminal 分别打开 PowerShell 和 Ubuntu 的 Bash。</p>
+<p><strong>窗口没换，解释命令的程序换了。</strong></p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="为什么机器人项目常用 Linux">
         <div class="slide-inner"><h2>为什么机器人项目常用 Linux</h2>
-<div class="deck-fragment"><p>一台没有显示器的机器人也能运行驱动和 ROS 节点。开发者通过终端读日志、编译代码、重复运行测试。</p></div>
-<div class="deck-fragment"><p>选平台时先核对设备驱动和供应商 SDK 支持的发行版、架构与内核版本。</p></div>
-<div class="deck-fragment"><p>Linux 不会自动让程序更安全、更快或满足实时性；这些结果依赖系统配置和软件设计。</p></div></div>
+<div class="deck-fragment"><p>机器人即使不接显示器，也能运行驱动和 ROS 节点。</p></div>
+<div class="deck-fragment"><ul><li>开发时，用终端读日志、编译代码、反复跑测试。</li><li>选平台时，先查驱动和厂商 SDK 支持哪些发行版、处理器架构与内核版本。</li></ul></div>
+<div class="deck-fragment"><p><strong>换用 Linux 就能满足实时要求吗？</strong></p>
+<p>实时性、性能和安全性还取决于系统配置与软件设计。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -349,40 +351,43 @@
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>方式</th><th>适合</th><th>需要注意</th></tr></thead>
 <tbody>
-<tr><td>虚拟机</td><td>学习完整系统与快照恢复</td><td>USB、GPU 和网络行为有差异</td></tr>
-<tr><td>WSL 2</td><td>Windows 上使用 Linux 开发工具</td><td>设备直通、网络和桌面依赖需核对</td></tr>
+<tr><td>虚拟机</td><td>练习安装系统、恢复快照</td><td>USB、GPU 和网络表现可能不同</td></tr>
+<tr><td>WSL 2</td><td>在 Windows 中使用 Linux 工具</td><td>核对设备直通、网络与桌面依赖</td></tr>
 <tr><td>原生安装</td><td>实际硬件与驱动联调</td><td>先备份，再处理磁盘分区</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>本课只用普通文件，虚拟机和 WSL 2 都能完成。已有 Linux 环境的读者可以直接跳到路径练习。</p></div></div>
+<div class="deck-fragment"><ul><li>只读写普通文件，用<strong>虚拟机或 WSL 2</strong> 都行。</li><li>已有 Linux 环境？直接开始路径练习。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="在 Windows 上进入 Ubuntu">
         <div class="slide-inner"><h2>在 Windows 上进入 Ubuntu</h2>
-<p>首次安装 WSL 时，按 <a href="https://learn.microsoft.com/windows/wsl/install" target="_blank" rel="noopener">微软的安装步骤</a> 检查系统版本。用管理员权限打开 <strong>PowerShell</strong>，运行 <code>wsl --install</code>，按提示重启并创建 Linux 用户。</p>
-<div class="deck-fragment"><p>若已有 WSL，先用 <code>wsl --list --verbose</code> 查看已装发行版。需要指定版本时，用 <code>wsl --list --online</code> 查看名称，再执行 <code>wsl --install -d 发行版名称</code>。请替换名称，已有合适版本就直接打开。</p></div>
-<div class="deck-fragment"><p>打开 Ubuntu 终端。在 <strong>Bash</strong> 中确认正在使用的系统和用户。</p>
+<p><strong>首次安装 WSL</strong>，先按 <a href="https://learn.microsoft.com/windows/wsl/install" target="_blank" rel="noopener">微软的安装步骤</a> 核对系统版本。</p>
+<ul><li>以管理员身份打开 PowerShell，运行 <code>wsl --install</code>。</li><li>按提示重启，再创建 Linux 用户。</li></ul>
+<div class="deck-fragment"><p><strong>已经装过 WSL</strong>，先运行 <code>wsl --list --verbose</code>。</p>
+<ul><li>已有合适的 Ubuntu 版本，直接打开。</li><li>需要其他版本，用 <code>wsl --list --online</code> 查名称。</li><li>把查到的名称填进 <code>wsl --install -d 发行版名称</code>。</li></ul></div>
+<div class="deck-fragment"><p>在 Ubuntu 的 Bash 里依次查看系统、用户名和主目录。</p>
 <div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cat <span class="tok-operator">/</span>etc<span class="tok-operator">/</span>os-release
 whoami
 printf <span class="tok-string">&#x27;%s\n&#x27;</span> <span class="tok-string">&quot;$HOME&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>如果看到形如 <code>/home/你的用户名</code> 的路径，就找到了自己的主目录。接下来的命令都在同一个 Bash 窗口执行。</p></div></div>
+<div class="deck-fragment"><p>最后一行形如 <code>/home/你的用户名</code>。后续命令都在这个 Bash 窗口执行。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
                data-title="路径：知道自己在哪里">
         <div class="slide-inner"><h2>路径：知道自己在哪里</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="6"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">pwd
+<div class="deck-fragment"><p><strong>先检查目录中有没有重要的同名文件</strong>。<code>&gt;</code> 会覆盖原内容，<code>&gt;&gt;</code> 在末尾追加。</p>
+<div class="code-block" data-lang="bash" data-lines="6"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">pwd
 mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$HOME/linux-practice/notes&quot;</span>
 cd <span class="tok-string">&quot;$HOME/linux-practice&quot;</span>
 printf <span class="tok-string">&#x27;hello\n&#x27;</span> <span class="tok-operator">&gt;</span> notes<span class="tok-operator">/</span>hello.txt
 ls <span class="tok-operator">-</span>l notes
 cat notes<span class="tok-operator">/</span>hello.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>第一次运行会看到 <code>hello</code>。执行前确认练习目录里没有同名重要文件，<code>&gt;</code> 会覆盖文件，<code>&gt;&gt;</code> 才会追加。</p></div>
+<div class="deck-fragment"><p>最后一条命令会显示刚写入的 <code>hello</code>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="4"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">$HOME/
 └── linux-practice/        ← 当前目录
     └── notes/
         └── hello.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p><code>/</code> 开头的是绝对路径，<code>notes/hello.txt</code> 从当前目录出发。试着依次运行 <code>cd notes</code>、<code>cat ./hello.txt</code> 和 <code>cd ..</code>。其中 <code>.</code> 表示当前目录，<code>..</code> 表示上层目录。</p></div></div>
+<ul><li>绝对路径从根目录 <code>/</code> 开始。</li><li>相对路径 <code>notes/hello.txt</code> 从当前目录出发。</li><li>用 <code>cd notes</code> 进入子目录，再用 <code>cat ./hello.txt</code> 读文件。</li><li><code>.</code> 指当前目录，<code>..</code> 指上层目录。用 <code>cd ..</code> 返回。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -392,8 +397,8 @@ cat notes<span class="tok-operator">/</span>hello.txt</code></pre><button class=
 mv notes<span class="tok-operator">/</span>hello-copy.txt notes<span class="tok-operator">/</span>greeting.txt
 find notes <span class="tok-operator">-</span>type f <span class="tok-operator">-</span>name <span class="tok-string">&#x27;*.txt&#x27;</span>
 wc <span class="tok-operator">-</span>l notes<span class="tok-operator">/</span>hello.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>新目录里应找到 <code>hello.txt</code> 和 <code>greeting.txt</code>，顺序可能不同。给 <code>'*.txt'</code> 加引号，Bash 会把匹配规则交给 <code>find</code>，避免先在当前目录展开。</p></div>
-<div class="deck-fragment"><p>编辑配置前保留可恢复副本；不要把不理解的删除命令直接复制到终端。</p></div></div>
+<div class="deck-fragment"><ul><li><code>cp</code> 复制文件，<code>mv</code> 把副本改名为 <code>greeting.txt</code>。</li><li><code>find</code> 应列出 <code>hello.txt</code> 和 <code>greeting.txt</code>，顺序不限。</li><li>给 <code>'*.txt'</code> 加引号，让 <code>find</code> 匹配文件名，避免 Bash 提前展开。</li><li><code>wc -l</code> 显示原文件有 <strong>1 个换行符</strong>。</li></ul></div>
+<div class="deck-fragment"><p>修改配置前先备份。遇到看不懂的删除命令，先查清作用。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -402,18 +407,20 @@ wc <span class="tok-operator">-</span>l notes<span class="tok-operator">/</span>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">id
 ls <span class="tok-operator">-</span>l notes<span class="tok-operator">/</span>hello.txt
 chmod u<span class="tok-operator">+</span>rw notes<span class="tok-operator">/</span>hello.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>例如 <code>-rw-r-----</code> 开头的 <code>-</code> 表示普通文件。把余下九位分成 <code>rw-</code>、<code>r--</code>、<code>---</code> 三组，依次表示所有者可读写、同组用户可读、其他用户没有权限。目录的 <code>x</code> 表示可遍历。</p></div>
-<div class="deck-fragment"><p><code>sudo</code> 仅用于确实需要管理员权限的操作。日常写代码和编译不需要设置 root 密码或以 root 身份工作。</p></div></div>
+<div class="deck-fragment"><p>以 <code>-rw-r-----</code> 为例，开头的 <code>-</code> 表示普通文件。<strong>剩下九位，每三位一组</strong>。</p>
+<ul><li><code>rw-</code> 允许文件所有者读取和写入。</li><li><code>r--</code> 允许同组用户读取，不能写入。</li><li><code>---</code> 表示其他用户没有权限。</li></ul>
+<p>对目录来说，<code>x</code> 表示允许穿过这一级目录访问下级路径。</p></div>
+<div class="deck-fragment"><ul><li>日常写代码、编译都用普通账户，无需设置 root 密码。</li><li><strong>需要管理员权限时</strong>才用 <code>sudo</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="软件包与更新">
         <div class="slide-inner"><h2>软件包与更新</h2>
-<div class="deck-fragment"><p>Ubuntu / Debian 示例：</p></div>
+<div class="deck-fragment"><p>在 Ubuntu 或 Debian 中安装下一课要用的编译器和调试器。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">sudo apt update
 apt show build-essential
 sudo apt install build-essential gdb</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>apt update</code> 刷新可用软件包的索引。<code>apt show</code> 用来查看说明。安装后运行 <code>cc --version</code> 和 <code>gdb --version</code>，为下一课检查工具是否可用。</p></div></div>
+<div class="deck-fragment"><ul><li><code>apt update</code> 刷新可用软件包的索引。</li><li><code>apt show</code> 查看说明，<code>apt install</code> 安装工具。</li><li>安装后运行 <code>cc --version</code> 和 <code>gdb --version</code>，确认两者都能显示版本号。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="9"
@@ -427,21 +434,22 @@ sudo apt install build-essential gdb</code></pre><button class="code-more" type=
 <tr><td><code>No such file or directory</code></td><td>当前目录、路径拼写、解释器是否存在</td></tr>
 <tr><td>网络连接失败</td><td>服务是否监听、地址端口、路由与防火墙</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>使用 <code>man ls</code>、<code>ls --help</code> 和完整错误信息查找原因，不要先尝试给所有命令加 <code>sudo</code>。</p></div>
+<div class="deck-fragment"><p><strong>先读完整报错</strong>，再用 <code>man ls</code> 或 <code>ls --help</code> 核对用法。加上 <code>sudo</code> 也修不好写错的路径。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="314" height="313" loading="lazy" src="/assets/docs/memes/cat-lost.webp" alt="三花猫拿着地图迷了路" decoding="async"><figcaption>我都 sudo 了，怎么还在错误的目录？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="10"
                data-title="练习与下一步">
         <div class="slide-inner"><h2>练习与下一步</h2>
-<div class="deck-fragment"><p>建立 <code>linux-practice/logs</code>，写入两行文本，复制到 <code>backup.txt</code>，用 <code>wc -l</code> 验证行数。</p></div>
-<div class="deck-fragment"><p>参考答案：</p></div>
+<div class="deck-fragment"><ol><li>建立 <code>linux-practice/logs</code>，写入两行日志。</li><li>把日志复制到 <code>backup.txt</code>，用 <code>wc -l</code> 核对行数。</li></ol></div>
+<div class="deck-fragment"><p>下面是一种写法。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$HOME/linux-practice/logs&quot;</span>
 cd <span class="tok-string">&quot;$HOME/linux-practice/logs&quot;</span>
 printf <span class="tok-string">&#x27;first\nsecond\n&#x27;</span> <span class="tok-operator">&gt;</span> sample.txt
 cp sample.txt backup.txt
 wc <span class="tok-operator">-</span>l backup.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>预期行数是 2。试试 <code>printf 'first\nsecond' | wc -l</code>，这里第二行没有末尾换行符，结果是 1。<code>wc -l</code> 统计的是换行符个数。继续学习 <a href="/docs/linux-c/">在 Linux 下编写 C 程序</a>。</p></div>
+<div class="deck-fragment"><ul><li>副本显示 <code>2</code>，因为两行末尾都有换行符。</li><li>试试 <code>printf 'first\nsecond' | wc -l</code>，结果是 <code>1</code>。</li><li><strong><code>wc -l</code> 统计换行符</strong>，第二行末尾没有换行符就不计入。</li></ul>
+<p>下一课学习 <a href="/docs/linux-c/">在 Linux 下编写 C 程序</a>。</p></div>
 <div class="deck-fragment"><p>更多练习见 <a href="https://ubuntu.com/tutorials/command-line-for-beginners" target="_blank" rel="noopener" class="site-link" data-site="ubuntu.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ubuntu"/></svg>Ubuntu 命令行教程</a> 和 <a href="https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html" target="_blank" rel="noopener" class="site-link" data-site="www.gnu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-gnu"/></svg>GNU wc 手册</a>。</p></div></div>
       </section>
       
@@ -975,10 +983,10 @@ wc <span class="tok-operator">-</span>l backup.txt</code></pre><button class="co
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

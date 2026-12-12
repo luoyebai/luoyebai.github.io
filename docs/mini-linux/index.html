@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/mini-linux/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -320,8 +320,10 @@
       <section class="slide slide--section" data-slide="0"
                data-title="一个最小的 Linux" data-section="1">
         <div class="slide-inner"><h1>一个最小的 Linux</h1>
-<div class="deck-fragment"><p>想看到自己写的第一行启动消息，需要哪些文件？这次只给 QEMU 两份输入。内核负责启动，初始文件系统里装着 BusyBox 和一份由你编写的 <code>/init</code>。</p></div>
-<div class="deck-fragment"><p>在 x86_64 Ubuntu 24.04 的 <strong>宿主机 Bash</strong> 中编译并打包。准备网络和足够的磁盘空间。若用虚拟机完成课程，当前 Ubuntu 虚拟机就是本次实验的宿主。只有明确标为“客体”的命令才在 QEMU 内运行。</p></div>
+<div class="deck-fragment"><p>怎样让 QEMU 打印你写的第一行启动消息？先准备<strong>两份文件</strong>。</p>
+<ul><li>内核镜像负责启动系统。</li><li>初始文件系统归档里放 BusyBox 和你写的 <code>/init</code>。</li></ul></div>
+<div class="deck-fragment"><p>用 x86_64 Ubuntu 24.04 做宿主机，备好网络和磁盘空间。</p>
+<ul><li>在<strong>宿主机 Bash</strong> 编译、打包。若用 Ubuntu 虚拟机，它就是宿主机。</li><li>只有标明“客体”的命令才在 QEMU 里运行。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="308" loading="lazy" src="/assets/docs/memes/bot-busybox.webp" alt="机器人把厚书塞进小背包" decoding="async"><figcaption>行李只能带两件？那就把 BusyBox 塞进初始文件系统。</figcaption></figure></div></div>
       </section>
       
@@ -333,13 +335,14 @@
     → 解包 initramfs 到 rootfs
     → 执行 /init（PID 1）
     → 挂载虚拟文件系统，进入 Shell</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>/init</code> 的首行会请求 <code>/bin/sh</code>，它是 BusyBox 提供的命令入口。实验不接磁盘镜像，客体里的修改关机后会消失。要保留修改，需要在宿主机的 <code>rootfs</code> 里改文件并重新打包。</p></div></div>
+<div class="deck-fragment"><ul><li><code>/init</code> 首行指定 <code>/bin/sh</code>，由 BusyBox 提供。</li><li>本次启动不接磁盘镜像，<strong>客体中的修改会随关机丢失</strong>。</li><li>要保留修改，回宿主机改 <code>rootfs</code> 中的文件，再打包。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="安装构建依赖">
         <div class="slide-inner"><h2>安装构建依赖</h2>
-<p>先执行前两行确认架构和剩余空间，再安装工具。本课逐段执行，每段都检查错误，若命令失败就停下来排查，尤其不要在工作目录为空时继续操作。</p>
+<ol><li>先跑前两行，核对 <code>x86_64</code> 架构和剩余磁盘空间。</li><li>确认后安装工具。</li></ol>
+<p><strong>若任何一步失败或工作目录为空，先停下来排查。</strong></p>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="9"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">uname <span class="tok-operator">-</span>m
 df <span class="tok-operator">-</span>h <span class="tok-string">&quot;$HOME&quot;</span>
 sudo apt update
@@ -349,19 +352,20 @@ sudo apt install build-essential bison flex bc libssl-dev \
 <span class="tok-keyword">export</span> <span class="tok-type">WORK</span><span class="tok-operator">=</span><span class="tok-string">&quot;$(mktemp -d &quot;</span><span class="tok-variable">$HOME</span><span class="tok-operator">/</span>mini-linux-lab.<span class="tok-type">XXXXXXXX</span><span class="tok-string">&quot;)&quot;</span>
 printf <span class="tok-string">&#x27;工作目录 %s\n&#x27;</span> <span class="tok-string">&quot;$WORK&quot;</span>
 cd <span class="tok-string">&quot;$WORK&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>uname -m</code> 应显示 <code>x86_64</code>。编译工作使用普通用户。<code>mktemp -d</code> 每次都会新建目录，请记下打印的绝对路径。后面一直使用同一个终端，若重新打开，先将 <code>WORK</code> 设回该路径。</p></div></div>
+<div class="deck-fragment"><ul><li>安装完成后，用普通用户编译。</li><li><code>mktemp -d</code> 每次都会新建目录，记下打印的绝对路径。</li><li>后续沿用这个终端。重开终端后，先把 <code>WORK</code> 设回原路径。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="获取固定版本源码">
         <div class="slide-inner"><h2>获取固定版本源码</h2>
-<div class="deck-fragment"><p>为便于复现实验，固定使用 Linux 6.12.111 与 BusyBox 1.37.0。两次下载都成功后再解包。</p></div>
+<div class="deck-fragment"><ul><li>固定版本为 Linux 6.12.111 和 BusyBox 1.37.0。</li><li><strong>两个压缩包都下载成功后</strong>再解包。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK&quot;</span>
 wget https:<span class="tok-operator">//</span>cdn.kernel.org<span class="tok-operator">/</span>pub<span class="tok-operator">/</span>linux<span class="tok-operator">/</span>kernel<span class="tok-operator">/</span>v6.x<span class="tok-operator">/</span>linux-6.<span class="tok-number">12</span>.<span class="tok-number">111</span>.tar.xz
 wget https:<span class="tok-operator">//</span>busybox.net<span class="tok-operator">/</span>downloads<span class="tok-operator">/</span>busybox-1.<span class="tok-number">37</span>.<span class="tok-number">0</span>.tar.bz2
 tar <span class="tok-operator">-</span>xf linux-6.<span class="tok-number">12</span>.<span class="tok-number">111</span>.tar.xz
 tar <span class="tok-operator">-</span>xf busybox-1.<span class="tok-number">37</span>.<span class="tok-number">0</span>.tar.bz2</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>可在 <a href="https://cdn.kernel.org/pub/linux/kernel/v6.x/" target="_blank" rel="noopener" class="site-link" data-site="cdn.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>Kernel.org 的 6.x 发布目录</a> 和 <a href="https://busybox.net/downloads/" target="_blank" rel="noopener">BusyBox 下载页</a> 核对文件。本课镜像只用来观察启动过程。</p></div></div>
+<div class="deck-fragment"><p>到 <a href="https://cdn.kernel.org/pub/linux/kernel/v6.x/" target="_blank" rel="noopener" class="site-link" data-site="cdn.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>Kernel.org 的 6.x 发布目录</a> 和 <a href="https://busybox.net/downloads/" target="_blank" rel="noopener">BusyBox 下载页</a> 核对文件。</p>
+<p>本实验的镜像只用于观察启动过程。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -375,7 +379,7 @@ scripts<span class="tok-operator">/</span>config <span class="tok-operator">--</
 make olddefconfig
 make <span class="tok-operator">-</span>j<span class="tok-string">&quot;$(nproc)&quot;</span> bzImage
 file arch<span class="tok-operator">/</span>x86<span class="tok-operator">/</span>boot<span class="tok-operator">/</span>bzImage</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>file</code> 应识别出 Linux 启动镜像。即便是 64 位 x86，产物也在 <code>arch/x86/boot/bzImage</code>。如果虚拟机内存紧张，可以将两处 <code>-j"$(nproc)"</code> 改为 <code>-j2</code> 或 <code>-j1</code>。</p></div></div>
+<div class="deck-fragment"><ul><li>用 <code>file</code> 确认产物是 Linux 启动镜像。</li><li>即便是 64 位 x86，镜像也在 <code>arch/x86/boot/bzImage</code>。</li><li>虚拟机内存紧张时，内核和 BusyBox 的 <code>-j"$(nproc)"</code> 都可改为 <code>-j2</code> 或 <code>-j1</code>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -389,7 +393,7 @@ make <span class="tok-operator">-</span>j<span class="tok-string">&quot;$(nproc)
 make <span class="tok-type">CONFIG_PREFIX</span><span class="tok-operator">=</span><span class="tok-string">&quot;$WORK/rootfs&quot;</span> install
 file <span class="tok-string">&quot;$WORK/rootfs/bin/busybox&quot;</span>
 ls <span class="tok-operator">-</span>l <span class="tok-string">&quot;$WORK/rootfs/bin/sh&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>file</code> 应显示静态链接，且 <code>bin/sh</code> 能指向 BusyBox。若显示动态链接，请回到 <code>.config</code> 核对 <code>CONFIG_STATIC=y</code> 并重新构建。否则即使镜像里有 <code>/bin/sh</code>，也可能因为缺少动态加载器而无法启动。</p></div></div>
+<div class="deck-fragment"><ul><li><code>file</code> 应显示<strong>静态链接</strong>，<code>bin/sh</code> 应指向 BusyBox。</li><li>若显示动态链接，在 <code>.config</code> 中核对 <code>CONFIG_STATIC=y</code>，再重新构建。</li><li>否则，即使 <code>/bin/sh</code> 存在，也可能因缺少动态加载器而无法启动。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -407,7 +411,7 @@ echo <span class="tok-string">&#x27;mini-linux: ready&#x27;</span>
 <span class="tok-keyword">exec</span> <span class="tok-operator">/</span>bin<span class="tok-operator">/</span>sh
 <span class="tok-type">EOF</span>
 chmod <span class="tok-operator">+</span>x <span class="tok-string">&quot;$WORK/rootfs/init&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>挂载 <code>devtmpfs</code> 后，脚本才能从 <code>/dev/console</code> 接管输入和输出。最后的 <code>exec</code> 用交互 Shell 替换脚本进程，保留 PID 1。这里只提供一个终端，不做服务管理。也可以下载本站的 <a href="/assets/docs/mini-linux/code/init" download>init 示例</a>。</p></div></div>
+<div class="deck-fragment"><ul><li>挂载 <code>devtmpfs</code> 后，用 <code>/dev/console</code> 接管输入和输出。</li><li>最后一条 <code>exec</code> 用交互 Shell 替换脚本进程，<strong>PID 仍是 1</strong>。</li><li>这份 <a href="/assets/docs/mini-linux/code/init" download>init 示例</a> 可直接下载，只提供终端，不管理服务。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -417,8 +421,9 @@ chmod <span class="tok-operator">+</span>x <span class="tok-string">&quot;$WORK/
 find . <span class="tok-operator">-</span>print0 <span class="tok-operator">|</span> cpio <span class="tok-operator">--</span>null <span class="tok-operator">-</span>o <span class="tok-operator">--</span>format<span class="tok-operator">=</span>newc <span class="tok-operator">--</span>owner<span class="tok-operator">=</span><span class="tok-number">0</span>:<span class="tok-number">0</span> \
   <span class="tok-operator">|</span> gzip <span class="tok-operator">-</span><span class="tok-number">9</span> <span class="tok-operator">&gt;</span> <span class="tok-string">&quot;$WORK/initramfs.cpio.gz&quot;</span>
 gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/initramfs.cpio.gz&quot;</span> <span class="tok-operator">|</span> cpio <span class="tok-operator">-</span>itv</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>归档输出放在 <code>rootfs</code> <strong>外部</strong>，避免把正在写入的归档又加入自身。
-在详细列表中确认 <code>init</code> 有执行位、<code>bin/busybox</code> 存在、<code>bin/sh</code> 的链接目标正确。若从 Windows 复制脚本，记得用 LF 换行。</p></div></div>
+<div class="deck-fragment"><p>把归档写到 <strong><code>rootfs</code> 目录外</strong>，避免把未写完的归档打包进自身。
+从详细列表逐项核对。</p>
+<ul><li><code>init</code> 有执行权限。若从 Windows 复制脚本，确认使用 LF 换行。</li><li><code>bin/busybox</code> 已打包，<code>bin/sh</code> 的链接目标正确。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -429,12 +434,12 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
   <span class="tok-operator">-</span>initrd <span class="tok-string">&quot;$WORK/initramfs.cpio.gz&quot;</span> \
   <span class="tok-operator">-</span>append <span class="tok-string">&#x27;console=ttyS0 rdinit=/init&#x27;</span> \
   <span class="tok-operator">-</span>m 256<span class="tok-type">M</span> <span class="tok-operator">-</span>nic none <span class="tok-operator">-</span>nographic <span class="tok-operator">-</span>no-reboot</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>-nic none</code> 关闭默认网络设备。看到 <code>mini-linux: ready</code> 后，下面这些命令才在 <strong>客体 Shell</strong> 中输入。</p>
+<div class="deck-fragment"><p><code>-nic none</code> 关闭默认网络设备。<strong>等到出现 <code>mini-linux: ready</code></strong>，再在客体 Shell 里输入下面的命令。</p>
 <div class="code-block" data-lang="sh" data-lines="4"><div class="code-head"><span class="code-lang">sh</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-sh">uname <span class="tok-operator">-</span>r
 echo <span class="tok-string">&quot;$$&quot;</span>
 cat <span class="tok-operator">/</span>proc<span class="tok-operator">/</span><span class="tok-number">1</span><span class="tok-operator">/</span>comm
 ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>预期内核版本以 <code>6.12.111</code> 开头，当前 Shell 的 PID 为 1，<code>/sys</code> 下能列出目录。按 <strong>Ctrl+A</strong>，松开后按 <strong>x</strong>，退出模拟器。不要在客体里执行 <code>exit</code> 结束 PID 1。</p></div></div>
+<div class="deck-fragment"><ul><li>内核版本应以 <code>6.12.111</code> 开头，Shell 的 PID 应为 <code>1</code>。</li><li><code>/proc/1/comm</code> 显示进程名，<code>/sys</code> 下能列出目录。</li><li>按 <strong>Ctrl+A</strong>，松开后按 <strong>x</strong> 退出模拟器。别用 <code>exit</code> 结束 PID 1。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="9"
@@ -445,9 +450,10 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 <tbody>
 <tr><td><code>rootfs/init</code> 中的一行输出</td><td>确认执行权限，重新打包 initramfs</td></tr>
 <tr><td>BusyBox 增加一条命令</td><td>重新编译并安装到 rootfs，再打包</td></tr>
-<tr><td>内核开启新的驱动</td><td>重新编译 bzImage。若驱动编入内核且无需额外文件，可沿用原归档</td></tr>
+<tr><td>内核开启新驱动</td><td>重编 bzImage。驱动编入内核且无需额外文件时可沿用原归档</td></tr>
 </tbody></table></div>
-<div class="deck-fragment"><p>练习时只改第一项，保持 <code>-kernel</code>、<code>-initrd</code> 的路径不变。这样看见新消息，就能确定打包和加载的是同一份归档。</p></div>
+<div class="deck-fragment"><ul><li>只改 <code>/init</code> 的输出，重新打包。</li><li>保持 <code>-kernel</code>、<code>-initrd</code> 的路径不变。</li></ul>
+<p><strong>看到新消息</strong>，就说明 QEMU 加载了新归档。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="326" height="313" loading="lazy" src="/assets/docs/memes/bot-rebuild.webp" alt="机器人在文件堆里翻找" decoding="async"><figcaption>改了 /init，忘了重新打包。开机又是昨天的我。</figcaption></figure></div></div>
       </section>
       
@@ -458,14 +464,14 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 <thead><tr><th>现象</th><th>检查</th></tr></thead>
 <tbody>
 <tr><td>没有串口输出</td><td><code>console=ttyS0</code> 与串口驱动</td></tr>
-<tr><td>找不到 <code>/init</code></td><td>归档目录结构、<code>rdinit</code> 参数</td></tr>
-<tr><td>文件存在仍无法执行</td><td>执行权限、shebang、CRLF、动态加载器</td></tr>
-<tr><td><code>/proc</code> 为空</td><td>init 中的挂载是否成功</td></tr>
+<tr><td>找不到 <code>/init</code></td><td>归档里是否有顶层 <code>init</code>，<code>rdinit</code> 是否指向它</td></tr>
+<tr><td>文件存在仍无法执行</td><td>执行权限、首行解释器路径、CRLF 换行和动态加载器</td></tr>
+<tr><td><code>/proc</code> 为空</td><td><code>/init</code> 是否成功挂载 <code>proc</code></td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>在宿主机的 <code>rootfs/init</code> 里，找到打印 <code>ready</code> 的那一行，紧随其后加入下列语句，再重新打包、启动。</p>
+<div class="deck-fragment"><p>回到宿主机，打开 <code>rootfs/init</code>。在打印 <code>ready</code> 的下一行加入这条命令，再打包、启动。</p>
 <div class="code-block" data-lang="sh" data-lines="1"><div class="code-head"><span class="code-lang">sh</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-sh">echo <span class="tok-string">&quot;uptime: $(cut -d&#x27; &#x27; -f1 /proc/uptime) s&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>第一列是客体启动至今经过的秒数。这一行必须放在挂载 <code>/proc</code> 之后、<code>exec /bin/sh</code> 之前。若放在最后，成功的 <code>exec</code> 会令它永远没有执行机会。</p></div>
-<div class="deck-fragment"><p>可查阅 <a href="https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>内核 initramfs 文档</a>、<a href="https://docs.kernel.org/filesystems/proc.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>proc 文件系统</a>、<a href="https://www.qemu.org/docs/master/system/invocation.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>QEMU 启动参数</a> 和 <a href="https://www.qemu.org/docs/master/system/mux-chardev.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>串口快捷键</a>。</p></div></div>
+<ul><li><code>/proc/uptime</code> 的第一列是客体启动至今的秒数。</li><li>要先挂载 <code>/proc</code>，才能读取这个文件。</li><li>命令必须写在 <strong><code>exec /bin/sh</code> 之前</strong>。进程一旦被替换，脚本就不会继续执行。</li></ul></div>
+<div class="deck-fragment"><ul><li>内核资料包括 <a href="https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>内核 initramfs 文档</a> 和 <a href="https://docs.kernel.org/filesystems/proc.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>proc 文件系统</a>。</li><li>虚拟机操作见 <a href="https://www.qemu.org/docs/master/system/invocation.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>QEMU 启动参数</a> 和 <a href="https://www.qemu.org/docs/master/system/mux-chardev.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>串口快捷键</a>。</li></ul></div></div>
       </section>
       
     </div>
@@ -1003,10 +1009,10 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 

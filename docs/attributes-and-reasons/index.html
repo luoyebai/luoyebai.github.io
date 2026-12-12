@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/attributes-and-reasons/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
-<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=376bee4c">
 
 
 
@@ -308,49 +308,49 @@
       <section class="slide slide--section" data-slide="0"
                data-title="程序变快了，真是缓存的功劳吗？" data-section="1">
         <div class="slide-inner"><h1>程序变快了，真是缓存的功劳吗？</h1>
-<div class="deck-fragment"><p>两次运行程序，平均耗时从 20 ms 降到 8 ms。你刚刚打开了缓存。现在能把这 12 ms 的差值全部归功于缓存吗？</p></div>
-<div class="deck-fragment"><p>下面的数字都是教学样例。先约定量什么，再设计一个能区分不同解释的实验。</p></div>
+<div class="deck-fragment"><ul><li>打开缓存后，平均耗时从 20 ms 降到 8 ms。</li><li>省下的 <strong>12 ms</strong>，有多少真是缓存的功劳？</li></ul></div>
+<div class="deck-fragment"><p>用一组示例数据练习。先说清楚量什么，再设计实验验证原因。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/cat-timer.webp" alt="三花猫抱着闹钟冒冷汗" decoding="async"><figcaption>我刚打开缓存，后台下载也刚好结束了。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
                data-title="先定义你要讨论的属性">
         <div class="slide-inner"><h2>先定义你要讨论的属性</h2>
-<div class="deck-fragment"><p>同事说程序“很快”。他可能关心一个请求多久返回，也可能关心一秒能完成多少个请求。</p></div>
-<div class="deck-fragment"><p>如果关心等待时间，就从请求到达到结果返回计时。固定机器、输入和并发量后，分别报告延迟分布及样本数。</p></div>
-<div class="deck-fragment"><ul><li><strong>指标</strong>：耗时、吞吐、内存峰值、错误率。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>条件</strong>：硬件、版本、数据规模、负载。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>范围</strong>：一次样本、某个分布，还是所有输入？</li></ul></div>
-<div class="deck-fragment"><p>例如把 1 000 个耗时从小到大排序。按向上取整的秩来算，第 990 个值就是样本 P99。它描述靠近慢端的请求，和“平均等了多久”回答的问题不同。</p></div></div>
+<div class="deck-fragment"><ul><li>等一个请求返回要多久？看<strong>延迟</strong>。</li><li>每秒能处理多少个请求？看<strong>吞吐量</strong>。</li></ul></div>
+<div class="deck-fragment"><p>量延迟时，从收到请求开始计时，直到返回结果。</p></div>
+<div class="deck-fragment"><ul><li>还可以测内存峰值和错误率，看看提速付出了什么代价。</li></ul></div>
+<div class="deck-fragment"><ul><li>固定硬件、版本、输入规模和并发量。</li></ul></div>
+<div class="deck-fragment"><ul><li>标明样本数和延迟分布，说明测了哪些输入。</li></ul></div>
+<div class="deck-fragment"><ul><li>把 1 000 次耗时从短到长排好。按向上取整法，第 990 项就是样本 <strong>P99</strong>。</li><li>均值看平均要等多久，P99 看慢请求等了多久。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="相关不等于因果">
         <div class="slide-inner"><h2>相关不等于因果</h2>
-<div class="deck-fragment"><p>复查两轮运行记录。第一轮关闭缓存，第二轮打开缓存。两轮都读取同一份文件。</p></div>
-<div class="deck-fragment"><p>哪些变化也能影响第二轮的时间？</p></div>
-<div class="deck-fragment"><ol><li>缓存避免了重复计算。</li></ol></div>
-<div class="deck-fragment"><ol start="2"><li>第二轮查询重复度更高，尽管读取的是同一份文件。</li></ol></div>
-<div class="deck-fragment"><ol start="3"><li>操作系统文件缓存已经预热。</li></ol></div>
-<div class="deck-fragment"><ol start="4"><li>占用 CPU 的后台任务恰好在两轮之间结束。</li></ol></div>
-<div class="deck-fragment"><p>如果先打开缓存再关闭，仍然总是第二轮快，就值得先检查预热和运行顺序。</p></div></div>
+<div class="deck-fragment"><p>两轮都读同一个文件，第一轮关缓存，第二轮开缓存。</p></div>
+<div class="deck-fragment"><p>第二轮跑得更快，可能有哪些原因？</p></div>
+<div class="deck-fragment"><ol><li>应用缓存命中，省去了重复计算。</li></ol></div>
+<div class="deck-fragment"><ol start="2"><li>文件没变，第二轮却多次查到了相同的内容。</li></ol></div>
+<div class="deck-fragment"><ol start="3"><li>第一轮读完文件，操作系统已经把数据缓存在内存里。</li></ol></div>
+<div class="deck-fragment"><ol start="4"><li>两轮之间，抢占 CPU 的后台任务刚好结束了。</li></ol></div>
+<div class="deck-fragment"><p>把开关顺序倒过来。若<strong>总是第二轮更快</strong>，先查预热的影响。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="设计一个能区分解释的实验">
         <div class="slide-inner"><h2>设计一个能区分解释的实验</h2>
-<div class="deck-fragment"><p>固定输入序列、构建模式、线程数与机器；只改变应用缓存开关。</p></div>
-<div class="deck-fragment"><ul><li>分开记录冷启动和预热后的数据。</li></ul></div>
-<div class="deck-fragment"><ul><li>交替或随机安排 A/B 顺序，减轻时间漂移影响。</li></ul></div>
-<div class="deck-fragment"><ul><li>重复多轮，报告样本数与波动，不只挑最快的一轮。</li></ul></div>
-<div class="deck-fragment"><ul><li>同时验证输出一致，避免用少算任务换取速度。</li></ul></div>
-<div class="deck-fragment"><p>“只改一个开关”还需要确认每轮的初始状态。冷启动轮清空应用缓存，稳态轮用同一段输入预热，预热数据单独记账。</p></div></div>
+<div class="deck-fragment"><p>固定机器、输入顺序、构建模式和线程数，只切换应用缓存。</p></div>
+<div class="deck-fragment"><ul><li>分开测冷启动和预热后的稳定状态。</li></ul></div>
+<div class="deck-fragment"><ul><li>交替或随机安排开关顺序，减小时间漂移的影响。</li></ul></div>
+<div class="deck-fragment"><ul><li>多跑几轮，记下样本数和波动幅度。</li></ul></div>
+<div class="deck-fragment"><ul><li>核对两组输出，确认提速没有漏掉任务。</li></ul></div>
+<div class="deck-fragment"><ul><li>冷启动前，先清空应用缓存。</li><li>测稳态时，两组用相同输入预热，<strong>预热时间单独记</strong>。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="算一算缓存的代价">
         <div class="slide-inner"><h2>算一算缓存的代价</h2>
-<p>假设无缓存时每次计算需 20 ms。启用缓存后，每次查询额外查表 2 ms，命中时跳过计算。暂时忽略写入和淘汰成本。</p>
+<ul><li>直接计算要 20 ms。开缓存后，每次先花 2 ms 查表。</li><li>命中就跳过计算，暂不计写入和淘汰的开销。</li></ul>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>十次查询中命中几次</th><th>总耗时</th><th>平均耗时</th></tr></thead>
 <tbody>
@@ -358,7 +358,7 @@
 <tr><td>1 次</td><td>10 × 2 + 9 × 20 = 200 ms</td><td>20 ms</td></tr>
 <tr><td>7 次</td><td>10 × 2 + 3 × 20 = 80 ms</td><td>8 ms</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>本模型下，命中率必须高于 10% 才能节省时间。观察到 8 ms 与七次命中相符，但还要看命中计数和实际查表开销。</p></div></div>
+<div class="deck-fragment"><ul><li>十次命中一次刚好打平，命中率<strong>超过 10%</strong> 才省时。</li><li>平均 8 ms 符合命中七次的预测，还要实测命中次数和查表耗时。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -372,16 +372,16 @@
 <tr><td>CPU 火焰图变化</td><td>采样热点发生变化</td><td>所有等待时间都被解释</td></tr>
 <tr><td>禁用缓存后恢复原耗时</td><td>支持缓存的因果作用</td><td>换一组数据仍然有效</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>把外部结果与内部机制连接起来，解释才更可信。</p></div></div>
+<div class="deck-fragment"><p>把命中次数、计算次数和延迟对起来，看时间省在哪儿。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
                data-title="反例帮助界定结论">
         <div class="slide-inner"><h2>反例帮助界定结论</h2>
-<div class="deck-fragment"><p>缓存可能在重复查询中有效，在每次输入都不同的场景中增加查表与内存成本。</p></div>
-<div class="deck-fragment"><p>如果实验同时验证了计算次数和耗时，就可以限定结论的适用范围。</p></div>
-<div class="deck-fragment"><blockquote><p>在这组重复查询中，缓存减少了计算次数，平均延迟随之下降。对于首次查询和低重复率输入，仍需单独测试。</p></blockquote></div>
-<div class="deck-fragment"><p>证明代码性质需要前提和推导；性能结论通常需要实验，不能把一次测量当成普遍定理。</p></div>
+<div class="deck-fragment"><ul><li>重复查同一条记录，缓存能省下计算。</li><li>每次都查新记录，查表要花时间，缓存还要占内存。</li></ul></div>
+<div class="deck-fragment"><p>同时核对计算次数和耗时，再写下结论能用在哪些场景。</p></div>
+<div class="deck-fragment"><blockquote><p>在这组重复查询中，缓存减少了计算次数，平均延迟也随之下降。</p></blockquote></div>
+<div class="deck-fragment"><ul><li>首次查询和低重复率输入要另测。</li><li>证明代码性质要推导，报告性能要说清<strong>测过哪些条件</strong>。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/cat-coffee.webp" alt="三花猫端着咖啡打瞌睡" decoding="async"><figcaption>缓存熬了一整夜，来的全是新面孔。</figcaption></figure></div></div>
       </section>
       
@@ -395,13 +395,13 @@
 模型预测：每十次命中七次，平均延迟 8 ms。
 需核对：每轮原始计时、命中次数、实际计算次数。
 边界：冷启动、低命中率和内存受限场景另测。</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>若命中率很高，耗时却没有下降，下一轮就单独测计时区间内的查表、数据复制与锁等待。保留原始记录，别人才能复查。</p></div></div>
+<div class="deck-fragment"><ul><li>命中率很高却没提速？把查表、复制和等锁的时间分开测。</li><li>留下每轮的原始记录，方便别人复查。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="练习：平均数掩盖了什么">
         <div class="slide-inner"><h2>练习：平均数掩盖了什么</h2>
-<div class="deck-fragment"><p>旧版五次都要 10 ms，新版前四次都只要 1 ms。拖动最后一次的耗时，找出“平均更快却有超时”的区间。本题把超过 20 ms 计为超时。</p>
+<div class="deck-fragment"><ul><li>旧版五次都用 10 ms，新版前四次各用 1 ms。</li><li>超过 20 ms 算超时。拖动第五次的耗时，找出<strong>平均更快却有超时</strong>的区间。</li></ul>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
 root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">&#x27;&lt;label&gt;最后一次 &lt;input type=&quot;range&quot; min=&quot;1&quot; max=&quot;60&quot; value=&quot;40&quot;&gt; &lt;output&gt;&lt;/output&gt;&lt;/label&gt;&#x27;</span> <span class="tok-operator">+</span>
   <span class="tok-string">&#x27;&lt;div style=&quot;display:grid;gap:6px;margin:10px 0&quot;&gt;&lt;/div&gt;&lt;div role=&quot;status&quot;&gt;&lt;/div&gt;&#x27;</span><span class="tok-punct">;</span>
@@ -427,9 +427,9 @@ bars<span class="tok-punct">.</span><span class="tok-function">setAttribute</spa
 <span class="tok-punct">}</span>
 slider<span class="tok-punct">.</span>oninput <span class="tok-operator">=</span> compare<span class="tok-punct">;</span>
 <span class="tok-function">compare</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const root = demo.root;\nroot.innerHTML = '\u003clabel>最后一次 \u003cinput type=\"range\" min=\"1\" max=\"60\" value=\"40\"> \u003coutput>\u003c/output>\u003c/label>' +\n  '\u003cdiv style=\"display:grid;gap:6px;margin:10px 0\">\u003c/div>\u003cdiv role=\"status\">\u003c/div>';\nconst slider = root.querySelector('input');\nconst bars = root.querySelector('div');\nbars.setAttribute('aria-hidden', 'true');\nfunction compare() {\n  const t = slider.valueAsNumber;\n  root.querySelector('output').textContent = t + ' ms';\n  const mean = (4 + t) / 5;\n  bars.replaceChildren();\n  for (const [name, ms] of [['旧版均值', 10], ['新版均值', mean], ['最慢一次', t]]) {\n    const row = document.createElement('div');\n    row.textContent = name + '  ' + ms.toFixed(1) + ' ms';\n    const bar = document.createElement('div');\n    bar.style.cssText = 'height:7px;border-radius:5px;width:' + ms / 60 * 100 +\n      '%;background:var(' + (ms > 20 ? '--danger, #df7961' : '--accent') + ')';\n    row.append(bar);\n    bars.append(row);\n  }\n  root.querySelector('[role=status]').textContent = '旧版均值 10 ms，超时 0 次。新版均值 ' +\n    mean.toFixed(1) + ' ms，超时 ' + (t > 20 ? '1 次，占 20%。' : '0 次。');\n}\nslider.oninput = compare;\ncompare();"</script></div></div>
-<div class="deck-fragment"><p>当最后一次为 40 ms，均值是 (4 + 40) ÷ 5 = 8.8 ms，仍有一次超时。均值低于 10 ms 要求最后一次少于 46 ms。因此按整毫秒计，<strong>21 至 45 ms</strong> 都符合题意。</p></div>
-<div class="deck-fragment"><p>只有 5 个样本，不能可靠估计真实 P99；应继续收集数据，并先定义可接受的超时率。</p></div>
-<div class="deck-fragment"><p>延伸阅读可看 <a href="/posts/realtime-control-loop/">1 kHz 控制回路的实时性</a>。下一课是 <a href="/docs/be-a-detective/">像侦探一样排查问题</a>。</p></div></div>
+<div class="deck-fragment"><ul><li>第五次用 40 ms，均值 (4 + 40) ÷ 5 = 8.8 ms，超时一次。</li><li>均值要低于 10 ms，第五次就要少于 50 − 4 = 46 ms。</li><li>再加上超过 20 ms 才超时，整毫秒范围是 <strong>21 至 45 ms</strong>。</li></ul></div>
+<div class="deck-fragment"><p>五个样本估不准真实 P99。先定可接受的超时率，再继续采样。</p></div>
+<div class="deck-fragment"><ul><li>延伸阅读 · <a href="/posts/realtime-control-loop/">1 kHz 控制回路的实时性</a></li><li>下一课 · <a href="/docs/be-a-detective/">像侦探一样排查问题</a></li></ul></div></div>
       </section>
       
     </div>
@@ -967,11 +967,11 @@ slider<span class="tok-punct">.</span>oninput <span class="tok-operator">=</span
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=ba87b73a" defer></script>
-<script src="/assets/docs.js?v=ba87b73a" defer></script>
-<script src="/assets/demo.js?v=ba87b73a" defer></script>
+<script src="/assets/site.js?v=376bee4c" defer></script>
+<script src="/assets/docs.js?v=376bee4c" defer></script>
+<script src="/assets/demo.js?v=376bee4c" defer></script>
 
-<script src="/assets/reading.js?v=ba87b73a" defer></script>
+<script src="/assets/reading.js?v=376bee4c" defer></script>
 </body>
 </html>
 
