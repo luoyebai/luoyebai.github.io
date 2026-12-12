@@ -25,6 +25,16 @@
 }
 .rich-block-select option { color: var(--text); background: var(--surface); }
 .rich-toolbar > .rich-button, .rich-bubble .rich-button { width: 32px; padding: 0; }
+.rich-toolbar > [data-command=splitPoints] {
+  width: auto; gap: 4px; padding-inline: 7px; white-space: nowrap;
+  color: var(--accent); background: var(--accent-soft);
+}
+.rich-toolbar > [data-command=splitPoints]:disabled { color: var(--text-2); background: transparent; }
+.rich-toolbar:has(> [data-command=splitPoints]:not([hidden])) > .rich-tool-divider { margin-inline: 2px; }
+@container rich-tools (max-width: 480px) or ((min-width: 716px) and (max-width: 758px)) {
+  .rich-toolbar > [data-command=splitPoints] { width: 30px; padding: 0; }
+  .rich-toolbar > [data-command=splitPoints] span { display: none; }
+}
 .rich-toolbar .rich-button[data-command=insert] {
   width: auto; padding: 0 9px; gap: 4px; margin-right: 4px; font-weight: 600;
   color: var(--accent); background: var(--accent-soft);

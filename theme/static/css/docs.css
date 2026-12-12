@@ -253,7 +253,13 @@
 }
 .slide p { margin: 0 0 .85em; }
 .slide p:last-child, .slide ul:last-child, .slide ol:last-child { margin-bottom: 0; }
-.slide strong { color: var(--text); font-weight: 680; }
+.slide strong {
+  font-weight: 730;
+  color: color-mix(in oklab, var(--accent) 76%, var(--text));
+}
+.slide strong code { color: inherit; font-weight: inherit; }
+.slide :is(p, li) { text-wrap: pretty; }
+.slide li:last-child { margin-bottom: 0; }
 .slide em { font-style: italic; }
 .slide a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .slide a:hover { color: var(--accent-2); }
@@ -517,6 +523,12 @@ a.doc-nav-item:hover .t { color: var(--accent); }
   .deck.is-paged .slide-inner .katex-display { margin: .35em 0; }
   .deck.is-paged .slide-inner :is(th,td) { padding: .32em .52em; }
   .deck.is-paged .slide-inner .docfig { max-height: 13em; }
+  .deck.is-paged .slide-inner [data-fig="build-flow"] .docfig { max-height: 7.3em; }
+  .deck.is-paged .slide-inner .docfig-wrap:only-child { margin-block: 0; }
+  .deck.is-paged .docfig-wrap figcaption { margin-top: .38em; line-height: 1.4; }
+  .deck.is-paged .slide-inner:has(.docfig-wrap, .code-block, .table-wrap) li { margin-bottom: .2em; }
+  .deck.is-paged .slide-inner li:last-child { margin-bottom: 0; }
+  .deck.is-paged .slide-inner:has(.docfig-wrap):has(.table-wrap) :is(th,td) { padding-block: .2em; }
   .deck.is-paged .slide-inner :is(img,video) { max-height: 13em; object-fit: contain; }
   .deck.is-paged .slide-inner .code-head { padding: .18em .55em; }
   .deck.is-paged .slide-inner .code-lang { font-size: clamp(10px,.6em,17px); }

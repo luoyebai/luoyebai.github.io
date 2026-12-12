@@ -98,11 +98,13 @@ class Markup(html.parser.HTMLParser):
         self.line, self.ids, self.refs = 1, set(), []
         self.math, self.demos, self.issues = [], [], []
         self.lang, self.in_demo = "", False
+        self.slide_number, self.paragraph, self.in_code = 0, None, False
         if kind == "doc":
             parsed = deck.parse(body, source_map=True, expand_figures=True)
             for name in parsed.get("missingFigures", []):
                 self.issue("图片", f"找不到课件插图 {name}", self.find_line(str(name)))
-            for slide in parsed["slides"]:
+            for number, slide in enumerate(parsed["slides"], 1):
+                self.slide_number = number
                 self.line = slide["source_line"]
                 self.feed(slide["html"])
         else:
@@ -124,6 +126,11 @@ class Markup(html.parser.HTMLParser):
         a = dict(attrs)
         if str(a.get("data-source-line", "")).isdigit():
             self.line = int(a["data-source-line"])
+        if self.slide_number and tag == "p":
+            # Soft line breaks still render as one paragraph on the slide.
+            self.paragraph, self.paragraph_line = [], self.line
+        if tag == "code":
+            self.in_code = True
         if a.get("id"):
             self.ids.add(a["id"])
         if tag == "img":
@@ -141,10 +148,23 @@ class Markup(html.parser.HTMLParser):
             self.in_demo = "data-demo-src" in a
 
     def handle_endtag(self, tag):
+        if tag == "code":
+            self.in_code = False
+        if tag == "p" and self.paragraph is not None:
+            text = "".join(self.paragraph)
+            self.paragraph = None
+            # Approximate line length in full-width characters. Keep this a
+            # non-blocking suggestion, independent of the presentation zoom.
+            width = sum(1 if c.isascii() else 2 for c in text if not c.isspace())
+            if width >= 96:
+                self.issue("文字", f"第 {self.slide_number} 页有一段较长的讲解，建议先写结论，再分条说明。",
+                           self.paragraph_line, "hint")
         if tag == "script":
             self.in_demo = False
 
     def handle_data(self, data):
+        if self.paragraph is not None and not self.in_code and not self.in_demo:
+            self.paragraph.append(data)
         if self.in_demo:
             try:
                 code = json.loads(data)

@@ -12,15 +12,16 @@ collection: vision
 
 # 两个终端，第一条 ROS 2 消息
 
+--
+
+- C++ 定时发出问候，Python 在另一个终端接收。
+- 两个程序怎样找到彼此，又怎样读懂同一条消息？
 
 --
 
-一个 C++ 程序每隔一会儿发出一句问候，Python 程序负责接收。它们用什么名字找到对方，怎样约定数据格式？
-
-
---
-
-本系列使用 **Ubuntu 24.04 和 ROS 2 Jazzy**。ROS 提供通信、工具和开发约定，进程调度与内存管理由操作系统负责。先按官方说明安装 ROS 2。
+- 本系列使用 **Ubuntu 24.04 和 ROS 2 Jazzy**，请按官方说明安装。
+- ROS 提供通信接口、开发工具和约定。
+- 进程调度与内存管理仍由操作系统负责。
 
 --
 
@@ -29,55 +30,51 @@ collection: vision
 ----
 ## 一台机器人由哪些部分协作
 
-
 --
 
 <!--fig:ros-graph-->
 
+--
+
+- 相机驱动发布图像，检测模块从图像中找出目标。
+- 规划器据此生成轨迹，控制器跟踪轨迹。
 
 --
 
-相机驱动发布图像，检测模块输出目标，规划器生成轨迹，控制器跟踪指令。
-
-
---
-
-统一消息接口与通信机制，可以让模块分别开发与替换。
-ROS 生态包含驱动和算法包，但具体硬件兼容性、控制性能和系统可靠性仍需验证。
+- 约定好消息接口后，各模块就能独立开发和替换。
+- 选用现成的驱动或算法包，也要验证硬件兼容性、控制性能和系统可靠性。
 
 ----
 ## 节点不等于进程
 
+--
+
+- **节点**有自己的名称、参数和通信接口。
 
 --
 
-- **节点**：有名称、参数和通信接口的逻辑组件。
+- 操作系统管理进程，一个进程可以运行多个节点。
 
 --
 
-- **进程**：操作系统管理的执行容器，一个进程可以包含多个节点。
+- **话题**按名称和消息类型组织数据流。
 
 --
 
-- **话题**：按名称与消息类型组织的数据流。
+- 一个包可以包含源码、接口、配置和可执行程序。
 
 --
 
-- **包**：源码、接口、配置和可执行程序的组织单位。
-
-
---
-
-独立进程便于隔离故障；组合节点可以减少部分通信开销，但共享崩溃影响与执行资源。
+- 分进程运行，单个进程崩溃时更容易隔离故障。
+- 同一进程内组合节点，可以减少部分通信开销。
+- 组合节点共用执行资源，进程崩溃时也会一起停下。
 
 ----
 ## 先运行官方示例
 
-
 --
 
-安装了示例包后，在两个终端分别执行：
-
+安装好示例包后，先在终端一启动发布者，再在终端二启动订阅者。
 
 --
 
@@ -86,7 +83,6 @@ source /opt/ros/jazzy/setup.bash
 ros2 run demo_nodes_cpp talker
 ```
 
-
 --
 
 ```bash
@@ -94,19 +90,18 @@ source /opt/ros/jazzy/setup.bash
 ros2 run demo_nodes_py listener
 ```
 
-
 --
 
-第二个终端会陆续打印带递增编号的 `Hello World`。先保持两个程序运行，下一页会用到它们。若提示找不到包，先对照 [Jazzy 安装文档](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) 检查环境和示例包。
+- 终端二应连续打印 `Hello World`，每条消息的编号依次递增。
+- **两个程序都先别关**，下一页还要查看它们的连接。
+- 如果找不到包，按 [Jazzy 安装文档](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) 核对环境和示例包。
 
 ----
 ## 让通信可观察
 
-
 --
 
-打开第三个终端，按从上到下的顺序查看节点、话题、端点和实际消息。
-
+打开第三个终端，依次查看节点、话题、通信端点和消息内容。
 
 --
 
@@ -118,38 +113,38 @@ ros2 topic info /chatter --verbose
 ros2 topic echo /chatter --once
 ```
 
+--
+
+- 在话题列表中找到 `/chatter [std_msgs/msg/String]`。
+- 只运行这两个示例时，应有 **1 个发布端和 1 个订阅端**。
+- 最后一条命令打印一条消息后就会退出。
 
 --
 
-在列表里找 `/chatter [std_msgs/msg/String]`。只有上面两个示例运行时，应能看到一个发布端和一个订阅端。最后一条命令收到一条消息就退出。
-
---
-
-按 Ctrl+C 停下第一个终端里的 talker，保留 listener。等发现信息更新后，再查 `topic info`。即使还能看到话题名，发布端计数也会降为 0。
+- 在终端一按 Ctrl+C 停掉 talker，保留 listener。
+- 等节点发现信息更新，再查 `topic info`。
+- 此时话题名仍在，**发布端却已降为 0**。
 
 ----
 ## 时间戳不是所有消息都有
 
+--
+
+- `std_msgs/msg/String` 只含字符串，没有消息头。
+- 图像和点云通常带有 Header，标明采样时间和坐标系。
 
 --
 
-`std_msgs/msg/String` 只有字符串内容，没有 Header。
-图像和点云等常用消息包含 Header，供接收方解释采样时间与坐标系。
-
-
---
-
-录包时的接收时间，也不一定等于传感器采样时间。
-多机时钟和仿真 `/clock` 必须统一，否则数据可能存在却无法在对应时间查询 TF。
+- **录包接收时间与传感器采样时间可能不同。**
+- 多台主机要对时，仿真节点要共用同一套 `/clock`。
+- 时钟对不上，即使收到数据，也可能查不到采样时刻的 TF。
 
 ----
 ## 一个完整的 Python 发布节点
 
-
 --
 
-把下面的代码保存为 `talker.py`，在刚才第一个终端运行 `python3 talker.py`。第二个终端的 listener 可以继续使用。
-
+保存为 `talker.py`。终端一运行 `python3 talker.py`，终端二保留 listener。
 
 --
 
@@ -180,55 +175,54 @@ if __name__ == '__main__':
     main()
 ```
 
-
 --
 
-listener 现在收到的是 `hello`。`0.5` 是以秒为单位的定时周期，`spin` 负责调度回调。用 `ros2 topic hz /chatter` 观察几秒，接收频率应接近 2 Hz，个别间隔会波动。
+- `spin` 调度定时器回调，listener 约每 0.5 秒收到一次 `hello`。
+- 终端三运行 `ros2 topic hz /chatter`。观察几秒，频率应接近 **2 Hz**。
 
 ----
 ## ROS 1 与 ROS 2 的区别
 
+--
+
+- ROS 1 Noetic 的官方支持已于 2025 年 5 月 31 日结束。
+- 新项目先核对驱动和依赖，优先评估仍受支持的 ROS 2 发行版。
 
 --
 
-ROS 1 Noetic 已于 2025 年 5 月 31 日结束官方支持。新项目应结合驱动与依赖优先评估受支持的 ROS 2 发行版。
-
-
---
-
-ROS 2 通过 RMW 抽象通信实现，常见实现基于 DDS；具体发现与传输配置取决于所用 RMW。
-QoS、生命周期与安全机制提供配置能力，但不会自动带来硬实时性或完整系统安全。
-
+- ROS 2 用 RMW 统一通信接口，常见实现基于 DDS。
+- 节点如何发现彼此、怎样传输数据，取决于所选的 RMW。
+- 可配置 QoS、生命周期与安全机制，硬实时性和系统安全还需单独验证。
 
 --
 
-ROS 1 的 master 故障会影响注册与发现；已建立的连接不一定立即停止。ROS 1 也存在 nodelet 组合方式。
+- ROS 1 的 master 故障会影响注册与发现，已有连接可能继续通信。
+- ROS 1 也能用 nodelet 在同一进程中组合多个组件。
 
 ----
 ## 发现与 QoS 是不同的检查层
 
+--
+
+1. **能发现对方吗？** 先核对网络、域和发现配置。
 
 --
 
-1. 网络、域与发现配置决定端点是否能够看见彼此。
+2. 双方的话题名和消息类型是否一致？
 
 --
 
-2. 话题名和类型决定要连接哪种数据。
+3. 发布端的 QoS 能满足订阅端的要求吗？
 
 --
 
-3. QoS 兼容规则决定端点能否通信。
+4. Executor 何时调度回调，业务代码何时处理消息？
 
 --
 
-4. Executor 与回调执行决定数据何时被业务处理。
-
-
---
-
-可靠发布者可以匹配 best-effort 订阅者；best-effort 发布者不能满足 reliable 订阅者。
-不兼容可通过事件或部分实现的警告发现，不能一概说“默认永远不报错”。
+- reliable 发布者可以匹配 best-effort 订阅者。
+- 反过来，best-effort 发布者**无法满足 reliable 订阅者的要求**。
+- 可监听 QoS 不兼容事件，部分实现也会打印警告。
 
 --
 
@@ -237,11 +231,9 @@ ROS 1 的 master 故障会影响注册与发现；已建立的连接不一定立
 ----
 ## 浏览器实验：取消一个订阅
 
-
 --
 
-这里模拟同步发布订阅关系，不模拟 DDS 的网络、队列或 QoS。
-
+这个实验只演示同步发布和订阅，省略了 DDS 网络、队列和 QoS。
 
 --
 
@@ -260,23 +252,24 @@ for (let frame = 1; frame <= 4; frame++) {
 }
 ```
 
-
 --
 
-预期：检测器收到第 1、2 帧；录制器收到全部 4 帧。修改订阅关系不需要改变发布循环。
+- 第 2 帧发布后，检测器退订，只收到前两帧。
+- 录制器仍收到全部 4 帧，发布循环无需修改。
 
 ----
 ## 练习与参考
 
+--
+
+- 把 `talker.py` 里的 `chatter` 改为 `status`，重启发布者。
+- 原 listener 还能收到 `hello` 吗？不改它的源码，怎么恢复通信？
 
 --
 
-把 `talker.py` 里的 `chatter` 改成 `status` 并重启它。原 listener 还能收到 `hello` 吗？怎样在不改 listener 源码的情况下恢复通信？
-
-
---
-
-原 listener 仍订阅 `/chatter`，收不到新消息。按 Ctrl+C 停止它，在第二个终端用重映射重新启动。中间的 `:=` 左侧是程序使用的旧名，右侧是新名。
+- listener 仍在订阅 `/chatter`，所以收不到新消息。
+- 在终端二按 Ctrl+C 停掉它，按下面的命令重启。
+- 重映射符号 `:=` 左边写程序里的旧名，右边写新名。
 
 --
 
@@ -286,14 +279,15 @@ ros2 run demo_nodes_py listener --ros-args -r chatter:=status
 
 --
 
-listener 应再次打印 `hello`。用第三个终端运行 `ros2 topic info /status --verbose` 复核端点。实验结束后，用 Ctrl+C 分别停止程序。
-
+- listener 应再次打印 `hello`。
+- 在终端三运行 `ros2 topic info /status --verbose`，核对两个端点。
+- 实验结束后，在各终端按 Ctrl+C 停止程序。
 
 --
 
 接着阅读 [节点和工具](/docs/ros-tools/)。
 
-
 --
 
-延伸阅读可从 [Jazzy Python 发布示例](https://github.com/ros2/demos/blob/jazzy/demo_nodes_py/demo_nodes_py/topics/talker.py)、[ROS 2 节点概念](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html)、[QoS](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)、[Noetic 支持结束公告](https://www.ros.org/blog/noetic-eol/)。
+- 示例和概念见 [Jazzy Python 发布示例](https://github.com/ros2/demos/blob/jazzy/demo_nodes_py/demo_nodes_py/topics/talker.py) 与 [ROS 2 节点概念](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html)。
+- 另可查阅 [QoS](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html) 和 [Noetic 支持结束公告](https://www.ros.org/blog/noetic-eol/)。

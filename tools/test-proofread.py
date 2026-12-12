@@ -114,6 +114,16 @@ print("普通示例")
         self.assertEqual([(f["kind"], f["tex"], f["line"]) for f in result["formulas"]],
                          [("doc", "x+y", 9)])
 
+    def test_deck_density_checks_rendered_paragraphs_and_maps_back_to_the_source(self):
+        long = "这是课件中需要单独强调的内容。" * 2
+        body = (f"# 开场\n\n----\n## 第二页\n\n--\n\n{long}\n**{long}**\n\n"
+                f"`{long * 3}`\n\n```text\n{long * 3}\n```\n\n- {long}\n- {long}")
+        result = self.scan(body, kind="doc", slug="intro")
+        advice = [item for item in result["issues"] if "分条说明" in item["message"]]
+        self.assertEqual([(item["line"], item["level"]) for item in advice], [(8, "hint")])
+        self.assertIn("第 2 页", advice[0]["message"])
+        self.assertFalse(any("分条说明" in item["message"] for item in self.scan(body)["issues"]))
+
     def test_typos_are_suggestions_and_exclude_fenced_code_inline_math_and_comments(self):
         text = """这个步骤以经完成。。
 

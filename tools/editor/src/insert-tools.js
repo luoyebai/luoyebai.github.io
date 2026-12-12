@@ -19,6 +19,7 @@ const paths = {
   heading3: 'M3 5v14M12 5v14M3 12h9m4 0c2-3 7 0 3 3 4 2-1 6-3 3m2-3h1',
   heading4: 'M3 5v14M12 5v14M3 12h9m8 7v-8l-4 5h6',
   bulletList: 'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',
+  splitPoints: 'M3 5h6M3 9h4M5 13v4q0 2 2 2h2m-2-2 2 2-2 2M13 5h8m-8 7h8m-8 7h8',
   orderedList: 'M10 6h11M10 12h11M10 18h11M2.5 5 4 4v5m-1.5 6c0-2 3.5-2 3.5 0 0 1.7-3.5 3-3.5 5H6',
   taskList: 'M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9M9 11l3 3 9-10',
   blockquote: 'M10 5H4v7h5c0 3-1 5-4 7m15-14h-6v7h5c0 3-1 5-4 7',

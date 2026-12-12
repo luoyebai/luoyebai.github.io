@@ -1764,6 +1764,13 @@
         }
         if (!S.cur || (current && S.cur !== owner)) return;
         if (!issue.line) return showMeta(true);
+        // Keep the visual editor on the flagged page after the source jump.
+        if (S.cur.kind === 'doc') {
+          flushRichEditor();
+          splitSlides().forEach(function (block, index) {
+            if (block.startLine <= issue.line) S.slideIndex = index;
+          });
+        }
         setEditorMode('source');
         var source = $('body');
         var text = source.value.split('\n');

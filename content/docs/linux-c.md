@@ -16,12 +16,14 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-打开 [上一课](/docs/linux-intro/) 准备好的 Bash 终端。示例以 Ubuntu 或 Debian 上的 GCC 为准。
+打开 [上一课](/docs/linux-intro/) 的 Bash 终端，在 Ubuntu 或 Debian 中使用 GCC。
 
 
 --
 
-我们会做两次构建。第一次只有一个源文件，第二次把函数拆到另一个文件里，看看为什么“已经声明过”仍可能无法链接。
+先构建单文件程序，再把求和函数拆到另一个文件里。
+
+**明明声明了函数，为什么还会链接失败？**
 
 --
 
@@ -32,6 +34,7 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 
 --
+已安装编译器和 GDB 的读者可跳过前两条命令。
 
 ```bash
 sudo apt update
@@ -44,7 +47,7 @@ cc --version
 
 --
 
-已有编译器和 GDB 就跳过两条安装命令。余下操作使用普通用户，在 `$HOME/c-practice` 里完成。
+接下来用普通用户在 `$HOME/c-practice` 中操作。能看到编译器版本号，就可以写第一个程序了。
 
 ----
 ## 第一个程序
@@ -52,7 +55,7 @@ cc --version
 
 --
 
-保存为 `hello.c`：
+把下面的代码保存为 `hello.c`。
 
 
 --
@@ -79,7 +82,8 @@ printf 'exit status: %s\n' "$?"
 
 --
 
-预期看到 `Hello, C!` 和 `exit status: 0`。`$?` 保存刚才那条命令的退出状态。若中途执行了 `ls`，读到的就是 `ls` 的状态。
+- 屏幕先打印 `Hello, C!`，接着显示 `exit status: 0`。
+- **`$?` 只保留上一条命令的退出状态**。中途若执行了 `ls`，读到的就是 `ls` 的状态。
 
 ----
 ## 从源码到可执行文件
@@ -92,7 +96,8 @@ printf 'exit status: %s\n' "$?"
 
 --
 
-预处理展开头文件与宏；编译形成汇编表示；汇编产生目标文件；链接解析符号并组合程序。
+- **预处理与编译**　展开头文件和宏，再把源码转成汇编代码。
+- **汇编与链接**　生成目标文件，再解析符号引用，得到可执行文件。
 
 
 --
@@ -108,7 +113,10 @@ cc build/hello.o -o build/hello-stages
 
 --
 
-下一条命令读取上一条的产物。用 `file build/hello.o build/hello-stages` 查看区别，前者是可重定位目标文件，后者是可执行程序。保留最早带 `-g` 的 `build/hello` 供调试。
+用 `file build/hello.o build/hello-stages` 对比产物。
+
+- `hello.o` 可重定位，**`hello-stages` 才能直接运行**。
+- 调试请保留之前用 `-g` 构建的 `build/hello`。
 
 ----
 ## 声明、定义与链接
@@ -116,7 +124,7 @@ cc build/hello.o -o build/hello-stages
 
 --
 
-`sum.h` 声明接口：
+在 `sum.h` 中**声明**函数，写明参数和返回类型。
 
 
 --
@@ -131,7 +139,7 @@ int sum(int a, int b);
 
 --
 
-新建 `sum.c`，这里约定两数之和在 `int` 范围内。
+在 `sum.c` 中**定义**函数。这里约定两数之和在 `int` 范围内。
 
 ```c
 #include "sum.h"
@@ -141,7 +149,7 @@ int sum(int a, int b) { return a + b; }
 ----
 ## 让链接器找到函数
 
-新建 `main.c`。编译器看到了 `sum` 的声明，可以检查调用时的参数和返回类型。
+新建 `main.c`，引入 `sum.h`。编译器据此检查 `sum` 的参数和返回类型。
 
 ```c
 #include <stdio.h>
@@ -165,7 +173,9 @@ cc build/main.o build/sum.o -o build/sum-demo
 
 --
 
-正常输出是 `5`。现在单独执行 `cc build/main.o -o build/missing-sum`。报错中会出现 `sum`，因为链接器收到的目标文件里只有对它的调用，缺少定义。
+- 两个目标文件一起链接，运行结果为 **5**。
+- 试试只链接一个文件，执行 `cc build/main.o -o build/missing-sum`。
+- 链接器找不到 `sum`，因为 `main.o` 里只有调用，**定义在 `sum.o` 里**。
 
 ----
 ## 按错误阶段定位
@@ -173,17 +183,17 @@ cc build/main.o build/sum.o -o build/sum-demo
 
 --
 
-| 阶段 | 例子 | 方向 |
+| 阶段 | 现象 | 先查什么 |
 |---|---|---|
 | 编译 | 缺分号、类型不匹配 | 查看第一条诊断与源码位置 |
-| 链接 | `undefined reference` | 是否提供定义、链接对应库 |
-| 加载 | 找不到共享库 | 安装布局与运行时搜索路径 |
+| 链接 | `undefined reference` | 是否提供了函数定义、链接了所需的库 |
+| 加载 | 找不到共享库 | 库的安装位置与运行时搜索路径 |
 | 运行 | 崩溃、错误输出 | 输入、状态、边界与生命周期 |
 
 
 --
 
-先读最早的错误；后续几十条可能只是同一个错误引起的连锁反应。
+**先修第一条错误，再重新构建**。后面的几十条诊断可能都由它引起。
 
 --
 
@@ -202,7 +212,7 @@ gdb ./build/hello
 
 --
 
-在 GDB 提示符下逐条输入。`break main` 在入口设置断点，`next` 执行一行，`backtrace` 显示当前调用栈。
+在 GDB 提示符下逐条输入下面的命令。
 
 
 --
@@ -219,7 +229,9 @@ quit
 
 --
 
-编译时使用 `-g` 保留调试信息；优化可能让变量或语句位置不再直观，初学可以先用 `-O0`。
+- `break main` 在入口设断点，`run` 启动程序。
+- `next` 执行一行，`backtrace` 查看当前调用栈。
+- 用 `-g` 保留调试信息。初学可配合 `-O0`，避免优化改变变量和语句的位置。
 
 ----
 ## 检查边界与内存
@@ -236,12 +248,13 @@ cc -std=c17 -Wall -Wextra -g -O1 \
 
 --
 
-AddressSanitizer 帮助检测越界、释放后使用等错误；UBSan 检测部分未定义行为。
+- AddressSanitizer 可发现越界访问、释放后继续使用内存等错误。
+- UBSan 可发现部分未定义行为。
 
 
 --
 
-没有报告不代表不存在错误；工具只检查实际执行到的路径，并且各平台支持不同。
+**没报错也要换输入再试**。工具只检查执行过的路径，支持范围也因平台而异。
 
 ----
 ## 换成一组数，测试空输入
@@ -249,7 +262,7 @@ AddressSanitizer 帮助检测越界、释放后使用等错误；UBSan 检测部
 
 --
 
-新建 `test_values.c`，其中 `n` 是可读元素个数。没有元素时允许传入空指针。
+新建 `test_values.c`。`n` 表示可读元素个数，**只有 `n` 为 0 时才允许传空指针**。
 
 ```c
 #include <assert.h>
@@ -275,7 +288,8 @@ cc -std=c17 -Wall -Wextra test_values.c -o build/test_values
 ./build/test_values && echo "checks passed"
 ```
 
-每次累加都应在 `int` 范围内。`assert` 可被 `NDEBUG` 禁用，面向外部输入还要单独校验长度和数值范围。
+- 两条断言分别验证求和结果是 `5`、空输入返回 `0`。
+- 定义 `NDEBUG` 可禁用 `assert`。外部输入须另查长度和数值范围，确保每次累加都在 `int` 范围内。
 
 ----
 ## 练习与参考
@@ -283,12 +297,15 @@ cc -std=c17 -Wall -Wextra test_values.c -o build/test_values
 
 --
 
-保留前面的 `sum.c` 和 `sum.h`。把 `sum_small` 移到独立的 `values.c`，在 `values.h` 中包含 `<stddef.h>` 并声明函数。让 `values.c` 与 `test_values.c` 都包含 `"values.h"`。
+保留原来的 `sum.c` 和 `sum.h`，单独拆出数组求和函数。
+1. 把 `sum_small` 的函数体移到 `values.c`。
+2. 在 `values.h` 里包含 `<stddef.h>` 并声明函数。
+3. 在 `values.c` 和 `test_values.c` 中都包含 `"values.h"`。
 
 
 --
 
-`test_values.c` 中仅保留测试入口和必要的头文件。若链接器提示重复定义，检查是否还保留了旧的函数体。
+`test_values.c` 只留测试入口和必要的头文件。若提示**重复定义**，检查是否忘了移除原函数体。
 
 
 --
@@ -302,4 +319,6 @@ cc -std=c17 -Wall -Wextra -g test_values.c build/values.o -o build/test_values
 
 --
 
-接着读 [指针与数组边界](/docs/pointers/)，看看为什么要显式传 `n`。工具用法见 [GCC 编译选项](https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html)、[GDB 手册](https://sourceware.org/gdb/current/onlinedocs/gdb.html/)、[Clang AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html)。
+为什么要显式传入 `n`？接着读 [指针与数组边界](/docs/pointers/)。
+
+查工具用法可看 [GCC 编译选项](https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html)、[GDB 手册](https://sourceware.org/gdb/current/onlinedocs/gdb.html/) 和 [Clang AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html)。

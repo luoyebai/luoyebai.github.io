@@ -9,6 +9,7 @@ import { CellSelection, isInTable } from '@tiptap/pm/tables';
 import { axisHandle } from './table-tools.js';
 import { SourceDocument, serializeNode } from './markdown.js';
 import { handleListBoundaryBackspace } from './list-boundary.js';
+import { pointRanges, splitPoints } from './slide-points.js';
 import { createPicker, icon, newBlock, positionBubble, putBlocks } from './insert-tools.js';
 import { BlogCodeBlock } from './code-block.js';
 import { BlogImage, createImageDropHandlers } from './image-node.js';
@@ -82,6 +83,10 @@ export function create(container, options = {}) {
     const option = element('option', '', label); option.value = value; toolbarSelect.append(option);
   });
   toolbarSelect.addEventListener('change', () => command(toolbarSelect.value)); toolbar.append(toolbarSelect);
+  const points = button('拆成要点', 'splitPoints', command);
+  points.append(element('span', '', '拆成要点'));
+  points.hidden = true;
+  toolbar.append(points);
   [['bold', '加粗 Ctrl+B'], ['italic', '斜体 Ctrl+I'], ['strike', '删除线'], ['code', '行内代码 Ctrl+E'], ['link', '链接 Ctrl+K'],
     ['bulletList', '无序列表'], ['orderedList', '有序列表'], ['taskList', '待办列表'], ['blockquote', '引用'], ['codeBlock', '代码块'],
     ['table', '表格'], ['image', '图片'], ['undo', '撤销 Ctrl+Z'], ['redo', '重做 Ctrl+Shift+Z']].forEach(([action, label]) => {
@@ -453,6 +458,12 @@ export function create(container, options = {}) {
     if (!editor || !api.ready) return;
     let heading = 'paragraph'; for (let level = 1; level <= 4; level++) if (editor.isActive('heading', { level })) heading = 'heading' + level;
     toolbarSelect.value = heading;
+    points.hidden = currentKind !== 'doc';
+    if (!points.hidden) {
+      const count = pointRanges(editor.state.selection).length;
+      points.disabled = count < 2;
+      points.title = points.disabled ? '将光标放在有多句话的正文段落中' : '将整段拆成 ' + count + ' 个要点，可用 Ctrl+Z 撤销';
+    }
     root.querySelectorAll('[data-command]').forEach(node => {
       const action = node.dataset.command;
       node.classList.toggle('is-active', editor.isActive(action));
@@ -538,6 +549,7 @@ export function create(container, options = {}) {
   function command(action, target) {
     if (!api.ready || !editor) return false;
     closeSlash();
+    if (action === 'splitPoints') return currentKind === 'doc' && !target && splitPoints(editor);
     const point = editor.state.doc.resolve(target?.from ?? editor.state.selection.from);
     if (point.depth >= 2 && point.node(2).type.name === 'column' && ['columns', 'stepBreak'].includes(action)) {
       status.textContent = '双栏和课件分步需要放在当前双栏外。'; return false;

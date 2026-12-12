@@ -258,32 +258,24 @@ def fig_pipe_fd() -> Fig:
 
 def fig_build_flow() -> Fig:
     """从 .c 到可执行文件。"""
-    # 6 个方框 + 5 段箭头要塞进 820 宽：方框 112、步进 133，
-    # 30 + 6*112 + 5*21 = 807，右边还剩 13 的余量。
-    # 原来按 118 / 142 排，最后一个方框画到 858、标签中心在 799 —— 都被 viewBox
-    # 切掉了（`probe-figs.py` 量出来图形溢出 37.5、文字溢出 9）。
-    f = Fig("build-flow", 820, 250,
-            "四步：预处理 → 编译 → 汇编 → 链接；每一步都是一次独立的程序调用")
+    # 文件名和 linux-c 的分步构建命令对应。六个方框与五段箭头共占 777 个单位。
+    f = Fig("build-flow", 820, 112,
+            "GCC 可以一次完成四步。用 -E、-S、-c 分别停在预处理、编译和汇编之后。")
     steps = [
-        ("foo.c", "", "源文件", "fg-muted"),
-        ("预处理", "cpp", "展开宏与 #include", ""),
-        ("编译", "cc1", "C → 汇编", ""),
-        ("汇编", "as", "汇编 → 目标文件", ""),
-        ("链接", "ld", "合并目标文件与库", "accent"),
-        ("a.out", "", "可执行文件", "accent2"),
+        ("源文件", "hello.c", "fg-muted"),
+        ("预处理", "hello.i", ""),
+        ("编译", "hello.s", ""),
+        ("汇编", "hello.o", ""),
+        ("链接", "解析符号", "accent"),
+        ("可执行文件", "hello-stages", "accent2"),
     ]
     BOX_W, STEP = 112, 133
-    x = 30
-    for i, (name, tool, sub, kind) in enumerate(steps):
-        f.rect(x, 70, BOX_W, 76, name, kind=kind, sub=(tool if tool else sub))
-        if not tool:
-            f.text(x + BOX_W // 2, 170, sub, cls="fg-s", fs=11)
-        else:
-            f.text(x + BOX_W // 2, 170, tool, cls="fg-note", fs=11)
+    x = 22
+    for i, (name, sub, kind) in enumerate(steps):
+        f.rect(x, 18, BOX_W, 76, name, kind=kind, sub=sub, fs=17)
         if i < len(steps) - 1:
-            f.arrow(x + BOX_W, 108, x + STEP, 108)
+            f.arrow(x + BOX_W, 56, x + STEP, 56)
         x += STEP
-    f.note(30, 216, "平时说的「编译」其实只是第 2 步；gcc 是个驱动器，四步它都替你调。")
     return f
 
 

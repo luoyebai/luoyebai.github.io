@@ -32,6 +32,33 @@ test('create/load keeps exact original; command changes synchronously and undo r
   assert.equal(instance.getMarkdown(), 'hello\n');
   instance.destroy(); assert.equal(instance.ready, false);
 });
+test('slide points keep formatted text, quoted punctuation, code, links and undo in one step', async () => {
+  const host = document.createElement('div'); document.body.append(host);
+  const raw = '先读 **“空文件？”**。再算 `i++;`；看[链接？](/docs/)！';
+  const span = (text, type, attrs) => ({ type:'text', text, marks:type ? [{ type, attrs }] : [] });
+  const node = { type:'paragraph', content:[
+    span('先读 '), span('“空文件？”', 'bold'), span('。再算 '), span('i++;', 'code'), span('；看'),
+    span('链接？', 'link', {href:'/docs/'}), span('！')
+  ] };
+  parsed = { ok:true, blocks:[{ id:'one', before:'', raw, node }], tail:'' };
+  const instance = create(host);
+  try {
+    await instance.load(raw, { kind:'doc' });
+    const control = host.querySelector('[data-command=splitPoints]');
+    assert.ok(!control.hidden && !control.disabled);
+    control.click();
+    assert.equal(instance.getMarkdown(), '- 先读 **“空文件？”**。\n- 再算 `i++;`；\n- 看[链接？](/docs/)！');
+    assert.equal(control.disabled, true);
+    assert.equal(instance.command('splitPoints'), false);
+    instance.command('undo');
+    assert.equal(instance.getMarkdown(), raw);
+    instance.command('redo');
+    assert.equal(host.querySelectorAll('.rich-prose li').length, 3);
+    await instance.load(raw, { kind:'post' });
+    assert.equal(control.hidden, true);
+    assert.equal(instance.command('splitPoints'), false);
+  } finally { instance.destroy(); }
+});
 test('raw block textarea edits are immediately included in saving and cancel restores', async () => {
   const raw = '::: note\nbody\n:::';
   parsed = { ok: true, blocks: [{ id: 'a', before: '', raw, node: { type: 'rawBlock', attrs: { raw, label: '提示框' } } }], tail: '' };

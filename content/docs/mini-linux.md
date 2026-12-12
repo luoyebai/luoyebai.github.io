@@ -16,12 +16,16 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-想看到自己写的第一行启动消息，需要哪些文件？这次只给 QEMU 两份输入。内核负责启动，初始文件系统里装着 BusyBox 和一份由你编写的 `/init`。
+怎样让 QEMU 打印你写的第一行启动消息？先准备**两份文件**。
+- 内核镜像负责启动系统。
+- 初始文件系统归档里放 BusyBox 和你写的 `/init`。
 
 
 --
 
-在 x86_64 Ubuntu 24.04 的 **宿主机 Bash** 中编译并打包。准备网络和足够的磁盘空间。若用虚拟机完成课程，当前 Ubuntu 虚拟机就是本次实验的宿主。只有明确标为“客体”的命令才在 QEMU 内运行。
+用 x86_64 Ubuntu 24.04 做宿主机，备好网络和磁盘空间。
+- 在**宿主机 Bash** 编译、打包。若用 Ubuntu 虚拟机，它就是宿主机。
+- 只有标明“客体”的命令才在 QEMU 里运行。
 
 --
 
@@ -44,12 +48,17 @@ QEMU 加载 bzImage
 
 --
 
-`/init` 的首行会请求 `/bin/sh`，它是 BusyBox 提供的命令入口。实验不接磁盘镜像，客体里的修改关机后会消失。要保留修改，需要在宿主机的 `rootfs` 里改文件并重新打包。
+- `/init` 首行指定 `/bin/sh`，由 BusyBox 提供。
+- 本次启动不接磁盘镜像，**客体中的修改会随关机丢失**。
+- 要保留修改，回宿主机改 `rootfs` 中的文件，再打包。
 
 ----
 ## 安装构建依赖
 
-先执行前两行确认架构和剩余空间，再安装工具。本课逐段执行，每段都检查错误，若命令失败就停下来排查，尤其不要在工作目录为空时继续操作。
+1. 先跑前两行，核对 `x86_64` 架构和剩余磁盘空间。
+2. 确认后安装工具。
+
+**若任何一步失败或工作目录为空，先停下来排查。**
 
 
 --
@@ -69,7 +78,9 @@ cd "$WORK"
 
 --
 
-`uname -m` 应显示 `x86_64`。编译工作使用普通用户。`mktemp -d` 每次都会新建目录，请记下打印的绝对路径。后面一直使用同一个终端，若重新打开，先将 `WORK` 设回该路径。
+- 安装完成后，用普通用户编译。
+- `mktemp -d` 每次都会新建目录，记下打印的绝对路径。
+- 后续沿用这个终端。重开终端后，先把 `WORK` 设回原路径。
 
 ----
 ## 获取固定版本源码
@@ -77,7 +88,8 @@ cd "$WORK"
 
 --
 
-为便于复现实验，固定使用 Linux 6.12.111 与 BusyBox 1.37.0。两次下载都成功后再解包。
+- 固定版本为 Linux 6.12.111 和 BusyBox 1.37.0。
+- **两个压缩包都下载成功后**再解包。
 
 
 --
@@ -93,7 +105,9 @@ tar -xf busybox-1.37.0.tar.bz2
 
 --
 
-可在 [Kernel.org 的 6.x 发布目录](https://cdn.kernel.org/pub/linux/kernel/v6.x/) 和 [BusyBox 下载页](https://busybox.net/downloads/) 核对文件。本课镜像只用来观察启动过程。
+到 [Kernel.org 的 6.x 发布目录](https://cdn.kernel.org/pub/linux/kernel/v6.x/) 和 [BusyBox 下载页](https://busybox.net/downloads/) 核对文件。
+
+本实验的镜像只用于观察启动过程。
 
 ----
 ## 编译内核
@@ -115,7 +129,9 @@ file arch/x86/boot/bzImage
 
 --
 
-`file` 应识别出 Linux 启动镜像。即便是 64 位 x86，产物也在 `arch/x86/boot/bzImage`。如果虚拟机内存紧张，可以将两处 `-j"$(nproc)"` 改为 `-j2` 或 `-j1`。
+- 用 `file` 确认产物是 Linux 启动镜像。
+- 即便是 64 位 x86，镜像也在 `arch/x86/boot/bzImage`。
+- 虚拟机内存紧张时，内核和 BusyBox 的 `-j"$(nproc)"` 都可改为 `-j2` 或 `-j1`。
 
 ----
 ## 构建静态 BusyBox
@@ -137,7 +153,9 @@ ls -l "$WORK/rootfs/bin/sh"
 
 --
 
-`file` 应显示静态链接，且 `bin/sh` 能指向 BusyBox。若显示动态链接，请回到 `.config` 核对 `CONFIG_STATIC=y` 并重新构建。否则即使镜像里有 `/bin/sh`，也可能因为缺少动态加载器而无法启动。
+- `file` 应显示**静态链接**，`bin/sh` 应指向 BusyBox。
+- 若显示动态链接，在 `.config` 中核对 `CONFIG_STATIC=y`，再重新构建。
+- 否则，即使 `/bin/sh` 存在，也可能因缺少动态加载器而无法启动。
 
 ----
 ## 创建 /init
@@ -163,7 +181,9 @@ chmod +x "$WORK/rootfs/init"
 
 --
 
-挂载 `devtmpfs` 后，脚本才能从 `/dev/console` 接管输入和输出。最后的 `exec` 用交互 Shell 替换脚本进程，保留 PID 1。这里只提供一个终端，不做服务管理。也可以下载本站的 [init 示例](/assets/docs/mini-linux/code/init)。
+- 挂载 `devtmpfs` 后，用 `/dev/console` 接管输入和输出。
+- 最后一条 `exec` 用交互 Shell 替换脚本进程，**PID 仍是 1**。
+- 这份 [init 示例](/assets/docs/mini-linux/code/init) 可直接下载，只提供终端，不管理服务。
 
 ----
 ## 打包 initramfs
@@ -181,8 +201,10 @@ gzip -dc "$WORK/initramfs.cpio.gz" | cpio -itv
 
 --
 
-归档输出放在 `rootfs` **外部**，避免把正在写入的归档又加入自身。
-在详细列表中确认 `init` 有执行位、`bin/busybox` 存在、`bin/sh` 的链接目标正确。若从 Windows 复制脚本，记得用 LF 换行。
+把归档写到 **`rootfs` 目录外**，避免把未写完的归档打包进自身。
+从详细列表逐项核对。
+- `init` 有执行权限。若从 Windows 复制脚本，确认使用 LF 换行。
+- `bin/busybox` 已打包，`bin/sh` 的链接目标正确。
 
 ----
 ## 启动并验证
@@ -201,7 +223,7 @@ qemu-system-x86_64 \
 
 --
 
-`-nic none` 关闭默认网络设备。看到 `mini-linux: ready` 后，下面这些命令才在 **客体 Shell** 中输入。
+`-nic none` 关闭默认网络设备。**等到出现 `mini-linux: ready`**，再在客体 Shell 里输入下面的命令。
 
 ```sh
 uname -r
@@ -212,7 +234,9 @@ ls /sys
 
 --
 
-预期内核版本以 `6.12.111` 开头，当前 Shell 的 PID 为 1，`/sys` 下能列出目录。按 **Ctrl+A**，松开后按 **x**，退出模拟器。不要在客体里执行 `exit` 结束 PID 1。
+- 内核版本应以 `6.12.111` 开头，Shell 的 PID 应为 `1`。
+- `/proc/1/comm` 显示进程名，`/sys` 下能列出目录。
+- 按 **Ctrl+A**，松开后按 **x** 退出模拟器。别用 `exit` 结束 PID 1。
 
 ----
 ## 第二次启动，哪些文件要重做？
@@ -221,11 +245,14 @@ ls /sys
 |---|---|
 | `rootfs/init` 中的一行输出 | 确认执行权限，重新打包 initramfs |
 | BusyBox 增加一条命令 | 重新编译并安装到 rootfs，再打包 |
-| 内核开启新的驱动 | 重新编译 bzImage。若驱动编入内核且无需额外文件，可沿用原归档 |
+| 内核开启新驱动 | 重编 bzImage。驱动编入内核且无需额外文件时可沿用原归档 |
 
 --
 
-练习时只改第一项，保持 `-kernel`、`-initrd` 的路径不变。这样看见新消息，就能确定打包和加载的是同一份归档。
+- 只改 `/init` 的输出，重新打包。
+- 保持 `-kernel`、`-initrd` 的路径不变。
+
+**看到新消息**，就说明 QEMU 加载了新归档。
 
 --
 
@@ -240,22 +267,25 @@ ls /sys
 | 现象 | 检查 |
 |---|---|
 | 没有串口输出 | `console=ttyS0` 与串口驱动 |
-| 找不到 `/init` | 归档目录结构、`rdinit` 参数 |
-| 文件存在仍无法执行 | 执行权限、shebang、CRLF、动态加载器 |
-| `/proc` 为空 | init 中的挂载是否成功 |
+| 找不到 `/init` | 归档里是否有顶层 `init`，`rdinit` 是否指向它 |
+| 文件存在仍无法执行 | 执行权限、首行解释器路径、CRLF 换行和动态加载器 |
+| `/proc` 为空 | `/init` 是否成功挂载 `proc` |
 
 
 --
 
-在宿主机的 `rootfs/init` 里，找到打印 `ready` 的那一行，紧随其后加入下列语句，再重新打包、启动。
+回到宿主机，打开 `rootfs/init`。在打印 `ready` 的下一行加入这条命令，再打包、启动。
 
 ```sh
 echo "uptime: $(cut -d' ' -f1 /proc/uptime) s"
 ```
 
-第一列是客体启动至今经过的秒数。这一行必须放在挂载 `/proc` 之后、`exec /bin/sh` 之前。若放在最后，成功的 `exec` 会令它永远没有执行机会。
+- `/proc/uptime` 的第一列是客体启动至今的秒数。
+- 要先挂载 `/proc`，才能读取这个文件。
+- 命令必须写在 **`exec /bin/sh` 之前**。进程一旦被替换，脚本就不会继续执行。
 
 
 --
 
-可查阅 [内核 initramfs 文档](https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html)、[proc 文件系统](https://docs.kernel.org/filesystems/proc.html)、[QEMU 启动参数](https://www.qemu.org/docs/master/system/invocation.html) 和 [串口快捷键](https://www.qemu.org/docs/master/system/mux-chardev.html)。
+- 内核资料包括 [内核 initramfs 文档](https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html) 和 [proc 文件系统](https://docs.kernel.org/filesystems/proc.html)。
+- 虚拟机操作见 [QEMU 启动参数](https://www.qemu.org/docs/master/system/invocation.html) 和 [串口快捷键](https://www.qemu.org/docs/master/system/mux-chardev.html)。
