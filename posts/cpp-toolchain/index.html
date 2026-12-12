@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,37 +17,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>C++ 工程工具链：构建、调试、依赖与代码质量 · 洛叶白</title>
-<meta name="description" content="把一套能长期维护的 C++ 工程该配的东西过一遍：构建系统怎么选、调试与分析工具各自回答什么问题、依赖怎么管，以及 clang-tidy 与 clang-format 两份可以直接拿去用的配置。">
+<meta name="description" content="从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="C++ 工程工具链：构建、调试、依赖与代码质量">
-<meta property="og:description" content="把一套能长期维护的 C++ 工程该配的东西过一遍：构建系统怎么选、调试与分析工具各自回答什么问题、依赖怎么管，以及 clang-tidy 与 clang-format 两份可以直接拿去用的配置。">
+<meta property="og:description" content="从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/cpp-toolchain/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/paper.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="C++ 工程工具链：构建、调试、依赖与代码质量">
+<meta name="twitter:description" content="从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/paper.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"C++ 工程工具链：构建、调试、依赖与代码质量","url":"https://luoyebai.github.io/posts/cpp-toolchain/","inLanguage":"zh-CN","description":"从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。","image":"https://luoyebai.github.io/assets/bg/paper.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"C++ 工程工具链：构建、调试、依赖与代码质量","mainEntityOfPage":"https://luoyebai.github.io/posts/cpp-toolchain/","keywords":["工具","C++","系统工程"],"timeRequired":"PT13M","datePublished":"2025-09-08"}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/cpp-toolchain/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
+<link rel="stylesheet" href="/assets/library.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/study.css?v=ba87b73a">
 
 
-<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
-
-<meta property="og:image" content="https://luoyebai.github.io/assets/bg/paper.webp">
-  <meta name="author" content="洛叶白">
 <script>
 /* 在首次绘制前恢复外观偏好；URL 参数优先，便于分享特定主题的链接 */
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -64,10 +70,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -86,7 +98,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -127,19 +138,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -148,13 +162,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -182,10 +196,8 @@
     <span class="phero-scrim" aria-hidden="true"></span>
 
     <div class="phero-inner">
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="/posts/">文章</a>
-        <span aria-hidden="true">/</span>
-        <span class="current">C++ 工程工具链：构建、调试、依赖与代码质量</span>
+      <nav class="crumbs" aria-label="文章导航">
+        <a href="/posts/">← 返回文章列表</a>
       </nav>
 
       
@@ -200,10 +212,10 @@
       </div>
       
 
-      <h1 class="phero-title reveal">C++ 工程工具链：构建、调试、依赖与代码质量</h1>
-      <p class="phero-lede reveal">把一套能长期维护的 C++ 工程该配的东西过一遍：构建系统怎么选、调试与分析工具各自回答什么问题、依赖怎么管，以及 clang-tidy 与 clang-format 两份可以直接拿去用的配置。</p>
+      <h1 class="phero-title">C++ 工程工具链：构建、调试、依赖与代码质量</h1>
+      <p class="phero-lede">从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。</p>
 
-      <div class="phero-meta reveal">
+      <div class="phero-meta">
         <span class="meta-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
@@ -214,7 +226,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          10 分钟
+          13 分钟
         </span>
         
       </div>
@@ -225,18 +237,21 @@
     
     <aside class="post-aside">
       <nav class="toc" data-toc aria-label="目录">
-        <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
-                aria-controls="toc-list" aria-label="折叠或展开目录">
-          <span class="toc-title">目录</span>
-          
-          <span class="toc-current" data-toc-current aria-hidden="true"></span>
-          <span class="toc-count">16 节</span>
-          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#构建工具">构建工具</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#cmake">CMake</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#xmake">Xmake</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#meson-ninja">Meson + Ninja</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#调试与分析">调试与分析</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#gdb-lldb">gdb / lldb</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#rr">rr</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#sanitizers">sanitizers</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#perf">perf</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#依赖管理">依赖管理</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vcpkg">vcpkg</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#conan">Conan</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#代码质量">代码质量</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#clang-tidy">clang-tidy</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#clang-format">clang-format</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#lizard">Lizard</a></div></li></ul></li></ul>
+        <noscript><p class="toc-title">目录</p></noscript>
+        <div class="toc-tools">
+          <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
+                  aria-controls="toc-list" aria-label="折叠或展开目录">
+            <span class="toc-title">目录</span>
+            <span class="toc-current" data-toc-current aria-hidden="true"></span>
+            <span class="toc-count">16 节</span>
+            <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+        </div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#构建工具">构建工具</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#cmake">CMake</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#xmake">Xmake</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#meson-ninja">Meson + Ninja</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#调试与分析">调试与分析</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#gdb-lldb">gdb / lldb</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#rr">rr</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#sanitizers">sanitizers</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#perf">perf</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#依赖管理">依赖管理</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vcpkg">vcpkg</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#conan">Conan</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#代码质量">代码质量</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#clang-tidy">clang-tidy</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#clang-format">clang-format</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#lizard">Lizard</a></div></li></ul></li></ul></div>
       </nav>
     </aside>
     
@@ -244,51 +259,123 @@
     <div class="post-main">
       
       <details class="mobile-toc">
-        <summary>本页目录</summary>
+        <summary>
+          <span>目录</span>
+          <span class="toc-section" data-toc-section></span>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
         <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#构建工具">构建工具</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#cmake">CMake</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#xmake">Xmake</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#meson-ninja">Meson + Ninja</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#调试与分析">调试与分析</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#gdb-lldb">gdb / lldb</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#rr">rr</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#sanitizers">sanitizers</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#perf">perf</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#依赖管理">依赖管理</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vcpkg">vcpkg</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#conan">Conan</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#代码质量">代码质量</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#clang-tidy">clang-tidy</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#clang-format">clang-format</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#lizard">Lizard</a></div></li></ul></li></ul></nav>
       </details>
       
 
-      <div class="prose reveal"><aside class="callout callout-note"><div class="callout-title">迁移说明</div><div class="callout-body"><p>原文档大半是只有标题的空壳（gdb / rr / sanitizers / vcpkg / Conan / Lizard …），
-这里按同一份提纲补齐了正文；示例工程压缩包未随导出保留。</p></div></aside>
-<p>机器人项目里的 C++ 工程有个共同点：依赖一堆第三方库（DDS、Eigen、OpenCV、厂商 SDK）、
-要跨 x86 与 ARM 编译、还得在实机上调试。工具链不是炫技，它直接决定
-「改一行代码到看见结果」要多久。这篇按构建 → 调试 → 依赖 → 质量的顺序过一遍。</p>
+      
+      <section class="study-guide" aria-label="阅读导览">
+        <p><strong>读前准备</strong>能在终端运行命令，知道头文件、源文件和链接库的区别。</p>
+        <details>
+          <summary>章节提要 <span>约 13 分钟</span></summary>
+          <ol>
+            
+            <li><a href="#构建工具">
+              <span class="study-num" aria-hidden="true">01</span>
+              <span class="study-topic">构建工具</span><span class="study-time">约 4 分钟</span>
+              <span class="study-abstract">用最小工程走完 CMake 配置、编译、链接和 CTest 验证。</span>
+            </a></li>
+            
+            <li><a href="#调试与分析">
+              <span class="study-num" aria-hidden="true">02</span>
+              <span class="study-topic">调试与分析</span><span class="study-time">约 3 分钟</span>
+              <span class="study-abstract">区分崩溃现场、内存问题和性能瓶颈，再选调试器或采样工具。</span>
+            </a></li>
+            
+            <li><a href="#依赖管理">
+              <span class="study-num" aria-hidden="true">03</span>
+              <span class="study-topic">依赖管理</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">通过工具链文件引入依赖，把构建环境也纳入复现条件。</span>
+            </a></li>
+            
+            <li><a href="#代码质量">
+              <span class="study-num" aria-hidden="true">04</span>
+              <span class="study-topic">代码质量</span><span class="study-time">约 5 分钟</span>
+              <span class="study-abstract">静态检查处理代码问题，格式工具统一排版，复杂度提示值得复查的函数。</span>
+            </a></li>
+            
+          </ol>
+        </details>
+      </section>
+      
+
+      <div class="prose"><p>在电脑上能编译，换到机器人的 ARM 板子就找不到库。好不容易跑起来，问题又只偶尔出现一次。机器人项目常常要同时处理 DDS、Eigen、OpenCV 和厂商 SDK，工具链直接决定「改一行代码到看见结果」要多久。</p>
+<p>刚建仓库可以从 <a href="#cmake">最小 CMake 工程</a> 和 <a href="#依赖管理">依赖管理</a> 开始。遇到崩溃、性能或并发问题，直接查 <a href="#调试与分析">调试工具对照表</a>。准备提交代码时，可以把 <a href="#代码质量">静态检查与格式配置</a> 和 <a href="/posts/cpp-python-code-style/#提交前的-10-条速查">十条自检</a> 放在一起用。示例工程压缩包未随原文导出，配置示例均在正文中。</p>
 <h2 id="构建工具">构建工具<a class="heading-anchor" href="#构建工具" aria-label="锚点">#</a></h2>
 <h3 id="cmake">CMake<a class="heading-anchor" href="#cmake" aria-label="锚点">#</a></h3>
-<p>C++ 没有事实上的官方构建系统，CMake 是目前唯一能覆盖「跨平台 + 生态最全 + IDE 都认」的选择。
-它不是构建工具，而是<strong>构建系统的生成器</strong> —— 你描述目标与依赖，它生成 Makefile 或 Ninja 文件。</p>
-<p>一份最小但结构正确的 <code>CMakeLists.txt</code>：</p>
-<div class="code-block" data-lang="cmake" data-lines="19"><div class="code-head"><span class="code-lang">cmake</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cmake"><span class="tok-keyword">cmake_minimum_required</span><span class="tok-punct">(</span><span class="tok-type">VERSION</span> <span class="tok-number">3</span>.<span class="tok-number">16</span>...<span class="tok-number">3</span>.<span class="tok-number">29</span><span class="tok-punct">)</span>
+<p>下面用一个小实验说明构建工具的分工。CMake 读取目标、依赖和编译要求，生成 Makefile、Ninja 文件或 IDE 工程。执行 <code>cmake --build</code> 时，它再调用对应的后端。这里让一个小程序链接一个库，并用一次单元测试确认结果。</p>
+<p>在一个空目录根部写入 <code>CMakeLists.txt</code>，源文件与目录名要和下文一致。</p>
+<div class="code-block" data-lang="cmake" data-lines="25"><div class="code-head"><span class="code-lang">cmake</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cmake"><span class="tok-keyword">cmake_minimum_required</span><span class="tok-punct">(</span><span class="tok-type">VERSION</span> <span class="tok-number">3</span>.<span class="tok-number">16</span>...<span class="tok-number">3</span>.<span class="tok-number">29</span><span class="tok-punct">)</span>
 
 <span class="tok-keyword">project</span><span class="tok-punct">(</span><span class="tok-type">ModernCMakeExample</span>
   <span class="tok-type">VERSION</span> <span class="tok-number">1</span>.<span class="tok-number">0</span>
   <span class="tok-type">LANGUAGES</span> <span class="tok-type">CXX</span><span class="tok-punct">)</span>
 
-<span class="tok-keyword">set</span><span class="tok-punct">(</span><span class="tok-type">CMAKE_CXX_STANDARD</span> <span class="tok-number">17</span><span class="tok-punct">)</span>
-<span class="tok-keyword">set</span><span class="tok-punct">(</span><span class="tok-type">CMAKE_CXX_STANDARD_REQUIRED</span> <span class="tok-type">ON</span><span class="tok-punct">)</span>
-<span class="tok-comment"># 不要用 CMAKE_CXX_FLAGS 全局塞编译选项，那会污染所有目标（包括第三方库）</span>
-<span class="tok-comment"># 正确做法是把选项挂在目标上，见下面的 target_compile_options</span>
+<span class="tok-keyword">include</span><span class="tok-punct">(</span><span class="tok-type">CTest</span><span class="tok-punct">)</span>
 
-<span class="tok-keyword">add_library</span><span class="tok-punct">(</span><span class="tok-type">MyLibExample</span> simple_lib.cpp<span class="tok-punct">)</span>
+<span class="tok-keyword">add_library</span><span class="tok-punct">(</span><span class="tok-type">MyLibExample</span> <span class="tok-type">STATIC</span> simple_lib.cpp<span class="tok-punct">)</span>
+<span class="tok-function">target_compile_features</span><span class="tok-punct">(</span><span class="tok-type">MyLibExample</span> <span class="tok-type">PUBLIC</span> cxx_std_17<span class="tok-punct">)</span>
 <span class="tok-function">target_include_directories</span><span class="tok-punct">(</span><span class="tok-type">MyLibExample</span> <span class="tok-type">PUBLIC</span>
   $<span class="tok-operator">&lt;</span><span class="tok-type">BUILD_INTERFACE</span>:<span class="tok-variable">${CMAKE_CURRENT_SOURCE_DIR}</span><span class="tok-operator">/</span><span class="tok-keyword">include</span><span class="tok-operator">&gt;</span>
   $<span class="tok-operator">&lt;</span><span class="tok-type">INSTALL_INTERFACE</span>:<span class="tok-keyword">include</span><span class="tok-operator">&gt;</span><span class="tok-punct">)</span>
-<span class="tok-function">target_compile_options</span><span class="tok-punct">(</span><span class="tok-type">MyLibExample</span> <span class="tok-type">PRIVATE</span> <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span><span class="tok-punct">)</span>
+<span class="tok-keyword">if</span><span class="tok-punct">(</span><span class="tok-type">MSVC</span><span class="tok-punct">)</span>
+  <span class="tok-function">target_compile_options</span><span class="tok-punct">(</span><span class="tok-type">MyLibExample</span> <span class="tok-type">PRIVATE</span> <span class="tok-operator">/</span><span class="tok-type">W4</span><span class="tok-punct">)</span>
+<span class="tok-keyword">else</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
+  <span class="tok-function">target_compile_options</span><span class="tok-punct">(</span><span class="tok-type">MyLibExample</span> <span class="tok-type">PRIVATE</span> <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span><span class="tok-punct">)</span>
+<span class="tok-keyword">endif</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
 
 <span class="tok-keyword">add_executable</span><span class="tok-punct">(</span><span class="tok-type">MyExample</span> simple_example.cpp<span class="tok-punct">)</span>
-<span class="tok-keyword">target_link_libraries</span><span class="tok-punct">(</span><span class="tok-type">MyExample</span> <span class="tok-type">PRIVATE</span> <span class="tok-type">MyLibExample</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>几条用了几年才真正体会到的规矩：</p>
-<ul><li><strong><code>target_*</code> 而不是全局变量</strong>。<code>include_directories()</code> / <code>link_libraries()</code> 是目录级作用域，
-会顺带影响同一目录下所有目标；<code>target_link_libraries()</code> 带 <code>PUBLIC</code> / <code>PRIVATE</code> / <code>INTERFACE</code>
-关键字，才能正确地把依赖传递下去。选错关键字的表现是：本地能编，
-下游一 <code>find_package</code> 就报一堆找不到头文件的错。</li><li><strong><code>PUBLIC</code> 与 <code>PRIVATE</code> 的区别是「有没有出现在我的头文件里」</strong>。
-只在 <code>.cpp</code> 里用的库写 <code>PRIVATE</code>，公开头文件里 <code>#include</code> 了的写 <code>PUBLIC</code>。</li><li><strong>别用 <code>file(GLOB ...)</code> 收集源文件</strong>。新加一个 <code>.cpp</code> 不会触发 CMake 重新生成，
-你得手动重跑一次 <code>cmake</code>。CI 上尤其隐蔽 —— 本地顺手重跑过，CI 就挂。</li><li><strong><code>cmake --build build -j</code> 而不是 <code>make -j8</code></strong>。前者不管后端是 Make 还是 Ninja 都一样，
-换后端不用改脚本。</li><li><strong>给 CN 环境准备代理或镜像</strong>。<code>FetchContent</code> / <code>find_package</code> 拉 GitHub 超时是常态。</li></ul>
+<span class="tok-keyword">target_link_libraries</span><span class="tok-punct">(</span><span class="tok-type">MyExample</span> <span class="tok-type">PRIVATE</span> <span class="tok-type">MyLibExample</span><span class="tok-punct">)</span>
+
+<span class="tok-keyword">if</span><span class="tok-punct">(</span><span class="tok-type">BUILD_TESTING</span><span class="tok-punct">)</span>
+  <span class="tok-function">add_test</span><span class="tok-punct">(</span><span class="tok-type">NAME</span> period_check <span class="tok-type">COMMAND</span> <span class="tok-type">MyExample</span><span class="tok-punct">)</span>
+<span class="tok-keyword">endif</span><span class="tok-punct">(</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>再放入三个文件。<code>include/simple_lib.hpp</code> 声明接口，约定这个例子只接受正频率。</p>
+<div class="code-block" data-lang="cpp" data-lines="2"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#pragma</span> once
+<span class="tok-keyword">double</span> <span class="tok-function">periodMs</span><span class="tok-punct">(</span><span class="tok-keyword">double</span> frequency_hz<span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p><code>simple_lib.cpp</code> 实现换算。</p>
+<div class="code-block" data-lang="cpp" data-lines="5"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-string">&quot;simple_lib.hpp&quot;</span>
+
+<span class="tok-keyword">double</span> <span class="tok-function">periodMs</span><span class="tok-punct">(</span><span class="tok-keyword">double</span> frequency_hz<span class="tok-punct">)</span> <span class="tok-punct">{</span>
+    <span class="tok-keyword">return</span> <span class="tok-number">1000.0</span> <span class="tok-operator">/</span> frequency_hz<span class="tok-punct">;</span>
+<span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p><code>simple_example.cpp</code> 同时是冒烟测试。500 Hz 应当对应 2 ms，结果不符就返回非零状态。</p>
+<div class="code-block" data-lang="cpp" data-lines="9"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>iostream<span class="tok-operator">&gt;</span>
+
+<span class="tok-preproc">#include</span> <span class="tok-string">&quot;simple_lib.hpp&quot;</span>
+
+<span class="tok-keyword">int</span> <span class="tok-function">main</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
+    <span class="tok-keyword">const</span> <span class="tok-keyword">double</span> ms <span class="tok-operator">=</span> <span class="tok-function">periodMs</span><span class="tok-punct">(</span><span class="tok-number">500.0</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+    <span class="tok-builtin">std</span><span class="tok-operator">::</span>cout <span class="tok-operator">&lt;&lt;</span> ms <span class="tok-operator">&lt;&lt;</span> <span class="tok-string">&quot; ms\n&quot;</span><span class="tok-punct">;</span>
+    <span class="tok-keyword">return</span> ms <span class="tok-operator">==</span> <span class="tok-number">2.0</span> <span class="tok-operator">?</span> <span class="tok-number">0</span> <span class="tok-operator">:</span> <span class="tok-number">1</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>在项目根目录用 Bash 运行下面三条命令。这里选用 Ninja 单配置生成器。用 Makefile 时去掉 <code>-G Ninja</code>，并在新的构建目录里重新配置。</p>
+<div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build <span class="tok-operator">-</span><span class="tok-type">G</span> <span class="tok-type">Ninja</span> <span class="tok-operator">-</span><span class="tok-type">DCMAKE_BUILD_TYPE</span><span class="tok-operator">=</span><span class="tok-type">Debug</span> <span class="tok-operator">-</span><span class="tok-type">DCMAKE_EXPORT_COMPILE_COMMANDS</span><span class="tok-operator">=</span><span class="tok-type">ON</span>
+cmake <span class="tok-operator">--</span>build build <span class="tok-operator">--</span>parallel
+<span class="tok-punct">(</span>cd build <span class="tok-operator">&amp;&amp;</span> ctest <span class="tok-operator">--</span>output-on-failure<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p><strong>试一次可逆的改动。</strong> 把 <code>target_include_directories</code> 里的 <code>PUBLIC</code> 改为 <code>PRIVATE</code> 再构建。库自己还能找到头文件，编译 <code>simple_example.cpp</code> 却会报找不到 <code>simple_lib.hpp</code>。恢复 <code>PUBLIC</code> 后再跑一次测试。这个错误发生在编译阶段，调整链接器的库搜索路径不会解决它。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th><a href="https://cmake.org/cmake/help/latest/command/target_include_directories.html" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>使用要求的可见性</a></th><th>编译本目标时使用</th><th>传递给下游目标</th></tr></thead>
+<tbody>
+<tr><td>PRIVATE</td><td>是</td><td>否</td></tr>
+<tr><td>PUBLIC</td><td>是</td><td>是</td></tr>
+<tr><td>INTERFACE</td><td>否</td><td>是</td></tr>
+</tbody></table></div>
+<p>这张表适用于头文件搜索路径等编译要求。对于静态库，下游最终链接时可能仍需它的私有依赖。排查缺符号时应另外查看 <a href="https://cmake.org/cmake/help/latest/command/target_link_libraries.html" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>链接接口</a> 和实际链接命令。</p>
+<p>工程里还有三个容易绕路的地方。</p>
+<ul><li>只给自己的库加警告选项，避免全局 <code>CMAKE_CXX_FLAGS</code> 改变第三方工程的默认行为。</li><li>显式列出源文件，评审时能看出哪一个目标多了文件。普通 <code>file(GLOB ...)</code> 不会因为新增源文件就触发配置更新。即使用了 <code>CONFIGURE_DEPENDS</code>，也要考虑<a href="https://cmake.org/cmake/help/latest/command/file.html#glob" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>生成器支持和额外检查成本</a>。</li><li>区分找包和下载。<code>find_package</code> 通常查找已安装的配置或查找模块，<code>FetchContent</code> 可以在配置时获取源码。依赖服务器不稳定时，给后者准备镜像或本地缓存。</li></ul>
 <p>推荐上手路径：<a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>CMake 官方 Tutorial</a>，
 配合 <a href="https://cliutils.gitlab.io/modern-cmake/" target="_blank" rel="noopener">Modern CMake</a>（比官方教程更贴近工程实际）。</p>
-<blockquote><p>现在让 <em>AI</em>  写  <em>CMAKE</em>，组织架构可能是更合适的选择 <em>（？）</em></p></blockquote>
+<blockquote><p>用 AI 起草构建文件时，建议把上面的下游测试也交给它。能否在空目录重建、下游能否只靠链接目标拿到头文件，是两件可以马上验证的事。</p></blockquote>
 <h3 id="xmake">Xmake<a class="heading-anchor" href="#xmake" aria-label="锚点">#</a></h3>
 <p><a href="https://xmake.io/zh/" target="_blank" rel="noopener">Xmake</a> 用 Lua 描述构建，语法比 CMake 短得多，
 自带包管理（<code>add_requires("eigen")</code> 直接拉依赖，不用手写 <code>FindXXX.cmake</code>）。
@@ -297,9 +384,7 @@
 第三方库提供的 <code>Config.cmake</code> 它还得兼容，于是往往变成两套构建并存。
 <strong>新项目可以选它，接入既有工程不建议。</strong></p>
 <h3 id="meson-ninja">Meson + Ninja<a class="heading-anchor" href="#meson-ninja" aria-label="锚点">#</a></h3>
-<p><a href="https://mesonbuild.com/" target="_blank" rel="noopener">Meson</a> 用 Python 语法，可读性最好，配置速度也最快，
-背后固定用 <a href="https://ninja-build.org/" target="_blank" rel="noopener">Ninja</a> 执行，增量构建比 Make 快一个档次。
-GNOME、Wayland、systemd 这些项目都用它。</p>
+<p><a href="https://mesonbuild.com/Syntax.html" target="_blank" rel="noopener">Meson</a> 用自己的构建描述语言，写法接近 Python。默认由 <a href="https://ninja-build.org/" target="_blank" rel="noopener">Ninja</a> 执行，也能<a href="https://mesonbuild.com/Running-Meson.html" target="_blank" rel="noopener">选择其他生成后端</a>。比较两种方案时，把首次配置、全量构建和只改一个源文件的增量构建分开计时。</p>
 <p>短板同样是生态位：以 CMake 为主的机器人库（DDS 实现、厂商 SDK）
 基本都是 CMake 工程，混用时得靠 <code>cmake</code> 子项目包装。</p>
 <blockquote><p><strong>怎么选</strong>：和周边代码保持一致 &gt; 个人偏好。一个仓库里混两套构建系统，
@@ -317,53 +402,50 @@ GNOME、Wayland、systemd 这些项目都用它。</p>
 <tr><td>perf</td><td>时间花在哪里</td><td>性能优化，先测量再改</td></tr>
 </tbody></table></div>
 <h3 id="gdb-lldb">gdb / lldb<a class="heading-anchor" href="#gdb-lldb" aria-label="锚点">#</a></h3>
-<ul><li>编译时加 <code>-g -O0</code>（或 <code>-Og</code>）。<strong>带优化调试是自找麻烦</strong>：
-变量被优化掉、行号对不上、单步乱跳。</li><li><code>-D_GLIBCXX_DEBUG</code> 打开 libstdc++ 的调试模式，越界访问 <code>std::vector</code>
-会立刻断言，而不是在几十行之后表现成莫名其妙的数值错误。</li><li>多线程里 <code>set scheduler-locking on</code> 才能稳定单步；不然你停在一个断点上，
-别的线程还在改内存。</li><li>ROS 2 / DDS 程序别忘了 <code>ros2 run --prefix 'gdb -ex run --args'</code>。</li></ul>
+<ul><li>本地复现可以从 <code>-g -O0</code> 或 <code>-g -Og</code> 开始。若故障只出现在优化版，保留原来的优化参数与调试符号，接受部分变量已被优化掉的限制。</li><li><code>-D_GLIBCXX_DEBUG</code> 可以帮助排查 libstdc++ 容器误用。它会改变一些容器的布局。跨模块传递这些容器时，要按 <a href="https://gcc.gnu.org/onlinedocs/libstdc++/manual/debug_mode_using.html" target="_blank" rel="noopener" class="site-link" data-site="gcc.gnu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-gnu"/></svg>libstdc++ 的要求</a> 统一编译模式。</li><li>GDB 默认的 all-stop 模式下，命中断点会暂停全部线程。再次单步时其他线程可能继续运行。需要限制单步时，可查看 <a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/All_002dStop-Mode.html" target="_blank" rel="noopener">scheduler-locking</a> 的 <code>step</code> 模式。如果一直锁住其他线程，当前线程等待它们释放锁时也可能卡住。</li><li>ROS 2 节点可以用 <code>ros2 run --prefix 'gdb -ex run --args' 包名 可执行文件名</code>。把最后两项换成实际名称。</li></ul>
 <h3 id="rr">rr<a class="heading-anchor" href="#rr" aria-label="锚点">#</a></h3>
 <p><a href="https://rr-project.org/" target="_blank" rel="noopener">rr</a> 把一次执行<strong>录制</strong>下来，之后可以正着走、倒着走任意多次。
-对「跑一百次只挂一次」的 bug，它是唯一现实的手段：</p>
-<div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">rr record .<span class="tok-operator">/</span>my_node <span class="tok-operator">--</span>args
+对偶发故障，先确认平台和运行环境支持录制，再用同一份记录回看故障前后的状态。</p>
+<div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">rr record .<span class="tok-operator">/</span>my_node
 rr replay            <span class="tok-comment"># 在这一步里随便回退、随便加断点</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
 <p>限制是它依赖 <code>perf_event_open</code>，容器里常被禁；部分内核需要调 <code>perf_event_paranoid</code>。</p>
 <h3 id="sanitizers">sanitizers<a class="heading-anchor" href="#sanitizers" aria-label="锚点">#</a></h3>
-<p>加一个编译选项就能用，性价比极高，值得在 CI 里单独跑一轮：</p>
-<div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-comment"># 地址：越界、use-after-free、泄漏</span>
-cmake <span class="tok-operator">-</span><span class="tok-type">DCMAKE_BUILD_TYPE</span><span class="tok-operator">=</span><span class="tok-type">Debug</span> \
-      <span class="tok-operator">-</span><span class="tok-type">DCMAKE_CXX_FLAGS</span><span class="tok-operator">=</span><span class="tok-string">&quot;-fsanitize=address,undefined -fno-omit-frame-pointer&quot;</span> ..
-<span class="tok-comment"># 线程：数据竞争</span>
-cmake <span class="tok-operator">-</span><span class="tok-type">DCMAKE_CXX_FLAGS</span><span class="tok-operator">=</span><span class="tok-string">&quot;-fsanitize=thread&quot;</span> ..</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>注意 <strong>ASan 和 TSan 不能同时开</strong>。实时控制代码里 ASan 的耗时（数倍）会让环路跑不满，
-所以它适合跑单元测试和离线回放，不适合高实时测试项。</p>
+<p>在支持对应检测器的 GCC 或 Clang 环境中，为内存检查和线程检查各建一个目录。旧缓存不会互相覆盖，失败时也能单独重跑。</p>
+<div class="code-block" data-lang="bash" data-lines="9"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build-asan <span class="tok-operator">-</span><span class="tok-type">DCMAKE_BUILD_TYPE</span><span class="tok-operator">=</span><span class="tok-type">Debug</span> \
+  <span class="tok-operator">-</span><span class="tok-type">DCMAKE_CXX_FLAGS</span><span class="tok-operator">=</span><span class="tok-string">&quot;-fsanitize=address,undefined -fno-omit-frame-pointer&quot;</span>
+cmake <span class="tok-operator">--</span>build build-asan <span class="tok-operator">--</span>parallel
+<span class="tok-punct">(</span>cd build-asan <span class="tok-operator">&amp;&amp;</span> ctest <span class="tok-operator">--</span>output-on-failure<span class="tok-punct">)</span>
+
+cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build-tsan <span class="tok-operator">-</span><span class="tok-type">DCMAKE_BUILD_TYPE</span><span class="tok-operator">=</span><span class="tok-type">Debug</span> \
+  <span class="tok-operator">-</span><span class="tok-type">DCMAKE_CXX_FLAGS</span><span class="tok-operator">=</span><span class="tok-string">&quot;-fsanitize=thread -fno-omit-frame-pointer&quot;</span>
+cmake <span class="tok-operator">--</span>build build-tsan <span class="tok-operator">--</span>parallel
+<span class="tok-punct">(</span>cd build-tsan <span class="tok-operator">&amp;&amp;</span> ctest <span class="tok-operator">--</span>output-on-failure<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>这里为了给整个示例工程插桩，特意在独立构建目录使用了全局参数。<strong>ASan 和 TSan 不能同时开</strong>，限制见 <a href="https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html" target="_blank" rel="noopener" class="site-link" data-site="gcc.gnu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-gnu"/></svg>GCC 插桩选项</a>。检测器只能覆盖实际跑过的路径。上面的单线程换算示例能检查工具接入，验证数据竞争还要运行真正并发的测试。实时性测量则另外使用部署配置。</p>
 <h3 id="perf">perf<a class="heading-anchor" href="#perf" aria-label="锚点">#</a></h3>
 <div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">perf record <span class="tok-operator">-</span>g .<span class="tok-operator">/</span>my_node      <span class="tok-comment"># 采样 + 记录调用栈</span>
 perf report                   <span class="tok-comment"># 交互式看热点</span>
-perf stat .<span class="tok-operator">/</span>my_node           <span class="tok-comment"># 只看 IPC、cache miss、分支预测失败率</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p><code>perf stat</code> 的 <code>cache-miss</code> 和 <code>branch-misses</code> 常常比火焰图更能说明问题：
-同一条控制回路，如果 IPC 只有 0.6，先怀疑数据布局而不是算法。</p>
+perf stat <span class="tok-operator">-</span>e cycles<span class="tok-punct">,</span>instructions<span class="tok-punct">,</span>cache-misses<span class="tok-punct">,</span>branch-misses .<span class="tok-operator">/</span>my_node</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>先用 <code>perf list</code> 核对硬件支持的事件。IPC 是指令数与周期数的比值。即使两轮测试的 IPC 都是 0.6，瓶颈也可能不同。固定输入规模、CPU 和编译参数，先用 <code>perf report</code> 找热点，再对照缓存未命中和分支预测失败的变化。跨处理器比较时还要核对事件定义。</p>
 <h2 id="依赖管理">依赖管理<a class="heading-anchor" href="#依赖管理" aria-label="锚点">#</a></h2>
 <h3 id="vcpkg">vcpkg<a class="heading-anchor" href="#vcpkg" aria-label="锚点">#</a></h3>
-<p><a href="https://vcpkg.io/" target="_blank" rel="noopener">vcpkg</a> 用 CMake 的 toolchain 机制接入，一行就能让 <code>find_package</code> 找到库：</p>
-<div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">git clone https:<span class="tok-operator">//</span>github.com<span class="tok-operator">/</span>microsoft<span class="tok-operator">/</span>vcpkg <span class="tok-operator">&amp;&amp;</span> .<span class="tok-operator">/</span>vcpkg<span class="tok-operator">/</span>bootstrap-vcpkg.sh
-cmake <span class="tok-operator">-</span><span class="tok-type">DCMAKE_TOOLCHAIN_FILE</span><span class="tok-operator">=&lt;</span>vcpkg<span class="tok-operator">&gt;/</span>scripts<span class="tok-operator">/</span>buildsystems<span class="tok-operator">/</span>vcpkg.cmake ..</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>用 <code>vcpkg.json</code> 声明依赖（manifest 模式），版本锁在 <code>vcpkg-configuration.json</code> 里。
-优点是库多（两千多个）且和 CMake 集成最顺；缺点是<strong>源码编译，第一次装很慢</strong>，
-ARM 上更慢 —— 可以配二进制缓存（<code>VCPKG_BINARY_SOURCES</code>）解决。</p>
+<p><a href="https://vcpkg.io/" target="_blank" rel="noopener">vcpkg</a> 可以通过 CMake 工具链文件接入。下面假设当前目录是项目根目录，使用 Linux 和 Bash。</p>
+<div class="code-block" data-lang="bash" data-lines="4"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">git clone https:<span class="tok-operator">//</span>github.com<span class="tok-operator">/</span>microsoft<span class="tok-operator">/</span>vcpkg
+.<span class="tok-operator">/</span>vcpkg<span class="tok-operator">/</span>bootstrap-vcpkg.sh
+cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build-vcpkg \
+  <span class="tok-operator">-</span><span class="tok-type">DCMAKE_TOOLCHAIN_FILE</span><span class="tok-operator">=</span><span class="tok-string">&quot;$PWD/vcpkg/scripts/buildsystems/vcpkg.cmake&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>在 <code>vcpkg.json</code> 里声明依赖。内置注册表的 <code>builtin-baseline</code> 给出版本选择的基线，额外注册表可在 <code>vcpkg-configuration.json</code> 里配置。基线、最低版本与显式覆盖的作用各不相同，详见 <a href="https://learn.microsoft.com/en-us/vcpkg/users/versioning" target="_blank" rel="noopener">vcpkg 版本规则</a>。首次从源码编译较慢，尤其在 ARM 板子上，可以评估 <code>VCPKG_BINARY_SOURCES</code> 二进制缓存。</p>
 <h3 id="conan">Conan<a class="heading-anchor" href="#conan" aria-label="锚点">#</a></h3>
 <p><a href="https://conan.io/" target="_blank" rel="noopener" class="site-link" data-site="conan.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-conan"/></svg>Conan</a> 是独立的包管理器，不绑定构建系统，
 支持预编译包下载、多配置（Debug/Release、不同编译器）、交叉编译的 profile 体系更完整。</p>
 <p>代价是每个包要维护一份 recipe，遇到没人打包的库得自己写。
 <strong>库多且杂、要交叉编译到 ARM 时选 Conan；纯 CMake 工程选 vcpkg 更省事。</strong></p>
-<blockquote><p>无论用哪个，都别用系统包管理器（<code>apt install libfoo-dev</code>）装构建依赖：
-版本随发行版走、无法复现，例：Ubuntu 20.04 和 22.04 上各种依赖版本可能完全不同（<em>冲突</em>）。</p></blockquote>
+<blockquote><p>如果部署依赖来自系统仓库，记录发行版、镜像、包版本和目标架构。混用多种来源时，在 CMake 配置日志里确认实际加载的库路径，尤其要留意开发机上的同名库。</p></blockquote>
 <h2 id="代码质量">代码质量<a class="heading-anchor" href="#代码质量" aria-label="锚点">#</a></h2>
 <h3 id="clang-tidy">clang-tidy<a class="heading-anchor" href="#clang-tidy" aria-label="锚点">#</a></h3>
-<p>静态检查。它和编译器警告的区别是：编译器只报语法与少数语义问题，
-clang-tidy 能查「这个构造函数该标 <code>explicit</code>」「这个 <code>shared_ptr</code> 该改成 <code>unique_ptr</code>」
-「这个函数该标 <code>const</code>」这类风格与正确性混杂的问题。</p>
-<p><code>.clang-tidy</code>（可直接用）：</p>
-<div class="code-block" data-lang="yaml" data-lines="78"><div class="code-head"><span class="code-lang">yaml</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-yaml"><span class="tok-key">FormatStyle</span><span class="tok-punct">:</span> file
+<p><a href="https://clang.llvm.org/extra/clang-tidy/" target="_blank" rel="noopener" class="site-link" data-site="clang.llvm.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-llvm"/></svg>clang-tidy</a> 会结合编译参数理解源码。上面的工程已经打开了 <a href="https://cmake.org/cmake/help/latest/variable/CMAKE_EXPORT_COMPILE_COMMANDS.html" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>编译数据库导出</a>。在 Makefile 或 Ninja 生成器下，先确认 <code>build/compile_commands.json</code> 里有正在检查的源文件，再从项目根目录执行下面的命令。</p>
+<div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">clang-tidy <span class="tok-operator">-</span>p build simple_lib.cpp simple_example.cpp</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>如果 IDE 能找到 Eigen，命令行却报头文件缺失，先对照编译数据库中的 <code>-I</code>、宏定义和编译器路径。下面是项目的 <code>.clang-tidy</code> 示例。检查名和选项会随 LLVM 版本变化，接入前用 <code>clang-tidy --list-checks</code> 核对本机启用的规则。</p>
+<div class="code-block" data-lang="yaml" data-lines="77"><div class="code-head"><span class="code-lang">yaml</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-yaml"><span class="tok-key">FormatStyle</span><span class="tok-punct">:</span> file
 
 <span class="tok-key">Checks</span><span class="tok-punct">:</span> <span class="tok-punct">|</span>
   *bugprone*<span class="tok-punct">,</span>
@@ -419,7 +501,6 @@ clang-tidy 能查「这个构造函数该标 <code>explicit</code>」「这个 <
   readability-string-compare<span class="tok-punct">,</span>
   readability-suspicious-call-argument<span class="tok-punct">,</span>
   readability-uniqueptr-delete-release<span class="tok-punct">,</span>
-  <span class="tok-comment"># 下面这些在实践中噪音大于收益，关掉</span>
   <span class="tok-punct">-</span>bugprone-chained-comparison<span class="tok-punct">,</span>
   <span class="tok-punct">-</span>bugprone-easily-swappable-parameters<span class="tok-punct">,</span>
   <span class="tok-punct">-</span>bugprone-exception-escape<span class="tok-punct">,</span>
@@ -440,10 +521,10 @@ clang-tidy 能查「这个构造函数该标 <code>explicit</code>」「这个 <
 <span class="tok-key">- key</span><span class="tok-punct">:</span>             readability-implicit-bool-conversion.AllowPointerConditions
 <span class="tok-key">  value</span><span class="tok-punct">:</span>           <span class="tok-keyword">true</span>
 
-<span class="tok-key">HeaderFilterRegex</span><span class="tok-punct">:</span> <span class="tok-string">&#x27;^(include|src/headers)/.*\.(h|hpp)$&#x27;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<span class="tok-key">HeaderFilterRegex</span><span class="tok-punct">:</span> <span class="tok-string">&#x27;(^|/)(include|src/headers)/.*\.(h|hpp)$&#x27;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
 <p>两点经验：</p>
-<ul><li><strong><code>-bugprone-easily-swappable-parameters</code> 一定要关</strong>。它会为
-<code>f(double x, double y)</code> 这种签名报警，机器人代码里遍地都是，一开就没法看。</li><li><strong>老工程不要一次性全开</strong>。先只对改动的文件跑（<code>git diff</code> 出文件列表传给它），
+<ul><li><strong>先看交换参数的后果。</strong> 示例中关闭了 <code>bugprone-easily-swappable-parameters</code>。它会为
+<code>f(double x, double y)</code> 这种签名报警，如果两个参数分别表示角度和时间，用不同的量纲类型比单纯关闭诊断更有用。</li><li><strong>老工程不要一次性全开</strong>。先只对改动的文件跑（<code>git diff</code> 出文件列表传给它），
 否则第一天的报告有上万条，没人会看第二眼。</li></ul>
 <h3 id="clang-format">clang-format<a class="heading-anchor" href="#clang-format" aria-label="锚点">#</a></h3>
 <p>格式化。和 clang-tidy 共用 <code>.clang-format</code> / <code>FormatStyle: file</code>，
@@ -458,7 +539,7 @@ clang-tidy 能查「这个构造函数该标 <code>explicit</code>」「这个 <
 <span class="tok-key">AllowShortBlocksOnASingleLine</span><span class="tok-punct">:</span> <span class="tok-type">Empty</span>
 <span class="tok-key">AllowShortCaseLabelsOnASingleLine</span><span class="tok-punct">:</span> <span class="tok-keyword">false</span>
 <span class="tok-key">AllowShortFunctionsOnASingleLine</span><span class="tok-punct">:</span> <span class="tok-type">Inline</span>
-<span class="tok-comment"># 强制每个 if 都带花括号：和 readability-braces-around-statements 配套</span>
+<span class="tok-comment"># 控制短 if 能否放在一行。花括号由 clang-tidy 单独检查</span>
 <span class="tok-key">AllowShortIfStatementsOnASingleLine</span><span class="tok-punct">:</span> <span class="tok-type">Never</span>
 <span class="tok-key">AllowShortLambdasOnASingleLine</span><span class="tok-punct">:</span> <span class="tok-type">Inline</span>
 <span class="tok-key">AllowShortLoopsOnASingleLine</span><span class="tok-punct">:</span> <span class="tok-keyword">false</span>
@@ -498,47 +579,71 @@ clang-tidy 能查「这个构造函数该标 <code>explicit</code>」「这个 <
 <span class="tok-key">TabWidth</span><span class="tok-punct">:</span> <span class="tok-number">4</span>
 <span class="tok-key">UseTab</span><span class="tok-punct">:</span> <span class="tok-type">Never</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
 <ul><li><code>ColumnLimit: 120</code> 而不是 Google 默认的 80：现代屏幕放得下，模板与
-<code>Eigen</code> 表达式在 80 列下会被折得没法读。</li><li><code>Standard</code> 记得跟着项目实际标准改，它会影响 <code>SortIncludes</code> 等一批子规则的默认值。</li><li>临时不想被格式化：<code>// clang-format off</code> … <code>// clang-format on</code>。
-表格化的常量数组、手写的矩阵初始化很需要这个。</li></ul>
-<p>在 VS Code 里：装 clangd（或 C/C++ 扩展）与 clang-format 扩展，
-把 <code>.clang-format</code> 放到项目根目录，<code>FormatStyle: file</code> 就会生效；
-<code>Ctrl+Shift+I</code> 手动格式化，clang-tidy 的问题会直接标在编辑器里。</p>
+<code>Eigen</code> 表达式在 80 列下会被折得没法读。</li><li><code>Standard</code> 跟随项目使用的语法版本。短 <code>if</code> 是否能放在同一行由 <a href="https://clang.llvm.org/docs/ClangFormatStyleOptions.html" target="_blank" rel="noopener" class="site-link" data-site="clang.llvm.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-llvm"/></svg>clang-format</a> 控制，需要检查是否写了花括号时，启用 clang-tidy 的 <a href="https://clang.llvm.org/extra/clang-tidy/checks/readability/braces-around-statements.html" target="_blank" rel="noopener" class="site-link" data-site="clang.llvm.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-llvm"/></svg>readability-braces-around-statements</a>。</li><li>表格化的常量数组、手写矩阵等确实依赖人工对齐时，用 <code>// clang-format off</code> 和 <code>// clang-format on</code> 框住最小范围。</li></ul>
+<p>把 <code>.clang-format</code> 放在项目根目录，让编辑器和 CI 选择同一个 LLVM 版本。VS Code 可使用 clangd 或 C/C++ 扩展，按「格式化文档」命令检查实际采用的格式化器。CI 可用 <code>clang-format --dry-run --Werror simple_lib.cpp simple_example.cpp</code> 检查格式且不写回文件。</p>
 <h3 id="lizard">Lizard<a class="heading-anchor" href="#lizard" aria-label="锚点">#</a></h3>
 <p><a href="https://github.com/terryyin/lizard" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Lizard</a> 算圈复杂度（CCN）与函数长度，
 用来找「该拆但一直没拆」的函数：</p>
-<div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">lizard <span class="tok-operator">-</span>l cpp <span class="tok-operator">-</span><span class="tok-type">C</span> <span class="tok-number">15</span> src<span class="tok-operator">/</span>        <span class="tok-comment"># 只列 CCN &gt; 15 的函数</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>该工具不做数据流分析，不用指望它发现 bug；它的做的是把「这个函数太长了」
-变成一条能进 CI 的硬指标。阈值推荐（CCN 20），只对新增代码生效。</p>
+<div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">lizard <span class="tok-operator">-</span>l cpp <span class="tok-operator">-</span><span class="tok-type">C</span> <span class="tok-number">15</span> src<span class="tok-operator">/</span>        <span class="tok-comment"># 项目源码位于 src/ 时，将 CCN 告警阈值设为 15</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>圈复杂度可以帮助定位分支集中的函数。先看调用最多、最近改动过的部分，确认每条错误路径都有测试，再决定要不要拆函数。上面的 15 是示例告警线，旧项目可以先统计分布，再商定新增代码是否采用 20 等其他阈值。</p>
 <hr>
 <aside class="callout callout-tip"><div class="callout-title">工具目标</div><div class="callout-body"><p>到这里这套工具链就闭环了：<strong>CMake 描述、Ninja 执行、vcpkg/Conan 供依赖、
 gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/clang-format
 加 lizard 守质量</strong>。</p></div></aside>
-<aside class="callout callout-warn"><div class="callout-title">切记</div><div class="callout-body"><p>真正的门槛不在单个工具，而在于把它们接进 CI，
-让「不干净」的代码进不来 —— 靠人自觉维护的规范，三个月后就只剩文档了。</p></div></aside></div>
+<aside class="callout callout-warn"><div class="callout-title">切记</div><div class="callout-body"><p>接入 CI 后，用一次故意改错的本地试验核对检查是否真的生效。把换算里的 <code>1000.0</code> 临时改成 <code>100.0</code>，构建应当成功，<code>period_check</code> 应当失败。改回原值后重新运行，确认测试恢复通过。</p></div></aside>
+</div>
+      <script type="application/json" id="study-data">{"examples":{"0":{"steps":[{"start":1,"end":1,"text":"声明最低版本并指定兼容的策略版本上限。"},{"start":3,"end":5,"text":"命名工程、标记版本并只开启 C++。"},{"start":7,"end":7,"text":"导入 CTest 提供的测试选项。"},{"start":9,"end":9,"text":"把实现文件编成静态库目标。"},{"start":10,"end":10,"text":"公开 C++17 需求，让依赖这个目标的使用者也获得编译要求。"},{"start":11,"end":13,"text":"分开指定构建目录和安装目录使用的头文件路径。"},{"start":14,"end":18,"text":"根据编译器选择警告参数，PRIVATE 限制它只作用于当前库。"},{"start":20,"end":20,"text":"把示例的入口文件编成可执行目标。"},{"start":21,"end":21,"text":"把示例链接到刚才声明的库。"},{"start":23,"end":25,"text":"开启测试时把示例注册为 period_check，CTest 可按名称运行。"}],"variant":["cxx_std_17","cxx_std_20"]}},"symbols":{},"anchors":["构建工具","调试与分析","依赖管理","代码质量"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
       </div>
-
       
-      <section class="related">
-        <h2>相关文章</h2>
-        <div class="grid grid-3">
-          <article class="card post-card reveal" data-tiltable>
+      <nav class="study-route" aria-label="学习路径">
+        <h2>接着学什么</h2>
+        <ol>
+          
+          <li><a href="/docs/cpp-build-packages/">
+            <span>课件</span><strong>C++ 的构建与包管理</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/cpp-python-code-style/">
+            <span>文章</span><strong>C++ / Python 代码规范</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/projects/cordis-cpp/">
+            <span>项目</span><strong>cordis-cpp</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/runnable-demos/#例-1纯计算看输出">
+            <span>实验</span><strong>控制周期预算</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+        </ol>
+      </nav>
+      
+    </div>
+  </div>
+
+  
+  <section class="related">
+    <h2>相关文章</h2>
+    <div class="grid grid-3">
+      <article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="true" data-reading-url="/posts/runnable-demos/">
   
   <a class="card-link" href="/posts/runnable-demos/"><span class="sr-only">可运行示例：让文章里的代码真的跑起来</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp"
-           alt=""
-           width="1920" height="1080"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/dfd2eda1cb607ebfc280-480.webp 480w, /assets/responsive/dfd2eda1cb607ebfc280-864.webp 864w, /assets/responsive/dfd2eda1cb607ebfc280-1280.webp 1280w, /assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -546,39 +651,45 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
       </div>
       
       <h3 class="card-title">可运行示例：让文章里的代码真的跑起来</h3>
-      <p class="card-summary">七个可以直接操作的浏览器示例：计算与绘图、阻尼调参、缓动曲线编辑、弹簧追踪，以及陨石躲避和记忆翻牌。每个面板独立运行，动画可以暂停和重置。</p>
+      <p class="card-summary">从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-09-24">2026 年 9 月 24 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>5 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
-          
-          <span class="pin" title="精选">精选</span>
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  <span class="pin" title="精选">精选</span>
+  <button type="button" class="card-options" aria-label="更多操作 · 可运行示例：让文章里的代码真的跑起来" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable>
+<article class="card post-card reveal" data-tiltable data-minutes="8" data-featured="true" data-reading-url="/posts/dds-qos-tuning/">
   
   <a class="card-link" href="/posts/dds-qos-tuning/"><span class="sr-only">DDS 选型与调参：从 QoS 到零拷贝</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/o5g367-o5g367-7c1a3f136a.webp"
-           alt=""
-           width="1600" height="900"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/3cdd3876bc3321bf2a3b-480.webp 480w, /assets/responsive/3cdd3876bc3321bf2a3b-864.webp 864w, /assets/responsive/3cdd3876bc3321bf2a3b-1280.webp 1280w, /assets/uploads/o5g367-o5g367-7c1a3f136a.webp 1600w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/o5g367-o5g367-7c1a3f136a.webp"
+       alt=""
+       width="1600" height="900"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -586,39 +697,45 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
       </div>
       
       <h3 class="card-title">DDS 选型与调参：从 QoS 到零拷贝</h3>
-      <p class="card-summary">从消息语义出发选择 QoS，区分进程内通信、共享内存和零拷贝，并用可复现的测量定位 DDS 延迟与抖动。</p>
+      <p class="card-summary">消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-04-12">2026 年 4 月 12 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>5 分钟</span>
+        <span>8 分钟</span>
         <span class="card-meta-end">
-          
-          <span class="pin" title="精选">精选</span>
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  <span class="pin" title="精选">精选</span>
+  <button type="button" class="card-options" aria-label="更多操作 · DDS 选型与调参：从 QoS 到零拷贝" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable>
+<article class="card post-card reveal" data-tiltable data-minutes="13" data-featured="" data-reading-url="/posts/small-humanoid-consensus/">
   
   <a class="card-link" href="/posts/small-humanoid-consensus/"><span class="sr-only">小型人形机器人的结构、硬件与算法共识</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/gpzko7-gpzko7-996c03172c.webp"
-           alt=""
-           width="1920" height="1080"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/54f28b58ac55374eb4ee-480.webp 480w, /assets/responsive/54f28b58ac55374eb4ee-864.webp 864w, /assets/responsive/54f28b58ac55374eb4ee-1280.webp 1280w, /assets/uploads/gpzko7-gpzko7-996c03172c.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/gpzko7-gpzko7-996c03172c.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -626,30 +743,33 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
       </div>
       
       <h3 class="card-title">小型人形机器人的结构、硬件与算法共识</h3>
-      <p class="card-summary">把市面上四款小型人形机器人（G1 / PM01 / T1 / X2）的公开规格摆在一起看：关节数与运动空间、算力与传感器配置、电池与电机选型，以及它们在 SDK 通讯、状态机和行走算法上不约而同的选择。</p>
+      <p class="card-summary">对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-02-20">2026 年 2 月 20 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>10 分钟</span>
+        <span>13 分钟</span>
         <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · 小型人形机器人的结构、硬件与算法共识" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
 
-        </div>
-      </section>
-      
     </div>
-  </div>
+  </section>
+  
 
   <nav class="post-nav" aria-label="上下篇">
     
@@ -704,10 +824,10 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -715,19 +835,19 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -741,22 +861,22 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -768,7 +888,7 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -790,7 +910,7 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -878,7 +998,7 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -1052,15 +1172,31 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -1111,19 +1247,34 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -1132,17 +1283,16 @@ gdb/rr 查崩溃、sanitizer 查内存与并发、perf 查性能、clang-tidy/cl
 
 
 
-<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-cmake" viewBox="0 0 24 24"><path d="M11.769.066L.067 23.206l12.76-10.843zM23.207 23.934L7.471 17.587 0 23.934zM24 23.736L12.298.463l1.719 19.24zM12.893 12.959l-5.025 4.298 5.62 2.248z"/></symbol><symbol id="site-conan" viewBox="0 0 24 24"><path d="M11.709 0 0 5.534V16.76L11.984 24l4.857-2.706V9.998c.13-.084.275-.196.399-.27l.032-.017c.197-.11.329-.102.23.33v10.884l6.466-3.603V6.11L24 6.093Zm.915 2.83c.932.02 1.855.191 2.706.552 1.32.533 2.522 1.364 3.45 2.429a62.814 62.814 0 0 1-3.044 1.616c.56-.853.14-2.009-.76-2.455-.93-.648-2.093-.73-3.205-.674-1.064.175-2.258.51-2.893 1.474-.722.862-.084 2.11.914 2.408 1.2.509 2.543.38 3.806.413-.975.457-1.931.97-2.927 1.358-1.701-.176-3.585-.917-4.374-2.51-.574-1.178.215-2.572 1.319-3.14a11.426 11.426 0 0 1 3.336-1.348 9.212 9.212 0 0 1 1.672-.123Z"/></symbol><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol></svg>
+<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-cmake" viewBox="0 0 24 24"><path d="M11.769.066L.067 23.206l12.76-10.843zM23.207 23.934L7.471 17.587 0 23.934zM24 23.736L12.298.463l1.719 19.24zM12.893 12.959l-5.025 4.298 5.62 2.248z"/></symbol><symbol id="site-conan" viewBox="0 0 24 24"><path d="M11.709 0 0 5.534V16.76L11.984 24l4.857-2.706V9.998c.13-.084.275-.196.399-.27l.032-.017c.197-.11.329-.102.23.33v10.884l6.466-3.603V6.11L24 6.093Zm.915 2.83c.932.02 1.855.191 2.706.552 1.32.533 2.522 1.364 3.45 2.429a62.814 62.814 0 0 1-3.044 1.616c.56-.853.14-2.009-.76-2.455-.93-.648-2.093-.73-3.205-.674-1.064.175-2.258.51-2.893 1.474-.722.862-.084 2.11.914 2.408 1.2.509 2.543.38 3.806.413-.975.457-1.931.97-2.927 1.358-1.701-.176-3.585-.917-4.374-2.51-.574-1.178.215-2.572 1.319-3.14a11.426 11.426 0 0 1 3.336-1.348 9.212 9.212 0 0 1 1.672-.123Z"/></symbol><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="site-gnu" viewBox="0 0 24 24"><path d="M5.072 13.931a.62.62 0 00-.52.338c-.114.211-.388.242-.516.201-.21-.07-.48-.119-.744.068-.263.187-.546.045-.495-.297.05-.34.172-.645.5-.83.713-.41.216-.695.607-1.108.394-.412.307-.537.293-1.1-1.326-.2-2.077-.58-2.915-1.63C.442 8.528.117 7.664.03 6.35-.057 5.033.02 4.18.588 3.09 1.156 2 1.756 1.475 2.788.93 3.825.383 4.84.254 5.78.271c.938.014 1.563.082 2.093.386.53.303 1.016.684 1.324.685.24.015.477-.053.673-.192.04 1.02-.878 1.108-1.698 1.13-.82.02-1.324-.317-2.08-.192-.754.128-1.992.47-2.595 1.52-.603 1.05-.624 1.42-.573 2.3.05.879.806 1.535 1.234 1.543.428.007.523-.117.898-.36.374-.246 2.284-2.61 2.934-3.14.653-.53 1.296-.696 1.99-.705.695-.008.87.015 1.433.246.56.229.903.652 1.355.91.23-.135.375-.34.584-.495.76-.552 1.152-.702 2.053-.615.518.052 1.17.347 1.56.686.693.604 1.265 1.44 1.727 2.079.36.497.785 1.09 1.392 1.277.66.2 1.157-.652 1.23-1.13.043-.27.097-.505.097-.8 0-.297-.03-.655-.115-.965a3.453 3.453 0 00-.392-.87c-.258-.415-.68-.85-1.116-1.071-.246-.125-.826-.353-1.19-.36-.449-.01-.79.14-1.202.168-.5.034-1.396.146-1.786-.24-.25-.246-.283-.41-.324-.73a.76.76 0 00.4.162c.314.026.606-.23.86-.378.21-.123.504-.34.778-.45.704-.285 1.567-.278 2.31-.2.594.06 1.367.324 1.89.62.525.297 1.03.798 1.4 1.269.465.594.72 1.104.888 1.844.216.945.277 2.365.015 3.299-.205.734-.887 1.86-1.467 2.414-.573.547-1.235.81-1.986.955.03.149.033.29.071.416.056.178.163.375.38.313.086-.025.133-.047.246.053.115.1.056.484-.266.66-.164.085-.334.103-.595.11a5.61 5.61 0 01-.953-.046c-.283-.047-.45-.272-.765-.308-.484-.055-.854-.404-1.244-.653-.162-.104-.218-.104-.31-.158.05.154.117.314.15.465.034.145.02.284.037.403.02.12.052.21.07.308.077.068.103.173.233.207.13.035.334-.018.468-.037.135-.018.224-.09.327-.07.105.02.204.096.292.166s.164.08.234.254c.07.178.135.537.146.777.01.24-.018.455-.089.648-.07.19-.135.273-.327.463s-.505.465-.818.66c.058.084.083.162.173.254.09.094.277.197.36.295.083.098.126.168.126.277a.587.587 0 01-.092.373c-.223.3-.483.352-.803.492.054.334.098.572.02.906-.03.137-.102.445-.27.525-.17.08-.492.041-.698.074-.205.031-.32.063-.48.094-.097.141-.24.297-.29.422-.05.127-.034.172.006.3.042.128.185.315.225.468a.93.93 0 01.01.463.834.834 0 01-.23.396c-.128.135-.38.24-.508.346-.125.11-.252.123-.217.303.047.248.41.646.67.744a.793.793 0 00.557-.04c-.014.208-.195.353-.315.493.322-.094.636-.27.854-.504-.067.203-.3.529-.645.816-.345.287-.343.229-.517.344.314.06.606.045.85.002a1.69 1.69 0 01-.64.207 1.876 1.876 0 01-.73-.055c-.26-.063-.499-.301-.814-.465.03.119.053.26.185.38.136.12.335.183.55.284-.273-.03-.559-.037-.825-.096a2.083 2.083 0 01-.478-.164c-.144-.07-.255-.176-.384-.264.06.117.08.256.184.352.104.098.275.135.412.199-.143-.004-.28.029-.43-.01a1.166 1.166 0 01-.443-.21 3.165 3.165 0 01-.445-.395c-.132-.145-.296-.332-.345-.463-.048-.133.03-.225.044-.338-.09.06-.2.094-.272.18-.07.088-.131.166-.1.318.03.15.171.338.27.506-.295-.242-.46-.336-.53-.625-.064-.273.104-.52.233-.725.064-.104.161-.2.22-.3-.134-.128-.284-.24-.4-.388-.112-.15-.161-.352-.276-.492-.117-.143-.274-.232-.41-.348.119.256.317.572.359.77.044.2-.048.323-.12.43-.07.108-.183.134-.291.198-.11.068-.277.016-.342.113s-.083.246-.021.344l.256.398a1.173 1.173 0 01-.327-.28c-.074-.097-.186-.189-.2-.317-.015-.13-.022-.246.064-.363.084-.117.318-.156.422-.246.105-.09.162-.148.156-.264-.006-.117-.12-.2-.217-.273-.3-.225-.68-.43-.934-.699a.931.931 0 01-.24-.379c-.03-.105.002-.188.072-.314.072-.13.315-.305.346-.443.029-.14-.095-.172-.205-.22-.111-.05-.322.024-.425-.062-.103-.086.03-.266-.086-.365-.116-.099-.38-.045-.52-.15a.724.724 0 01-.24-.395.828.828 0 01-.02-.436c.032-.113.128-.133.187-.19.06-.058.108-.105.03-.192-.074-.088-.33.004-.476-.105-.15-.113-.06-.38-.163-.494-.104-.109-.287-.066-.386-.104-.097-.035-.135.09-.194-.109-.06-.199-.063-.797-.143-1.02-.08-.223-.238-.016-.31-.236-.076-.22-.005-.574-.038-.908l-.15-.91c-.52.352-.867.463-1.428.561-.047 1.373-.176 2.182.29 3.705.466 1.521 1.409 2.42 2.68 3.707-1.68-1.256-2.478-2.279-2.98-3.588-.501-1.31-.406-2.407-.356-3.666zm8.918-.553a.837.837 0 01.376.098c.09.061.188.107.27.19.206.21.36.462.428.751.044.186.05.422.064.64-.062-.2-.103-.409-.192-.589-.14-.285-.376-.56-.672-.688a.35.35 0 00-.214-.027c.023.041.063.076.065.133 0 .06-.012.174-.112.223-.16.078-.34.021-.464-.086a.414.414 0 01-.102-.459c.08-.194.375-.194.553-.186zm-1.62-.272c.016-.332.134-.609.432-.77.187-.107.392-.18.604-.215.207-.026.713-.008 1.018.13.232.105.39.271.597.394.205.121.35.201.546.338.3.211.475.44.682.576.1.066.24.057.374.098-.104.03-.24.064-.35.03a1.565 1.565 0 01-.438-.265 2.946 2.946 0 00-.497-.359c-.124-.072-.33-.158-.466-.246-.135-.09-.37-.283-.502-.349a1.618 1.618 0 00-.65-.125c-.256.008-.626.05-.822.228-.197.18-.27.336-.227.566.073-.084.123-.19.195-.254.154-.133.33-.139.52-.113.216.027.323.15.394.354-.047-.033-.135-.109-.204-.135a.495.495 0 00-.438.043c-.18.098-.13.24-.154.396-.013.076-.04.133-.06.2a.39.39 0 01-.18-.099c0 .076-.01.141.005.223.014.084.055.184.084.273-.126-.125-.256-.24-.335-.402a1.058 1.058 0 01-.13-.517zm.218-2.4c.09-.134.12-.343.174-.515-.02.217.02.453-.083.609-.105.158-.292.129-.443.176.118-.09.258-.131.352-.268zm-2.206 3.203c.119-.096.438-.02.676-.002l-.514.133c-.017.06-.01.123-.048.174-.04.051-.114.068-.171.104.006-.155-.062-.313.057-.409zm1.682-6.65c.143.075.32.178.45.18.123.004.157-.08.231-.131.115.38.25.797.448 1.142.083.146.136.079.2.224.063.145.09.439.15.626s.137.32.207.483c-.174-.25-.4-.566-.5-.773-.098-.207-.035-.225-.115-.421-.078-.198-.238-.504-.357-.756-.086.01-.19.026-.255.006-.065-.021-.054-.091-.112-.134-.06-.045-.158-.027-.24-.1-.08-.07-.1-.217-.107-.346zm-.766 1.875c.135-.012.299.023.425.017.126-.006.216-.04.324-.06-.02-.19-.002-.537-.175-.664-.115-.08-.578-.02-.701.006-.28.06-.604.227-.873.33.258-.18.48-.346.79-.44.189-.054.622-.128.814-.075.089.023.104.06.158.135.183.255.183.475.23.773.046.07.095.119.134.194a.91.91 0 01.068.289c-.048-.07-.018-.155-.15-.206-.134-.053-.335-.005-.515.014.13.096.195.186.2.384.007.233-.19.4-.397.417-.285.022-.434-.041-.55-.285-.05-.107-.015-.236-.017-.341-.346.024-.34.013-.592.222.139.2.224.315.45.436.126.066.27.133.426.16.157.027.415.053.58.027a.629.629 0 00.38-.187c.122-.112.134-.274.181-.403a1.2 1.2 0 01-.07.37c-.14.27-.38.353-.667.353-.275 0-.616-.063-.873-.17-.205-.084-.545-.324-.625-.533-.056-.143-.012-.318-.018-.477.285-.19.354-.143.689-.198.14-.025.239-.076.374-.088zm-1.655-1.28c.007-.113.02-.11.03-.166-.26-.07-.36.099-.514.41-.057.116 0 .187-.062.264-.06.076-.16.065-.257.139-.098.074-.196.215-.29.292-.188.156-.446.25-.666.358.15-.111.443-.28.538-.44.05-.085.042-.246.12-.324.078-.075.105-.13.205-.15.1-.018.06-.135.093-.228.032-.091.097-.158.165-.251s.156-.23.29-.282c.136-.05.348.005.45-.023.103-.03.044-.105.119-.15s.219-.023.32-.072c.176-.084.26-.227.367-.377.015.326.01.56-.107.869-.131.346-.266.55-.641.763-.128.072-.257.098-.365.137.062-.086.152-.123.188-.256.034-.136.009-.4.017-.512zM15.7 9.447c-.177.014-.22-.012-.363.09l.232.36c-.006-.236.018-.284.133-.45zm-.465-.172c.246-.104.46-.19.73-.207.107-.008.274.009.383.016.094-.137.21-.244.256-.4.028-.104.015-.584-.038-.71-.146-.36-.29-.376-.495-.584-.146-.15-.152-.38-.197-.638-.015-.094-.062-.213-.084-.31a3.9 3.9 0 00-.857-.045c.148-.143.29-.271.334-.486a.959.959 0 00-.113-.667c-.12-.191-.315-.36-.494-.517-.178-.155-.436-.284-.604-.412.22-.077.444-.194.66-.235.56-.108 1.043.057 1.584.384.315.19.573.37.902.716.33.344.735.975 1.053 1.348.317.375.575.67.853.893.276.226.528.289.792.43l.412.439.335-.413.535.06.111-.601.49-.136-.079-.811.354-.252-.267-.504.27-.553-.352-.63.135-.607-.407-.348-.053-.646-.569-.217-.227-.56-.64-.008-.315-.417-.43.03-.48-.053-.27-.2-.395.26-.477-.247-.947.36.618-.538.64-.102.49-.126.662.218.582-.147.563.33.596-.03.293.525.591.067.32.58.372.206.1.746.333.315-.148.653.39.494-.363.529.39.332-.499.443.506.529-.613.2.398.566-.5.088.327.622-.563-.008.285.466-.62-.074.147.672-.468-.411-.159.814-.322-.585-.175.73-.397-.537.011.765-.439-.688c.091.39.073.817.33 1.185.793-.107 1.311-.307 1.92-.892.552-.533 1.214-1.644 1.394-2.35.204-.802.21-2.281.01-3.101-.195-.787-.447-1.163-.897-1.807-.43-.455-.853-.94-1.399-1.264-.8-.48-1.828-.608-2.74-.596a3.22 3.22 0 00-1.147.215c-.527.19-.95.61-1.487.818-.175.067-.315.068-.454-.004.135.27.28.39.62.49.243.07.824.025 1.226-.012.43-.04.654-.167 1.238-.16.57.01 1.024.225 1.272.368.511.292.877.614 1.196 1.13.175.28.298.6.383.924.086.324.124.688.13 1.006.006.318-.019.602-.097.888-.182.669-.583 1.35-1.407 1.245-.504-.063-1.263-1.01-1.518-1.357-.514-.701-1.042-1.477-1.687-2.06a2.587 2.587 0 00-1.463-.65c-.992-.09-1.287.099-2.033.716.15.047.3.074.455.145.346.156.662.357.938.615.29.27.42.442.43.829.007.259-.204.465-.4.649-.117.114-.274.218-.37.307-.128.117-.286.246-.125.432.06.07.165.123.252.189.14.103.075.488-.108.592a.61.61 0 01-.713-.061c.246-.035.402-.068.395-.27-.002-.115-.15-.213-.297-.28-.35-.16-.614-.134-.963-.386-.353-.254-.36-.393-.455-.79-.17.017-.327.02-.554.097-.226.074-.478.254-.684.299-.52.11-.623.078-.907.006-.501-.132-1.15.09-1.8.299-.107.033-.543 0-.836.102a5.518 5.518 0 00-1.457.853c-.556.469-1.286 1.869-1.698 3.477-.045.49.095.817-.213 1.055-.308.24-.3.851-.405 1.023-.103.17-.225.094-.45.336-.223.24-.337.201-.332.654.195-.125.477-.273.725-.285.22-.006.222.283.785-.273.3-.299.88-.309 1.283-.439.402-.13 1.125-.402 1.85-1.21.725-.81 1.072-1.664 1.213-2.896.02.215.06.463-.033 1.065-.095.604-.296 1.28.13 2.092l.264.504c-.157-.215-.465-.566-.56-.815l-.21-.577c-.48.752-.59.885-1.256 1.423-.026.334-.033.682.076 1.002.108.32-.064.688.02.9.082.21.273.09.336.303s-.032.635.064.842c.1.207.337.082.453.15.115.066.154.158.215.246.063.088-.023.297.103.365.126.066.32.01.453.074.13.066.15.223.12.361-.033.141-.173.205-.234.348a.365.365 0 00.02.373c.074.131.236.201.4.27.162.064.39.027.559.12.169.09.32.272.408.405a.542.542 0 01.109.363 1.038 1.038 0 01-.137.434c-.074.135-.236.3.02.555.254.254.246.145.393.313-.017-.289-.135-.52-.05-.738.089-.217.35-.256.485-.352.139-.1.219-.232.326-.348 0 .148.015.31-.002.42-.033.227-.102.432.237.467.153.016.299-.082.458-.14-.084.147-.23.27-.252.45a.793.793 0 00.13.56c.123.18.34.312.498.415.158.105.244.115.365.174.006.176-.03.363-.01.53a.962.962 0 00.17.454c.098.14.252.22.398.32-.08-.188-.242-.365-.24-.56.002-.197.06-.335.252-.51.19-.175.64-.325.85-.495a1.03 1.03 0 00.355-.436c.075-.164.055-.43.07-.576.068.205.078.27.102.486.02.217-.127.521-.19.68a1.02 1.02 0 00.51-.525c.058.035.03.125.05.301.094-.092.2-.162.293-.25.094-.088.195-.164.243-.287.046-.12.027-.252-.007-.393-.035-.143-.193-.307-.28-.463-.083-.152.017-.305.01-.492-.17-.029-.313-.117-.51-.088-.196.03-.42.248-.622.252-.2 0-.314-.188-.478-.238-.165-.053-.33-.045-.495-.07.21-.199 1.02-.295 1.576-.385a9.794 9.794 0 011.47-.133c.22-.006.506.068.66.025.153-.045.12-.15.165-.264.13-.318.066-.604-.004-.924-.444-.053-.908-.115-1.356-.082-.438.033-.956.242-1.41.256-.39.014-.975-.074-1.31-.28-.414-.25-.732-.79-.846-.966-.184-.28-.415-.836-.56-1.088-.14-.254-.171-.324-.29-.43-.116-.105-.276-.113-.417-.17.16.014.336-.035.482.047.22.127.465.648.601.877.145-.486.11-.676.53-.95-.337.378-.347.665-.429 1.11.28.46.67 1.193 1.18 1.396.186.074.502.12.7.145.622.076 1.22-.119 1.83-.27.444-.11.896-.066 1.437-.035.183.012.616-.1.707-.283a.33.33 0 00-.024-.33c-.07-.105-.255-.158-.355-.254-.1-.098-.156-.21-.235-.314a6.51 6.51 0 01-1.062.115c.22-.09.433-.14.66-.23.237-.098.463-.219.676-.359.186-.123.303-.193.438-.334.133-.143.304-.289.403-.463.1-.174.114-.369.12-.584.004-.215-.005-.516-.088-.69-.084-.173-.243-.226-.37-.265-.128-.04-.217.063-.35.076-.134.014-.258.096-.452.006a1.68 1.68 0 01-.617-.548c-.196-.274-.335-.722-.534-1.067-.343-.596-.77-1.15-1.18-1.702a3.392 3.392 0 01-.1-.508c-.032-.322-.036-.656.064-.97.075-.24.188-.493.438-.591a.48.48 0 01.317-.022c.09.032.18.135.142.252-.04.129-.127.134-.188.198a.693.693 0 00-.183.33c.11-.004.262-.011.354.013.12.03.23.11.29.279-.142-.126-.212-.185-.39-.188-.082-.002-.18.026-.27.04-.034.109-.054.244-.1.33-.05.084-.142.063-.177.16a.992.992 0 00-.02.392h.004zm1.242-.15c.056.022.075.028.146.08.07.053.165.105.22.23a.878.878 0 01.04.4c-.048-.015-.113-.005-.163-.047-.05-.043-.08-.14-.143-.18-.065-.043-.117-.034-.188-.043.038.096.05.199.036.3-.036.204-.156.308-.352.33-.084.013-.22-.015-.292-.028.034.075.09.143.126.219.164-.023.285-.02.375-.061.088-.041.183-.135.296-.173.113-.04.214-.04.338-.06-.098.085-.162.168-.26.254l.215.623c.152.096.294.146.485.263.19.116.42.327.67.44.248.112.395.176.656.224.26.05.467.262.722.295.255.032.735.041.932.021.225-.02.516-.135.542-.38-.188.044-.475.004-.619-.35-.064-.156-.034-.446-.132-.63-.099-.187-.236-.246-.4-.475-.164-.23-.43-.59-.58-.895-.15-.308-.188-.654-.313-.93-.128-.273-.319-.494-.469-.707-.323-.463-.584-.777-1.12-1.011-.257-.112-.55-.143-.823-.213-.113.05-.268.104-.295.237a.536.536 0 00.12.42c.16.166.395.343.487.604.06.168.076.73.025.883-.054.16-.178.257-.282.36zm.052 1.332c-.05.043-.087.087-.167.122-.08.036-.19.045-.295.07.148.232.305.467.447.71.143.242.266.51.4.764-.006-.147.003-.301-.018-.437-.02-.136-.083-.254-.145-.461-.06-.206-.135-.484-.222-.768zm-4-5.087a3.32 3.32 0 00.065.806c.058.267.11.404.328.564.396.295.648.245.955.416.145.08.328.217.382.359.053.146-.036.3-.146.363.192.029.408-.19.318-.41-.045-.11-.255-.16-.32-.271a.41.41 0 01-.033-.335c.053-.202.454-.388.597-.546.218-.248.3-.453.177-.77-.172-.445-.842-.804-1.242-.98-.183-.08-.287-.083-.43-.128.293.174.602.31.75.69.124.32.016.444.022.72.002.13.172.197.248.277.064.072.06.125.008.223a.256.256 0 00-.11-.2c-.113-.08-.235-.062-.295-.224-.09-.248.09-.484-.112-.762-.15-.208-.353-.441-.625-.447a1.073 1.073 0 00-.36.058l-.183-.22-.005-.003c-.372-.34-.626-.62-1.146-.852-.522-.234-.78-.27-1.38-.256-.596.013-1.19.063-1.882.66-.694.6-2.48 2.888-2.915 3.177-.43.289-.527.389-1.068.389-.54 0-1.387-.766-1.42-1.723-.032-.956-.045-1.297.62-2.45.665-1.151 1.867-1.504 2.762-1.624.895-.12 1.432.194 2.092.195.66.002 1.314-.11 1.508-.637-.095.056-.221.12-.577.1-.355-.018-.85-.43-1.402-.705C7.157.548 6.54.515 5.75.501c-.79-.015-1.777.045-2.755.574C2.018 1.6 1.35 2.16.783 3.195.215 4.228.13 5.07.223 6.322.313 7.57.7 8.5 1.442 9.42c.744.914 1.485 1.363 2.823 1.529l.283-1.242-.504.72.014-.802-.455.565-.202-.767-.367.615-.183-.855-.535.432.17-.705-.707.078.324-.491-.644.006.375-.653-.57-.091.454-.596-.698-.206.578-.555-.573-.467.448-.348-.42-.56.448-.52-.167-.684.379-.33.113-.785.426-.214.365-.61.677-.073.334-.553.68.035.642-.348.666.154.756-.228.562.13.73.108.706.564-1.08-.377-.545.26-.45-.273-.31.21-.55.056-.492-.03-.358.436-.732.007-.26.59-.65.227-.06.678-.468.366.155.637-.401.664.31.58-.305.53.403.264-.09.853.563.14.125.634.613-.063.38.434.47-.461c.859-.428 1.213-.668 1.883-1.391.76-.823 1.196-1.584 2.208-2.147.73-.405 1.32-.551 2.139-.408.766.132 1.024.593 1.59 1.077.06-.11.07-.14.168-.218-.03.142-.08.287-.093.423z"/></symbol><symbol id="site-llvm" viewBox="0 0 24 24"><path d="M20.83 2.978l-.086.095a16.245 16.245 0 0 0-1.19 1.487 5.773 5.773 0 0 0-.446.719 2.88 2.88 0 0 0-.249.596.497.497 0 0 0-.033.177v.004a.297.297 0 0 0-.21.29.3.3 0 0 0 .187.284c.038.371.08 1.142.07 2.2l-.004.142a8.001 8.001 0 0 1-.434 2.327c-.016-.01-.03-.014-.04-.013-.03.003-.11.12-.19.251-.058.09-.119.195-.154.291a.37.37 0 0 0-.03.14.249.249 0 0 0 .01.088c.01.037.022.058.022.058a6.836 6.836 0 0 1-.003.007.144.144 0 0 0-.028.067l-.012.029a6.836 6.836 0 0 1-.257.527l-.077.142a6.836 6.836 0 0 1-.07.115.157.157 0 0 0-.022-.014.16.16 0 0 0-.113.024c-.047.035-.151.194-.498.368a1.384 1.384 0 0 1-.32.114 14.1 14.1 0 0 0 .248-2.07 5.072 5.072 0 0 0-.064-1.057c.003-.01.003-.017.003-.017l-.005.01a4.345 4.345 0 0 0-.104-.458 3.554 3.554 0 0 0-.724-1.385c-.631-.754-1.496-1.14-2.256-1.165l-.125-.002c0-.008 0-.015.002-.022.02-.098.024-.127-.087-.032a.872.872 0 0 0-.057.054 2.986 2.986 0 0 0-.146.007.716.716 0 0 1-.003-.108c.004-.076.024-.127-.087-.032a.553.553 0 0 0-.142.167c-.05.008-.08.015-.08.015l.045-.002-.047.008c-.016-.042-.053-.105-.048-.16.01-.118.043-.14-.037-.065-.098.09-.202.226-.22.3l-.096.03c-.018-.019-.074-.07-.086-.179-.013-.11-.012-.166-.08-.05a1.14 1.14 0 0 0-.13.348c-.032.015-.063.03-.093.046a.27.27 0 0 1-.057-.173c-.005-.144.04-.26-.067-.068a1.634 1.634 0 0 0-.146.406 1.6 1.6 0 0 0-.105.08 2.7 2.7 0 0 1-.008-.17c-.002-.143.021-.296-.067-.026a1.832 1.832 0 0 0-.07.321c-.404.385-.65.917-.644 1.572v.007a3.42 3.42 0 0 0 .014.33c.02.238.057.438.107.605-.095.13-.103.689-.01.818.073.104.496.35.586.399a.367.367 0 0 1 .094.093c.115.188.115.567.027.762-.107.238.107.285.285.32.178.036.415-.023.463-.118.047-.095-.154-.31-.237-.748-.084-.439.13-.474.13-.474s.095.024.237.249c.11.175.227.313.336.413a.727.727 0 0 1-.201.172c.12.005.24-.051.304-.087a.77.77 0 0 0 .07.045 1.015 1.015 0 0 1-.05.05.506.506 0 0 0 .109-.022.295.295 0 0 0 .084.022c.155.012.57-.368.57-.439 0-.018-.015-.04-.038-.063-.042-.045-.12-.1-.207-.177a1.03 1.03 0 0 1-.11-.116.723.723 0 0 1-.141-.374v-.01l-.003-.031s.007-.007.016-.02v.004l.004-.01c.052-.08.15-.379-.47-1.078a3.045 3.045 0 0 0-.924-.706c-.042-.472.15-.913.626-1.13l-.005.005.008-.006c.227-.102.517-.155.877-.136.69.036 1.22.36 1.59.845.514.712.738 1.78.575 2.856-.068.065-.055.075-.013.077a4.616 4.616 0 0 1-.055.273l-.027.015c-.123.074-.071.073 0 .092l-.006.02a3.98 3.98 0 0 1-.066.193.956.956 0 0 0-.087.03c-.135.053-.08.06-.012.09l.044.023a5.62 5.62 0 0 1-.101.237.746.746 0 0 0-.08.017c-.142.036-.088.05-.024.09a.52.52 0 0 1 .04.027 6.783 6.783 0 0 1-.107.214.76.76 0 0 0-.153.025c-.14.036-.087.05-.023.09.034.02.06.04.08.059a8.021 8.021 0 0 1-.094.165l-.023.036a.59.59 0 0 0-.206.024c-.142.036-.088.05-.024.09a.67.67 0 0 1 .104.079 8.61 8.61 0 0 1-.126.18.514.514 0 0 0-.23-.005c-.144.02-.092.04-.033.086.068.053.1.099.118.118l-.062.084c-.044-.058-.15-.124-.246-.193a.85.85 0 0 0-.29-.13c-.048 0-.2.268-1.017.197-.819-.071-.87-.15-.942-.15a.978.978 0 0 0-.228.059l-.034-.02a11.03 11.03 0 0 1-.972-.674c-.464-.37-.72-.647-.72-.647s.137-.125-.047-.284a3.32 3.32 0 0 0-.338-.277 2.157 2.157 0 0 0-.242-.166 3.57 3.57 0 0 1-.088-.127 11.485 11.485 0 0 1-.363-.628 10.455 10.455 0 0 1-.25-.527c-.16-.36-.27-.682-.346-.964a5.62 5.62 0 0 1-.148-.923 2.257 2.257 0 0 1 .004-.242.411.411 0 0 0 .158-.323.411.411 0 0 0-.358-.407c-.204-.427-.982-1.477-3.881-3.68l-.127-.097.005.004-.036-.027C7.067 6.599 7.644 7.587 7.795 8a.411.411 0 0 0-.027.033 18.69 18.69 0 0 0-.018-.013c.018 0 .025-.005.025-.005s-.672-.546-1.787-1.23c-1.118-.687-1.748-.849-1.88-.877l-.026-.006s.206.19.174.285c-.01.032-.168.022-.421.028a3.948 3.948 0 0 0-.725.07 4.1 4.1 0 0 0-1.567.63C.238 7.785 0 8.401 0 8.401s.55-.768 1.58-1.305c-.014.337-.047 1.97.445 4.12.53 2.32 1.53 4.487 1.614 4.665.004.178.016.272.016.272s.148-1.79.756-3.647c.175.283.758 1.117 2.075 2.096 1.628 1.21 2.37 1.536 2.4 1.548.001.157.005.24.005.24s.005-.1.018-.263a4.69 4.69 0 0 1 .552-.67 3.58 3.58 0 0 1 .54-.435c.032.11.063.204.093.276-.02-.097-.036-.19-.052-.282.107.01.538.066 1.206.393.343.168.609.395.798.595a.167.167 0 0 0-.014.006s.123.112.269.403a2.416 2.416 0 0 0-.73.084 2.913 2.913 0 0 0-.098-.19.484.484 0 0 0-.039-.134c-.027-.061-.095-.1-.164-.14a.397.397 0 0 0-.104-.073.225.225 0 0 1-.055-.073c-.084-.184-.798.012-.942.18-.175.204-.209.464-.14.608.021.045.07.082.138.11.002.22.137.75.404 1.133a4.964 4.964 0 0 1-.108-.666c-.009-.16 0-.274.015-.35.047.328.174.684.577 1.124-.248-.54-.22-.861-.195-1.143l.01-.044.005-.001c.036.263.142.534.482.963a.412.412 0 0 1-.014-.028l.014.021a1.626 1.626 0 0 1-.167-1.03l.008-.002c.046.03.091.07.134.126.128.172.188.349.212.47a.528.528 0 0 0 .067.383 18.33 18.33 0 0 1-.72.501c-.23.15-.49.313-.757.47-.14.08-.279.158-.414.23l-.135-.077h.002l-.008-.004c-.97-.559-1.69-.932-2.518-1.082-.93-.166-1.786.283-1.982 1.082a1.284 1.284 0 0 0 .552 1.38l.012.008c.013.01.026.017.04.026l.06.036h.002a2.1 2.1 0 0 0 .69.237l.028.005h.006a3.5 3.5 0 0 0 .412.044c.975.047 2.156-.408 3.323-.982.1.054.202.108.306.166 2.547 1.403 4.098 1.585 6.154.728-.502.151-1.208.356-2.094.344a.05.05 0 0 0-.02-.006v.006a5.46 5.46 0 0 1-.647-.05l-.03-.004v-.003a.267.267 0 0 0-.001.002 6.25 6.25 0 0 1-1.556-.436 7.792 7.792 0 0 1-.745-.362 57.065 57.065 0 0 1-1.006-.569c.348-.178.692-.363 1.026-.545.355-.189.672-.362.918-.5l.009-.004h.007s.083-.019.16-.043c.17-.052.41-.149.695-.283.028.117.095.215.195.253.235.091.407.027.522-.102l.018-.01.047-.037c.05-.03.107-.067.156-.09a1.14 1.14 0 0 1 .053-.022c.04-.01.078-.023.116-.037l.033-.01c-.145.297-.091.581-.091.581.043-.37.22-.608.392-.715.064-.027.13-.05.2-.067.064 0 .116.023.144.07.07.12.217.194.364.226.024.15-.045.404-.4.866l.09-.062.004-.003.072-.053c.143-.108.252-.21.334-.305a.97.97 0 0 0 .19-.305c.013.2-.042.507-.31 1.036 0 0 .317-.276.514-.63.006.191-.01.443-.063.785.345-.673.325-1.085.239-1.326l-.01-.036a.433.433 0 0 0-.01-.065l.042-.057c.118-.166-.048-.344-.154-.414-.06-.04-.2-.154-.454-.157-.225-.27-.51-.15-.958.145a1.297 1.297 0 0 1-.166.092.725.725 0 0 0-.055-.116c.16-.096.326-.2.494-.308.317-.207.553-.416.728-.615.51-.517.69-1.02 1.21-1.446h-.013l.06-.031c.854-.458 1.306-.547 1.338-.553l-.003.128.018-.125a1.795 1.795 0 0 1 .481.344 2.12 2.12 0 0 1 .362.487l.044.3s0-.116-.01-.33c.153-.151 1.02-1.043 1.724-2.466.694-1.404.944-2.523 1.017-2.924a18.188 18.188 0 0 1 .665 2.466s-.002-.133-.03-.374c.096-.336.515-1.872.626-3.756.1-1.68-.065-2.78-.14-3.173.648.536.995 1.306.995 1.306s-.04-.163-.188-.437l.02.027s-.236-.455-.644-.904a6.45 6.45 0 0 0-.157-.172c-.432-.46-.854-.617-1.17-.672a1.57 1.57 0 0 0-.308-.03h-.019c-.125-.003-.2.002-.207-.026-.02-.095.11-.285.11-.285s-.177.046-.554.33c-.23.167-.52.41-.853.76a13.689 13.689 0 0 0-.89.994l-.075.095a.203.203 0 0 0-.023-.017c.076-.33.362-1.117 1.788-3.111zM11.92 14.09a.351.351 0 0 1 .012.006zm-.263 2.606c.088.044.19.106.303.194h-.005a.484.484 0 0 0-.155.07.956.956 0 0 1-.126-.224zm-4.855 1.57c.132 0 .276.013.432.047l.02.005.017.004c.11.027.223.062.337.102l.057.021c.191.074.395.156.611.248.32.14.62.277.838.375l.183.088c-.22.106-.424.196-.577.261-1.014.416-1.83.536-2.338.391-.944-.269-.76-1.536.42-1.542z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/library.js?v=ba87b73a" defer></script>
+<script src="/assets/annotation-sync.js?v=ba87b73a" defer></script>
+<script src="/assets/study.js?v=ba87b73a" defer></script>
 
-<script defer src="/assets/vendor/katex/katex.min.js"></script>
-
-
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

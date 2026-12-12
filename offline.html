@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="void" data-mode="dark"
+      data-font="sans" data-motion="off" data-bg="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>离线阅读 · 洛叶白</title>
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
+<script>
+try {
+  const prefs = JSON.parse(localStorage.getItem('blog.appearance') || '{}');
+  for (const key of ['theme','mode','font']) {
+    if (prefs[key]) document.documentElement.dataset[key] = prefs[key];
+  }
+} catch { /* The default theme is also available offline. */ }
+</script>
+<style>
+body{display:grid;place-items:center;padding:2.5rem 0;font-family:var(--font-sans,system-ui)}
+main{width:min(88vw,34rem)}h1{font-size:clamp(1.45rem,5vw,1.85rem);margin:1.3rem 0 .65rem}
+p{color:var(--text-2);font-size:.95rem}nav{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+section{margin-top:2.6rem}h2{font-size:1rem}ul{list-style:none;padding:0;margin:0}
+li a{display:flex;align-items:baseline;gap:.8rem;border-top:1px solid var(--border);padding:.9rem .2rem;line-height:1.55;overflow-wrap:anywhere}
+small{font-size:.8rem;flex:none;color:var(--accent)}li a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
+  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
+  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
+  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
+  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
+  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
+</svg>
+</span><b>洛叶白</b></div>
+<h1>这页还没有离线副本</h1>
+<p>可以先读保存在本机的内容，联网后再试。</p>
+<nav><button type="button" class="btn primary small" onclick="location.reload()">重新加载</button><a class="btn ghost small" href="/posts/">回到文章列表</a></nav>
+
+<section hidden><h2>本机可离线阅读</h2><ul></ul></section>
+<script>
+// Use the same filtered list as site search. Avoid a second reading history.
+(async () => {
+  try {
+    const response = await fetch('/search-index.json');
+    if (response.headers.get('X-Offline-Index') !== '1') return;
+    const list = document.querySelector('ul');
+    const types = {post:'文章',doc:'课件',project:'项目'};
+    for (const row of await response.json()) {
+      const url = new URL(row.url,location.href);
+      if (url.origin !== location.origin || !types[row.t]) continue;
+      const item = document.createElement('li'), link = document.createElement('a');
+      const type = document.createElement('small');
+      type.textContent = types[row.t]; link.href = url.href;
+      link.append(type,row.title); item.append(link); list.append(item);
+    }
+    if (list.childElementCount) document.querySelector('section').hidden = false;
+  } catch { /* The link back to the directory works even without the index. */ }
+})();
+</script>
+
+</main>
+</body></html>

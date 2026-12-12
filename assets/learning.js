@@ -8,9 +8,9 @@
     return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
       && document.documentElement.getAttribute('data-motion') !== 'off';
   }
-  function hideLater(path) {
+  function hidePath(path, animate) {
     clearTimeout(path.__leave);
-    if (!motionOk()) {
+    if (!animate) {
       path.classList.remove('is-leaving');
       path.hidden = true;
       return;
@@ -21,7 +21,7 @@
       path.classList.remove('is-leaving');
     }, 220);
   }
-  function show(key) {
+  function show(key, fromClick) {
     if (key !== 'all' && keys.indexOf(key) < 0) key = 'all';
     var anim = motionOk();
     paths.forEach(function (path, i) {
@@ -32,7 +32,7 @@
         path.style.animationDelay = anim ? (i * 45) + 'ms' : '';
         path.hidden = false;
       } else if (!path.hidden) {
-        hideLater(path);
+        hidePath(path, fromClick && anim);
       }
     });
     controls.querySelectorAll('[data-route-filter]').forEach(function (button) {
@@ -53,7 +53,7 @@
     var button = event.target.closest('[data-route-filter]');
     if (!button) return;
     var key = button.getAttribute('data-route-filter');
-    show(key);
+    show(key, true);
     try {
       history.replaceState(null, '', location.pathname + location.search + (key === 'all' ? '' : '#' + key));
     } catch (_) {  }

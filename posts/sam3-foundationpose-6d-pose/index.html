@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,34 +17,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>用 SAM3 与 FoundationPose 做工件 6D 姿态估计 · 洛叶白</title>
-<meta name="description" content="免训练的 6D 姿态估计路线：SAM3 负责按语义把工件分出来，FoundationPose 只在给 CAD 数模和少量参考图的前提下估计并跟踪位姿。记录显存与耗时实测、姿态注册的旋转网格参数怎么调，以及精度不够时几条可落地的改进方向。">
+<meta name="description" content="用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="用 SAM3 与 FoundationPose 做工件 6D 姿态估计">
-<meta property="og:description" content="免训练的 6D 姿态估计路线：SAM3 负责按语义把工件分出来，FoundationPose 只在给 CAD 数模和少量参考图的前提下估计并跟踪位姿。记录显存与耗时实测、姿态注册的旋转网格参数怎么调，以及精度不够时几条可落地的改进方向。">
+<meta property="og:description" content="用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="用 SAM3 与 FoundationPose 做工件 6D 姿态估计">
+<meta name="twitter:description" content="用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"用 SAM3 与 FoundationPose 做工件 6D 姿态估计","url":"https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/","inLanguage":"zh-CN","description":"用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。","image":"https://luoyebai.github.io/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"用 SAM3 与 FoundationPose 做工件 6D 姿态估计","mainEntityOfPage":"https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/","keywords":["机器视觉","机械臂","ROS2"],"timeRequired":"PT7M","datePublished":"2025-12-26"}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
+<link rel="stylesheet" href="/assets/library.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/study.css?v=ba87b73a">
 
 
-<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp">
-  <meta name="author" content="洛叶白">
+
 <script>
 /* 在首次绘制前恢复外观偏好；URL 参数优先，便于分享特定主题的链接 */
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +70,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +98,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +138,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +162,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -169,7 +186,7 @@
   <header class="phero has-media">
     
     <div class="phero-media media-shim">
-      <img src="/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp"
+      <img srcset="/assets/responsive/c1f6bd4cf3f8a0371655-480.webp 480w, /assets/responsive/c1f6bd4cf3f8a0371655-864.webp 864w, /assets/responsive/c1f6bd4cf3f8a0371655-1280.webp 1280w, /assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp 2000w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp"
            alt="" aria-hidden="true"
            width="2000" height="1125"
            style="object-position: 50% 50%"
@@ -179,10 +196,8 @@
     <span class="phero-scrim" aria-hidden="true"></span>
 
     <div class="phero-inner">
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="/posts/">文章</a>
-        <span aria-hidden="true">/</span>
-        <span class="current">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</span>
+      <nav class="crumbs" aria-label="文章导航">
+        <a href="/posts/">← 返回文章列表</a>
       </nav>
 
       
@@ -197,10 +212,10 @@
       </div>
       
 
-      <h1 class="phero-title reveal">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</h1>
-      <p class="phero-lede reveal">免训练的 6D 姿态估计路线：SAM3 负责按语义把工件分出来，FoundationPose 只在给 CAD 数模和少量参考图的前提下估计并跟踪位姿。记录显存与耗时实测、姿态注册的旋转网格参数怎么调，以及精度不够时几条可落地的改进方向。</p>
+      <h1 class="phero-title">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</h1>
+      <p class="phero-lede">用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。</p>
 
-      <div class="phero-meta reveal">
+      <div class="phero-meta">
         <span class="meta-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
@@ -211,7 +226,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          4 分钟
+          7 分钟
         </span>
         
       </div>
@@ -222,18 +237,21 @@
     
     <aside class="post-aside">
       <nav class="toc" data-toc aria-label="目录">
-        <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
-                aria-controls="toc-list" aria-label="折叠或展开目录">
-          <span class="toc-title">目录</span>
-          
-          <span class="toc-current" data-toc-current aria-hidden="true"></span>
-          <span class="toc-count">12 节</span>
-          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#概述">概述</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#效果图">效果图</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#代码与模型">代码与模型</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#环境搭建">环境搭建</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#c绑定和性能优化">C++绑定和性能优化</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#g2-本体测试">G2 本体测试</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#精度优化方案">精度优化方案</a></div><ul class="toc-list"><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#基于规则接近工件提高精度">基于规则接近工件提高精度</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#旋转将mask对齐">旋转将mask对齐</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#俯身接近工件">俯身接近工件</a></div></li></ul></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#外接传感器">外接传感器</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vl-方案">VL 方案</a></div></li></ul></li></ul>
+        <noscript><p class="toc-title">目录</p></noscript>
+        <div class="toc-tools">
+          <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
+                  aria-controls="toc-list" aria-label="折叠或展开目录">
+            <span class="toc-title">目录</span>
+            <span class="toc-current" data-toc-current aria-hidden="true"></span>
+            <span class="toc-count">11 节</span>
+            <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+        </div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#概述">概述</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一张掩码能告诉我们什么">一张掩码能告诉我们什么？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#效果图">效果图</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#代码与模型">代码与模型</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#环境搭建">环境搭建</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#c绑定和性能优化">C++绑定和性能优化</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#g2-本体测试">G2 本体测试</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#精度优化方案">精度优化方案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先区分偏心和距离的影响">先区分偏心和距离的影响</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#外接传感器">外接传感器</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vl-方案">VL 方案</a></div></li></ul></li></ul></div>
       </nav>
     </aside>
     
@@ -241,41 +259,124 @@
     <div class="post-main">
       
       <details class="mobile-toc">
-        <summary>本页目录</summary>
-        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#概述">概述</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#效果图">效果图</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#代码与模型">代码与模型</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#环境搭建">环境搭建</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#c绑定和性能优化">C++绑定和性能优化</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#g2-本体测试">G2 本体测试</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#精度优化方案">精度优化方案</a></div><ul class="toc-list"><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#基于规则接近工件提高精度">基于规则接近工件提高精度</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#旋转将mask对齐">旋转将mask对齐</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#俯身接近工件">俯身接近工件</a></div></li></ul></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#外接传感器">外接传感器</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vl-方案">VL 方案</a></div></li></ul></li></ul></nav>
+        <summary>
+          <span>目录</span>
+          <span class="toc-section" data-toc-section></span>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#概述">概述</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一张掩码能告诉我们什么">一张掩码能告诉我们什么？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#效果图">效果图</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#代码与模型">代码与模型</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#环境搭建">环境搭建</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#c绑定和性能优化">C++绑定和性能优化</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#g2-本体测试">G2 本体测试</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#精度优化方案">精度优化方案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先区分偏心和距离的影响">先区分偏心和距离的影响</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#外接传感器">外接传感器</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vl-方案">VL 方案</a></div></li></ul></li></ul></nav>
       </details>
       
 
-      <div class="prose reveal"><aside class="callout callout-warn"><div class="callout-title">迁移说明</div><div class="callout-body"><p>原文档的代码压缩包与模型权重不随本文转载；公司内网地址已替换为通用描述。</p></div></aside>
-<h2 id="概述">概述<a class="heading-anchor" href="#概述" aria-label="锚点">#</a></h2>
-<p>SAM3可通过语义、图例来分割物体：</p>
-<p><a href="https://docs.ultralytics.com/zh/models/sam-3" target="_blank" rel="noopener">https://docs.ultralytics.com/zh/models/sam-3</a></p>
-<p>Foundationpose是一个用于 6D 物体姿态估计和跟踪的统一基础模型，它同时支持基于模型和无模型两种设置。只要给定物体的 CAD 模型或少量参考图像，我们的方法即可在测试时直接应用于新物体，无需微调：</p>
-<a class="link-card" href="https://github.com/NVlabs/FoundationPose" target="_blank" rel="noopener" title="https://github.com/NVlabs/FoundationPose" data-site="github.com"><span class="link-card-icon"><svg class="site-mark is-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg></span><span class="link-card-text"><span class="link-card-title">FoundationPose</span><span class="link-card-host">github.com</span></span><svg class="link-card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      
+      <section class="study-guide" aria-label="阅读导览">
+        <p><strong>读前准备</strong>知道像素坐标、深度和相机内参怎样关联。读代码时用到矩阵乘法和求逆。</p>
+        <details>
+          <summary>章节提要 <span>约 7 分钟</span></summary>
+          <ol>
+            
+            <li><a href="#概述">
+              <span class="study-num" aria-hidden="true">01</span>
+              <span class="study-topic">概述</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">分割提供工件区域，位姿估计再把模型配准到相机坐标系。</span>
+            </a></li>
+            
+            <li><a href="#效果图">
+              <span class="study-num" aria-hidden="true">02</span>
+              <span class="study-topic">效果图</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">对比分割遮罩与姿态叠加图，区分轮廓正确和位姿准确。</span>
+            </a></li>
+            
+            <li><a href="#代码与模型">
+              <span class="study-num" aria-hidden="true">03</span>
+              <span class="study-topic">代码与模型</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-abstract">从原仓库核对模型与代码版本，记录实验依赖和可获得的资源。</span>
+            </a></li>
+            
+            <li><a href="#环境搭建">
+              <span class="study-num" aria-hidden="true">04</span>
+              <span class="study-topic">环境搭建</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-abstract">先检查深度与彩色图对齐、单位、内参和模型尺度，再评估注册。</span>
+            </a></li>
+            
+            <li><a href="#c绑定和性能优化">
+              <span class="study-num" aria-hidden="true">05</span>
+              <span class="study-topic">C++绑定和性能优化</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">按调用分段测量注册耗时，定位批量裁剪与候选姿态数量的影响。</span>
+            </a></li>
+            
+            <li><a href="#g2-本体测试">
+              <span class="study-num" aria-hidden="true">06</span>
+              <span class="study-topic">G2 本体测试</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-abstract">视频能验证工件区域是否被识别，位姿误差仍需参照物和测量。</span>
+            </a></li>
+            
+            <li><a href="#精度优化方案">
+              <span class="study-num" aria-hidden="true">07</span>
+              <span class="study-topic">精度优化方案</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">先做同场景重复测量，分清掩码、深度和标定分别引入的误差。</span>
+            </a></li>
+            
+          </ol>
+        </details>
+      </section>
+      
+
+      <div class="prose"><h2 id="概述">概述<a class="heading-anchor" href="#概述" aria-label="锚点">#</a></h2>
+<p>换一种工件，能省去重新训练模型这一步吗？这次用 <a href="https://github.com/facebookresearch/sam3" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>SAM 3</a> 根据文字提示或示例图分出工件，再让 FoundationPose 估计并跟踪它相对于相机的位置和朝向。三维平移加上三维旋转，就是标题里的 6D 位姿。</p>
+<p>FoundationPose 支持基于模型和无模型两种设置，可以提供 CAD 模型或少量参考图像。这里用工件的三维数模（OBJ、STL 等），无需针对每个新工件微调。</p>
+<h3 id="一张掩码能告诉我们什么">一张掩码能告诉我们什么？<a class="heading-anchor" href="#一张掩码能告诉我们什么" aria-label="锚点">#</a></h3>
+<p>掩码标出了工件占据的像素。要知道它在相机前多远、哪一面朝上，还要把这些像素和深度、相机内参、工件模型对应起来。可以按 <a href="https://github.com/NVlabs/FoundationPose/blob/main/run_demo.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>官方示例的两次调用</a> 读下面的视频。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>时机</th><th>输入</th><th>观察什么</th></tr></thead>
+<tbody>
+<tr><td>首次注册 <code>register</code></td><td>同帧的 RGB、深度、内参和工件掩码，模型已载入</td><td>三维框投回画面后，棱边和孔位是否与工件吻合</td></tr>
+<tr><td>逐帧跟踪 <code>track_one</code></td><td>上次估计的位姿和新一帧 RGB、深度、内参</td><td>工件转动后，坐标轴能否连续跟随，遮挡后有没有突然翻转</td></tr>
+</tbody></table></div>
+<p>例如，一个两端轮廓相同、只有一端有孔的工件，旋转 180° 后仍可能被三维框完整包围。对照孔的位置，才容易发现朝向估反了。若几何和外观都对称，还需先约定哪些旋转对当前任务等价。</p>
+<p>先看 <a href="#效果图">桌面测试</a> 里的分割和跟踪效果，再对照 <a href="#g2-本体测试">G2 本体相机</a>。在 G2 上已经能分出工件，位姿精度还有待验证。</p>
 <hr>
 <h2 id="效果图">效果图<a class="heading-anchor" href="#效果图" aria-label="锚点">#</a></h2>
-<ul><li>SAM2 + Foundationpose 效果：</li></ul>
+<p>先用 SAM2 和 FoundationPose 做对照。</p>
 <figure class="docvideo media-shim"><video src="/assets/feishu/sam3-foundationpose-6d-pose/video-01.mp4" poster="/assets/feishu/sam3-foundationpose-6d-pose/video-01.jpg" preload="metadata" muted loop playsinline controls aria-label="SAM2 + FoundationPose 的分割与跟踪效果"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>SAM2 + FoundationPose 的分割与跟踪效果</figcaption></figure>
-<ul><li>单SAM3 效果：</li></ul>
-<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-01.webp" alt="截图 2025-12-19 09-09-12.png" loading="lazy" decoding="async"></p>
-<ul><li>SAM3 + Foundationpose 效果：</li></ul>
+<p>单独运行 SAM3 时，先记录显存占用。</p>
+<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-01.webp" alt="SAM3 分割时的显存读数和 RealSense 相机画面" loading="lazy" decoding="async"></p>
+<p>接入 FoundationPose 后，可以从工件上的三维框和坐标轴观察姿态变化。</p>
 <figure class="docvideo media-shim"><video src="/assets/feishu/sam3-foundationpose-6d-pose/video-02.mp4" poster="/assets/feishu/sam3-foundationpose-6d-pose/video-02.jpg" preload="metadata" muted loop playsinline controls aria-label="SAM3 + FoundationPose 的分割与跟踪效果"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>SAM3 + FoundationPose 的分割与跟踪效果</figcaption></figure>
-<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-02.webp" alt="图片.png" loading="lazy" decoding="async"></p>
-<ul><li>SAM3分割时显存占用4G，Foundationpose追踪姿态显存占用3G。</li><li>目前该 Demo 使用 ROS2 Humble 进行通讯，RealSense相机，4070TiS 显卡下SAM3推理时间约 20~25ms。</li><li>Foundationpose 在物体快速运动时会出现姿态估计错误，这是因为相机帧率仅 30fps，高速运动时RGB 图像会出现严重拖影。</li><li>使用该方案时，仅需提供工件3d数模（obj、stl格式等），分割通过语义进行。</li></ul>
+<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-02.webp" alt="跟踪画面中，绿色三维框包围工件，彩色坐标轴标出朝向" loading="lazy" decoding="async"></p>
+<p>这组测试使用 ROS 2 Humble、RealSense 相机和 4070 TiS 显卡。各阶段分开看，SAM3 的推理耗时只覆盖分割这一步。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>阶段</th><th>这次测到的数值</th></tr></thead>
+<tbody>
+<tr><td>SAM3 分割</td><td>显存约 4 GB，推理约 20～25 ms</td></tr>
+<tr><td>FoundationPose 首次注册</td><td><a href="#c绑定和性能优化">调整旋转网格参数后</a> 约 700 ms</td></tr>
+<tr><td>FoundationPose 跟踪</td><td>显存约 3 GB</td></tr>
+</tbody></table></div>
+<p>这次相机帧率为 30 fps。工件快速移动时，RGB 图像会出现严重拖影，FoundationPose 也会跟错姿态。</p>
+<p>30 fps 意味着每隔约 33 ms 来一帧。700 ms 的首次注册跨过了约 21 个采样间隔。若这段时间内工件仍在运动，就要同时记录图像时间戳和位姿输出时间，才能判断拿到的结果落后了多少。表中没有逐帧跟踪耗时，不能从分割耗时推算整条链路的帧率。</p>
 <hr>
 <h2 id="代码与模型">代码与模型<a class="heading-anchor" href="#代码与模型" aria-label="锚点">#</a></h2>
-<p>原方案的两份代码压缩包与 SAM3 权重（约 3 GB）都不随本文转载。要复现的话，姿态估计直接用 NVlabs 的 <a href="https://github.com/NVlabs/FoundationPose" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>FoundationPose</a> 官方实现，分割用 <a href="https://docs.ultralytics.com/zh/models/sam-3" target="_blank" rel="noopener">Ultralytics SAM 3</a>，两者之间只需要把 mask 递过去 —— 这也是这套方案省事的地方，不必为每个新工件重新训练或微调。</p>
+<p>原方案的两份代码压缩包与 SAM3 权重（约 3 GB）都不随本文转载。复现时，分割部分可以参考 <a href="https://docs.ultralytics.com/zh/models/sam-3" target="_blank" rel="noopener">Ultralytics SAM 3</a>，姿态估计用 NVlabs 的 <a href="https://github.com/NVlabs/FoundationPose" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>FoundationPose</a> 官方实现。</p>
 <hr>
 <h2 id="环境搭建">环境搭建<a class="heading-anchor" href="#环境搭建" aria-label="锚点">#</a></h2>
 <p>按 FoundationPose 仓库的 README 建环境：CUDA + PyTorch + nvdiffrast，外加 RealSense 的 ROS 2 驱动。这套依赖里最费时间的是 nvdiffrast 与 PyTorch / CUDA 的版本对齐，建议直接用仓库自带的镜像起，别在裸机上从零配。</p>
 <hr>
 <h2 id="c绑定和性能优化">C++绑定和性能优化<a class="heading-anchor" href="#c绑定和性能优化" aria-label="锚点">#</a></h2>
-<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-03.webp" alt="图片.png" loading="lazy" decoding="async"></p>
-<p>耗费时间最长的地方为</p>
-<div class="code-block" data-lang="python" data-lines="3"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">pose_data <span class="tok-operator">=</span> <span class="tok-function">make_crop_data_batch</span><span class="tok-punct">(</span><span class="tok-keyword">self</span><span class="tok-punct">.</span>cfg<span class="tok-punct">.</span>input_resize<span class="tok-punct">,</span> <span class="tok-type">B_in_cams</span><span class="tok-punct">,</span> mesh_centered<span class="tok-punct">,</span> rgb_tensor<span class="tok-punct">,</span> depth_tensor<span class="tok-punct">,</span> <span class="tok-type">K</span><span class="tok-punct">,</span> crop_ratio<span class="tok-operator">=</span>crop_ratio<span class="tok-punct">,</span> normal_map<span class="tok-operator">=</span>normal_map<span class="tok-punct">,</span>
-                                         xyz_map<span class="tok-operator">=</span>xyz_map_tensor<span class="tok-punct">,</span> cfg<span class="tok-operator">=</span><span class="tok-keyword">self</span><span class="tok-punct">.</span>cfg<span class="tok-punct">,</span> glctx<span class="tok-operator">=</span>glctx<span class="tok-punct">,</span> mesh_tensors<span class="tok-operator">=</span>mesh_tensors<span class="tok-punct">,</span> dataset<span class="tok-operator">=</span><span class="tok-keyword">self</span><span class="tok-punct">.</span>dataset<span class="tok-punct">,</span> mesh_diameter<span class="tok-operator">=</span>mesh_diameter<span class="tok-punct">)</span>
-</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>初次执行时，会通过下面这个函数进行姿态猜测，默认会生成252个姿态，参数修改为12、90后，注册时长为700ms</p>
+<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-03.webp" alt="终端按阶段打印姿态优化、评分和注册的耗时" loading="lazy" decoding="async"></p>
+<p>这次分段计时中，耗时最长的调用是 <code>make_crop_data_batch</code>。先看它接收的候选位姿批次，再决定是减少候选数量，还是优化单个候选的处理开销。下面保留原实现的参数名，便于对照性能日志。</p>
+<div class="code-block" data-lang="python" data-lines="8"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">pose_data <span class="tok-operator">=</span> <span class="tok-function">make_crop_data_batch</span><span class="tok-punct">(</span>
+    <span class="tok-keyword">self</span><span class="tok-punct">.</span>cfg<span class="tok-punct">.</span>input_resize<span class="tok-punct">,</span> <span class="tok-type">B_in_cams</span><span class="tok-punct">,</span> mesh_centered<span class="tok-punct">,</span>
+    rgb_tensor<span class="tok-punct">,</span> depth_tensor<span class="tok-punct">,</span> <span class="tok-type">K</span><span class="tok-punct">,</span>
+    crop_ratio<span class="tok-operator">=</span>crop_ratio<span class="tok-punct">,</span> normal_map<span class="tok-operator">=</span>normal_map<span class="tok-punct">,</span>
+    xyz_map<span class="tok-operator">=</span>xyz_map_tensor<span class="tok-punct">,</span> cfg<span class="tok-operator">=</span><span class="tok-keyword">self</span><span class="tok-punct">.</span>cfg<span class="tok-punct">,</span> glctx<span class="tok-operator">=</span>glctx<span class="tok-punct">,</span>
+    mesh_tensors<span class="tok-operator">=</span>mesh_tensors<span class="tok-punct">,</span> dataset<span class="tok-operator">=</span><span class="tok-keyword">self</span><span class="tok-punct">.</span>dataset<span class="tok-punct">,</span>
+    mesh_diameter<span class="tok-operator">=</span>mesh_diameter<span class="tok-punct">,</span>
+<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>首次注册时，下面的函数按旋转网格生成候选姿态。默认配置在这次测试中生成了 252 个姿态。把 <code>min_n_views</code> 改为 12、<code>inplane_step</code> 改为 90 后，注册耗时约 700 ms。</p>
 <div class="code-block" data-lang="python" data-lines="21"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">make_rotation_grid</span><span class="tok-punct">(</span><span class="tok-keyword">self</span><span class="tok-punct">,</span> min_n_views<span class="tok-operator">=</span><span class="tok-number">40</span><span class="tok-punct">,</span> inplane_step<span class="tok-operator">=</span><span class="tok-number">60</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
         cam_in_obs <span class="tok-operator">=</span> <span class="tok-function">sample_views_icosphere</span><span class="tok-punct">(</span>n_views<span class="tok-operator">=</span>min_n_views<span class="tok-punct">)</span>
         <span class="tok-comment"># logging.info(f&#x27;cam_in_obs:{cam_in_obs.shape}&#x27;)</span>
@@ -297,51 +398,84 @@
         <span class="tok-keyword">self</span><span class="tok-punct">.</span>rot_grid <span class="tok-operator">=</span> torch<span class="tok-punct">.</span><span class="tok-function">as_tensor</span><span class="tok-punct">(</span>
             rot_grid<span class="tok-punct">,</span> device<span class="tok-operator">=</span><span class="tok-string">&#x27;cuda&#x27;</span><span class="tok-punct">,</span> dtype<span class="tok-operator">=</span>torch<span class="tok-punct">.</span><span class="tok-builtin">float</span><span class="tok-punct">)</span>
         <span class="tok-comment"># logging.info(f&quot;self.rot_grid: {self.rot_grid.shape}&quot;)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>测试不同inplane_step下该模型效果和性能：</p>
+<p><a href="https://github.com/NVlabs/FoundationPose/blob/main/estimater.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>旋转网格实现</a> 有一个容易忽略的细节。<code>min_n_views</code> 是视点采样的下限，实际数量要读 <code>len(cam_in_obs)</code>。每个视点再绕视线旋转一圈，步长 60°、90°、120° 分别产生 6、4、3 个角度。最后还会按工件对称性聚类，所以要分别记录聚类前后的数量。复测时应确认初始化调用实际传入的值，显式实参会覆盖函数定义里的默认值。</p>
+<p>下面这段视频对比了不同 <code>inplane_step</code> 下的注册效果。</p>
 <figure class="docvideo media-shim"><video src="/assets/feishu/sam3-foundationpose-6d-pose/video-03.mp4" poster="/assets/feishu/sam3-foundationpose-6d-pose/video-03.jpg" preload="metadata" muted loop playsinline controls aria-label="inplane_step 取不同值时的注册效果对比"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>inplane_step 取不同值时的注册效果对比</figcaption></figure>
-<p>inplane_step 使用 120时，姿态估计出现严重错误，该参数最佳配置为90左右。</p>
+<p>把 <code>inplane_step</code> 调到 120 时，姿态估计出现了明显错误。对这次测试的工件，90° 左右的效果最好。换另一种工件时，可以固定同一段录像，逐档对照注册耗时和朝向错误次数。</p>
 <hr>
 <h2 id="g2-本体测试">G2 本体测试<a class="heading-anchor" href="#g2-本体测试" aria-label="锚点">#</a></h2>
-<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-04.webp" alt="g2_vis.jpg" loading="lazy" decoding="async"></p>
-<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-05.webp" alt="g2_dep.jpg" loading="lazy" decoding="async"></p>
-<p>G2 本体相机可视化效果如上，使用该方案：</p>
+<div class="media-row" data-cols="2" style="--cols:2"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-04.webp" alt="G2 相机视野中的料箱、工件与机械臂" loading="lazy" decoding="async"></div><figcaption>G2 相机视野中的料箱、工件与机械臂</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-05.webp" alt="同一场景的深度图" loading="lazy" decoding="async"></div><figcaption>同一场景的深度图</figcaption></figure></div>
 <figure class="docvideo media-shim"><video src="/assets/feishu/sam3-foundationpose-6d-pose/video-04.mp4" poster="/assets/feishu/sam3-foundationpose-6d-pose/video-04.jpg" preload="metadata" muted loop playsinline controls aria-label="机械臂本体相机上的分割结果"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>机械臂本体相机上的分割结果</figcaption></figure>
-<p>姿态估计存在问题，需要进一步测试，更接近工件以便于更好的深度估计。</p>
+<p>这段视频展示的是分割结果。姿态估计还存在问题，下一步要测试相机靠近工件后，深度估计能改善多少。需要把相机坐标转换到机械臂坐标时，可以参看 <a href="/docs/camera-handeye-calibration/">相机与手眼标定</a>。</p>
 <hr>
 <h2 id="精度优化方案">精度优化方案<a class="heading-anchor" href="#精度优化方案" aria-label="锚点">#</a></h2>
-<h3 id="基于规则接近工件提高精度">基于规则接近工件提高精度<a class="heading-anchor" href="#基于规则接近工件提高精度" aria-label="锚点">#</a></h3>
-<h4 id="旋转将mask对齐">旋转将mask对齐<a class="heading-anchor" href="#旋转将mask对齐" aria-label="锚点">#</a></h4>
-<p>G2 在分割出工件时同时通过像素偏移计算机器人旋转角度，将工件置于相机光学中心，可以提升深度估计的精度。</p>
-<h4 id="俯身接近工件">俯身接近工件<a class="heading-anchor" href="#俯身接近工件" aria-label="锚点">#</a></h4>
-<p>G2 在第一次识别到工件后，通过该坐标进行移动，俯身接近该工件进行二次精定位，再进行抓取。</p>
+<p>先做一轮可复现的对照，再决定要不要加传感器。下面是下一轮计划，尚未得到 G2 的精度结论。</p>
+<h3 id="先区分偏心和距离的影响">先区分偏心和距离的影响<a class="heading-anchor" href="#先区分偏心和距离的影响" aria-label="锚点">#</a></h3>
+<p>固定同一件工件、光照和相机配置，每次只改一个条件。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>对照</th><th>保持不变</th><th>改变什么</th></tr></thead>
+<tbody>
+<tr><td>画面位置</td><td>相机与工件的距离</td><td>让目标从视野边缘移到光学中心附近</td></tr>
+<tr><td>拍摄距离</td><td>工件在画面中的中心位置、观察方向</td><td>比较远处粗定位与近处二次定位</td></tr>
+</tbody></table></div>
+<p>每个位置都留一段静止录像，统计掩码内有效深度像素占比、注册成功次数和位姿抖动。静止时抖动变小只说明结果更稳定。要报告绝对精度，还得用独立测得的工件参考位姿做比较，分别列出平移误差和角度误差。</p>
 <h3 id="外接传感器">外接传感器<a class="heading-anchor" href="#外接传感器" aria-label="锚点">#</a></h3>
-<p>手部外接一个realsense，G2先通过头部坐标粗定位，再通过手部realsense进行精定位。</p>
+<p>若近距离确有改善，再评估手部加装 RealSense 的方案。头部相机给出大致位置，手部相机补拍局部细节。比较两次估计前，先用手眼标定和对应时刻的关节状态，把结果转换到同一个机器人基坐标系。</p>
 <h3 id="vl-方案">VL 方案<a class="heading-anchor" href="#vl-方案" aria-label="锚点">#</a></h3>
-<p>通过 VL 控制机器人具体的Action，自动化行为序列，并回滚特殊case。</p></div>
+<p>视觉语言模型（VL）可以先在离线录像上尝试选择下一步观察动作，例如继续跟踪、重新分割或请求另一视角。单独统计遮挡、误分割和跟踪丢失时的选择是否合理。定位置信度不足时回到观测步骤，保留失败帧供复查。</p>
+</div>
+      <script type="application/json" id="study-data">{"examples":{"0":{"steps":[{"start":1,"end":1,"text":"这里调用一次批量裁剪，耗时应和整轮注册分开记录。"},{"start":2,"end":2,"text":"输入图像尺寸、候选位姿和已居中的网格。"},{"start":3,"end":3,"text":"彩色图、深度与内参 K 共同定义投影关系。"},{"start":4,"end":4,"text":"裁剪范围和法线图会影响生成的局部观测。"},{"start":5,"end":5,"text":"传入点坐标、配置和图形上下文。"},{"start":6,"end":6,"text":"提供网格张量与数据接口，复用已经准备好的模型。"},{"start":7,"end":8,"text":"用物体尺度约束裁剪范围，返回一批候选的观测数据。"}]},"1":{"steps":[{"start":1,"end":1,"text":"两个参数分别控制采样视点数量与平面内角度间隔。"},{"start":2,"end":4,"text":"先在球面上选视点，创建保存候选的列表。"},{"start":5,"end":5,"text":"外层逐个遍历视点。"},{"start":6,"end":6,"text":"内层从 0 度转到不足 360 度，按步长取样并转成弧度。"},{"start":7,"end":8,"text":"取出该视点，再构造绕视轴的旋转。"},{"start":9,"end":9,"text":"用矩阵乘法把两次变换组合起来。"},{"start":10,"end":10,"text":"对相机在物体系下的变换求逆，得到物体在相机系下的变换。"},{"start":11,"end":11,"text":"将当前候选加入列表。"},{"start":13,"end":14,"text":"候选转为数组，可在此处核对维度。"},{"start":15,"end":16,"text":"聚类时把物体的对称变换传进去，归并等价姿态。"},{"start":17,"end":18,"text":"核对聚类后剩余的候选数。"},{"start":19,"end":21,"text":"最终候选转换成 CUDA 上的浮点张量。"}],"variant":["inplane_step=60","inplane_step=90"]}},"symbols":{},"anchors":["概述","效果图","代码与模型","环境搭建","c绑定和性能优化","g2-本体测试","精度优化方案"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
       </div>
-
       
-      <section class="related">
-        <h2>相关文章</h2>
-        <div class="grid grid-3">
-          <article class="card post-card reveal" data-tiltable>
+      <nav class="study-route" aria-label="学习路径">
+        <h2>接着学什么</h2>
+        <ol>
+          
+          <li><a href="/docs/camera-handeye-calibration/">
+            <span>课件</span><strong>标定：相机与手眼</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/arm-impedance-control/">
+            <span>文章</span><strong>机械臂运控：阻抗控制与力位混合</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/projects/arm-impedance-ctrl/">
+            <span>项目</span><strong>arm-impedance-ctrl</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/arm-impedance-control/#先用一个滑块感受阻尼">
+            <span>实验</span><strong>阻抗与阻尼</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+        </ol>
+      </nav>
+      
+    </div>
+  </div>
+
+  
+  <section class="related">
+    <h2>相关文章</h2>
+    <div class="grid grid-3">
+      <article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/arm-impedance-control/">
   
   <a class="card-link" href="/posts/arm-impedance-control/"><span class="sr-only">机械臂运控：阻抗控制与力位混合</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/bg/cyber.jpg"
-           alt=""
-           width="2560" height="1440"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/e9b8c2be0c22a4ca9db9-480.webp 480w, /assets/responsive/e9b8c2be0c22a4ca9db9-864.webp 864w, /assets/responsive/e9b8c2be0c22a4ca9db9-1280.webp 1280w, /assets/bg/cyber.jpg 2560w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/cyber.jpg"
+       alt=""
+       width="2560" height="1440"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -350,38 +484,44 @@
       
       <h3 class="card-title">机械臂运控：阻抗控制与力位混合</h3>
       <p class="card-summary">从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-01-22">2026 年 1 月 22 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>5 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · 机械臂运控：阻抗控制与力位混合" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable>
+<article class="card post-card reveal" data-tiltable data-minutes="5" data-featured="" data-reading-url="/posts/realtime-control-loop/">
   
   <a class="card-link" href="/posts/realtime-control-loop/"><span class="sr-only">运控回路的实时性：1 kHz 到底能不能跑满</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/bg/void.jpg"
-           alt=""
-           width="2560" height="1440"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/20d0f2cebf6982cee8a0-480.webp 480w, /assets/responsive/20d0f2cebf6982cee8a0-864.webp 864w, /assets/responsive/20d0f2cebf6982cee8a0-1280.webp 1280w, /assets/bg/void.jpg 2560w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/void.jpg"
+       alt=""
+       width="2560" height="1440"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -389,30 +529,33 @@
       </div>
       
       <h3 class="card-title">运控回路的实时性：1 kHz 到底能不能跑满</h3>
-      <p class="card-summary">区分周期、执行时间、数据年龄与截止时间，建立有界的测量路径，再评估线程调度、内存与系统配置对控制回路的影响。</p>
+      <p class="card-summary">计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2025-12-18">2025 年 12 月 18 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>5 分钟</span>
         <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · 运控回路的实时性：1 kHz 到底能不能跑满" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
 
-        </div>
-      </section>
-      
     </div>
-  </div>
+  </section>
+  
 
   <nav class="post-nav" aria-label="上下篇">
     
@@ -467,10 +610,10 @@
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -478,19 +621,19 @@
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -504,22 +647,22 @@
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -531,7 +674,7 @@
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -553,7 +696,7 @@
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -641,7 +784,7 @@
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -815,15 +958,31 @@
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -874,19 +1033,34 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -897,11 +1071,14 @@
 
 <svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/library.js?v=ba87b73a" defer></script>
+<script src="/assets/annotation-sync.js?v=ba87b73a" defer></script>
+<script src="/assets/study.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

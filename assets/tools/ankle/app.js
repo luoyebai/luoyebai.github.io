@@ -11,7 +11,7 @@ let playing = false, visible = true, parentActive = true, frame = 0, lastTime = 
 let replayUntil = null;
 let history = [], lastMathTime = -1, fkSeed = [0, 0];
 let comparisonFactory = null, comparisonConfig = null, comparisonAbort = null, comparisonResult = null;
-const palette = getComputedStyle(document.documentElement);
+const palette = getComputedStyle(document.querySelector('.ankle-lab'));
 const chart = $('plot'), plot = chart.getContext('2d');
 const motorChart = $('motor-plot'), motorPlot = motorChart.getContext('2d');
 
@@ -83,11 +83,11 @@ function drawTrace(chart, plot, motors) {
     ...(motors ? [...s.motors, ...s.targets] : s.foot).map(x => Math.abs(degrees(x)))), 0) / 5) * 5);
   const y = angle => top + (bound - degrees(angle)) / (2 * bound) * (bottom - top);
   const end = history.at(-1)?.time || 0, start = Math.max(0, end - 6);
-  plot.font = '9px ui-monospace, monospace'; plot.lineWidth = 1;
+  plot.font = '11px ' + palette.getPropertyValue('--font-mono'); plot.lineWidth = 1;
   [bound, 0, -bound].forEach(value => {
     const py = y(value * rad);
-    plot.strokeStyle = palette.getPropertyValue('--line'); plot.beginPath(); plot.moveTo(left, py); plot.lineTo(right, py); plot.stroke();
-    plot.fillStyle = palette.getPropertyValue('--muted'); plot.fillText(`${value}°`, 0, py + 3);
+    plot.strokeStyle = palette.getPropertyValue('--border-2'); plot.beginPath(); plot.moveTo(left, py); plot.lineTo(right, py); plot.stroke();
+    plot.fillStyle = palette.getPropertyValue('--text-2'); plot.fillText(`${value}°`, 0, py + 3);
   });
   plot.fillText(`${start.toFixed(1)} s`, left, height - 3);
   plot.textAlign = 'right'; plot.fillText(`${(start + 6).toFixed(1)} s`, right, height - 3); plot.textAlign = 'left';
@@ -96,7 +96,7 @@ function drawTrace(chart, plot, motors) {
   (motors ? ['targets', 'motors'] : ['foot']).forEach(key => {
     [0, 1].forEach(index => {
       const target = key === 'targets';
-      plot.strokeStyle = palette.getPropertyValue(index ? '--b' : '--a');
+      plot.strokeStyle = palette.getPropertyValue(index ? '--ankle-b' : '--ankle-a');
       plot.lineWidth = target ? 1.1 : 1.7;
       plot.globalAlpha = target ? .55 : 1; plot.setLineDash(target ? [4, 3] : []); plot.beginPath();
       history.forEach((s, i) => {
@@ -199,7 +199,7 @@ async function loadModel() {
   const token = ++generation, teaching = $('model').value === 'teaching';
   destroyModel();
   $('load-cover').hidden = false; $('load').disabled = true; $('model').disabled = true;
-  $('load').textContent = '正在加载…';
+  $('load').querySelector('span').textContent = '正在加载…';
   $('load-message').textContent = `正在加载本地 MuJoCo WASM 与模型，首次约需下载 ${teaching ? 11 : 14} MB。`;
   let nextEngine, nextRenderer;
   try {
@@ -235,7 +235,7 @@ async function loadModel() {
     $('compare').disabled = false;
     $('comparison-status').textContent = '模型已就绪。点击运行，现场计算六组驱动的脚底响应。';
     configureInputs(teaching);
-    $('engine-badge').textContent = `MuJoCo ${engine.version} · 两条闭环约束`;
+    $('engine-badge').textContent = `${engine.version} · 已就绪`;
     $('controls').disabled = false;
     ['camera', 'xray', 'export'].forEach(id => $(id).disabled = false);
     $('xray').setAttribute('aria-pressed', 'true');
@@ -251,7 +251,7 @@ async function loadModel() {
   } finally {
     if (token === generation) {
       loading = false; $('load').disabled = false; $('model').disabled = false;
-      $('load').textContent = '加载物理实验 ↗';
+      $('load').querySelector('span').textContent = '加载物理实验';
     }
   }
 }
@@ -272,7 +272,14 @@ function setTargets(values) {
 }
 
 $('load').addEventListener('click', loadModel);
-$('model').addEventListener('change', () => { if (engine) loadModel(); });
+$('model').addEventListener('change', () => {
+  if (engine) return loadModel();
+  const teaching = $('model').value === 'teaching';
+  $('load-message').textContent = `首次下载约 ${teaching ? 11 : 14} MB，仿真在浏览器内运行。`;
+  $('model-note').textContent = teaching
+    ? '双杆教学模型采用自定义尺寸，可与文章中的运动学公式对照。'
+    : '采用 LimX 官方 HU-D04 左踝局部模型，固定小腿，不模拟整机行走及足地接触。';
+});
 ['a', 'b'].forEach((name, index) => $(`target-${name}`).addEventListener('input', event => {
   const values = [...simulation.targets]; values[index] = Number(event.target.value) * rad; setTargets(values);
 }));
@@ -334,7 +341,7 @@ function renderComparison(result, config, modelLabel) {
       const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
     });
     const cell = document.createElement('td'), button = document.createElement('button');
-    button.type = 'button'; button.textContent = '观察 ↗'; button.setAttribute('aria-label', `观察${item.label}的传动过程`);
+    button.type = 'button'; button.className = 'ui-action'; button.textContent = '观察 ↗'; button.setAttribute('aria-label', `观察${item.label}的传动过程`);
     button.addEventListener('click', () => {
       resetSimulation();
       item.state.enabled.forEach((enabled, index) => {
@@ -452,10 +459,13 @@ const resizeObserver = new ResizeObserver(() => {
   if (parent !== window) parent.postMessage({type: 'mujoco-size', height: document.body.scrollHeight}, '*');
 });
 resizeObserver.observe(document.body);
+// Repaint paused traces when the site theme changes, even if the layout does not.
+const themeObserver = new MutationObserver(drawPlot);
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode', 'data-theme'] });
 window.addEventListener('pagehide', event => {
   cancelComparison();
   setPlaying(false);
-  if (!event.persisted) { generation++; destroyModel(); resizeObserver.disconnect(); }
+  if (!event.persisted) { generation++; destroyModel(); resizeObserver.disconnect(); themeObserver.disconnect(); }
 });
 drawPlot();
 if (query.get('autoload') === '1') loadModel();

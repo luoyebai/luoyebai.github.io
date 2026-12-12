@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -16,27 +16,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>从 C 语言到 C++ 的转变 · 洛叶白</title>
-<meta name="description" content="用 RAII、值语义、容器和模板改进 C 风格代码，理解引用、移动与所有权的实际边界。">
+<title>从 C 到 C++，让类型说明资源归谁 · 洛叶白</title>
+<meta name="description" content="用两种语言读取同一文件的首字节，区分空文件、读取失败与正常数据。再练习借用、移动和按值返回。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="从 C 语言到 C++ 的转变">
-<meta property="og:description" content="用 RAII、值语义、容器和模板改进 C 风格代码，理解引用、移动与所有权的实际边界。">
+<meta property="og:title" content="从 C 到 C++，让类型说明资源归谁">
+<meta property="og:description" content="用两种语言读取同一文件的首字节，区分空文件、读取失败与正常数据。再练习借用、移动和按值返回。">
 <meta property="og:url" content="https://luoyebai.github.io/docs/c-to-cpp/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="从 C 到 C++，让类型说明资源归谁">
+<meta name="twitter:description" content="用两种语言读取同一文件的首字节，区分空文件、读取失败与正常数据。再练习借用、移动和按值返回。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"从 C 到 C++，让类型说明资源归谁","url":"https://luoyebai.github.io/docs/c-to-cpp/","inLanguage":"zh-CN","description":"用两种语言读取同一文件的首字节，区分空文件、读取失败与正常数据。再练习借用、移动和按值返回。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/c-to-cpp/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
 
 
 
@@ -45,6 +49,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +69,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +97,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +137,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +161,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -165,28 +181,28 @@
 
 
 <article class="doc" id="doc"
-         data-slides="10"
-         data-title="从 C 语言到 C++ 的转变">
+         data-slides="11"
+         data-title="从 C 到 C++，让类型说明资源归谁">
   <header class="doc-head">
     <nav class="crumbs" aria-label="面包屑">
       <a href="/docs/">文档</a>
       <span aria-hidden="true">/</span>
       <a href="/docs/cpp/">从 C 语言到 C++</a>
       <span aria-hidden="true">/</span>
-      <span class="current">从 C 语言到 C++ 的转变</span>
+      <span class="current">从 C 到 C++，让类型说明资源归谁</span>
     </nav>
 
-    <h1 class="doc-title">从 C 语言到 C++ 的转变</h1>
-    <p class="doc-lede">用 RAII、值语义、容器和模板改进 C 风格代码，理解引用、移动与所有权的实际边界。</p>
+    <h1 class="doc-title">从 C 到 C++，让类型说明资源归谁</h1>
+    <p class="doc-lede">用两种语言读取同一文件的首字节，区分空文件、读取失败与正常数据。再练习借用、移动和按值返回。</p>
 
     <p class="doc-meta">
       <span class="meta-item"><b>1</b> / 1 篇</span>
-      <span class="meta-item"><b>10</b> 页幻灯片</span>
+      <span class="meta-item"><b>11</b> 页幻灯片</span>
       
     </p>
   </header>
 
-  <section class="deck is-paged" id="deck" data-deck aria-roledescription="幻灯片" aria-label="从 C 语言到 C++ 的转变">
+  <section class="deck is-paged" id="deck" data-deck aria-roledescription="幻灯片" aria-label="从 C 到 C++，让类型说明资源归谁">
     <noscript>
       <style>.deck .slide{display:block !important;margin-top:1.2rem;height:auto !important;overflow:visible !important}</style>
     </noscript>
@@ -203,7 +219,7 @@
           </svg>
         </button>
         <p class="deck-counter" aria-live="polite">
-          <b data-deck-no>1</b> / 10
+          <b data-deck-no>1</b> / 11
         </p>
       </div>
 
@@ -213,6 +229,7 @@
         <button type="button" class="deck-btn deck-btn--text" data-deck-outline aria-expanded="false" aria-controls="deck-outline">目录</button>
         <div class="deck-seg" role="group" aria-label="阅读方式">
           <button type="button" data-deck-mode="paged" class="is-on" aria-pressed="true">逐页</button>
+          <button type="button" data-deck-mode="steps" aria-pressed="false">分步</button>
           <button type="button" data-deck-mode="scroll" aria-pressed="false">通读</button>
         </div>
         <button type="button" class="deck-btn" data-deck-full aria-label="全屏演示" title="全屏演示  F">
@@ -248,43 +265,49 @@
         
         <li>
           <button type="button" data-deck-goto="3">
-            <span class="ol-no">3</span>参数类型表达不同责任
+            <span class="ol-no">3</span>同一份输入，比较两种接口
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="4">
-            <span class="ol-no">4</span>优先让容器管理存储
+            <span class="ol-no">4</span>参数类型表达不同责任
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>模板代替有副作用的宏
+            <span class="ol-no">5</span>优先让容器管理存储
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="6">
-            <span class="ol-no">6</span>所有权优先保持简单
+            <span class="ol-no">6</span>模板代替有副作用的宏
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="7">
-            <span class="ol-no">7</span>std::move 不负责搬运
+            <span class="ol-no">7</span>所有权优先保持简单
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="8">
-            <span class="ol-no">8</span>constexpr 与泛型的边界
+            <span class="ol-no">8</span>std::move 与资源转移发生在何时
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="9">
-            <span class="ol-no">9</span>练习与答案
+            <span class="ol-no">9</span>constexpr 与泛型的边界
+          </button>
+        </li>
+        
+        <li>
+          <button type="button" data-deck-goto="10">
+            <span class="ol-no">10</span>练习与答案
           </button>
         </li>
         
@@ -297,24 +320,28 @@
       <section class="slide slide--section" data-slide="0"
                data-title="从 C 语言到 C++" data-section="1">
         <div class="slide-inner"><h1>从 C 语言到 C++</h1>
-<div class="deck-fragment"><p>本课以 C++17 为基线。目标：用类型表达资源责任，减少分散在各个出口的清理代码。</p></div>
-<div class="deck-fragment"><p>C 和 C++ 都要求理解内存与接口；采用新特性前先说清楚它解决的具体问题。</p></div></div>
+<div class="deck-fragment"><p>读取一个文件的第一个字节。若文件为空、打开失败，或者成功读到字节 <code>0</code>，调用方该怎样区分这三种结果？谁来关闭文件？</p></div>
+<div class="deck-fragment"><p>前两个例子在常见的 8 位字节平台上完成同一个任务。先读 C17，再看 C++17 如何把文件的使用范围和关闭时机放在一起。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="418" height="418" loading="lazy" src="/assets/docs/memes/dev-return.webp" alt="程序员拎包下班" decoding="async"><figcaption>我先 return 了，关文件的事交给析构函数。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
                data-title="从资源清理开始">
         <div class="slide-inner"><h2>从资源清理开始</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="9"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;stdio.h&gt;
-int read_first(const char *path) {
-    FILE *file = fopen(path, &quot;r&quot;);
+<div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="13"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;stdio.h&gt;
+/* 成功返回 1，空文件返回 0，失败返回 -1 */
+int read_first(const char *path, unsigned char *out) {
+    FILE *file = fopen(path, &quot;rb&quot;);
     if (!file) return -1;
     int value = fgetc(file);
     int failed = ferror(file);
     if (fclose(file) == EOF) failed = 1;
-    return failed ? -1 : value;
+    if (failed) return -1;
+    if (value == EOF) return 0;
+    *out = (unsigned char)value;
+    return 1;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>这是“读取首字节”的简化接口，空文件与读取错误都返回负值；需要区分时应设计独立状态码。
-C 可以通过统一清理出口管理资源，但新增分支仍需要检查清理路径。</p></div></div>
+<div class="deck-fragment"><p>调用者传入有效路径和可写的 <code>out</code>，仅返回 1 时读取结果。用 <code>int</code> 接收 <code>fgetc</code> 的返回值，可以先区分 <code>EOF</code>，再把有效字节转为 <code>unsigned char</code>。这里也检查了关闭文件是否成功。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -341,22 +368,39 @@ C 可以通过统一清理出口管理资源，但新增分支仍需要检查清
 </svg>
 <figcaption>RAII：资源跟随对象生命周期；正常退出作用域和异常展开会调用已构造对象的析构函数</figcaption>
 </figure></div>
-<div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="11"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>fstream<span class="tok-operator">&gt;</span>
+<div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="12"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>fstream<span class="tok-operator">&gt;</span>
+<span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>optional<span class="tok-operator">&gt;</span>
 <span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>stdexcept<span class="tok-operator">&gt;</span>
 <span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span><span class="tok-builtin">string</span><span class="tok-operator">&gt;</span>
-<span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">string</span> <span class="tok-function">first_line</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">string</span><span class="tok-operator">&amp;</span> path<span class="tok-punct">)</span> <span class="tok-punct">{</span>
-    <span class="tok-builtin">std</span><span class="tok-operator">::</span>ifstream <span class="tok-function">file</span><span class="tok-punct">(</span>path<span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-builtin">std</span><span class="tok-operator">::</span>optional<span class="tok-operator">&lt;</span><span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span><span class="tok-operator">&gt;</span> <span class="tok-function">read_first</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">string</span><span class="tok-operator">&amp;</span> path<span class="tok-punct">)</span> <span class="tok-punct">{</span>
+    <span class="tok-builtin">std</span><span class="tok-operator">::</span>ifstream <span class="tok-function">file</span><span class="tok-punct">(</span>path<span class="tok-punct">,</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span>ios<span class="tok-operator">::</span>binary<span class="tok-punct">)</span><span class="tok-punct">;</span>
     <span class="tok-keyword">if</span> <span class="tok-punct">(</span><span class="tok-operator">!</span>file<span class="tok-punct">)</span> <span class="tok-keyword">throw</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-function">runtime_error</span><span class="tok-punct">(</span><span class="tok-string">&quot;open failed&quot;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
-    <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">string</span> line<span class="tok-punct">;</span>
-    <span class="tok-keyword">if</span> <span class="tok-punct">(</span><span class="tok-operator">!</span><span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-function">getline</span><span class="tok-punct">(</span>file<span class="tok-punct">,</span> line<span class="tok-punct">)</span><span class="tok-punct">)</span>
-        <span class="tok-keyword">throw</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-function">runtime_error</span><span class="tok-punct">(</span><span class="tok-string">&quot;no readable first line&quot;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
-    <span class="tok-keyword">return</span> line<span class="tok-punct">;</span>
+    <span class="tok-keyword">char</span> c<span class="tok-punct">;</span>
+    <span class="tok-keyword">if</span> <span class="tok-punct">(</span>file<span class="tok-punct">.</span><span class="tok-function">get</span><span class="tok-punct">(</span>c<span class="tok-punct">)</span><span class="tok-punct">)</span> <span class="tok-keyword">return</span> <span class="tok-keyword">static_cast</span><span class="tok-operator">&lt;</span><span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span><span class="tok-operator">&gt;</span><span class="tok-punct">(</span>c<span class="tok-punct">)</span><span class="tok-punct">;</span>
+    <span class="tok-keyword">if</span> <span class="tok-punct">(</span>file<span class="tok-punct">.</span><span class="tok-function">eof</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-operator">&amp;&amp;</span> <span class="tok-operator">!</span>file<span class="tok-punct">.</span><span class="tok-function">bad</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">)</span> <span class="tok-keyword">return</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span>nullopt<span class="tok-punct">;</span>
+    <span class="tok-keyword">throw</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-function">runtime_error</span><span class="tok-punct">(</span><span class="tok-string">&quot;read failed&quot;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>普通返回和异常展开时，局部流对象析构并关闭文件。RAII 同样适用于锁与内存。
-进程强制终止不保证析构；对写文件，仍需显式检查写入或关闭错误。</p></div></div>
+<div class="deck-fragment"><p>普通返回和异常展开时，局部流对象析构并关闭文件。这里依靠析构完成清理，不报告关闭时的错误。若调用者必须知道写入或关闭结果，应显式检查。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
+               data-title="同一份输入，比较两种接口">
+        <div class="slide-inner"><h2>同一份输入，比较两种接口</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>输入</th><th>C 的状态码和输出参数</th><th>C++ 的返回值或异常</th></tr></thead>
+<tbody>
+<tr><td>首字节为零</td><td>1，<code>*out</code> 为 0</td><td>有值，所含字节为 0</td></tr>
+<tr><td>空文件</td><td>0，不写 <code>*out</code></td><td><code>std::nullopt</code></td></tr>
+<tr><td>路径不存在</td><td>−1，不写 <code>*out</code></td><td>抛出异常</td></tr>
+</tbody></table></div>
+<div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="4"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">const</span> <span class="tok-keyword">auto</span> value <span class="tok-operator">=</span> <span class="tok-function">read_first</span><span class="tok-punct">(</span><span class="tok-string">&quot;sample.bin&quot;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">if</span> <span class="tok-punct">(</span>value<span class="tok-punct">.</span><span class="tok-function">has_value</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
+    <span class="tok-comment">// 此处可以用 *value，字节为 0 也会进入这个分支。</span>
+<span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p><code>value.has_value()</code> 检查有没有数据，<code>*value == 0</code> 检查数据的内容。需要先确认前者，再判断后者。</p></div></div>
+      </section>
+      
+      <section class="slide" data-slide="4"
                data-title="参数类型表达不同责任">
         <div class="slide-inner"><h2>参数类型表达不同责任</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -367,10 +411,11 @@ C 可以通过统一清理出口管理资源，但新增分支仍需要检查清
 <tr><td><code>const T&amp; value</code></td><td>通过该引用只读</td><td>不能保证其他别名不会修改</td></tr>
 <tr><td><code>T* value</code></td><td>借用地址，可能为空</td><td>说明长度、生命周期与可空性</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>引用在有效程序中绑定对象，但不会自动延长任意被引用对象的生命周期。</p></div></div>
+<div class="deck-fragment"><p>例如 <code>void inspect(const Sensor&amp; sensor)</code> 适合在调用期间读取数据。若要在函数返回后继续使用，先约定谁持有对象以及它要活多久。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="314" height="313" loading="lazy" src="/assets/docs/memes/cat-key.webp" alt="三花猫举着钥匙和锁" decoding="async"><figcaption>借你一把钥匙，没说把房子过户给你。</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
+      <section class="slide" data-slide="5"
                data-title="优先让容器管理存储">
         <div class="slide-inner"><h2>优先让容器管理存储</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="7"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>algorithm<span class="tok-operator">&gt;</span>
@@ -381,10 +426,10 @@ C 可以通过统一清理出口管理资源，但新增分支仍需要检查清
     <span class="tok-keyword">return</span> values <span class="tok-operator">==</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">vector</span><span class="tok-operator">&lt;</span><span class="tok-keyword">int</span><span class="tok-operator">&gt;</span><span class="tok-punct">{</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-number">5</span><span class="tok-punct">,</span> <span class="tok-number">9</span><span class="tok-punct">}</span> <span class="tok-operator">?</span> <span class="tok-number">0</span> <span class="tok-operator">:</span> <span class="tok-number">1</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p><code>std::sort</code> 要求随机访问迭代器；<code>std::list</code> 使用自身的 <code>sort</code>。
-<code>vector</code> 扩容可能使原来的指针、引用和迭代器失效，容器不消除生命周期问题。</p></div></div>
+当 <code>vector</code> 重新分配存储时，原有指针、引用和迭代器都会失效。需要再次访问时，先确认元素还在，再从容器重新取得它。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="6"
                data-title="模板代替有副作用的宏">
         <div class="slide-inner"><h2>模板代替有副作用的宏</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="4"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">template</span><span class="tok-operator">&lt;</span><span class="tok-keyword">class</span> <span class="tok-type">T</span><span class="tok-operator">&gt;</span>
@@ -392,11 +437,11 @@ C 可以通过统一清理出口管理资源，但新增分支仍需要检查清
     <span class="tok-keyword">return</span> a <span class="tok-operator">&gt;</span> b <span class="tok-operator">?</span> a <span class="tok-operator">:</span> b<span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>这个按值示例适用于可复制且可比较的小类型，不返回临时对象的引用。</p></div>
-<div class="deck-fragment"><p>宏 <code>MAX(i++, j++)</code> 会先比较两个表达式，再重复求值被选中的表达式，产生额外副作用。
-C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复用方式，并非“C 只能复制粘贴”。</p></div></div>
+<div class="deck-fragment"><p>若宏定义为 <code>#define MAX(a,b) ((a) &gt; (b) ? (a) : (b))</code>，初值 <code>i = 2, j = 1</code> 时，<code>MAX(i++, j++)</code> 先把 i、j 增为 3、2，再执行一次 <code>i++</code>。最终 i 变为 4，表达式返回 3。</p></div>
+<div class="deck-fragment"><p>换回相同初值，<code>max_value(i++, j++)</code> 对每个参数只求值一次，返回 2，最终 i 和 j 分别为 3 和 2。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="7"
                data-title="所有权优先保持简单">
         <div class="slide-inner"><h2>所有权优先保持简单</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="8"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>memory<span class="tok-operator">&gt;</span>
@@ -412,17 +457,18 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
 智能指针的大小和成本受删除器等因素影响，不能统称“零开销”。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
-               data-title="std::move 不负责搬运">
-        <div class="slide-inner"><h2>std::move 不负责搬运</h2>
-<div class="deck-fragment"><p><code>std::move</code> 是转换为适合移动重载选择的表达式；真正转移资源的是随后调用的构造或赋值操作。</p></div>
+      <section class="slide" data-slide="8"
+               data-title="std::move 与资源转移发生在何时">
+        <div class="slide-inner"><h2>std::move 与资源转移发生在何时</h2>
+<div class="deck-fragment"><p>回到上一页，<code>std::move(sensor)</code> 允许编译器选择接受右值的重载。真正转移所有权的是 <code>owner</code> 的移动构造。</p></div>
 <div class="deck-fragment"><ul><li>类型没有合适的移动操作时，可能发生复制。</li></ul></div>
 <div class="deck-fragment"><ul><li><code>const</code> 对象经 <code>std::move</code> 后仍带 const，常常不能调用普通移动构造。</li></ul></div>
 <div class="deck-fragment"><ul><li>移动后的标准库对象通常有效但值未指定，除非具体接口承诺更多。</li></ul></div>
-<div class="deck-fragment"><ul><li>移动后的 <code>unique_ptr</code> 明确为空，因此上一页可以检查它。</li></ul></div></div>
+<div class="deck-fragment"><ul><li>移动后的 <code>unique_ptr</code> 明确为空，因此上一页可以检查它。</li></ul></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="418" height="418" loading="lazy" src="/assets/docs/memes/dev-move.webp" alt="程序员给一摞文件盖章" decoding="async"><figcaption>std::move 只盖了个「可搬」章，搬家还得看移动构造。</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="9"
                data-title="constexpr 与泛型的边界">
         <div class="slide-inner"><h2>constexpr 与泛型的边界</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="2"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">constexpr</span> <span class="tok-keyword">int</span> <span class="tok-function">square</span><span class="tok-punct">(</span><span class="tok-keyword">int</span> x<span class="tok-punct">)</span> <span class="tok-punct">{</span> <span class="tok-keyword">return</span> x <span class="tok-operator">*</span> x<span class="tok-punct">;</span> <span class="tok-punct">}</span>
@@ -432,19 +478,21 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
 <div class="deck-fragment"><p>先掌握 RAII、<code>const</code>、容器与标准算法，再为确实存在的变化引入模板或接口继承。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="10"
                data-title="练习与答案">
         <div class="slide-inner"><h2>练习与答案</h2>
-<div class="deck-fragment"><p>为什么这个接口危险：<code>const T&amp; maximum(const T&amp; a, const T&amp; b)</code>？</p></div>
-<div class="deck-fragment"><p><strong>答案</strong>：若调用传入临时对象，返回的引用可能在完整表达式结束后悬垂。对小值使用按值返回，或明确限制调用方生命周期。</p></div>
-<div class="deck-fragment"><p>构建示例：<code>c++ -std=c++17 -Wall -Wextra example.cpp -o example</code>。</p></div>
-<div class="deck-fragment"><p>参考：<a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource" target="_blank" rel="noopener" class="site-link" data-site="isocpp.github.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C++ 核心准则：资源管理</a>、<a href="https://eel.is/c++draft/forward" target="_blank" rel="noopener" class="site-link" data-site="eel.is"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C++ 工作草案：move</a>。</p></div></div>
+<div class="deck-fragment"><p>假设 <code>maximum</code> 返回两个参数中较大的那个的常量引用。下面两种接收方式，哪一种能在下一行继续使用？</p>
+<div class="code-block" data-lang="cpp" data-lines="2"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">int</span> copy <span class="tok-operator">=</span> <span class="tok-function">maximum</span><span class="tok-punct">(</span><span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">const</span> <span class="tok-keyword">int</span><span class="tok-operator">&amp;</span> alias <span class="tok-operator">=</span> <span class="tok-function">maximum</span><span class="tok-punct">(</span><span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p><code>copy</code> 在临时对象销毁前已复制数值 3。<code>alias</code> 引用的临时对象在声明语句结束时销毁，下一行不能再读取它。对于这种小值，按值返回即可。</p></div>
+<div class="deck-fragment"><p>完整示例各自有一个 <code>main</code>，请分别保存和编译。用 <code>c++ -std=c++17 -Wall -Wextra example.cpp -o example</code> 构建，用 <code>./example</code> 运行，退出状态 0 表示检查通过。</p></div>
+<div class="deck-fragment"><p>延伸阅读见 <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource" target="_blank" rel="noopener" class="site-link" data-site="isocpp.github.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C++ 核心准则：资源管理</a>、<a href="https://eel.is/c++draft/forward" target="_blank" rel="noopener" class="site-link" data-site="eel.is"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C++ 工作草案：move</a>。</p></div></div>
       </section>
       
     </div>
 
     <p class="deck-hint">
-      <kbd>←</kbd><kbd>→</kbd> 逐步收起 / 展开，展开完翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
+      <kbd>←</kbd><kbd>→</kbd> 翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
     </p>
 
     
@@ -503,10 +551,10 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -514,19 +562,19 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -540,22 +588,22 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -567,7 +615,7 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -589,7 +637,7 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -677,7 +725,7 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -851,15 +899,31 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -910,19 +974,34 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -933,12 +1012,12 @@ C 也有 <code>qsort</code> 等通用接口；模板提供另一种类型化复�
 
 <svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-cplusplus" viewBox="0 0 24 24"><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-<script src="/assets/docs.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/docs.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

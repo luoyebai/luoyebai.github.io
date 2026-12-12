@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,26 +17,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>C++ 的构建与包管理 · 洛叶白</title>
-<meta name="description" content="用一个可下载的 C++17 工程串起 CMake、CTest、依赖发现和包管理，理解可复现构建。">
+<meta name="description" content="从一个整数限幅函数出发，搭起 CMake 库、应用和 CTest 测试。故意改错一行验证测试，再用 vcpkg 或 Conan 给应用接入 fmt。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="C++ 的构建与包管理">
-<meta property="og:description" content="用一个可下载的 C++17 工程串起 CMake、CTest、依赖发现和包管理，理解可复现构建。">
+<meta property="og:description" content="从一个整数限幅函数出发，搭起 CMake 库、应用和 CTest 测试。故意改错一行验证测试，再用 vcpkg 或 Conan 给应用接入 fmt。">
 <meta property="og:url" content="https://luoyebai.github.io/docs/cpp-build-packages/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="C++ 的构建与包管理">
+<meta name="twitter:description" content="从一个整数限幅函数出发，搭起 CMake 库、应用和 CTest 测试。故意改错一行验证测试，再用 vcpkg 或 Conan 给应用接入 fmt。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"C++ 的构建与包管理","url":"https://luoyebai.github.io/docs/cpp-build-packages/","inLanguage":"zh-CN","description":"从一个整数限幅函数出发，搭起 CMake 库、应用和 CTest 测试。故意改错一行验证测试，再用 vcpkg 或 Conan 给应用接入 fmt。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/cpp-build-packages/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
 
 
 
@@ -45,6 +49,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +69,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +97,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +137,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +161,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -165,7 +181,7 @@
 
 
 <article class="doc" id="doc"
-         data-slides="12"
+         data-slides="13"
          data-title="C++ 的构建与包管理">
   <header class="doc-head">
     <nav class="crumbs" aria-label="面包屑">
@@ -177,11 +193,11 @@
     </nav>
 
     <h1 class="doc-title">C++ 的构建与包管理</h1>
-    <p class="doc-lede">用一个可下载的 C++17 工程串起 CMake、CTest、依赖发现和包管理，理解可复现构建。</p>
+    <p class="doc-lede">从一个整数限幅函数出发，搭起 CMake 库、应用和 CTest 测试。故意改错一行验证测试，再用 vcpkg 或 Conan 给应用接入 fmt。</p>
 
     <p class="doc-meta">
       <span class="meta-item"><b>6</b> / 6 篇</span>
-      <span class="meta-item"><b>12</b> 页幻灯片</span>
+      <span class="meta-item"><b>13</b> 页幻灯片</span>
       
     </p>
   </header>
@@ -203,7 +219,7 @@
           </svg>
         </button>
         <p class="deck-counter" aria-live="polite">
-          <b data-deck-no>1</b> / 12
+          <b data-deck-no>1</b> / 13
         </p>
       </div>
 
@@ -213,6 +229,7 @@
         <button type="button" class="deck-btn deck-btn--text" data-deck-outline aria-expanded="false" aria-controls="deck-outline">目录</button>
         <div class="deck-seg" role="group" aria-label="阅读方式">
           <button type="button" data-deck-mode="paged" class="is-on" aria-pressed="true">逐页</button>
+          <button type="button" data-deck-mode="steps" aria-pressed="false">分步</button>
           <button type="button" data-deck-mode="scroll" aria-pressed="false">通读</button>
         </div>
         <button type="button" class="deck-btn" data-deck-full aria-label="全屏演示" title="全屏演示  F">
@@ -260,43 +277,49 @@
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>PRIVATE、PUBLIC、INTERFACE
+            <span class="ol-no">5</span>一个目标没找到，从哪一步查？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="6">
-            <span class="ol-no">6</span>让测试在 Release 中也有效
+            <span class="ol-no">6</span>PRIVATE、PUBLIC、INTERFACE
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="7">
-            <span class="ol-no">7</span>findpackage 并不负责下载
+            <span class="ol-no">7</span>让测试在 Release 中也有效
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="8">
-            <span class="ol-no">8</span>vcpkg：用清单声明依赖
+            <span class="ol-no">8</span>让应用找到并使用 fmt
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="9">
-            <span class="ol-no">9</span>Conan 2：显式安装与工具链
+            <span class="ol-no">9</span>vcpkg：用清单声明依赖
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="10">
-            <span class="ol-no">10</span>构建缓存不是源代码
+            <span class="ol-no">10</span>Conan 2：显式安装与工具链
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="11">
-            <span class="ol-no">11</span>练习与参考
+            <span class="ol-no">11</span>构建缓存不是源代码
+          </button>
+        </li>
+        
+        <li>
+          <button type="button" data-deck-goto="12">
+            <span class="ol-no">12</span>练习与参考
           </button>
         </li>
         
@@ -309,8 +332,9 @@
       <section class="slide slide--section" data-slide="0"
                data-title="C++ 的构建与包管理" data-section="1">
         <div class="slide-inner"><h1>C++ 的构建与包管理</h1>
-<div class="deck-fragment"><p>目标：从空目录构建一个库、应用与测试，再理解如何引入外部包。</p></div>
-<div class="deck-fragment"><p>基线：C++17 编译器、CMake ≥ 3.20。示例不需要联网下载第三方依赖。</p></div></div>
+<div class="deck-fragment"><p>一个函数把 12 截到上限 10。让应用和测试链接同一个库，再试一次故意写错实现，看看谁能抓住这个错误。</p></div>
+<div class="deck-fragment"><p>准备 C++17 编译器和 CMake 3.20 或更高版本。下载示例后，核心练习可离线完成。最后的 fmt 扩展需要额外依赖。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="318" height="314" loading="lazy" src="/assets/docs/memes/bot-parcels.webp" alt="机器人抱着一摞包裹" decoding="async"><figcaption>一个库，两位收件人。应用和测试都要签收。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
@@ -326,7 +350,7 @@
       <section class="slide" data-slide="2"
                data-title="获取完整示例">
         <div class="slide-inner"><h2>获取完整示例</h2>
-<div class="deck-fragment"><p>下载 <a href="/assets/docs/cpp-build-packages/starter.zip">工程 ZIP</a>，解压后进入含 <code>CMakeLists.txt</code> 的目录。</p></div>
+<div class="deck-fragment"><p>下载 <a href="/assets/docs/cpp-build-packages/starter.zip" download>工程 ZIP</a>，解压后进入含 <code>CMakeLists.txt</code> 的目录。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="5"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">CMakeLists.txt
 include/lesson/clamp.hpp
 src/clamp.cpp
@@ -352,7 +376,7 @@ tests/test_clamp.cpp</code></pre><button class="code-more" type="button" data-fo
   <span class="tok-keyword">target_link_libraries</span><span class="tok-punct">(</span>lesson_tests <span class="tok-type">PRIVATE</span> lesson<span class="tok-punct">)</span>
   <span class="tok-function">add_test</span><span class="tok-punct">(</span><span class="tok-type">NAME</span> clamp_contract <span class="tok-type">COMMAND</span> lesson_tests<span class="tok-punct">)</span>
 <span class="tok-keyword">endif</span><span class="tok-punct">(</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>消费者链接 <code>lesson</code> 时也获得其 PUBLIC 头文件路径与标准要求。</p></div></div>
+<div class="deck-fragment"><p><code>lesson_demo</code> 和 <code>lesson_tests</code> 都依赖 <code>lesson</code>。库把 <code>include</code> 目录和 C++17 要求公开后，两个使用方都能直接写 <code>#include "lesson/clamp.hpp"</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -367,6 +391,20 @@ ctest <span class="tok-operator">--</span>test-dir build <span class="tok-operat
       </section>
       
       <section class="slide" data-slide="5"
+               data-title="一个目标没找到，从哪一步查？">
+        <div class="slide-inner"><h2>一个目标没找到，从哪一步查？</h2>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>看到的现象</th><th>先检查</th><th>验证办法</th></tr></thead>
+<tbody>
+<tr><td>源目录缺少 CMakeLists.txt</td><td>当前目录</td><td>从解压后的工程根目录执行 <code>cmake -S . -B build</code></td></tr>
+<tr><td>找不到 clamp.hpp</td><td>头文件搜索路径</td><td><code>cmake --build build --verbose</code> 查看编译命令</td></tr>
+<tr><td>找不到 clamp_value 的定义</td><td>库实现与链接关系</td><td>核对 <code>src/clamp.cpp</code> 与 <code>target_link_libraries</code></td></tr>
+<tr><td>CTest 未发现测试</td><td>测试开关与目录</td><td><code>ctest --test-dir build -C Debug -N</code> 列出登记的测试</td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p>若缓存里曾关闭 <code>BUILD_TESTING</code>，可重新运行 <code>cmake -S . -B build -DBUILD_TESTING=ON</code>。重新构建后再执行 CTest。</p></div></div>
+      </section>
+      
+      <section class="slide" data-slide="6"
                data-title="PRIVATE、PUBLIC、INTERFACE">
         <div class="slide-inner"><h2>PRIVATE、PUBLIC、INTERFACE</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -380,27 +418,32 @@ ctest <span class="tok-operator">--</span>test-dir build <span class="tok-operat
 静态库最终链接还有传递链接语义，不能把 PRIVATE 简化为“最终程序永远不需要该库”。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="7"
                data-title="让测试在 Release 中也有效">
         <div class="slide-inner"><h2>让测试在 Release 中也有效</h2>
 <div class="deck-fragment"><p>下载示例通过条件判断和非零退出码报告失败，不依赖会受 <code>NDEBUG</code> 影响的 assert。</p></div>
 <div class="deck-fragment"><p>测试包含：范围内、低于下界、高于上界、上下界相同、反转区间。</p></div>
-<div class="deck-fragment"><p>练习：暂时把函数写成总返回输入值，测试应失败；恢复实现后再通过。
-能识别故意引入的错误，才证明测试覆盖到了这个行为。</p></div></div>
-      </section>
-      
-      <section class="slide" data-slide="7"
-               data-title="findpackage 并不负责下载">
-        <div class="slide-inner"><h2>find_package 并不负责下载</h2>
-<div class="deck-fragment"><p>引入 fmt 的消费端配置示意：</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="cmake" data-lines="2"><div class="code-head"><span class="code-lang">cmake</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cmake"><span class="tok-keyword">find_package</span><span class="tok-punct">(</span>fmt <span class="tok-type">CONFIG</span> <span class="tok-type">REQUIRED</span><span class="tok-punct">)</span>
-<span class="tok-keyword">target_link_libraries</span><span class="tok-punct">(</span>lesson_demo <span class="tok-type">PRIVATE</span> fmt::fmt<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>它查找已安装或由工具链提供的包配置与 imported target。
-头文件找不到、链接符号找不到、运行时共享库找不到，分别属于不同阶段。</p></div>
-<div class="deck-fragment"><p>避免手工硬编码某台电脑上的绝对 include/lib 路径。</p></div></div>
+<div class="deck-fragment"><p>暂时把 <code>src/clamp.cpp</code> 里的 <code>return high;</code> 改为 <code>return value;</code>，重新构建、运行 CTest。<code>above range</code> 和 <code>maximum int</code> 都应失败，其他检查仍应通过。</p></div>
+<div class="deck-fragment"><p>恢复原实现，再构建并测试。只运行 <code>ctest</code> 会重跑已有的测试程序，改过的源文件还没有编译进去。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/bot-green.webp" alt="冒烟的机器人高举绿色对勾" decoding="async"><figcaption>测试全绿！原来 NDEBUG 给 assert 放了假。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="8"
+               data-title="让应用找到并使用 fmt">
+        <div class="slide-inner"><h2>让应用找到并使用 fmt</h2>
+<div class="deck-fragment"><p>下面是可选扩展。把这两行加到 <code>CMakeLists.txt</code> 里定义 <code>lesson_demo</code> 的语句之后。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="cmake" data-lines="2"><div class="code-head"><span class="code-lang">cmake</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cmake"><span class="tok-keyword">find_package</span><span class="tok-punct">(</span>fmt <span class="tok-type">CONFIG</span> <span class="tok-type">REQUIRED</span><span class="tok-punct">)</span>
+<span class="tok-keyword">target_link_libraries</span><span class="tok-punct">(</span>lesson_demo <span class="tok-type">PRIVATE</span> fmt::fmt<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>在 <code>src/main.cpp</code> 中保留 <code>lesson/clamp.hpp</code>，把输出代码换成下面的写法。构建前先选后面一种包管理方案准备 fmt。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="4"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>fmt<span class="tok-operator">/</span>format<span class="tok-punct">.</span>h<span class="tok-operator">&gt;</span>
+<span class="tok-keyword">int</span> <span class="tok-function">main</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
+    fmt<span class="tok-operator">::</span><span class="tok-function">print</span><span class="tok-punct">(</span><span class="tok-string">&quot;value = {}\n&quot;</span><span class="tok-punct">,</span> <span class="tok-function">clamp_value</span><span class="tok-punct">(</span><span class="tok-number">12</span><span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">,</span> <span class="tok-number">10</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>运行后应显示 <code>value = 10</code>。如果配置阶段就找不到 fmt，先核对工具链与包配置的搜索路径。</p></div>
+<div class="deck-fragment"><p>一般由 <code>find_package</code> 寻找包配置，包管理器负责准备依赖。CMake 也允许<a href="https://cmake.org/cmake/help/latest/command/find_package.html#fetchcontent-redirection-mode" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>把查找重定向给 FetchContent</a>，阅读项目配置时要分清两种情况。</p></div></div>
+      </section>
+      
+      <section class="slide" data-slide="9"
                data-title="vcpkg：用清单声明依赖">
         <div class="slide-inner"><h2>vcpkg：用清单声明依赖</h2>
 <div class="deck-fragment"><p>已安装 vcpkg 并设置 <code>VCPKG_ROOT</code> 后，可在项目添加：</p></div>
@@ -413,7 +456,7 @@ cmake <span class="tok-operator">--</span>build build-vcpkg</code></pre><button 
 团队项目还应记录 baseline / registry 和目标 triplet；仅写包名不能锁定完整依赖状态。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="10"
                data-title="Conan 2：显式安装与工具链">
         <div class="slide-inner"><h2>Conan 2：显式安装与工具链</h2>
 <div class="deck-fragment"><p>替代路线：已安装 Conan 2 后，在 <code>conanfile.txt</code> 声明依赖与生成器：</p></div>
@@ -426,10 +469,10 @@ CMakeToolchain</code></pre><button class="code-more" type="button" data-fold ari
 conan install . <span class="tok-operator">--</span>output-folder<span class="tok-operator">=</span>build-conan <span class="tok-operator">--</span>build<span class="tok-operator">=</span>missing <span class="tok-operator">-</span>s build_type<span class="tok-operator">=</span><span class="tok-type">Release</span>
 cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build-conan <span class="tok-operator">-</span><span class="tok-type">DCMAKE_TOOLCHAIN_FILE</span><span class="tok-operator">=</span>conan_toolchain.cmake <span class="tok-operator">-</span><span class="tok-type">DCMAKE_BUILD_TYPE</span><span class="tok-operator">=</span><span class="tok-type">Release</span>
 cmake <span class="tok-operator">--</span>build build-conan <span class="tok-operator">--</span>config <span class="tok-type">Release</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>固定版本是教学示例，远端配方可用性需核对。检测出的 profile 需检查，团队应保留锁文件与配置。</p></div></div>
+<div class="deck-fragment"><p><code>conan profile detect</code> 只在首次准备默认配置时运行。已有配置先核对架构、编译器与运行库。这里的版本用于演示，使用前要核对远端配方。团队构建还需保留锁文件与配置。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="10"
+      <section class="slide" data-slide="11"
                data-title="构建缓存不是源代码">
         <div class="slide-inner"><h2>构建缓存不是源代码</h2>
 <div class="deck-fragment"><p>更换编译器、工具链或 ABI 时使用新的构建目录，避免旧 cache 残留。</p></div>
@@ -438,21 +481,33 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
 <div class="deck-fragment"><ul><li>包版本、baseline / lockfile、工具链配置。</li></ul></div>
 <div class="deck-fragment"><ul><li>Debug / Release、静态或动态链接等选项。</li></ul></div>
 <div class="deck-fragment"><ul><li>同一套配置下的测试结果。</li></ul></div>
-<div class="deck-fragment"><p>交叉编译还要区分构建机和目标机；构建成功不代表程序可以在宿主运行。</p></div></div>
+<div class="deck-fragment"><p>交叉编译还要区分构建机和目标机；构建成功不代表程序可以在宿主运行。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="309" height="314" loading="lazy" src="/assets/docs/memes/cat-cables.webp" alt="三花猫藏起一团旧线缆" decoding="async"><figcaption>我换了编译器，CMake 还惦记着前任。</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="11"
+      <section class="slide" data-slide="12"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
-<div class="deck-fragment"><p>给库增加 <code>is_in_range(value, low, high)</code>，定义反转区间行为，再加入测试。</p></div>
-<div class="deck-fragment"><p>验收：一个新目录内三条命令完成配置、构建、测试；修改实现后测试可发现错误；README 不依赖本机私有路径。</p></div>
+<div class="deck-fragment"><p>给库增加 <code>is_in_range(value, low, high)</code>。上下界包含在范围内，反转区间沿用库原来的异常约定。如何复用已有检查？</p></div>
+<div class="deck-fragment"><p>在头文件的 <code>#endif</code> 前加入 <code>bool is_in_range(int value, int low, int high);</code>，在 <code>src/clamp.cpp</code> 加入下面的定义。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="3"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">bool</span> <span class="tok-function">is_in_range</span><span class="tok-punct">(</span><span class="tok-keyword">int</span> value<span class="tok-punct">,</span> <span class="tok-keyword">int</span> low<span class="tok-punct">,</span> <span class="tok-keyword">int</span> high<span class="tok-punct">)</span> <span class="tok-punct">{</span>
+    <span class="tok-keyword">return</span> <span class="tok-function">clamp_value</span><span class="tok-punct">(</span>value<span class="tok-punct">,</span> low<span class="tok-punct">,</span> high<span class="tok-punct">)</span> <span class="tok-operator">==</span> value<span class="tok-punct">;</span>
+<span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>把以下断言加在测试程序返回前。区间反转时，调用会把 <code>clamp_value</code> 的异常传给上层。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="6"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-function">check</span><span class="tok-punct">(</span><span class="tok-function">is_in_range</span><span class="tok-punct">(</span><span class="tok-number">10</span><span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">,</span> <span class="tok-number">10</span><span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-string">&quot;inclusive high&quot;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-function">check</span><span class="tok-punct">(</span><span class="tok-operator">!</span><span class="tok-function">is_in_range</span><span class="tok-punct">(</span><span class="tok-number">11</span><span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">,</span> <span class="tok-number">10</span><span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-string">&quot;outside&quot;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">try</span> <span class="tok-punct">{</span>
+    <span class="tok-punct">(</span><span class="tok-keyword">void</span><span class="tok-punct">)</span><span class="tok-function">is_in_range</span><span class="tok-punct">(</span><span class="tok-number">5</span><span class="tok-punct">,</span> <span class="tok-number">10</span><span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+    <span class="tok-function">check</span><span class="tok-punct">(</span><span class="tok-keyword">false</span><span class="tok-punct">,</span> <span class="tok-string">&quot;reversed range did not throw&quot;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span> <span class="tok-keyword">catch</span> <span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span>invalid_argument<span class="tok-operator">&amp;</span><span class="tok-punct">)</span> <span class="tok-punct">{</span><span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>最后换一个空的构建目录，从配置走到测试。若保留了 fmt 扩展，别忘了一起传入所选工具链。</p></div>
 <div class="deck-fragment"><p>参考：<a href="https://cmake.org/cmake/help/latest/guide/tutorial/index.html" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>CMake 教程</a>、<a href="https://learn.microsoft.com/en-us/vcpkg/consume/manifest-mode" target="_blank" rel="noopener">vcpkg 清单模式</a>、<a href="https://docs.conan.io/2/tutorial/consuming_packages/build_simple_cmake_project.html" target="_blank" rel="noopener" class="site-link" data-site="docs.conan.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-conan"/></svg>Conan 2 CMake 教程</a>。</p></div></div>
       </section>
       
     </div>
 
     <p class="deck-hint">
-      <kbd>←</kbd><kbd>→</kbd> 逐步收起 / 展开，展开完翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
+      <kbd>←</kbd><kbd>→</kbd> 翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
     </p>
 
     
@@ -516,10 +571,10 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -527,19 +582,19 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -553,22 +608,22 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -580,7 +635,7 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -602,7 +657,7 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -690,7 +745,7 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -864,15 +919,31 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -923,19 +994,34 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -946,12 +1032,12 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
 
 <svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-cmake" viewBox="0 0 24 24"><path d="M11.769.066L.067 23.206l12.76-10.843zM23.207 23.934L7.471 17.587 0 23.934zM24 23.736L12.298.463l1.719 19.24zM12.893 12.959l-5.025 4.298 5.62 2.248z"/></symbol><symbol id="site-conan" viewBox="0 0 24 24"><path d="M11.709 0 0 5.534V16.76L11.984 24l4.857-2.706V9.998c.13-.084.275-.196.399-.27l.032-.017c.197-.11.329-.102.23.33v10.884l6.466-3.603V6.11L24 6.093Zm.915 2.83c.932.02 1.855.191 2.706.552 1.32.533 2.522 1.364 3.45 2.429a62.814 62.814 0 0 1-3.044 1.616c.56-.853.14-2.009-.76-2.455-.93-.648-2.093-.73-3.205-.674-1.064.175-2.258.51-2.893 1.474-.722.862-.084 2.11.914 2.408 1.2.509 2.543.38 3.806.413-.975.457-1.931.97-2.927 1.358-1.701-.176-3.585-.917-4.374-2.51-.574-1.178.215-2.572 1.319-3.14a11.426 11.426 0 0 1 3.336-1.348 9.212 9.212 0 0 1 1.672-.123Z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-<script src="/assets/docs.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/docs.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

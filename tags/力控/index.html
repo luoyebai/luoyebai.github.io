@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -20,22 +20,28 @@
 <meta name="description" content="带有「力控」标签的内容。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="标签：力控">
 <meta property="og:description" content="带有「力控」标签的内容。">
 <meta property="og:url" content="https://luoyebai.github.io/tags/力控/">
-
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="标签：力控">
+<meta name="twitter:description" content="带有「力控」标签的内容。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"标签：力控","url":"https://luoyebai.github.io/tags/力控/","inLanguage":"zh-CN","description":"带有「力控」标签的内容。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/tags/力控/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
+<link rel="stylesheet" href="/assets/catalog.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/library.css?v=ba87b73a">
 
 
 
@@ -44,6 +50,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -60,10 +70,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -82,7 +98,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -123,19 +138,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -144,13 +162,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -163,32 +181,36 @@
 <main id="main">
 
 
-<section class="list-head">
-  <a class="back" href="/tags/">← 全部标签</a>
-  <h1 class="reveal">#力控</h1>
-  <p class="reveal">文章 1 · 项目 1</p>
-</section>
-
-
-
-<section class="section">
+<header class="list-head catalog-head">
+  <div>
+    <a class="back" href="/tags/">← 全部标签</a>
+    <h1>#力控</h1>
+    <p>文章 1 · 项目 1</p>
+  </div>
   
-  <div class="grid grid-3">
-    <article class="card post-card reveal" data-tiltable>
+</header>
+
+
+<section class="section library" aria-label="#力控">
+  
+  
+  <div class="grid grid-3" data-library-grid>
+    <article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/arm-impedance-control/">
   
   <a class="card-link" href="/posts/arm-impedance-control/"><span class="sr-only">机械臂运控：阻抗控制与力位混合</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/bg/cyber.jpg"
-           alt=""
-           width="2560" height="1440"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/e9b8c2be0c22a4ca9db9-480.webp 480w, /assets/responsive/e9b8c2be0c22a4ca9db9-864.webp 864w, /assets/responsive/e9b8c2be0c22a4ca9db9-1280.webp 1280w, /assets/bg/cyber.jpg 2560w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/cyber.jpg"
+       alt=""
+       width="2560" height="1440"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -197,19 +219,24 @@
       
       <h3 class="card-title">机械臂运控：阻抗控制与力位混合</h3>
       <p class="card-summary">从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-01-22">2026 年 1 月 22 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>5 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · 机械臂运控：阻抗控制与力位混合" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
@@ -226,23 +253,24 @@
   <a class="card-link" href="/projects/arm-impedance-ctrl/"><span class="sr-only">arm-impedance-ctrl</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/bg/cyber.jpg"
-           alt=""
-           width="2560" height="1440"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/e9b8c2be0c22a4ca9db9-480.webp 480w, /assets/responsive/e9b8c2be0c22a4ca9db9-864.webp 864w, /assets/responsive/e9b8c2be0c22a4ca9db9-1280.webp 1280w, /assets/bg/cyber.jpg 2560w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/cyber.jpg"
+       alt=""
+       width="2560" height="1440"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       <div class="card-tags">
         <span class="pill pill-accent">维护中</span>
         <a class="pill" href="/tags/机械臂/">机械臂</a><a class="pill" href="/tags/力控/">力控</a><a class="pill" href="/tags/运动控制/">运动控制</a>
       </div>
       <h3 class="card-title">arm-impedance-ctrl</h3>
-      <p class="card-summary">按驱动接口区分阻抗、导纳与力位混合控制，整理参数整定和接触实验的记录方式。</p>
+      <p class="card-summary">对照阻抗、导纳和力位混合控制的输入输出，用两组阻尼参数区分首次到达、超调和持续稳定。</p>
       
       <div class="stack">
         <span class="chip">C++17</span><span class="chip">Eigen</span><span class="chip">ROS 2</span><span class="chip">Python</span>
@@ -251,14 +279,18 @@
       <div class="card-meta">
         <time datetime="2026-01-28">2026 年 1 月 28 日</time>
         <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · arm-impedance-ctrl" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
@@ -309,10 +341,10 @@
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -320,19 +352,19 @@
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -346,22 +378,22 @@
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -373,7 +405,7 @@
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -395,7 +427,7 @@
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -483,7 +515,7 @@
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -657,15 +689,31 @@
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -716,19 +764,34 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -739,11 +802,12 @@
 
 
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/library.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

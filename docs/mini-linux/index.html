@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,26 +17,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>从源码构建 mini Linux · 洛叶白</title>
-<meta name="description" content="把 Linux 内核、BusyBox 与 initramfs 接起来，完成从源码构建到 QEMU 启动的实验。">
+<meta name="description" content="用 Linux 6.12.111、静态 BusyBox 和一个 /init 脚本启动 QEMU，逐段核对启动链路。改一行脚本后，只重做需要更新的镜像。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="从源码构建 mini Linux">
-<meta property="og:description" content="把 Linux 内核、BusyBox 与 initramfs 接起来，完成从源码构建到 QEMU 启动的实验。">
+<meta property="og:description" content="用 Linux 6.12.111、静态 BusyBox 和一个 /init 脚本启动 QEMU，逐段核对启动链路。改一行脚本后，只重做需要更新的镜像。">
 <meta property="og:url" content="https://luoyebai.github.io/docs/mini-linux/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="从源码构建 mini Linux">
+<meta name="twitter:description" content="用 Linux 6.12.111、静态 BusyBox 和一个 /init 脚本启动 QEMU，逐段核对启动链路。改一行脚本后，只重做需要更新的镜像。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"从源码构建 mini Linux","url":"https://luoyebai.github.io/docs/mini-linux/","inLanguage":"zh-CN","description":"用 Linux 6.12.111、静态 BusyBox 和一个 /init 脚本启动 QEMU，逐段核对启动链路。改一行脚本后，只重做需要更新的镜像。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/mini-linux/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
 
 
 
@@ -45,6 +49,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +69,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +97,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +137,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +161,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -165,7 +181,7 @@
 
 
 <article class="doc" id="doc"
-         data-slides="10"
+         data-slides="11"
          data-title="从源码构建 mini Linux">
   <header class="doc-head">
     <nav class="crumbs" aria-label="面包屑">
@@ -177,11 +193,11 @@
     </nav>
 
     <h1 class="doc-title">从源码构建 mini Linux</h1>
-    <p class="doc-lede">把 Linux 内核、BusyBox 与 initramfs 接起来，完成从源码构建到 QEMU 启动的实验。</p>
+    <p class="doc-lede">用 Linux 6.12.111、静态 BusyBox 和一个 /init 脚本启动 QEMU，逐段核对启动链路。改一行脚本后，只重做需要更新的镜像。</p>
 
     <p class="doc-meta">
       <span class="meta-item"><b>3</b> / 6 篇</span>
-      <span class="meta-item"><b>10</b> 页幻灯片</span>
+      <span class="meta-item"><b>11</b> 页幻灯片</span>
       <span class="meta-item muted">迁移自 <a href="https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习/OS/构建mini_linux/main.md" rel="noopener" target="_blank">源文档</a></span>
     </p>
   </header>
@@ -203,7 +219,7 @@
           </svg>
         </button>
         <p class="deck-counter" aria-live="polite">
-          <b data-deck-no>1</b> / 10
+          <b data-deck-no>1</b> / 11
         </p>
       </div>
 
@@ -213,6 +229,7 @@
         <button type="button" class="deck-btn deck-btn--text" data-deck-outline aria-expanded="false" aria-controls="deck-outline">目录</button>
         <div class="deck-seg" role="group" aria-label="阅读方式">
           <button type="button" data-deck-mode="paged" class="is-on" aria-pressed="true">逐页</button>
+          <button type="button" data-deck-mode="steps" aria-pressed="false">分步</button>
           <button type="button" data-deck-mode="scroll" aria-pressed="false">通读</button>
         </div>
         <button type="button" class="deck-btn" data-deck-full aria-label="全屏演示" title="全屏演示  F">
@@ -284,7 +301,13 @@
         
         <li>
           <button type="button" data-deck-goto="9">
-            <span class="ol-no">9</span>从错误反查链路
+            <span class="ol-no">9</span>第二次启动，哪些文件要重做？
+          </button>
+        </li>
+        
+        <li>
+          <button type="button" data-deck-goto="10">
+            <span class="ol-no">10</span>从错误反查链路
           </button>
         </li>
         
@@ -297,9 +320,9 @@
       <section class="slide slide--section" data-slide="0"
                data-title="一个最小的 Linux" data-section="1">
         <div class="slide-inner"><h1>一个最小的 Linux</h1>
-<div class="deck-fragment"><p>实验由三部分组成：<strong>内核 + 根文件系统 + 第一个用户态进程</strong>。</p></div>
-<div class="deck-fragment"><p>环境：x86_64 Ubuntu 24.04 虚拟机或 Linux 主机、Bash、网络和足够的编译空间。
-以下命令按顺序在同一个终端执行；Windows PowerShell 不能直接运行这些命令。</p></div></div>
+<div class="deck-fragment"><p>想看到自己写的第一行启动消息，需要哪些文件？这次只给 QEMU 两份输入。内核负责启动，初始文件系统里装着 BusyBox 和一份由你编写的 <code>/init</code>。</p></div>
+<div class="deck-fragment"><p>在 x86_64 Ubuntu 24.04 的 <strong>宿主机 Bash</strong> 中编译并打包。准备网络和足够的磁盘空间。若用虚拟机完成课程，当前 Ubuntu 虚拟机就是本次实验的宿主。只有明确标为“客体”的命令才在 QEMU 内运行。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="313" height="308" loading="lazy" src="/assets/docs/memes/bot-busybox.webp" alt="机器人把厚书塞进小背包" decoding="async"><figcaption>行李只能带两件？那就把 BusyBox 塞进初始文件系统。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
@@ -310,34 +333,35 @@
     → 解包 initramfs 到 rootfs
     → 执行 /init（PID 1）
     → 挂载虚拟文件系统，进入 Shell</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>BusyBox 把多种命令组合为一个程序；<code>/bin/sh</code> 等入口可通过符号链接调用对应 applet。
-本实验不接入磁盘镜像，系统修改随关机消失。</p></div></div>
+<div class="deck-fragment"><p><code>/init</code> 的首行会请求 <code>/bin/sh</code>，它是 BusyBox 提供的命令入口。实验不接磁盘镜像，客体里的修改关机后会消失。要保留修改，需要在宿主机的 <code>rootfs</code> 里改文件并重新打包。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="安装构建依赖">
         <div class="slide-inner"><h2>安装构建依赖</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="7"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">sudo apt update
+<p>先执行前两行确认架构和剩余空间，再安装工具。本课逐段执行，每段都检查错误，若命令失败就停下来排查，尤其不要在工作目录为空时继续操作。</p>
+<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="9"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">uname <span class="tok-operator">-</span>m
+df <span class="tok-operator">-</span>h <span class="tok-string">&quot;$HOME&quot;</span>
+sudo apt update
 sudo apt install build-essential bison flex bc libssl-dev \
   libelf-dev libncurses-dev cpio gzip xz-utils bzip2 wget \
   qemu-system-x86 file
-<span class="tok-keyword">export</span> <span class="tok-type">WORK</span><span class="tok-operator">=</span><span class="tok-string">&quot;$HOME/mini-linux-lab&quot;</span>
-mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$WORK&quot;</span>
+<span class="tok-keyword">export</span> <span class="tok-type">WORK</span><span class="tok-operator">=</span><span class="tok-string">&quot;$(mktemp -d &quot;</span><span class="tok-variable">$HOME</span><span class="tok-operator">/</span>mini-linux-lab.<span class="tok-type">XXXXXXXX</span><span class="tok-string">&quot;)&quot;</span>
+printf <span class="tok-string">&#x27;工作目录 %s\n&#x27;</span> <span class="tok-string">&quot;$WORK&quot;</span>
 cd <span class="tok-string">&quot;$WORK&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>源码编译使用普通用户。建议使用新的实验目录，避免把其他项目文件打入镜像。</p></div></div>
+<div class="deck-fragment"><p><code>uname -m</code> 应显示 <code>x86_64</code>。编译工作使用普通用户。<code>mktemp -d</code> 每次都会新建目录，请记下打印的绝对路径。后面一直使用同一个终端，若重新打开，先将 <code>WORK</code> 设回该路径。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="获取固定版本源码">
         <div class="slide-inner"><h2>获取固定版本源码</h2>
-<div class="deck-fragment"><p>本课固定 Linux 6.12.111、BusyBox 1.37.0，便于记录与复现，不把版本号写成会漂移的“最新版”。</p></div>
+<div class="deck-fragment"><p>为便于复现实验，固定使用 Linux 6.12.111 与 BusyBox 1.37.0。两次下载都成功后再解包。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK&quot;</span>
 wget https:<span class="tok-operator">//</span>cdn.kernel.org<span class="tok-operator">/</span>pub<span class="tok-operator">/</span>linux<span class="tok-operator">/</span>kernel<span class="tok-operator">/</span>v6.x<span class="tok-operator">/</span>linux-6.<span class="tok-number">12</span>.<span class="tok-number">111</span>.tar.xz
 wget https:<span class="tok-operator">//</span>busybox.net<span class="tok-operator">/</span>downloads<span class="tok-operator">/</span>busybox-1.<span class="tok-number">37</span>.<span class="tok-number">0</span>.tar.bz2
 tar <span class="tok-operator">-</span>xf linux-6.<span class="tok-number">12</span>.<span class="tok-number">111</span>.tar.xz
 tar <span class="tok-operator">-</span>xf busybox-1.<span class="tok-number">37</span>.<span class="tok-number">0</span>.tar.bz2</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>版本与发布信息可在 <a href="https://www.kernel.org/" target="_blank" rel="noopener" class="site-link" data-site="www.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>Kernel.org</a> 和 <a href="https://busybox.net/downloads/" target="_blank" rel="noopener">BusyBox 下载页</a> 核对。
-长期使用镜像时应跟进维护版本；本实验镜像只用于启动学习。</p></div></div>
+<div class="deck-fragment"><p>可在 <a href="https://cdn.kernel.org/pub/linux/kernel/v6.x/" target="_blank" rel="noopener" class="site-link" data-site="cdn.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>Kernel.org 的 6.x 发布目录</a> 和 <a href="https://busybox.net/downloads/" target="_blank" rel="noopener">BusyBox 下载页</a> 核对文件。本课镜像只用来观察启动过程。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -350,23 +374,22 @@ scripts<span class="tok-operator">/</span>config <span class="tok-operator">--</
   <span class="tok-operator">--</span>enable <span class="tok-type">SERIAL_8250_CONSOLE</span>
 make olddefconfig
 make <span class="tok-operator">-</span>j<span class="tok-string">&quot;$(nproc)&quot;</span> bzImage
-test <span class="tok-operator">-</span>f arch<span class="tok-operator">/</span>x86<span class="tok-operator">/</span>boot<span class="tok-operator">/</span>bzImage</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>64 位 x86 内核的产物路径仍是 <code>arch/x86/boot/bzImage</code>。
-先用默认配置跑通，再研究裁剪；<code>allnoconfig</code> 会增加初学者遗漏启动驱动的机会。</p></div></div>
+file arch<span class="tok-operator">/</span>x86<span class="tok-operator">/</span>boot<span class="tok-operator">/</span>bzImage</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p><code>file</code> 应识别出 Linux 启动镜像。即便是 64 位 x86，产物也在 <code>arch/x86/boot/bzImage</code>。如果虚拟机内存紧张，可以将两处 <code>-j"$(nproc)"</code> 改为 <code>-j2</code> 或 <code>-j1</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
                data-title="构建静态 BusyBox">
         <div class="slide-inner"><h2>构建静态 BusyBox</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="7"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK/busybox-1.37.0&quot;</span>
+<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="8"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK/busybox-1.37.0&quot;</span>
 make defconfig
 sed <span class="tok-operator">-</span>i <span class="tok-string">&#x27;s/# CONFIG_STATIC is not set/CONFIG_STATIC=y/&#x27;</span> .config
 make oldconfig
 make <span class="tok-operator">-</span>j<span class="tok-string">&quot;$(nproc)&quot;</span>
 make <span class="tok-type">CONFIG_PREFIX</span><span class="tok-operator">=</span><span class="tok-string">&quot;$WORK/rootfs&quot;</span> install
-file <span class="tok-string">&quot;$WORK/rootfs/bin/busybox&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>输出应显示静态链接；这样根文件系统不用额外复制动态加载器和共享库。
-如果构建失败，先读第一条错误并检查宿主工具链，不要跳过后继续打包。</p></div></div>
+file <span class="tok-string">&quot;$WORK/rootfs/bin/busybox&quot;</span>
+ls <span class="tok-operator">-</span>l <span class="tok-string">&quot;$WORK/rootfs/bin/sh&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p><code>file</code> 应显示静态链接，且 <code>bin/sh</code> 能指向 BusyBox。若显示动态链接，请回到 <code>.config</code> 核对 <code>CONFIG_STATIC=y</code> 并重新构建。否则即使镜像里有 <code>/bin/sh</code>，也可能因为缺少动态加载器而无法启动。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -384,8 +407,7 @@ echo <span class="tok-string">&#x27;mini-linux: ready&#x27;</span>
 <span class="tok-keyword">exec</span> <span class="tok-operator">/</span>bin<span class="tok-operator">/</span>sh
 <span class="tok-type">EOF</span>
 chmod <span class="tok-operator">+</span>x <span class="tok-string">&quot;$WORK/rootfs/init&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>这是最小实验入口，不是完整 init 系统。交互 Shell 充当 PID 1，不提供完整作业控制或服务管理。
-也可下载本站 <a href="/assets/docs/mini-linux/code/init">init 示例</a>。</p></div></div>
+<div class="deck-fragment"><p>挂载 <code>devtmpfs</code> 后，脚本才能从 <code>/dev/console</code> 接管输入和输出。最后的 <code>exec</code> 用交互 Shell 替换脚本进程，保留 PID 1。这里只提供一个终端，不做服务管理。也可以下载本站的 <a href="/assets/docs/mini-linux/code/init" download>init 示例</a>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -394,9 +416,9 @@ chmod <span class="tok-operator">+</span>x <span class="tok-string">&quot;$WORK/
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="4"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK/rootfs&quot;</span>
 find . <span class="tok-operator">-</span>print0 <span class="tok-operator">|</span> cpio <span class="tok-operator">--</span>null <span class="tok-operator">-</span>o <span class="tok-operator">--</span>format<span class="tok-operator">=</span>newc <span class="tok-operator">--</span>owner<span class="tok-operator">=</span><span class="tok-number">0</span>:<span class="tok-number">0</span> \
   <span class="tok-operator">|</span> gzip <span class="tok-operator">-</span><span class="tok-number">9</span> <span class="tok-operator">&gt;</span> <span class="tok-string">&quot;$WORK/initramfs.cpio.gz&quot;</span>
-gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/initramfs.cpio.gz&quot;</span> <span class="tok-operator">|</span> cpio <span class="tok-operator">-</span>t</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/initramfs.cpio.gz&quot;</span> <span class="tok-operator">|</span> cpio <span class="tok-operator">-</span>itv</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>归档输出放在 <code>rootfs</code> <strong>外部</strong>，避免把正在写入的归档又加入自身。
-列表中应包含 <code>init</code>、<code>bin/busybox</code> 和 <code>bin/sh</code>，<code>init</code> 必须可执行并使用 LF 换行。</p></div></div>
+在详细列表中确认 <code>init</code> 有执行位、<code>bin/busybox</code> 存在、<code>bin/sh</code> 的链接目标正确。若从 Windows 复制脚本，记得用 LF 换行。</p></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -406,13 +428,30 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
   <span class="tok-operator">-</span>kernel <span class="tok-string">&quot;$WORK/linux-6.12.111/arch/x86/boot/bzImage&quot;</span> \
   <span class="tok-operator">-</span>initrd <span class="tok-string">&quot;$WORK/initramfs.cpio.gz&quot;</span> \
   <span class="tok-operator">-</span>append <span class="tok-string">&#x27;console=ttyS0 rdinit=/init&#x27;</span> \
-  <span class="tok-operator">-</span>m 256<span class="tok-type">M</span> <span class="tok-operator">-</span>nographic <span class="tok-operator">-</span>no-reboot</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>在客体 Shell 中运行 <code>uname -r</code>、<code>cat /proc/1/comm</code>、<code>ls /sys</code>。
-预期内核版本为 6.12.111，PID 1 是 Shell，并能读取虚拟文件系统。
-退出 QEMU 使用 <strong>Ctrl+A，然后 X</strong>；不要用 <code>exit</code> 结束 PID 1，否则内核可能 panic。</p></div></div>
+  <span class="tok-operator">-</span>m 256<span class="tok-type">M</span> <span class="tok-operator">-</span>nic none <span class="tok-operator">-</span>nographic <span class="tok-operator">-</span>no-reboot</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p><code>-nic none</code> 关闭默认网络设备。看到 <code>mini-linux: ready</code> 后，下面这些命令才在 <strong>客体 Shell</strong> 中输入。</p>
+<div class="code-block" data-lang="sh" data-lines="4"><div class="code-head"><span class="code-lang">sh</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-sh">uname <span class="tok-operator">-</span>r
+echo <span class="tok-string">&quot;$$&quot;</span>
+cat <span class="tok-operator">/</span>proc<span class="tok-operator">/</span><span class="tok-number">1</span><span class="tok-operator">/</span>comm
+ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>预期内核版本以 <code>6.12.111</code> 开头，当前 Shell 的 PID 为 1，<code>/sys</code> 下能列出目录。按 <strong>Ctrl+A</strong>，松开后按 <strong>x</strong>，退出模拟器。不要在客体里执行 <code>exit</code> 结束 PID 1。</p></div></div>
       </section>
       
       <section class="slide" data-slide="9"
+               data-title="第二次启动，哪些文件要重做？">
+        <div class="slide-inner"><h2>第二次启动，哪些文件要重做？</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>修改的部分</th><th>回到宿主机后需要做什么</th></tr></thead>
+<tbody>
+<tr><td><code>rootfs/init</code> 中的一行输出</td><td>确认执行权限，重新打包 initramfs</td></tr>
+<tr><td>BusyBox 增加一条命令</td><td>重新编译并安装到 rootfs，再打包</td></tr>
+<tr><td>内核开启新的驱动</td><td>重新编译 bzImage。若驱动编入内核且无需额外文件，可沿用原归档</td></tr>
+</tbody></table></div>
+<div class="deck-fragment"><p>练习时只改第一项，保持 <code>-kernel</code>、<code>-initrd</code> 的路径不变。这样看见新消息，就能确定打包和加载的是同一份归档。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="326" height="313" loading="lazy" src="/assets/docs/memes/bot-rebuild.webp" alt="机器人在文件堆里翻找" decoding="async"><figcaption>改了 /init，忘了重新打包。开机又是昨天的我。</figcaption></figure></div></div>
+      </section>
+      
+      <section class="slide" data-slide="10"
                data-title="从错误反查链路">
         <div class="slide-inner"><h2>从错误反查链路</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -423,14 +462,16 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
 <tr><td>文件存在仍无法执行</td><td>执行权限、shebang、CRLF、动态加载器</td></tr>
 <tr><td><code>/proc</code> 为空</td><td>init 中的挂载是否成功</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>练习：在 <code>/init</code> 中打印启动时间，再打包并验证。答案可用 <code>cut -d' ' -f1 /proc/uptime</code>。</p></div>
-<div class="deck-fragment"><p>参考：<a href="https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>内核 initramfs 文档</a>、<a href="https://www.qemu.org/docs/master/system/invocation.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>QEMU 启动参数</a>。</p></div></div>
+<div class="deck-fragment"><p>在宿主机的 <code>rootfs/init</code> 里，找到打印 <code>ready</code> 的那一行，紧随其后加入下列语句，再重新打包、启动。</p>
+<div class="code-block" data-lang="sh" data-lines="1"><div class="code-head"><span class="code-lang">sh</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-sh">echo <span class="tok-string">&quot;uptime: $(cut -d&#x27; &#x27; -f1 /proc/uptime) s&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>第一列是客体启动至今经过的秒数。这一行必须放在挂载 <code>/proc</code> 之后、<code>exec /bin/sh</code> 之前。若放在最后，成功的 <code>exec</code> 会令它永远没有执行机会。</p></div>
+<div class="deck-fragment"><p>可查阅 <a href="https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>内核 initramfs 文档</a>、<a href="https://docs.kernel.org/filesystems/proc.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>proc 文件系统</a>、<a href="https://www.qemu.org/docs/master/system/invocation.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>QEMU 启动参数</a> 和 <a href="https://www.qemu.org/docs/master/system/mux-chardev.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>串口快捷键</a>。</p></div></div>
       </section>
       
     </div>
 
     <p class="deck-hint">
-      <kbd>←</kbd><kbd>→</kbd> 逐步收起 / 展开，展开完翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
+      <kbd>←</kbd><kbd>→</kbd> 翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
     </p>
 
     
@@ -456,7 +497,7 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
     
     <a class="doc-nav-item next" href="/docs/mini-sh/">
       <span class="dir">下一篇 →</span>
-      <span class="t">mini_sh · 手写一个 shell</span>
+      <span class="t">手写一个最小 Shell</span>
     </a>
     
   </nav>
@@ -499,10 +540,10 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -510,19 +551,19 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -536,22 +577,22 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -563,7 +604,7 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -585,7 +626,7 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -673,7 +714,7 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -847,15 +888,31 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -906,19 +963,34 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -929,12 +1001,12 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
 
 <svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-linux" viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol><symbol id="site-qemu" viewBox="0 0 24 24"><path d="M12.003.064C5.376.064 0 5.407 0 12s5.376 11.936 12.003 11.936c2.169 0 4.2-.57 5.955-1.57l.624 1.57h4.841l-1.893-4.679A11.845 11.845 0 0024 12C24 5.407 18.63.064 12.003.064zM8.818 2.03c.398.339.324.198.86.134.61-.397.893.942 1.147.195.748.097 1.542.34 2.25.584a3.447 3.447 0 011.859 1.128l-.014.007.35.463c.045.08.082.164.12.248.142 1.205 1.48 1.19 2.377 1.625.767.272 1.69.686 1.785 1.611-.193-.042-.941-.921-1.53-1.007a3.919 3.919 0 01-1.094-.255L14.86 6.38v-.007a3.035 3.035 0 01-.309-.053v.013l-2.927-.362c.048.033.1.077.148.12l3 .585v-.007l.209.053.839.188c.166.016.334.043.47.067.856.236 1.868.194 2.571.792-.184.352-1.21.153-1.719.108-.062-.012-.131-.023-.194-.034l-.034-.007c-.696-.113-1.411-.12-2.081.088h-.007a3.193 3.193 0 00-.671.302c-.968.563-2.164.767-2.967 1.577-.787.847-.739 2.012-.604 3.095h.033v.275c.013.095.028.19.04.282.41 2.19 1.5 4.2 1.84 6.412.065.843.203 1.932.309 2.618-.306-.091-.475-1.462-.544-1.007a38.196 38.196 0 00-3.565-5.25c-.853-1.004-1.697-2.06-2.712-2.894-.685-.528-.468-1.55-.537-2.302-.23-.926-.094-1.848.06-2.773.313-.963.418-1.968.846-2.893.653-.581.669-1.63 1.303-2.135.094.058.157.085.2.1l.068.008h.007c.09-.095-.888-1.116.02-.712.035-.537.854-.128.866-.597zm3.847 2.182c-.323.009-.574.13-.645.335-.114.33.273.755.866.96.594.205 1.168.109 1.282-.221.114-.33-.272-.762-.866-.967a1.842 1.842 0 00-.637-.107z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-<script src="/assets/docs.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/docs.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

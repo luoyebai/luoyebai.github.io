@@ -4,15 +4,18 @@
   if (!prose) return;
   var headings = Array.from(prose.querySelectorAll('h2'));
   var groups = headings.map(function (h, i) {
-    var list = h.nextElementSibling;
+    var next = h.nextElementSibling;
+    var intro = next && next.tagName === 'P' ? next : null;
+    var list = intro ? intro.nextElementSibling : next;
     var section = document.createElement('section'); section.className = 'resource-group';
     h.before(section); section.append(h);
+    if (intro) {
+      intro.classList.add('resource-description');
+      section.append(intro);
+    }
     if (list && list.tagName === 'UL') section.append(list);
     section.dataset.group = String(i);
     section.style.setProperty('--resource-index', i);
-    var descriptions = ['从学习方法到算法与系统设计，找到可靠的起点。', '写代码时随手查阅的工具、问答与调试参考。', '语言规范、核心准则与标准库参考。', '从日常命令到内核，逐步理解你的系统。', '学习、计算与创作中常用的在线工具。', '代码之外，也留一点好奇心。'];
-    var description = document.createElement('p'); description.className = 'resource-description'; description.textContent = descriptions[i] || '';
-    h.after(description);
     section.querySelectorAll('li a').forEach(function (a) {
       var mark = a.querySelector('.site-mark');
       var title = a.textContent;

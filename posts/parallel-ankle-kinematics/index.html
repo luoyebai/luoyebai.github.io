@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,37 +17,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>脚踝并联机构：正逆运动学与静力学解算 · 洛叶白</title>
-<meta name="description" content="从三维连杆约束推导并联踝的逆解、正解、雅可比与力矩映射，并在浏览器中的 MuJoCo 闭环机构里观察两台电机如何带动被动脚底关节。">
+<meta name="description" content="在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="脚踝并联机构：正逆运动学与静力学解算">
-<meta property="og:description" content="从三维连杆约束推导并联踝的逆解、正解、雅可比与力矩映射，并在浏览器中的 MuJoCo 闭环机构里观察两台电机如何带动被动脚底关节。">
+<meta property="og:description" content="在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/parallel-ankle-kinematics/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="脚踝并联机构：正逆运动学与静力学解算">
+<meta name="twitter:description" content="在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"脚踝并联机构：正逆运动学与静力学解算","url":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","inLanguage":"zh-CN","description":"在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。","image":"https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"脚踝并联机构：正逆运动学与静力学解算","mainEntityOfPage":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","keywords":["运动控制","运动学","人形"],"timeRequired":"PT16M","datePublished":"2025-07-20"}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/parallel-ankle-kinematics/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
+<link rel="stylesheet" href="/assets/library.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/study.css?v=ba87b73a">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
 
-<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp">
-  <meta name="author" content="洛叶白">
+
 <script>
 /* 在首次绘制前恢复外观偏好；URL 参数优先，便于分享特定主题的链接 */
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -64,10 +73,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -86,7 +101,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -127,19 +141,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -148,13 +165,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -172,7 +189,7 @@
   <header class="phero has-media">
     
     <div class="phero-media media-shim">
-      <img src="/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp"
+      <img srcset="/assets/responsive/ecde4158f46754825dc8-480.webp 480w, /assets/responsive/ecde4158f46754825dc8-864.webp 864w, /assets/responsive/ecde4158f46754825dc8-1280.webp 1280w, /assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp 1920w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp"
            alt="" aria-hidden="true"
            width="1920" height="1080"
            style="object-position: 50% 50%"
@@ -182,10 +199,8 @@
     <span class="phero-scrim" aria-hidden="true"></span>
 
     <div class="phero-inner">
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="/posts/">文章</a>
-        <span aria-hidden="true">/</span>
-        <span class="current">脚踝并联机构：正逆运动学与静力学解算</span>
+      <nav class="crumbs" aria-label="文章导航">
+        <a href="/posts/">← 返回文章列表</a>
       </nav>
 
       
@@ -200,10 +215,10 @@
       </div>
       
 
-      <h1 class="phero-title reveal">脚踝并联机构：正逆运动学与静力学解算</h1>
-      <p class="phero-lede reveal">从三维连杆约束推导并联踝的逆解、正解、雅可比与力矩映射，并在浏览器中的 MuJoCo 闭环机构里观察两台电机如何带动被动脚底关节。</p>
+      <h1 class="phero-title">脚踝并联机构：正逆运动学与静力学解算</h1>
+      <p class="phero-lede">在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。</p>
 
-      <div class="phero-meta reveal">
+      <div class="phero-meta">
         <span class="meta-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
@@ -214,7 +229,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          14 分钟
+          16 分钟
         </span>
         
       </div>
@@ -225,18 +240,21 @@
     
     <aside class="post-aside">
       <nav class="toc" data-toc aria-label="目录">
-        <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
-                aria-controls="toc-list" aria-label="折叠或展开目录">
-          <span class="toc-title">目录</span>
-          
-          <span class="toc-current" data-toc-current aria-hidden="true"></span>
-          <span class="toc-count">13 节</span>
-          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚踝并联解算需求">脚踝并联解算需求</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过采集数据进行函数拟合">通过采集数据进行函数拟合</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#通过solidworks进行数据采集">通过Solidworks进行数据采集</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#数据形式和脚本使用方式">数据形式和脚本使用方式</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#数据形式">数据形式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚本使用方式">脚本使用方式</a></div></li></ul></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过正逆运动学解算得到答案">通过正逆运动学解算得到答案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先统一坐标顺序和单位">先统一坐标、顺序和单位</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#逆运动学姿态到两台电机">逆运动学：姿态到两台电机</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#雅可比始终使用同一个方向">雅可比：始终使用同一个方向</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#正运动学电机到姿态">正运动学：电机到姿态</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#静力学力矩映射与外力符号">静力学：力矩映射与外力符号</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对可视化确实来自并联机构">怎样核对可视化确实来自并联机构</a></div></li></ul></li></ul>
+        <noscript><p class="toc-title">目录</p></noscript>
+        <div class="toc-tools">
+          <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
+                  aria-controls="toc-list" aria-label="折叠或展开目录">
+            <span class="toc-title">目录</span>
+            <span class="toc-current" data-toc-current aria-hidden="true"></span>
+            <span class="toc-count">14 节</span>
+            <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+        </div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚踝并联解算需求">脚踝并联解算需求</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过采集数据进行函数拟合">通过采集数据进行函数拟合</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从-solidworks-导出采样点">从 SOLIDWORKS 导出采样点</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#数据形式和脚本使用方式">数据形式和脚本使用方式</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#数据形式">数据形式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚本使用方式">脚本使用方式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从采样图里能读出什么">从采样图里能读出什么</a></div></li></ul></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过正逆运动学解算得到答案">通过正逆运动学解算得到答案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先统一坐标顺序和单位">先统一坐标、顺序和单位</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#逆运动学姿态到两台电机">逆运动学：姿态到两台电机</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#雅可比始终使用同一个方向">雅可比：始终使用同一个方向</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#正运动学电机到姿态">正运动学：电机到姿态</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#静力学力矩映射与外力符号">静力学：力矩映射与外力符号</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对可视化确实来自并联机构">怎样核对可视化确实来自并联机构</a></div></li></ul></li></ul></div>
       </nav>
     </aside>
     
@@ -244,23 +262,66 @@
     <div class="post-main">
       
       <details class="mobile-toc">
-        <summary>本页目录</summary>
-        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚踝并联解算需求">脚踝并联解算需求</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过采集数据进行函数拟合">通过采集数据进行函数拟合</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#通过solidworks进行数据采集">通过Solidworks进行数据采集</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#数据形式和脚本使用方式">数据形式和脚本使用方式</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#数据形式">数据形式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚本使用方式">脚本使用方式</a></div></li></ul></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过正逆运动学解算得到答案">通过正逆运动学解算得到答案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先统一坐标顺序和单位">先统一坐标、顺序和单位</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#逆运动学姿态到两台电机">逆运动学：姿态到两台电机</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#雅可比始终使用同一个方向">雅可比：始终使用同一个方向</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#正运动学电机到姿态">正运动学：电机到姿态</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#静力学力矩映射与外力符号">静力学：力矩映射与外力符号</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对可视化确实来自并联机构">怎样核对可视化确实来自并联机构</a></div></li></ul></li></ul></nav>
+        <summary>
+          <span>目录</span>
+          <span class="toc-section" data-toc-section></span>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚踝并联解算需求">脚踝并联解算需求</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过采集数据进行函数拟合">通过采集数据进行函数拟合</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从-solidworks-导出采样点">从 SOLIDWORKS 导出采样点</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#数据形式和脚本使用方式">数据形式和脚本使用方式</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#数据形式">数据形式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚本使用方式">脚本使用方式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从采样图里能读出什么">从采样图里能读出什么</a></div></li></ul></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过正逆运动学解算得到答案">通过正逆运动学解算得到答案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先统一坐标顺序和单位">先统一坐标、顺序和单位</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#逆运动学姿态到两台电机">逆运动学：姿态到两台电机</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#雅可比始终使用同一个方向">雅可比：始终使用同一个方向</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#正运动学电机到姿态">正运动学：电机到姿态</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#静力学力矩映射与外力符号">静力学：力矩映射与外力符号</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对可视化确实来自并联机构">怎样核对可视化确实来自并联机构</a></div></li></ul></li></ul></nav>
       </details>
       
 
-      <div class="prose reveal"><aside class="callout callout-note"><div class="callout-title">迁移说明</div><div class="callout-body"><p>原文档里的两个代码压缩包未随导出保留，相关小节改成文字说明。</p></div></aside>
-<p>先打开下面的实验，试试“只动 A”“同向输入”“反向输入”，再拖动电机目标角。输入曲线的虚线是电机目标，实线是积分得到的实际电机角；输出曲线显示被动脚底 Roll/Pitch。目标更新不会直接改变脚底姿态，需要开始或单步推进物理仿真。</p>
+      
+      <section class="study-guide" aria-label="阅读导览">
+        <p><strong>读前准备</strong>先确认角度单位、右手坐标系和旋转顺序。数值检查用到三角函数与矩阵求解。</p>
+        <details>
+          <summary>章节提要 <span>约 16 分钟</span></summary>
+          <ol>
+            
+            <li><a href="#脚踝并联解算需求">
+              <span class="study-num" aria-hidden="true">01</span>
+              <span class="study-topic">脚踝并联解算需求</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">分清逆解的目标电机角、正解的当前姿态和由速度映射得到的角速度。</span>
+            </a></li>
+            
+            <li><a href="#通过采集数据进行函数拟合">
+              <span class="study-num" aria-hidden="true">02</span>
+              <span class="study-topic">通过采集数据进行函数拟合</span><span class="study-time">约 3 分钟</span>
+              <span class="study-abstract">按列名读取采样，先核对量纲与范围，再用留出数据和残差图评估拟合。</span>
+            </a></li>
+            
+            <li><a href="#通过正逆运动学解算得到答案">
+              <span class="study-num" aria-hidden="true">03</span>
+              <span class="study-topic">通过正逆运动学解算得到答案</span><span class="study-time">约 12 分钟</span>
+              <span class="study-abstract">从两根连杆的定长约束推导正逆解、速度和力矩映射，检查装配分支与奇异位形。</span>
+            </a></li>
+            
+          </ol>
+        </details>
+      </section>
+      
+
+      <div class="prose"><p>两台电机同向转，脚底会向哪边偏？先在下方实验里试试「只动 A」「同向输入」「反向输入」，点开始或单步推进仿真。输入曲线的虚线是目标角，实线是实际电机角。输出曲线显示脚底的 Roll 和 Pitch。</p>
+<p>想先看公式，可以从 <a href="#先统一坐标顺序和单位">坐标、顺序和单位</a> 读起。想核对数值，可以直接看 <a href="#怎样核对可视化确实来自并联机构">三组输入的对照表</a>。</p>
+<section class="mujoco-embed" data-mujoco-tool="ankle" aria-label="并联踝 MuJoCo 实验"><div class="mujoco-embed-intro"><span class="mujoco-tag">MUJOCO · 闭环机构</span><h3>转动电机，观察脚踝如何响应</h3><p>两个电机推动摇臂与连杆，脚底姿态由物理引擎求解。对比电机输入、实际角度、脚底姿态与闭环误差。</p><div class="mujoco-embed-actions"><button type="button" data-mujoco-load>加载并联踝实验</button><a href="/lab/ankle/" data-mujoco-link target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">按需加载约 11 MB 仿真引擎，模型另行加载；未运行时不占用仿真资源。</p></div><div data-mujoco-mount hidden></div><button class="mujoco-unload" type="button" data-mujoco-unload hidden>关闭实验并释放资源</button><noscript><p>交互实验需要 JavaScript；正文推导仍可阅读。</p></noscript></section>
 <p>再取消“电机 B 通电”：它的驱动力矩变为零，改变 B 的目标不再驱动机构，但 B 仍能被连杆和重力带动。<strong>B 目标为零且保持通电</strong>意味着 PD 控制器主动维持零位，与断电不同。重新通电后看恢复目标的过程，再到“控制器与外力”给脚底施加力矩，比较姿态偏差、电机力矩和闭环残差。暂停时修改通电状态会在下一物理步体现到响应中。</p>
 <p>也可以点击实验台下方的 <strong>“运行对照实验”</strong>：浏览器会另开一个独立的物理实例，从相同零位分别运行六组输入，列出 2 秒时的电机实际角、被动 Roll/Pitch 和闭环残差。特别比较“只给 A”与“B 断电”：两组目标相同，但 B 是否主动出力会改变传动结果。表格里的“观察”可以在三维视图中复现该组过程；这些数值每次由 MuJoCo 重算，2 秒时的状态不一定已经达到稳态。</p>
 <p>默认的 <strong>LimX HU-D04 左踝</strong>截取自 <a href="https://github.com/limxdynamics/humanoid-description" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LimX 官方闭环模型</a>，保留电机、球铰连杆及被动脚底关节，小腿固定在实验台上。切到 <strong>双杆教学模型</strong>，可以对照本文的双 Y 轴电机推导，输入期望姿态并用 IK 生成电机目标；脚底依然由 MuJoCo 通过电机力矩和闭环约束求解。两套模型的轴向、零位和尺寸不同，教学参数不代表 LimX 或 Unitree G1 真机。</p>
 <p>为什么默认选 LimX？它的公开模型明确驱动 A/B 电机，Pitch/Roll 是被动关节，两根连杆通过 <code>connect</code> 闭合，适合观察传动因果关系。<a href="https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/src/assets/robots/unitree_g1/g1_23dof_constants.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Unitree 的 G1 mjlab 配置</a>则注明连杆准确几何未知，采用名义 1:1 传动比近似，并直接控制 Pitch/Roll；这份配置不能单独说明两台实体电机如何经连杆带动脚底。<a href="https://github.com/feidedao/Parallel_Ankle_Joint" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>社区 G1 并联踝示例</a>有闭链运动学实现，但作者注明动力学参数不准确，因此本站没有把它当作 G1 力矩响应的依据。</p>
-<section class="mujoco-embed" data-mujoco-tool="ankle" aria-label="并联踝 MuJoCo 实验"><div class="mujoco-embed-intro"><span class="mujoco-tag">MUJOCO · 闭环机构</span><h3>转动电机，观察脚踝如何响应</h3><p>两个电机推动摇臂与连杆，脚底姿态由物理引擎求解。对比电机输入、实际角度、脚底姿态与闭环误差。</p><div class="mujoco-embed-actions"><button type="button" data-mujoco-load>加载并联踝实验</button><a href="/lab/ankle/" data-mujoco-link target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">按需加载约 11 MB 仿真引擎，模型另行加载；未运行时不占用仿真资源。</p></div><div data-mujoco-mount hidden></div><button class="mujoco-unload" type="button" data-mujoco-unload hidden>关闭实验并释放资源</button><noscript><p>交互实验需要 JavaScript；正文推导仍可阅读。</p></noscript></section>
 <h2 id="脚踝并联解算需求">脚踝并联解算需求<a class="heading-anchor" href="#脚踝并联解算需求" aria-label="锚点">#</a></h2>
 <blockquote><p>标准 URDF 的关节拓扑是一棵树，不能直接表达闭环约束。控制侧需要处理并联踝电机坐标与脚底姿态的映射；MuJoCo 则可以在运动学树之外追加等式约束，模拟闭环机构。</p></blockquote>
-<p>实现以下函数</p>
-<p>输入：脚踝目标欧拉角、电机当前角度、电机当前转速</p>
-<p>得到输出：电机目标角度、脚踝当前欧拉角、脚踝当前角速度</p>
+<p>下面的函数把三个问题放在同一个接口里。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>已知量</th><th>要算的量</th><th>对应推导</th></tr></thead>
+<tbody>
+<tr><td>脚踝目标欧拉角</td><td>电机目标角度</td><td><a href="#逆运动学姿态到两台电机">逆运动学</a></td></tr>
+<tr><td>电机当前角度</td><td>脚踝当前欧拉角</td><td><a href="#正运动学电机到姿态">正运动学</a></td></tr>
+<tr><td>当前姿态、电机角度和转速</td><td>脚踝当前角速度</td><td><a href="#雅可比始终使用同一个方向">雅可比</a></td></tr>
+</tbody></table></div>
 <div class="code-block" data-lang="cpp" data-lines="7"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">CalOutData</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-function">calculate</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Euler</span><span class="tok-operator">&amp;</span> euler<span class="tok-punct">,</span> <span class="tok-keyword">const</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Q</span><span class="tok-operator">&amp;</span> q<span class="tok-punct">,</span> <span class="tok-keyword">const</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Dq</span><span class="tok-operator">&amp;</span> dq<span class="tok-punct">)</span> <span class="tok-keyword">const</span> <span class="tok-punct">{</span>
     <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Q</span> q_c <span class="tok-operator">=</span> <span class="tok-keyword">this</span><span class="tok-operator">-&gt;</span><span class="tok-function">iKCal</span><span class="tok-punct">(</span>euler<span class="tok-punct">)</span><span class="tok-punct">;</span>
     <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Euler</span> e_c <span class="tok-operator">=</span> <span class="tok-keyword">this</span><span class="tok-operator">-&gt;</span><span class="tok-function">fKCal</span><span class="tok-punct">(</span>q<span class="tok-punct">)</span><span class="tok-punct">;</span>
@@ -268,36 +329,46 @@
 
     <span class="tok-keyword">return</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">CalOutData</span><span class="tok-punct">{</span>q_c<span class="tok-punct">,</span> e_c<span class="tok-punct">,</span> gyro<span class="tok-punct">}</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>2种实现方式</p>
+<p>这里对比两种实现方式。</p>
 <ol><li>通过采集数据进行插值打表或函数拟合</li><li>建立几何模型做正逆运动学解算，并用标定与实验核对参数和误差。几何推导可解释，但精度仍取决于模型、尺寸和实际机构。</li></ol>
 <h2 id="通过采集数据进行函数拟合">通过采集数据进行函数拟合<a class="heading-anchor" href="#通过采集数据进行函数拟合" aria-label="锚点">#</a></h2>
-<h3 id="通过solidworks进行数据采集">通过Solidworks进行数据采集<a class="heading-anchor" href="#通过solidworks进行数据采集" aria-label="锚点">#</a></h3>
-<ul class="task-list"><li class="task-item"><input type="checkbox" disabled checked> <del>相关方式已确认</del></li></ul>
+<h3 id="从-solidworks-导出采样点">从 SOLIDWORKS 导出采样点<a class="heading-anchor" href="#从-solidworks-导出采样点" aria-label="锚点">#</a></h3>
+<p>每个采样点记录两台电机的角度和对应的脚底 Pitch、Roll。拟合前先核对这四列的顺序和取值范围。</p>
 <h3 id="数据形式和脚本使用方式">数据形式和脚本使用方式<a class="heading-anchor" href="#数据形式和脚本使用方式" aria-label="锚点">#</a></h3>
 <h4 id="数据形式">数据形式<a class="heading-anchor" href="#数据形式" aria-label="锚点">#</a></h4>
-<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-01.webp" alt="图片.png" loading="lazy" decoding="async"></p>
+<p>仔细看下图第一行。原始列顺序是 <code>high_motor, pitch, low_motor, roll</code>，而下面的配置先列两台电机，再列两个姿态角。若按列位置直接解包，第二列就会被错当成另一台电机的角度。用列名显式重排，并核对角度单位。</p>
+<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-01.webp" alt="原始 CSV 表头依次为 high_motor、pitch、low_motor、roll" loading="lazy" decoding="async"></p>
 <h4 id="脚本使用方式">脚本使用方式<a class="heading-anchor" href="#脚本使用方式" aria-label="锚点">#</a></h4>
-<p>脚本为python代码，推荐使用linux进行可视化，windows暂未进行适配。</p>
-<p>演示：</p>
+<p>原始拟合脚本和采样文件没有随文档导出。下面保留当时的环境、配置和结果，便于读图。若手头只有 CSV，可先执行这一段，核对表头、缺失值与范围。只有浏览器时，可以跳到 <a href="/lab/ankle/">并联踝实验台</a>。</p>
+<div class="code-block" data-lang="python" data-lines="10"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> csv
+<span class="tok-keyword">import</span> math
+
+keys <span class="tok-operator">=</span> <span class="tok-punct">(</span><span class="tok-string">&quot;high_motor&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;low_motor&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;pitch&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;roll&quot;</span><span class="tok-punct">)</span>
+<span class="tok-keyword">with</span> <span class="tok-builtin">open</span><span class="tok-punct">(</span><span class="tok-string">&quot;data.csv&quot;</span><span class="tok-punct">,</span> encoding<span class="tok-operator">=</span><span class="tok-string">&quot;utf-8-sig&quot;</span><span class="tok-punct">,</span> newline<span class="tok-operator">=</span><span class="tok-string">&quot;&quot;</span><span class="tok-punct">)</span> <span class="tok-keyword">as</span> source<span class="tok-punct">:</span>
+    rows <span class="tok-operator">=</span> <span class="tok-punct">[</span><span class="tok-builtin">tuple</span><span class="tok-punct">(</span><span class="tok-builtin">float</span><span class="tok-punct">(</span>row<span class="tok-punct">[</span>k<span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-keyword">for</span> k <span class="tok-keyword">in</span> keys<span class="tok-punct">)</span> <span class="tok-keyword">for</span> row <span class="tok-keyword">in</span> csv<span class="tok-punct">.</span><span class="tok-function">DictReader</span><span class="tok-punct">(</span>source<span class="tok-punct">)</span><span class="tok-punct">]</span>
+<span class="tok-keyword">if</span> <span class="tok-keyword">not</span> rows <span class="tok-keyword">or</span> <span class="tok-keyword">not</span> <span class="tok-builtin">all</span><span class="tok-punct">(</span>math<span class="tok-punct">.</span><span class="tok-function">isfinite</span><span class="tok-punct">(</span>x<span class="tok-punct">)</span> <span class="tok-keyword">for</span> row <span class="tok-keyword">in</span> rows <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> row<span class="tok-punct">)</span><span class="tok-punct">:</span>
+    <span class="tok-keyword">raise</span> <span class="tok-function">ValueError</span><span class="tok-punct">(</span><span class="tok-string">&quot;数据为空或含非有限数值&quot;</span><span class="tok-punct">)</span>
+<span class="tok-keyword">for</span> key<span class="tok-punct">,</span> values <span class="tok-keyword">in</span> <span class="tok-builtin">zip</span><span class="tok-punct">(</span>keys<span class="tok-punct">,</span> <span class="tok-builtin">zip</span><span class="tok-punct">(</span><span class="tok-operator">*</span>rows<span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+    <span class="tok-builtin">print</span><span class="tok-punct">(</span>key<span class="tok-punct">,</span> <span class="tok-builtin">min</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-builtin">max</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>如果读出的范围超出历史配置中的 <code>min_max</code>，先检查正负方向、零位和角度单位。不要直接把超出范围的数据裁掉。</p>
 <figure class="docvideo media-shim"><video src="/assets/feishu/parallel-ankle-kinematics/video-01.mp4" poster="/assets/feishu/parallel-ankle-kinematics/video-01.jpg" preload="metadata" muted loop playsinline controls aria-label="符号回归拟合出的函数与评估结果"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>符号回归拟合出的函数与评估结果</figcaption></figure>
-<p>安装依赖</p>
+<p><strong>历史脚本所用的依赖</strong></p>
 <div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">pip install pysr sympy pandas numpy matplotlib scikit-learn</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>修改参数</p>
+<p><strong>拟合配置</strong></p>
 <div class="code-block" data-lang="python" data-lines="2"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-comment"># 修改以下参数，n为迭代次数</span>
 config <span class="tok-operator">=</span> <span class="tok-punct">{</span><span class="tok-string">&#x27;data_path&#x27;</span><span class="tok-punct">:</span><span class="tok-string">&#x27;data.csv&#x27;</span><span class="tok-punct">,</span><span class="tok-string">&#x27;name_dict&#x27;</span><span class="tok-punct">:</span><span class="tok-punct">[</span><span class="tok-string">&#x27;high_motor&#x27;</span><span class="tok-punct">,</span><span class="tok-string">&#x27;low_motor&#x27;</span><span class="tok-punct">,</span><span class="tok-string">&#x27;pitch&#x27;</span><span class="tok-punct">,</span><span class="tok-string">&#x27;roll&#x27;</span><span class="tok-punct">]</span><span class="tok-punct">,</span><span class="tok-string">&#x27;min_max&#x27;</span><span class="tok-punct">:</span><span class="tok-punct">{</span><span class="tok-string">&#x27;high&#x27;</span><span class="tok-punct">:</span><span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">,</span><span class="tok-number">180</span><span class="tok-punct">]</span><span class="tok-punct">,</span><span class="tok-string">&#x27;low&#x27;</span><span class="tok-punct">:</span><span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">,</span><span class="tok-number">180</span><span class="tok-punct">]</span><span class="tok-punct">,</span><span class="tok-string">&#x27;pitch&#x27;</span><span class="tok-punct">:</span><span class="tok-punct">[</span><span class="tok-operator">-</span><span class="tok-number">90</span><span class="tok-punct">,</span><span class="tok-number">90</span><span class="tok-punct">]</span><span class="tok-punct">,</span><span class="tok-string">&#x27;roll&#x27;</span><span class="tok-punct">:</span><span class="tok-punct">[</span><span class="tok-operator">-</span><span class="tok-number">90</span><span class="tok-punct">,</span><span class="tok-number">90</span><span class="tok-punct">]</span><span class="tok-punct">}</span><span class="tok-punct">,</span><span class="tok-string">&#x27;n&#x27;</span><span class="tok-punct">:</span><span class="tok-number">100</span><span class="tok-punct">,</span><span class="tok-string">&#x27;figsize&#x27;</span><span class="tok-punct">:</span><span class="tok-punct">(</span><span class="tok-number">18</span><span class="tok-punct">,</span><span class="tok-number">8</span><span class="tok-punct">)</span><span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>运行代码</p>
-<div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-comment"># 运行即可</span>
-python3 pysr_sim.py</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>结果包括：</p>
-<p>采集数据的3d图像</p>
-<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-02.webp" alt="图片.png" loading="lazy" decoding="async"></p>
-<p>迭代得到的函数和评估结果</p>
-<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-03.webp" alt="图片.png" loading="lazy" decoding="async"></p>
-<p>评估结果的图像</p>
-<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-04.webp" alt="图片.png" loading="lazy" decoding="async"></p>
-<p>得到函数的图像以及散点图（在边界可能出现奇异情况）</p>
-<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-05.webp" alt="图片.png" loading="lazy" decoding="async"></p>
-<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-06.webp" alt="图片.png" loading="lazy" decoding="async"></p>
+<p><strong>已有脚本时的启动命令</strong></p>
+<div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">python3 pysr_sim.py</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<h4 id="从采样图里能读出什么">从采样图里能读出什么<a class="heading-anchor" href="#从采样图里能读出什么" aria-label="锚点">#</a></h4>
+<p>先看采样点覆盖了哪些区域。点云沿几条轨迹分布时，轨迹之间的空白区域没有直接观测。</p>
+<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-02.webp" alt="原始采样点在不同坐标组合下的三维投影" loading="lazy" decoding="async"></p>
+<p>符号回归会给出一组候选函数。选取时同时比较表达式复杂度和留出数据上的误差。</p>
+<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-03.webp" alt="终端列出的候选函数和拟合指标" loading="lazy" decoding="async"></p>
+<p>两幅图分别保留和打乱了误差的时序信息。直方图能看出大部分样本落在哪里，按序号画出的误差则能提示哪些姿态可能存在系统性偏差。</p>
+<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-04.webp" alt="样本误差随序号的变化及对应直方图" loading="lazy" decoding="async"></p>
+<p>最后把拟合曲面与采样范围叠在一起看。边缘处的陡升可能来自外推或表达式的分母趋近零。要判断机构是否真的接近奇异位形，还要回到几何约束和雅可比。</p>
+<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-05.webp" alt="拟合曲面在采样边界附近出现陡升" loading="lazy" decoding="async"></p>
+<p><img src="/assets/feishu/parallel-ankle-kinematics/fig-06.webp" alt="第二组拟合曲面和原始采样分布" loading="lazy" decoding="async"></p>
 <hr>
 <h2 id="通过正逆运动学解算得到答案">通过正逆运动学解算得到答案<a class="heading-anchor" href="#通过正逆运动学解算得到答案" aria-label="锚点">#</a></h2>
 <p>参考以下文章</p>
@@ -480,31 +551,152 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 <blockquote><p><em>A Draft on the Comprehensive Kinematics Analysis of a Humanoid Parallel Ankle Mechanism.</em>
 本文的几何关系与雅可比推导与它同源；原 PDF 是第三方论文，不随本文转载。</p></blockquote>
 <p>模型与实现参考：</p>
-<ul><li><a href="https://github.com/limxdynamics/humanoid-description/blob/80fbd2d650c43c38916979c2a6eab7a4c79e38de/HU_D04_description/xml/HU_D04_01.xml" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LimX HU_D04 官方完整动力学模型（固定版本）</a>：本站默认模型的来源。</li><li><a href="https://github.com/limxdynamics/humanoid-rl-deploy-python/blob/main/doc/parallel_joint_mapping_en.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LimX 官方并联关节映射说明</a>：区分实际 A/B 电机坐标与被动 Pitch/Roll 坐标。</li><li><a href="https://github.com/feidedao/Parallel_Ankle_Joint" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>社区 G1 并联踝项目</a>：有闭环运动学示例，但作者明确说明动力学参数有误。因此本文没有将它作为可预测 G1 真实电机力矩响应的模型。</li><li><a href="https://mujoco.readthedocs.io/en/stable/XMLreference.html#equality-connect" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo：闭环连接约束（connect）</a></li><li><a href="https://mujoco.readthedocs.io/en/stable/modeling.html" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo：模型坐标与约束求解参数</a></li><li><a href="https://mujoco.readthedocs.io/en/stable/computation/index.html#actuation-model" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo：动力学与执行器模型</a></li></ul></div>
+<ul><li><a href="https://github.com/limxdynamics/humanoid-description/blob/80fbd2d650c43c38916979c2a6eab7a4c79e38de/HU_D04_description/xml/HU_D04_01.xml" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LimX HU_D04 官方完整动力学模型（固定版本）</a>：本站默认模型的来源。</li><li><a href="https://github.com/limxdynamics/humanoid-rl-deploy-python/blob/main/doc/parallel_joint_mapping_en.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LimX 官方并联关节映射说明</a>：区分实际 A/B 电机坐标与被动 Pitch/Roll 坐标。</li><li><a href="https://github.com/feidedao/Parallel_Ankle_Joint" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>社区 G1 并联踝项目</a>：有闭环运动学示例，但作者明确说明动力学参数有误。因此本文没有将它作为可预测 G1 真实电机力矩响应的模型。</li><li><a href="https://mujoco.readthedocs.io/en/stable/XMLreference.html#equality-connect" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo：闭环连接约束（connect）</a></li><li><a href="https://mujoco.readthedocs.io/en/stable/modeling.html" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo：模型坐标与约束求解参数</a></li><li><a href="https://mujoco.readthedocs.io/en/stable/computation/index.html#actuation-model" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo：动力学与执行器模型</a></li></ul>
+</div>
+      <script type="application/json" id="study-data">{"examples":{"0":{"steps":[{"start":1,"end":1,"text":"传入目标姿态、当前电机角和当前电机角速度。"},{"start":2,"end":2,"text":"根据目标姿态做逆解，计算两台电机的目标角。"},{"start":3,"end":3,"text":"由实际电机角做正解，恢复脚底当前姿态。"},{"start":4,"end":4,"text":"速度映射需要当前姿态，因此这里使用第三行算出的 e_c。"},{"start":6,"end":7,"text":"打包三种结果，避免把目标值与实际姿态混在一起。"}]},"1":{"steps":[{"start":1,"end":2,"text":"分别导入 CSV 解析和有限数值检查工具。"},{"start":4,"end":4,"text":"把两列电机角放在前面，明确规定输出次序。"},{"start":5,"end":5,"text":"按 UTF-8 打开文件，并允许文件头有 BOM。"},{"start":6,"end":6,"text":"按字段名逐列读取，不依赖文件里原来的列顺序。"},{"start":7,"end":8,"text":"空数据和非有限数值不能用于拟合，应先修正来源。"},{"start":9,"end":9,"text":"转置后让同一字段的所有样本排到一起。"},{"start":10,"end":10,"text":"输出各列最小值和最大值，用来核对范围与单位。"}],"variant":["\"pitch\", \"roll\"","\"roll\", \"pitch\""]}},"symbols":{"":{"θ":"脚底姿态向量，按 roll、pitch 排列","ψ":"绕 x 轴的 roll 角","ϕ":"绕 y 轴的 pitch 角","φ":"绕 y 轴的 pitch 角","R":"描述脚底姿态的旋转矩阵","q":"电机角，计算时用弧度","O":"固定坐标系原点，带下标 w 时表示脚底两轴交点","B":"摇臂末端在固定坐标系中的位置","C":"脚底安装点在固定坐标系中的位置","c":"脚底安装点的局部坐标","ℓ":"定长连杆的长度","a":"摇臂长度","F":"连杆长度的闭环约束残差","ρ":"电机转动平面内的投影长度","β":"由投影分量计算的基准角","α":"正解迭代时的线搜索步长","J":"从姿态角速率映射到电机角速率的雅可比","τ":"广义力矩，下标区分电机与脚底","ω":"三维空间角速度","E":"从欧拉角速率映射到空间角速度的矩阵"}},"anchors":["脚踝并联解算需求","通过采集数据进行函数拟合","通过正逆运动学解算得到答案"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
       </div>
-
       
-      <section class="related">
-        <h2>相关文章</h2>
-        <div class="grid grid-3">
-          <article class="card post-card reveal" data-tiltable>
+      <nav class="study-route" aria-label="学习路径">
+        <h2>接着学什么</h2>
+        <ol>
+          
+          <li><a href="/docs/ros-sim/">
+            <span>课件</span><strong>仿真</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/quadruped-mpc-kinematics/">
+            <span>文章</span><strong>四足运控：MPC 代价函数推导与腿部正逆运动学</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/projects/arm-impedance-ctrl/">
+            <span>项目</span><strong>arm-impedance-ctrl</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/lab/ankle/">
+            <span>实验</span><strong>并联踝实验台</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+        </ol>
+      </nav>
+      
+    </div>
+  </div>
+
+  
+  <section class="related">
+    <h2>相关文章</h2>
+    <div class="grid grid-3">
+      <article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
+  
+  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 从公式到求解器，两步走多远</span></a>
+  <div class="card-tilt">
+    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/7c9068c59a6400b7b272-480.webp 480w, /assets/responsive/7c9068c59a6400b7b272-864.webp 864w, /assets/responsive/7c9068c59a6400b7b272-1280.webp 1280w, /assets/bg/sakura.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/sakura.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+      
+      <div class="card-tags">
+        <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
+      </div>
+      
+      <h3 class="card-title">MPC 从公式到求解器，两步走多远</h3>
+      <p class="card-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2026-12-13">2026 年 12 月 13 日</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>4 分钟</span>
+        <span class="card-meta-end">
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · MPC 从公式到求解器，两步走多远" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mujoco-dynamics-viewer/">
+  
+  <a class="card-link" href="/posts/mujoco-dynamics-viewer/"><span class="sr-only">MuJoCo 动力学可视化，逐帧核对滑块受力</span></a>
+  <div class="card-tilt">
+    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/a3743a0d95b86a5e671c-480.webp 480w, /assets/responsive/a3743a0d95b86a5e671c-864.webp 864w, /assets/responsive/a3743a0d95b86a5e671c-1280.webp 1280w, /assets/bg/lantern.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/lantern.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+      
+      <div class="card-tags">
+        <a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/仿真/">仿真</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/python/">Python</a>
+      </div>
+      
+      <h3 class="card-title">MuJoCo 动力学可视化，逐帧核对滑块受力</h3>
+      <p class="card-summary">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2026-12-13">2026 年 12 月 13 日</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>4 分钟</span>
+        <span class="card-meta-end">
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · MuJoCo 动力学可视化，逐帧核对滑块受力" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="26" data-featured="true" data-reading-url="/posts/quadruped-mpc-kinematics/">
   
   <a class="card-link" href="/posts/quadruped-mpc-kinematics/"><span class="sr-only">四足运控：MPC 代价函数推导与腿部正逆运动学</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp"
-           alt=""
-           width="1920" height="1080"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/631773194f7261375c92-480.webp 480w, /assets/responsive/631773194f7261375c92-864.webp 864w, /assets/responsive/631773194f7261375c92-1280.webp 1280w, /assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -512,110 +704,33 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       </div>
       
       <h3 class="card-title">四足运控：MPC 代价函数推导与腿部正逆运动学</h3>
-      <p class="card-summary">把 MPC 从状态转移方程推到有限时域 QP 的代价函数，并解释为什么直接对输入加权会留下稳态误差、改用输入增量就能修掉；再从单腿三个关节的变换矩阵推出足端正运动学、从足端位置反解关节角。文末是三块工程细节：电机的力位速混合控制、状态观测器与拓展卡尔曼滤波，以及 MuJoCo + OCS2 的仿真链路和三种地形上的实测结果与边界。</p>
+      <p class="card-summary">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-03-08">2026 年 3 月 8 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>24 分钟</span>
+        <span>26 分钟</span>
         <span class="card-meta-end">
-          
-          <span class="pin" title="精选">精选</span>
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
-      </div>
-    </div>
-  </div>
-</article>
-<article class="card post-card reveal" data-tiltable>
   
-  <a class="card-link" href="/posts/small-humanoid-consensus/"><span class="sr-only">小型人形机器人的结构、硬件与算法共识</span></a>
-  <div class="card-tilt">
-    
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/gpzko7-gpzko7-996c03172c.webp"
-           alt=""
-           width="1920" height="1080"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
-    <div class="card-body">
-      
-      <div class="card-tags">
-        <a class="pill" href="/tags/人形/">人形</a><a class="pill" href="/tags/强化学习/">强化学习</a><a class="pill" href="/tags/系统工程/">系统工程</a>
-      </div>
-      
-      <h3 class="card-title">小型人形机器人的结构、硬件与算法共识</h3>
-      <p class="card-summary">把市面上四款小型人形机器人（G1 / PM01 / T1 / X2）的公开规格摆在一起看：关节数与运动空间、算力与传感器配置、电池与电机选型，以及它们在 SDK 通讯、状态机和行走算法上不约而同的选择。</p>
-      <div class="card-meta">
-        <time datetime="2026-02-20">2026 年 2 月 20 日</time>
-        <span class="sep" aria-hidden="true"></span>
-        <span>10 分钟</span>
-        <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
-      </div>
-    </div>
-  </div>
-</article>
-<article class="card post-card reveal" data-tiltable>
-  
-  <a class="card-link" href="/posts/humanoid-0-to-1-toolchain/"><span class="sr-only">小型人形机器人 0→1：从 URDF 到真机部署的工具链</span></a>
-  <div class="card-tilt">
-    
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp"
-           alt=""
-           width="1920" height="1080"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
-    <div class="card-body">
-      
-      <div class="card-tags">
-        <a class="pill" href="/tags/人形/">人形</a><a class="pill" href="/tags/工具链/">工具链</a><a class="pill" href="/tags/dds/">DDS</a><a class="pill" href="/tags/仿真/">仿真</a>
-      </div>
-      
-      <h3 class="card-title">小型人形机器人 0→1：从 URDF 到真机部署的工具链</h3>
-      <p class="card-summary">把一台小型人形机器人从结构图纸做到能跑策略，中间要过的每一道工具：URDF 导出后怎么查零件与关节、用 IDL + Fast DDS 设计通讯 SDK、怎么在 MuJoCo 里提前验证算法所需的硬件频率与鲁棒性、真机后台的分层架构，以及仿真到真机不改代码的部署方式。</p>
-      <div class="card-meta">
-        <time datetime="2026-02-14">2026 年 2 月 14 日</time>
-        <span class="sep" aria-hidden="true"></span>
-        <span>13 分钟</span>
-        <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  <span class="pin" title="精选">精选</span>
+  <button type="button" class="card-options" aria-label="更多操作 · 四足运控：MPC 代价函数推导与腿部正逆运动学" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
 
-        </div>
-      </section>
-      
     </div>
-  </div>
+  </section>
+  
 
   <nav class="post-nav" aria-label="上下篇">
     
@@ -670,10 +785,10 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -681,19 +796,19 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -707,22 +822,22 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -734,7 +849,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -756,7 +871,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -844,7 +959,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -1018,15 +1133,31 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -1077,19 +1208,34 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -1100,15 +1246,20 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 
 <svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="site-readthedocs" viewBox="0 0 24 24"><path d="M7.732 0a59.316 59.316 0 0 0-4.977.218V24a62.933 62.933 0 0 1 3.619-.687c.17-.028.34-.053.509-.078.215-.033.43-.066.644-.096l.205-.03zm1.18.003V22.96a61.042 61.042 0 0 1 12.333-.213V1.485A60.859 60.859 0 0 0 8.912.003zm1.707 1.81a.59.59 0 0 1 .015 0c3.06.088 6.125.404 9.167.95a.59.59 0 0 1 .476.686.59.59 0 0 1-.569.484.59.59 0 0 1-.116-.009 60.622 60.622 0 0 0-8.992-.931.59.59 0 0 1-.573-.607.59.59 0 0 1 .592-.572zm-4.212.028a.59.59 0 0 1 .578.565.59.59 0 0 1-.564.614 59.74 59.74 0 0 0-2.355.144.59.59 0 0 1-.04.002.59.59 0 0 1-.595-.542.59.59 0 0 1 .54-.635c.8-.065 1.6-.114 2.401-.148a.59.59 0 0 1 .035 0zm4.202 2.834a.59.59 0 0 1 .015 0 61.6 61.6 0 0 1 9.167.8.59.59 0 0 1 .488.677.59.59 0 0 1-.602.494.59.59 0 0 1-.076-.006 60.376 60.376 0 0 0-8.99-.786.59.59 0 0 1-.584-.596.59.59 0 0 1 .582-.583zm-4.211.097a.59.59 0 0 1 .587.555.59.59 0 0 1-.554.622c-.786.046-1.572.107-2.356.184a.59.59 0 0 1-.04.003.59.59 0 0 1-.603-.533.59.59 0 0 1 .53-.644c.8-.078 1.599-.14 2.4-.187a.59.59 0 0 1 .036 0zM10.6 7.535a.59.59 0 0 1 .015 0c3.06-.013 6.125.204 9.167.65a.59.59 0 0 1 .498.67.59.59 0 0 1-.593.504.59.59 0 0 1-.076-.006 60.142 60.142 0 0 0-8.992-.638.59.59 0 0 1-.592-.588.59.59 0 0 1 .573-.592zm1.153 2.846a61.093 61.093 0 0 1 8.02.515.59.59 0 0 1 .509.66.59.59 0 0 1-.586.514.59.59 0 0 1-.076-.005 59.982 59.982 0 0 0-8.99-.492.59.59 0 0 1-.603-.577.59.59 0 0 1 .578-.603c.382-.008.765-.012 1.148-.012zm1.139 2.832a60.92 60.92 0 0 1 6.871.394.59.59 0 0 1 .52.652.59.59 0 0 1-.577.523.59.59 0 0 1-.076-.004 59.936 59.936 0 0 0-8.991-.344.59.59 0 0 1-.61-.568.59.59 0 0 1 .567-.611c.765-.028 1.53-.042 2.296-.042z"/></symbol><symbol id="site-zhihu" viewBox="0 0 24 24"><path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
 
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/library.js?v=ba87b73a" defer></script>
+<script src="/assets/annotation-sync.js?v=ba87b73a" defer></script>
+<script src="/assets/study.js?v=ba87b73a" defer></script>
+<script src="/assets/mujoco-embed.js?v=ba87b73a" defer></script>
+<script src="/assets/math.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

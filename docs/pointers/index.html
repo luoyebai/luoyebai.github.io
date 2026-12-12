@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -16,27 +16,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>从指针来理解程序的执行 · 洛叶白</title>
-<meta name="description" content="从地址与生命周期出发，正确理解数组、指针运算、动态内存和函数参数，避开未定义行为。">
+<title>指针、数组边界与对象生命周期 · 洛叶白</title>
+<meta name="description" content="用一个三元素数组练习指针移动，看清尾后位置与越界的区别，再追踪对象何时失效、谁负责释放内存。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="从指针来理解程序的执行">
-<meta property="og:description" content="从地址与生命周期出发，正确理解数组、指针运算、动态内存和函数参数，避开未定义行为。">
+<meta property="og:title" content="指针、数组边界与对象生命周期">
+<meta property="og:description" content="用一个三元素数组练习指针移动，看清尾后位置与越界的区别，再追踪对象何时失效、谁负责释放内存。">
 <meta property="og:url" content="https://luoyebai.github.io/docs/pointers/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="指针、数组边界与对象生命周期">
+<meta name="twitter:description" content="用一个三元素数组练习指针移动，看清尾后位置与越界的区别，再追踪对象何时失效、谁负责释放内存。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"指针、数组边界与对象生命周期","url":"https://luoyebai.github.io/docs/pointers/","inLanguage":"zh-CN","description":"用一个三元素数组练习指针移动，看清尾后位置与越界的区别，再追踪对象何时失效、谁负责释放内存。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/pointers/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
 
 
 
@@ -45,6 +49,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +69,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +97,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +137,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +161,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -165,28 +181,28 @@
 
 
 <article class="doc" id="doc"
-         data-slides="11"
-         data-title="从指针来理解程序的执行">
+         data-slides="12"
+         data-title="指针、数组边界与对象生命周期">
   <header class="doc-head">
     <nav class="crumbs" aria-label="面包屑">
       <a href="/docs/">文档</a>
       <span aria-hidden="true">/</span>
       <a href="/docs/windows-to-linux/">从 Windows 到 Linux</a>
       <span aria-hidden="true">/</span>
-      <span class="current">从指针来理解程序的执行</span>
+      <span class="current">指针、数组边界与对象生命周期</span>
     </nav>
 
-    <h1 class="doc-title">从指针来理解程序的执行</h1>
-    <p class="doc-lede">从地址与生命周期出发，正确理解数组、指针运算、动态内存和函数参数，避开未定义行为。</p>
+    <h1 class="doc-title">指针、数组边界与对象生命周期</h1>
+    <p class="doc-lede">用一个三元素数组练习指针移动，看清尾后位置与越界的区别，再追踪对象何时失效、谁负责释放内存。</p>
 
     <p class="doc-meta">
       <span class="meta-item"><b>3</b> / 6 篇</span>
-      <span class="meta-item"><b>11</b> 页幻灯片</span>
+      <span class="meta-item"><b>12</b> 页幻灯片</span>
       <span class="meta-item muted">迁移自 <a href="https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windows到Linux/从指针来理解程序的执行/main.md" rel="noopener" target="_blank">源文档</a></span>
     </p>
   </header>
 
-  <section class="deck is-paged" id="deck" data-deck aria-roledescription="幻灯片" aria-label="从指针来理解程序的执行">
+  <section class="deck is-paged" id="deck" data-deck aria-roledescription="幻灯片" aria-label="指针、数组边界与对象生命周期">
     <noscript>
       <style>.deck .slide{display:block !important;margin-top:1.2rem;height:auto !important;overflow:visible !important}</style>
     </noscript>
@@ -203,7 +219,7 @@
           </svg>
         </button>
         <p class="deck-counter" aria-live="polite">
-          <b data-deck-no>1</b> / 11
+          <b data-deck-no>1</b> / 12
         </p>
       </div>
 
@@ -213,6 +229,7 @@
         <button type="button" class="deck-btn deck-btn--text" data-deck-outline aria-expanded="false" aria-controls="deck-outline">目录</button>
         <div class="deck-seg" role="group" aria-label="阅读方式">
           <button type="button" data-deck-mode="paged" class="is-on" aria-pressed="true">逐页</button>
+          <button type="button" data-deck-mode="steps" aria-pressed="false">分步</button>
           <button type="button" data-deck-mode="scroll" aria-pressed="false">通读</button>
         </div>
         <button type="button" class="deck-btn" data-deck-full aria-label="全屏演示" title="全屏演示  F">
@@ -260,37 +277,43 @@
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>越界不是“没碰到保护页就没事”
+            <span class="ol-no">5</span>移动指针，哪一步不能再读？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="6">
-            <span class="ol-no">6</span>指针有效性依赖对象生命周期
+            <span class="ol-no">6</span>越界时，为什么有时看不出错误
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="7">
-            <span class="ol-no">7</span>动态分配：检查失败，明确归还
+            <span class="ol-no">7</span>指针有效性依赖对象生命周期
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="8">
-            <span class="ol-no">8</span>传数组时同时传长度
+            <span class="ol-no">8</span>动态分配：检查失败，明确归还
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="9">
-            <span class="ol-no">9</span>二级指针与函数指针
+            <span class="ol-no">9</span>传数组时同时传长度
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="10">
-            <span class="ol-no">10</span>练习与参考
+            <span class="ol-no">10</span>二级指针与函数指针
+          </button>
+        </li>
+        
+        <li>
+          <button type="button" data-deck-goto="11">
+            <span class="ol-no">11</span>练习与参考
           </button>
         </li>
         
@@ -303,8 +326,9 @@
       <section class="slide slide--section" data-slide="0"
                data-title="指针：地址之外还有边界" data-section="1">
         <div class="slide-inner"><h1>指针：地址之外还有边界</h1>
-<div class="deck-fragment"><p>环境：C17，GCC 或 Clang；示例使用标准 C，工具命令以 Linux 为例。</p></div>
-<div class="deck-fragment"><p>目标：知道一个指针指向什么、可访问多大范围、对象什么时候失效。</p></div></div>
+<div class="deck-fragment"><p>数组里只有三个元素。指针向后走第三步时，还能比较位置吗？还能读取数据吗？试着先在纸上画四个刻度，再看结果。</p></div>
+<div class="deck-fragment"><p>练习沿用 <a href="/docs/linux-c/">上一课</a> 的 C17 编译环境。每次解引用前都要确认三件事，指向哪个对象、当前位置是否有效、对象是否仍然存活。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="314" height="313" loading="lazy" src="/assets/docs/memes/cat-empty.webp" alt="三花猫盯着空纸箱" decoding="async"><figcaption>尾后指针有门牌，敲门可没人。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
@@ -319,8 +343,7 @@ int main(void) {
     printf(&quot;%p\n&quot;, (void *)p);
     return 0;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>&amp;value</code> 得到地址，<code>*p</code> 访问对应对象。<code>int *</code> 还告诉编译器如何解释访问的类型。
-指针的位数不等于所指对象的大小；不要假定所有平台都使用 64 位指针。</p></div></div>
+<div class="deck-fragment"><p>把代码存为 <code>example.c</code>。第一行输出 <code>43</code>，因为 <code>*p</code> 和 <code>value</code> 访问同一个对象。第二行用 <code>%p</code> 打印转换成 <code>void *</code> 的地址，格式和数值都可能随环境改变。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -374,8 +397,8 @@ int *p = a;             /* 此处数组转换为首元素指针 */
 size_t bytes = sizeof a; /* 3 * sizeof(int) */</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>数组拥有连续的元素存储；指针变量保存指针值。</p></div>
 <div class="deck-fragment"><p>在 <code>sizeof a</code> 和 <code>&amp;a</code> 等语境中，数组不会转换为首元素指针。
-<code>&amp;a</code> 的类型是“指向含 3 个 int 的数组的指针”，不是 <code>int *</code>。</p></div>
-<div class="deck-fragment"><p>使用 <code>size_t</code> 时包含 <code>&lt;stddef.h&gt;</code>，或提供它的其他标准头。</p></div></div>
+<code>&amp;a</code> 的类型是 <code>int (*)[3]</code>，读作“指向含三个 int 的数组的指针”。<code>a + 1</code> 跨过一个元素，<code>&amp;a + 1</code> 跨过整个数组。</p></div>
+<div class="deck-fragment"><p>给上面的片段包含 <code>&lt;stddef.h&gt;</code> 以声明 <code>size_t</code>。若一个 <code>int</code> 占 4 字节，数组占 12 字节。<code>sizeof p</code> 只告诉你指针本身有多大。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -419,23 +442,60 @@ for (; p != end; ++p) {
     printf(&quot;%d\n&quot;, *p); /* 只解引用有效元素 */
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>尾后指针可用于比较与循环终止，<strong>不能解引用</strong>。<code>a + 4</code> 本身就越过允许的运算范围。
-对独立 <code>int x</code>，<code>&amp;x + 1</code> 可形成尾后指针，但 <code>*(&amp;x + 1)</code> 不合法。</p></div></div>
+这个循环只读取 10、20、30，停在 <code>p == end</code> 的位置。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
-               data-title="越界不是“没碰到保护页就没事”">
-        <div class="slide-inner"><h2>越界不是“没碰到保护页就没事”</h2>
-<div class="deck-fragment"><p>数组越界属于未定义行为：语言不规定程序此后必须怎样运行。</p></div>
+               data-title="移动指针，哪一步不能再读？">
+        <div class="slide-inner"><h2>移动指针，哪一步不能再读？</h2>
+<p>拖动滑块，依次看 <code>a + 2</code>、<code>a + 3</code>、<code>a + 4</code>。这是位置示意图，不会构造或读取真实内存地址。</p>
+<div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
+root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">&#x27;&lt;label&gt;偏移量 &lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;4&quot; value=&quot;2&quot;&gt;&lt;output&gt;&lt;/output&gt;&lt;/label&gt;&#x27;</span> <span class="tok-operator">+</span>
+  <span class="tok-string">&#x27;&lt;div style=&quot;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0&quot;&gt;&lt;/div&gt;&#x27;</span> <span class="tok-operator">+</span>
+  <span class="tok-string">&#x27;&lt;div role=&quot;status&quot;&gt;&lt;/div&gt;&#x27;</span><span class="tok-punct">;</span>
+<span class="tok-keyword">const</span> values <span class="tok-operator">=</span> <span class="tok-punct">[</span><span class="tok-number">10</span><span class="tok-punct">,</span> <span class="tok-number">20</span><span class="tok-punct">,</span> <span class="tok-number">30</span><span class="tok-punct">]</span><span class="tok-punct">;</span>
+<span class="tok-keyword">const</span> cells <span class="tok-operator">=</span> root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&#x27;div&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">const</span> range <span class="tok-operator">=</span> root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&#x27;input&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">const</span> status <span class="tok-operator">=</span> root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&#x27;[role=status]&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-punct">[</span><span class="tok-string">&#x27;10&#x27;</span><span class="tok-punct">,</span> <span class="tok-string">&#x27;20&#x27;</span><span class="tok-punct">,</span> <span class="tok-string">&#x27;30&#x27;</span><span class="tok-punct">,</span> <span class="tok-string">&#x27;尾后&#x27;</span><span class="tok-punct">,</span> <span class="tok-string">&#x27;越界&#x27;</span><span class="tok-punct">]</span><span class="tok-punct">.</span><span class="tok-function">forEach</span><span class="tok-punct">(</span><span class="tok-punct">(</span>text<span class="tok-punct">,</span> i<span class="tok-punct">)</span> <span class="tok-operator">=&gt;</span> <span class="tok-punct">{</span>
+  <span class="tok-keyword">const</span> cell <span class="tok-operator">=</span> <span class="tok-builtin">document</span><span class="tok-punct">.</span><span class="tok-function">createElement</span><span class="tok-punct">(</span><span class="tok-string">&#x27;div&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+  cell<span class="tok-punct">.</span>textContent <span class="tok-operator">=</span> text<span class="tok-punct">;</span>
+  cell<span class="tok-punct">.</span>style<span class="tok-punct">.</span>cssText <span class="tok-operator">=</span> <span class="tok-string">&#x27;padding:10px 0;text-align:center;border-radius:7px;&#x27;</span> <span class="tok-operator">+</span>
+    <span class="tok-string">&#x27;border:1px &#x27;</span> <span class="tok-operator">+</span> <span class="tok-punct">(</span>i <span class="tok-operator">&lt;</span> values<span class="tok-punct">.</span>length <span class="tok-operator">?</span> <span class="tok-string">&#x27;solid&#x27;</span> <span class="tok-operator">:</span> <span class="tok-string">&#x27;dashed&#x27;</span><span class="tok-punct">)</span> <span class="tok-operator">+</span> <span class="tok-string">&#x27; var(--border-2)&#x27;</span><span class="tok-punct">;</span>
+  cells<span class="tok-punct">.</span><span class="tok-function">append</span><span class="tok-punct">(</span>cell<span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">function</span> <span class="tok-function">draw</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
+  <span class="tok-keyword">const</span> n <span class="tok-operator">=</span> range<span class="tok-punct">.</span>valueAsNumber<span class="tok-punct">;</span>
+  root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&#x27;output&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>textContent <span class="tok-operator">=</span> <span class="tok-string">&#x27;a + &#x27;</span> <span class="tok-operator">+</span> n<span class="tok-punct">;</span>
+  <span class="tok-punct">[</span><span class="tok-punct">.</span><span class="tok-punct">.</span><span class="tok-punct">.</span>cells<span class="tok-punct">.</span>children<span class="tok-punct">]</span><span class="tok-punct">.</span><span class="tok-function">forEach</span><span class="tok-punct">(</span><span class="tok-punct">(</span>cell<span class="tok-punct">,</span> i<span class="tok-punct">)</span> <span class="tok-operator">=&gt;</span> <span class="tok-punct">{</span>
+    cell<span class="tok-punct">.</span>style<span class="tok-punct">.</span>background <span class="tok-operator">=</span> i <span class="tok-operator">===</span> n <span class="tok-operator">?</span> <span class="tok-string">&#x27;var(--accent-softer)&#x27;</span> <span class="tok-operator">:</span> <span class="tok-string">&#x27;transparent&#x27;</span><span class="tok-punct">;</span>
+    cell<span class="tok-punct">.</span>style<span class="tok-punct">.</span>outline <span class="tok-operator">=</span> i <span class="tok-operator">===</span> n <span class="tok-operator">?</span> <span class="tok-string">&#x27;2px solid var(--accent)&#x27;</span> <span class="tok-operator">:</span> <span class="tok-string">&#x27;&#x27;</span><span class="tok-punct">;</span>
+  <span class="tok-punct">}</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+  status<span class="tok-punct">.</span>textContent <span class="tok-operator">=</span> n <span class="tok-operator">&lt;</span> values<span class="tok-punct">.</span>length
+    <span class="tok-operator">?</span> <span class="tok-string">&#x27;可读元素，*(a + &#x27;</span> <span class="tok-operator">+</span> n <span class="tok-operator">+</span> <span class="tok-string">&#x27;) 的值是 &#x27;</span> <span class="tok-operator">+</span> values<span class="tok-punct">[</span>n<span class="tok-punct">]</span> <span class="tok-operator">+</span> <span class="tok-string">&#x27;。&#x27;</span>
+    <span class="tok-operator">:</span> n <span class="tok-operator">===</span> values<span class="tok-punct">.</span>length <span class="tok-operator">?</span> <span class="tok-string">&#x27;尾后指针可比较，到这里应停止循环。&#x27;</span>
+    <span class="tok-operator">:</span> <span class="tok-string">&#x27;已超出允许范围。即使不解引用，也不能计算这个指针。&#x27;</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>
+range<span class="tok-punct">.</span>oninput <span class="tok-operator">=</span> draw<span class="tok-punct">;</span>
+<span class="tok-function">draw</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const root = demo.root;\nroot.innerHTML = '\u003clabel>偏移量 \u003cinput type=\"range\" min=\"0\" max=\"4\" value=\"2\">\u003coutput>\u003c/output>\u003c/label>' +\n  '\u003cdiv style=\"display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0\">\u003c/div>' +\n  '\u003cdiv role=\"status\">\u003c/div>';\nconst values = [10, 20, 30];\nconst cells = root.querySelector('div');\nconst range = root.querySelector('input');\nconst status = root.querySelector('[role=status]');\n['10', '20', '30', '尾后', '越界'].forEach((text, i) => {\n  const cell = document.createElement('div');\n  cell.textContent = text;\n  cell.style.cssText = 'padding:10px 0;text-align:center;border-radius:7px;' +\n    'border:1px ' + (i \u003c values.length ? 'solid' : 'dashed') + ' var(--border-2)';\n  cells.append(cell);\n});\nfunction draw() {\n  const n = range.valueAsNumber;\n  root.querySelector('output').textContent = 'a + ' + n;\n  [...cells.children].forEach((cell, i) => {\n    cell.style.background = i === n ? 'var(--accent-softer)' : 'transparent';\n    cell.style.outline = i === n ? '2px solid var(--accent)' : '';\n  });\n  status.textContent = n \u003c values.length\n    ? '可读元素，*(a + ' + n + ') 的值是 ' + values[n] + '。'\n    : n === values.length ? '尾后指针可比较，到这里应停止循环。'\n    : '已超出允许范围。即使不解引用，也不能计算这个指针。';\n}\nrange.oninput = draw;\ndraw();"</script></div>
+<div class="deck-fragment"><p>图中只有三个实线框代表数组元素。虚线框用于说明边界，尾后没有第四个元素。</p></div></div>
+      </section>
+      
+      <section class="slide" data-slide="6"
+               data-title="越界时，为什么有时看不出错误">
+        <div class="slide-inner"><h2>越界时，为什么有时看不出错误</h2>
+<div class="deck-fragment"><p>越界读取属于未定义行为。即使这次输出恰好符合预期，C 语言也不保证下一次仍有相同结果。</p></div>
 <div class="deck-fragment"><ul><li>有时崩溃，有时输出看似正常，有时优化后出现不同结果。</li></ul></div>
 <div class="deck-fragment"><ul><li>栈保护、操作系统页权限和地址消毒器是检测手段，不会让越界变成合法。</li></ul></div>
 <div class="deck-fragment"><ul><li>加上无限循环或关闭优化，也不能修复越界。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>g <span class="tok-operator">-</span><span class="tok-type">O1</span> \
   <span class="tok-operator">-</span>fsanitize<span class="tok-operator">=</span>address<span class="tok-punct">,</span>undefined example.c <span class="tok-operator">-</span>o example
 .<span class="tok-operator">/</span>example</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>这些工具不能发现所有错误，仍需检查长度和生命周期。</p></div></div>
+<div class="deck-fragment"><p>这些工具不能发现所有错误，仍需检查长度和生命周期。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/cat-smoke.webp" alt="三花猫惊恐地看着冒烟的电脑" decoding="async"><figcaption>越界居然没崩？这次的运气可不写进标准。</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="7"
                data-title="指针有效性依赖对象生命周期">
         <div class="slide-inner"><h2>指针有效性依赖对象生命周期</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="5"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">/* 错误示意：不能返回局部对象的地址 */
@@ -443,12 +503,13 @@ int *bad(void) {
     int temporary = 7;
     return &amp;temporary;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>函数结束后，该对象的生命周期结束，保存的地址不能继续解引用。</p></div>
+<div class="deck-fragment"><p><code>temporary</code> 在函数返回时结束生命周期。只需要结果时，直接写 <code>int answer(void) { return 7; }</code>。返回值由调用者接收，无需保存已经失效的地址。</p></div>
 <div class="deck-fragment"><p>其他常见失效：<code>free</code> 后使用、释放两次、<code>realloc</code> 成功后继续使用旧地址。
-把一个变量赋成 <code>NULL</code>，不会自动清除其他别名中的旧地址。</p></div></div>
+把一个变量赋成 <code>NULL</code>，不会自动清除其他别名中的旧地址。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-ghost.webp" alt="三花猫追着幽灵跑" decoding="async"><figcaption>对象下班了，指针还在打卡。</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
+      <section class="slide" data-slide="8"
                data-title="动态分配：检查失败，明确归还">
         <div class="slide-inner"><h2>动态分配：检查失败，明确归还</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="14"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;stdio.h&gt;
@@ -465,10 +526,10 @@ int main(void) {
     free(a);
     return 0;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>当长度来自外部时，还要校验上限；用 <code>malloc(n * sizeof *a)</code> 前检查乘法溢出。</p></div></div>
+<div class="deck-fragment"><p>这段代码固定申请 4 个元素。如果 <code>n</code> 来自外部，访问 <code>a[0]</code> 前还需确认 <code>n &gt; 0</code>。改用 <code>malloc(n * sizeof *a)</code> 时，先检查 <code>n &lt;= SIZE_MAX / sizeof *a</code>，<code>SIZE_MAX</code> 由 <code>&lt;stdint.h&gt;</code> 提供。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="9"
                data-title="传数组时同时传长度">
         <div class="slide-inner"><h2>传数组时同时传长度</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="6"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;stddef.h&gt;
@@ -479,10 +540,10 @@ void zero(int *values, size_t count) {
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>调用者必须保证前 <code>count</code> 个元素可写；<code>count == 0</code> 时函数不会解引用。
 参数写成 <code>int values[]</code> 仍会调整为指针，不能在函数里用 <code>sizeof values</code> 推算数组长度。</p></div>
-<div class="deck-fragment"><p>函数只读数据时使用 <code>const int *</code>，并清楚说明是否保存传入的地址。</p></div></div>
+<div class="deck-fragment"><p>在数组定义处调用 <code>zero(a, sizeof a / sizeof a[0])</code>，长度在数组还保留完整类型的位置算好，再传入函数。只读接口可用 <code>const int *</code>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="10"
                data-title="二级指针与函数指针">
         <div class="slide-inner"><h2>二级指针与函数指针</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="8"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">void point_to(int **out, int *value) {
@@ -493,11 +554,17 @@ int twice(int x) { return 2 * x; }
 int apply(int (*operation)(int), int x) {
     return operation(x); /* operation 必须指向有效函数 */
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>int **</code> 可以修改调用者保存的指针；函数指针可传递行为。
-类型签名必须匹配，不应通过强制转换掩盖接口不一致。</p></div></div>
+<div class="deck-fragment"><p>把以下代码接在这几个定义后面，在文件头加入 <code>#include &lt;stddef.h&gt;</code>。</p>
+<div class="code-block" data-lang="c" data-lines="6"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">int main(void) {
+    int value = 7;
+    int *p = NULL;
+    point_to(&amp;p, &amp;value);
+    return p == &amp;value &amp;&amp; apply(twice, *p) == 14 ? 0 : 1;
+}</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p><code>&amp;p</code> 让 <code>point_to</code> 能改写调用者的指针。<code>twice</code> 交给 <code>apply</code> 后，函数会取出 <code>*p</code> 的值 7，把它作为参数传给 <code>twice</code>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="10"
+      <section class="slide" data-slide="11"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
 <div class="deck-fragment"><p><code>int a[2] = {3, 5};</code> 下，哪些操作合法？</p></div>
@@ -509,13 +576,13 @@ int apply(int (*operation)(int), int x) {
 <tr><td><code>*(a + 2)</code></td><td>越界解引用，未定义行为</td></tr>
 <tr><td><code>sizeof a / sizeof a[0]</code></td><td>在这里得到元素数 2</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>参考：<a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener" class="site-link" data-site="www.open-std.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C11 委员会草案 N1570</a>，6.2.4 生命周期、6.5.6 指针运算、6.7.6.3 参数调整。</p></div></div>
+<div class="deck-fragment"><p>相关条款可查 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener" class="site-link" data-site="www.open-std.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C11 委员会草案 N1570</a>，6.2.4 生命周期、6.5.6 指针运算、6.7.6.3 参数调整。</p></div></div>
       </section>
       
     </div>
 
     <p class="deck-hint">
-      <kbd>←</kbd><kbd>→</kbd> 逐步收起 / 展开，展开完翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
+      <kbd>←</kbd><kbd>→</kbd> 翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
     </p>
 
     
@@ -535,7 +602,7 @@ int apply(int (*operation)(int), int x) {
     
     <a class="doc-nav-item prev" href="/docs/linux-c/">
       <span class="dir">← 上一篇</span>
-      <span class="t">尝试在 Linux 上编写 C 程序</span>
+      <span class="t">在 Linux 下编写第一个 C 程序</span>
     </a>
     
     
@@ -584,10 +651,10 @@ int apply(int (*operation)(int), int x) {
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -595,19 +662,19 @@ int apply(int (*operation)(int), int x) {
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -621,22 +688,22 @@ int apply(int (*operation)(int), int x) {
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -648,7 +715,7 @@ int apply(int (*operation)(int), int x) {
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -670,7 +737,7 @@ int apply(int (*operation)(int), int x) {
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -758,7 +825,7 @@ int apply(int (*operation)(int), int x) {
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -932,15 +999,31 @@ int apply(int (*operation)(int), int x) {
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -991,19 +1074,34 @@ int apply(int (*operation)(int), int x) {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -1014,12 +1112,13 @@ int apply(int (*operation)(int), int x) {
 
 <svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-cplusplus" viewBox="0 0 24 24"><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-<script src="/assets/docs.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/docs.js?v=ba87b73a" defer></script>
+<script src="/assets/demo.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

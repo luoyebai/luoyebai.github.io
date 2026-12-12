@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,37 +17,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>可运行示例：让文章里的代码真的跑起来 · 洛叶白</title>
-<meta name="description" content="七个可以直接操作的浏览器示例：计算与绘图、阻尼调参、缓动曲线编辑、弹簧追踪，以及陨石躲避和记忆翻牌。每个面板独立运行，动画可以暂停和重置。">
+<meta name="description" content="从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="可运行示例：让文章里的代码真的跑起来">
-<meta property="og:description" content="七个可以直接操作的浏览器示例：计算与绘图、阻尼调参、缓动曲线编辑、弹簧追踪，以及陨石躲避和记忆翻牌。每个面板独立运行，动画可以暂停和重置。">
+<meta property="og:description" content="从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/runnable-demos/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="可运行示例：让文章里的代码真的跑起来">
+<meta name="twitter:description" content="从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"可运行示例：让文章里的代码真的跑起来","url":"https://luoyebai.github.io/posts/runnable-demos/","inLanguage":"zh-CN","description":"从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。","image":"https://luoyebai.github.io/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"可运行示例：让文章里的代码真的跑起来","mainEntityOfPage":"https://luoyebai.github.io/posts/runnable-demos/","keywords":["本站","工具"],"timeRequired":"PT6M","datePublished":"2026-09-24","dateModified":"2026-10-02"}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/runnable-demos/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
+<link rel="stylesheet" href="/assets/library.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/study.css?v=ba87b73a">
 
 
-<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
-
-<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp">
-  <meta name="author" content="洛叶白">
 <script>
 /* 在首次绘制前恢复外观偏好；URL 参数优先，便于分享特定主题的链接 */
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -64,10 +70,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -86,7 +98,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -127,19 +138,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -148,13 +162,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -172,7 +186,7 @@
   <header class="phero has-media">
     
     <div class="phero-media media-shim">
-      <img src="/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp"
+      <img srcset="/assets/responsive/dfd2eda1cb607ebfc280-480.webp 480w, /assets/responsive/dfd2eda1cb607ebfc280-864.webp 864w, /assets/responsive/dfd2eda1cb607ebfc280-1280.webp 1280w, /assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp 1920w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp"
            alt="" aria-hidden="true"
            width="1920" height="1080"
            style="object-position: 50% 50%"
@@ -182,10 +196,8 @@
     <span class="phero-scrim" aria-hidden="true"></span>
 
     <div class="phero-inner">
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="/posts/">文章</a>
-        <span aria-hidden="true">/</span>
-        <span class="current">可运行示例：让文章里的代码真的跑起来</span>
+      <nav class="crumbs" aria-label="文章导航">
+        <a href="/posts/">← 返回文章列表</a>
       </nav>
 
       
@@ -198,10 +210,10 @@
       </div>
       
 
-      <h1 class="phero-title reveal">可运行示例：让文章里的代码真的跑起来</h1>
-      <p class="phero-lede reveal">七个可以直接操作的浏览器示例：计算与绘图、阻尼调参、缓动曲线编辑、弹簧追踪，以及陨石躲避和记忆翻牌。每个面板独立运行，动画可以暂停和重置。</p>
+      <h1 class="phero-title">可运行示例：让文章里的代码真的跑起来</h1>
+      <p class="phero-lede">从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。</p>
 
-      <div class="phero-meta reveal">
+      <div class="phero-meta">
         <span class="meta-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
@@ -212,7 +224,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          5 分钟
+          6 分钟
         </span>
         
         <span class="meta-item muted">更新于 2026 年 10 月 2 日</span>
@@ -225,18 +237,21 @@
     
     <aside class="post-aside">
       <nav class="toc" data-toc aria-label="目录">
-        <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
-                aria-controls="toc-list" aria-label="折叠或展开目录">
-          <span class="toc-title">目录</span>
-          
-          <span class="toc-current" data-toc-current aria-hidden="true"></span>
-          <span class="toc-count">7 节</span>
-          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-1纯计算看输出">例 1：纯计算，看输出</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-2算完画出来">例 2：算完画出来</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-3带交互">例 3：带交互</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-4缓动曲线工具">例 4：缓动曲线工具</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-5弹簧追踪器">例 5：弹簧追踪器</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-6陨石航线">例 6：陨石航线</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-7记忆翻牌">例 7：记忆翻牌</a></div></li></ul>
+        <noscript><p class="toc-title">目录</p></noscript>
+        <div class="toc-tools">
+          <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
+                  aria-controls="toc-list" aria-label="折叠或展开目录">
+            <span class="toc-title">目录</span>
+            <span class="toc-current" data-toc-current aria-hidden="true"></span>
+            <span class="toc-count">7 节</span>
+            <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+        </div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-1纯计算看输出">例 1：纯计算，看输出</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-2算完画出来">例 2：算完画出来</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-3带交互">例 3：带交互</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-4缓动曲线工具">例 4：缓动曲线工具</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-5弹簧追踪器">例 5：弹簧追踪器</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-6陨石航线">例 6：陨石航线</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-7记忆翻牌">例 7：记忆翻牌</a></div></li></ul></div>
       </nav>
     </aside>
     
@@ -244,18 +259,80 @@
     <div class="post-main">
       
       <details class="mobile-toc">
-        <summary>本页目录</summary>
+        <summary>
+          <span>目录</span>
+          <span class="toc-section" data-toc-section></span>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
         <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-1纯计算看输出">例 1：纯计算，看输出</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-2算完画出来">例 2：算完画出来</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-3带交互">例 3：带交互</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-4缓动曲线工具">例 4：缓动曲线工具</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-5弹簧追踪器">例 5：弹簧追踪器</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-6陨石航线">例 6：陨石航线</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#例-7记忆翻牌">例 7：记忆翻牌</a></div></li></ul></nav>
       </details>
       
 
-      <div class="prose reveal"><p>可运行示例把公式、参数和结果放在一起：读完代码后，可以直接改变输入，观察输出如何变化。</p>
-<p>这个站点支持把代码块变成<strong>可运行示例</strong>：在 Markdown 里给围栏加一个 <code>run</code> 标记，</p>
+      
+      <section class="study-guide" aria-label="阅读导览">
+        <p><strong>读前准备</strong>懂一点 JavaScript 就能改参数。只想看结果，直接点任一示例的「运行」。</p>
+        <details>
+          <summary>章节提要 <span>约 6 分钟</span></summary>
+          <ol>
+            
+            <li><a href="#例-1纯计算看输出">
+              <span class="study-num" aria-hidden="true">01</span>
+              <span class="study-topic">例 1：纯计算，看输出</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-abstract">六段耗时合计 800 微秒，留给其他环节的时间只有 200 微秒。</span>
+            </a></li>
+            
+            <li><a href="#例-2算完画出来">
+              <span class="study-num" aria-hidden="true">02</span>
+              <span class="study-topic">例 2：算完画出来</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-abstract">把欠阻尼、临界阻尼和过阻尼画在同一坐标系，比较峰值与回落过程。</span>
+            </a></li>
+            
+            <li><a href="#例-3带交互">
+              <span class="study-num" aria-hidden="true">03</span>
+              <span class="study-topic">例 3：带交互</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-abstract">先固定自然频率，只调阻尼比，再对照调节时间和超调量。</span>
+            </a></li>
+            
+            <li><a href="#例-4缓动曲线工具">
+              <span class="study-num" aria-hidden="true">04</span>
+              <span class="study-topic">例 4：缓动曲线工具</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">拖动控制点看速度怎样变化，再复制曲线参数用于 CSS 动画。</span>
+            </a></li>
+            
+            <li><a href="#例-5弹簧追踪器">
+              <span class="study-num" aria-hidden="true">05</span>
+              <span class="study-topic">例 5：弹簧追踪器</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">移动目标或施加冲量，分辨弹簧恢复力和阻尼各自的作用。</span>
+            </a></li>
+            
+            <li><a href="#例-6陨石航线">
+              <span class="study-num" aria-hidden="true">06</span>
+              <span class="study-topic">例 6：陨石航线</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">用键盘或触屏躲避陨石，留意碰撞后护盾和得分的变化。</span>
+            </a></li>
+            
+            <li><a href="#例-7记忆翻牌">
+              <span class="study-num" aria-hidden="true">07</span>
+              <span class="study-topic">例 7：记忆翻牌</span><span class="study-time">约 3 分钟</span>
+              <span class="study-abstract">每轮翻两张牌。翻错后要等牌面复原，才能选择下一组。</span>
+            </a></li>
+            
+          </ol>
+        </details>
+      </section>
+      
+
+      <div class="prose"><p>想先试试？打开 <a href="#例-3带交互">参数实验台</a>，点 <strong>运行</strong>，把阻尼比从小往大拖，看看曲线什么时候不再越过目标。想在自己的文章里做同样的面板，可以从下面这三行开始。</p>
+<p>在后台切换到<strong>源码</strong>，点工具栏的<strong>实验</strong>，可以插入一个能运行的 JavaScript 示例。也可以手写，关键是在代码块开头的语言名后加上 <code>run</code>。课件里选择「交互实验」模板，会同时插入问题、代码和下一步显示的答案。</p>
 <div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">```js run
 console.log(&#x27;这段代码会在访客的浏览器里真的执行&#x27;);
 ```</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>构建后会渲染成一个面板——上面是带高亮的源码，右上角有「运行」按钮，点一下就在沙箱里执行，<code>console.log</code> 的输出、报错、以及代码画出来的东西都会显示出来。</p>
-<aside class="callout callout-tip"><div class="callout-title">怎么用</div><div class="callout-body"><ul><li><code> ```js run </code> —— 执行 JavaScript，可用 <code>demo.root</code> 拿到一个容器来放自己的 DOM，<code>demo.log()</code> / <code>console.log()</code> 都会显示在输出区</li><li><code> ```html run </code> —— 直接把这段 HTML 渲染出来（适合演示纯 CSS / SVG 效果）</li><li>只有 <code>js</code> / <code>html</code> 两种语言认 <code>run</code>，其他语言的 <code> ```python run </code> 仍按普通代码块处理</li><li>不会自动执行，必须访客自己点</li></ul></div></aside>
+<p>切到<strong>页面效果</strong>，点「运行」查看结果。源码默认折叠，点「查看代码」就能读实现。改完参数后回到页面效果重新运行，旧面板里的变量不会带到新一轮。</p>
+<aside class="callout callout-tip"><div class="callout-title">怎么用</div><div class="callout-body"><ul><li><code>```js run</code> —— 执行 JavaScript，可用 <code>demo.root</code> 拿到一个容器来放自己的 DOM，<code>demo.log()</code> / <code>console.log()</code> 都会显示在输出区</li><li><code>```html run</code> —— 直接把这段 HTML 渲染出来（适合演示纯 CSS / SVG 效果）</li><li>只有 <code>js</code> / <code>html</code> 两种语言认 <code>run</code>，其他语言的 <code>```python run</code> 仍按普通代码块处理</li><li>不会自动执行，必须访客自己点</li></ul></div></aside>
 <p>下面有七个独立示例。先点代码面板上的<strong>运行</strong>；动画和小游戏还需要点面板内的<strong>开始</strong>，其他示例不会跟着启动。每个例子都只在浏览器里计算，不需要安装依赖或请求外部服务。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>示例</th><th>可以做什么</th><th>操作方式</th></tr></thead>
@@ -268,6 +345,8 @@ console.log(&#x27;这段代码会在访客的浏览器里真的执行&#x27;);
 <tr><td><a href="#例-6陨石航线">6 · 陨石航线</a></td><td>45 秒躲避小游戏</td><td>方向键 / A、D，或拖动画布、按触屏按钮</td></tr>
 <tr><td><a href="#例-7记忆翻牌">7 · 记忆翻牌</a></td><td>找齐八对图案</td><td>点击卡片，或 Tab / 方向键选卡、Enter 翻开</td></tr>
 </tbody></table></div>
+<p>如果只想把现成实验放进文章，在可视化编辑器里输入 <code>/lab</code>，选择「A* 路径规划」。读者点「加载实验」后就能画障碍、改起点，再逐格回放。关闭面板可以释放资源。</p>
+<section class="mujoco-embed lab-embed" data-lab-tool="astar" aria-label="A* 路径规划"><div class="mujoco-embed-intro"><span class="mujoco-tag">ROBOT LAB · 交互实验</span><h3>A* 路径规划</h3><div class="mujoco-embed-actions"><button type="button" data-lab-load>加载实验</button><a href="/lab/workbench/?scene=astar" data-lab-link="astar" target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">点击加载后即可在这里调节参数，观察变化。</p></div><div data-lab-mount hidden></div><button class="mujoco-unload" type="button" data-lab-unload hidden>关闭实验并释放资源</button></section>
 <h2 id="例-1纯计算看输出">例 1：纯计算，看输出<a class="heading-anchor" href="#例-1纯计算看输出" aria-label="锚点">#</a></h2>
 <p>下面用虚构数值演示串行控制链路的预算相加，不代表机器人实测，也不能用各阶段 p99 相加得到整个链路的 p99。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-comment">// 1 kHz 控制回路的延迟预算拆解</span>
@@ -291,10 +370,11 @@ console.log(&#x27;这段代码会在访客的浏览器里真的执行&#x27;);
 <span class="tok-keyword">if</span> <span class="tok-punct">(</span>total <span class="tok-operator">&gt;</span> <span class="tok-number">1000</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
   <span class="tok-builtin">console</span><span class="tok-punct">.</span><span class="tok-function">error</span><span class="tok-punct">(</span><span class="tok-string">&#x27;已经超出周期，必须砍掉一些&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span> <span class="tok-keyword">else</span> <span class="tok-keyword">if</span> <span class="tok-punct">(</span>total <span class="tok-operator">&gt;</span> <span class="tok-number">800</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
-  <span class="tok-builtin">console</span><span class="tok-punct">.</span><span class="tok-function">warn</span><span class="tok-punct">(</span><span class="tok-string">&#x27;余量不足 20%，抖动一来就会超时&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+  <span class="tok-builtin">console</span><span class="tok-punct">.</span><span class="tok-function">warn</span><span class="tok-punct">(</span><span class="tok-string">&#x27;余量不足 20%，还要测量实际唤醒延迟&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span> <span class="tok-keyword">else</span> <span class="tok-punct">{</span>
-  <span class="tok-builtin">console</span><span class="tok-punct">.</span><span class="tok-function">log</span><span class="tok-punct">(</span><span class="tok-string">&#x27;余量还算健康&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
-<span class="tok-punct">}</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"// 1 kHz 控制回路的延迟预算拆解\nconst budget = [\n  ['传感器采样 + 驱动', 120],\n  ['总线传输', 60],\n  ['状态估计', 40],\n  ['MPC 求解', 310],\n  ['WBC / 关节分配', 90],\n  ['下发 + 关节响应', 180],\n];\nconst total = budget.reduce((s, [, us]) => s + us, 0);\n\nconsole.log('控制周期 1000 µs，各段占用：');\nfor (const [name, us] of budget) {\n  const bar = '█'.repeat(Math.max(1, Math.round(us / 18)));\n  console.log(`${name}  ${String(us).padStart(4)} µs  ${bar}`);\n}\nconsole.log('');\nconsole.log(`合计 ${total} µs，余量 ${1000 - total} µs`);\nif (total > 1000) {\n  console.error('已经超出周期，必须砍掉一些');\n} else if (total > 800) {\n  console.warn('余量不足 20%，抖动一来就会超时');\n} else {\n  console.log('余量还算健康');\n}"</script></div>
+  <span class="tok-builtin">console</span><span class="tok-punct">.</span><span class="tok-function">log</span><span class="tok-punct">(</span><span class="tok-string">&#x27;各项预算之和未超过周期，仍需实测&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"// 1 kHz 控制回路的延迟预算拆解\nconst budget = [\n  ['传感器采样 + 驱动', 120],\n  ['总线传输', 60],\n  ['状态估计', 40],\n  ['MPC 求解', 310],\n  ['WBC / 关节分配', 90],\n  ['下发 + 关节响应', 180],\n];\nconst total = budget.reduce((s, [, us]) => s + us, 0);\n\nconsole.log('控制周期 1000 µs，各段占用：');\nfor (const [name, us] of budget) {\n  const bar = '█'.repeat(Math.max(1, Math.round(us / 18)));\n  console.log(`${name}  ${String(us).padStart(4)} µs  ${bar}`);\n}\nconsole.log('');\nconsole.log(`合计 ${total} µs，余量 ${1000 - total} µs`);\nif (total > 1000) {\n  console.error('已经超出周期，必须砍掉一些');\n} else if (total > 800) {\n  console.warn('余量不足 20%，还要测量实际唤醒延迟');\n} else {\n  console.log('各项预算之和未超过周期，仍需实测');\n}"</script></div>
+<p>这里的六项合计 <strong>800 µs</strong>，在 1 ms 内还剩 200 µs。若这一轮晚醒 220 µs，即便各段都刚好达到预算，也会晚 20 µs 完成。去 <a href="/posts/realtime-control-loop/#算得够快为什么还会迟到">实时性实验</a> 把计算耗时调到 800 µs，就能看到这个边界。</p>
 <h2 id="例-2算完画出来">例 2：算完画出来<a class="heading-anchor" href="#例-2算完画出来" aria-label="锚点">#</a></h2>
 <p>纯文字看不出的东西，就画出来。这是二阶系统在不同阻尼比下的阶跃响应：</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> cv <span class="tok-operator">=</span> <span class="tok-builtin">document</span><span class="tok-punct">.</span><span class="tok-function">createElement</span><span class="tok-punct">(</span><span class="tok-string">&#x27;canvas&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
@@ -844,35 +924,64 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
 <span class="tok-function">buildCards</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"demo.root.innerHTML = `\n  \u003cstyle>\n    .memory-game{padding:16px;border:1px solid #394964;border-radius:16px;background:#101827;color:#eef4ff;font:14px/1.5 system-ui}\n    .memory-game *{box-sizing:border-box}.memory-game h3{margin:0;font-size:17px}.memory-hud{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 10px;color:#b9cceb;font-size:12px}\n    .memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:420px;margin:auto}\n    .memory-card{height:47px;min-width:0;border:1px solid #3c547a;border-radius:9px;background:linear-gradient(145deg,#263c61,#19253d);color:#92b2da;font:22px system-ui;cursor:pointer;transition:background .15s,transform .15s}\n    .memory-card.is-open{background:#344267;color:#fff;transform:translateY(-1px)}.memory-card.is-matched{background:#173f42;border-color:#397c76;color:#a2f0d7}\n    .memory-card:disabled{cursor:default;opacity:1}.memory-game :focus-visible{outline:3px solid #ecb1d5;outline-offset:2px}\n    .memory-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.memory-actions button{padding:8px 14px;min-height:39px;border:1px solid #58698c;border-radius:9px;background:#263550;color:#fff;cursor:pointer}\n    .memory-game p{margin:8px 0 0;color:#bccbe2;font-size:12px}@media(prefers-reduced-motion:reduce){.memory-card{transition:none}}\n  \u003c/style>\n  \u003csection class=\"memory-game\">\u003ch3>记忆翻牌 · 找齐八对图案\u003c/h3>\n    \u003cdiv class=\"memory-hud\">\u003cspan id=\"memory-pairs\">0 / 8 对\u003c/span>\u003cspan id=\"memory-moves\">0 步\u003c/span>\u003cspan id=\"memory-time\">0 s\u003c/span>\u003c/div>\n    \u003cdiv id=\"memory-grid\" class=\"memory-grid\" role=\"group\" aria-label=\"十六张记忆卡片\">\u003c/div>\n    \u003cdiv class=\"memory-actions\">\u003cbutton id=\"memory-start\">开始\u003c/button>\u003cbutton id=\"memory-pause\">暂停\u003c/button>\u003cbutton id=\"memory-reset\">重新洗牌\u003c/button>\u003c/div>\n    \u003cp id=\"memory-status\" role=\"status\">先点开始，再翻开任意两张牌。\u003c/p>\n  \u003c/section>`;\nconst $ = id => demo.root.querySelector('#memory-' + id);\nconst symbols = ['🤖', '🔧', '⭐', '⚡', '🚀', '🌙', '🛰️', '🌸'];\nconst names = ['机器人', '扳手', '星星', '闪电', '火箭', '月亮', '卫星', '花'];\nfunction shuffledPairs(random = Math.random) {\n  const cards = [...symbols.keys(), ...symbols.keys()];\n  for (let i = cards.length - 1; i > 0; i--) {\n    const j = Math.floor(random() * (i + 1));\n    [cards[i], cards[j]] = [cards[j], cards[i]];\n  }\n  return cards;\n}\nfunction newMemory(random = Math.random) {\n  return { cards: shuffledPairs(random), opened: [], matched: new Set(), moves: 0, time: 0, revealUntil: null, mode: 'idle' };\n}\nlet game = newMemory(), buttons = [], lastSecond = -1;\nfunction chooseCard(model, index) {\n  if (model.mode !== 'running' || model.revealUntil !== null || !Number.isInteger(index) || model.matched.has(index) || model.opened.includes(index) || index \u003c 0 || index >= model.cards.length) return false;\n  model.opened.push(index);\n  if (model.opened.length === 2) {\n    model.moves += 1;\n    const [a, b] = model.opened;\n    if (model.cards[a] === model.cards[b]) {\n      model.matched.add(a); model.matched.add(b); model.opened = [];\n      if (model.matched.size === model.cards.length) model.mode = 'won';\n    } else model.revealUntil = model.time + 0.8;\n  }\n  return true;\n}\nfunction tickMemory(model, delta) {\n  if (model.mode !== 'running') return false;\n  model.time += delta;\n  if (model.revealUntil !== null && model.time >= model.revealUntil) {\n    model.opened = []; model.revealUntil = null; return true;\n  }\n  return false;\n}\nfunction paintMemory() {\n  buttons.forEach((button, index) => {\n    const matched = game.matched.has(index), open = matched || game.opened.includes(index);\n    button.textContent = open ? symbols[game.cards[index]] : '◇';\n    button.classList.toggle('is-open', open); button.classList.toggle('is-matched', matched);\n    button.disabled = matched;\n    button.setAttribute('aria-label', `第 ${index + 1} 张，` + (open ? names[game.cards[index]] + (matched ? '，已配对' : '') : '未翻开'));\n    button.setAttribute('aria-pressed', String(open));\n  });\n  $('pairs').textContent = game.matched.size / 2 + ' / 8 对'; $('moves').textContent = game.moves + ' 步';\n  $('time').textContent = Math.floor(game.time) + ' s';\n}\nfunction selectCard(index) {\n  if (!chooseCard(game, index)) return;\n  paintMemory();\n  if (game.mode === 'won') {\n    loop.pause(); $('start').textContent = '再来一局';\n    $('status').textContent = `全部找到！用了 ${game.moves} 步、${game.time.toFixed(1)} 秒。`;\n  } else $('status').textContent = game.revealUntil !== null ? '这两张不同，记住它们的位置。' : game.opened.length ? '再选一张试试。' : '配对成功，继续寻找。';\n}\nfunction buildCards() {\n  $('grid').textContent = '';\n  buttons = game.cards.map((_, index) => {\n    const button = document.createElement('button');\n    button.type = 'button'; button.className = 'memory-card'; button.onclick = () => selectCard(index);\n    button.onkeydown = event => {\n      const shifts = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 };\n      if (!(event.key in shifts)) return;\n      event.preventDefault(); let next = index;\n      for (let tries = 0; tries \u003c 16; tries++) {\n        next = (next + shifts[event.key] + 16) % 16;\n        if (!buttons[next].disabled) { buttons[next].focus(); break; }\n      }\n    };\n    $('grid').appendChild(button); return button;\n  });\n  paintMemory();\n}\nconst loop = demo.animate(({ delta }) => {\n  const flipped = tickMemory(game, delta), second = Math.floor(game.time);\n  if (flipped || second !== lastSecond) { lastSecond = second; paintMemory(); }\n  if (flipped) $('status').textContent = '卡片已盖回，继续找下一对。';\n});\nfunction resetMemory() {\n  loop.reset(); game = newMemory(); lastSecond = -1; buildCards();\n  $('start').textContent = '开始'; $('status').textContent = '已重新洗牌，点开始进行新一局。';\n}\n$('start').onclick = () => {\n  if (game.mode === 'won') resetMemory();\n  game.mode = 'running'; loop.start(); $('status').textContent = '找出相同的图案。暂停可以保留当前进度。';\n};\n$('pause').onclick = () => {\n  if (game.mode !== 'running') return;\n  game.mode = 'paused'; loop.pause(); $('status').textContent = '已暂停，计时和翻牌都已停止。';\n};\n$('reset').onclick = resetMemory;\nbuildCards();"</script></div>
 <aside class="callout callout-tip"><div class="callout-title">动画为什么使用同一个时钟</div><div class="callout-body"><p><code>demo.animate(({ time, delta }) =&gt; { ... })</code> 创建的是暂停状态的控制器；<code>time</code> 和 <code>delta</code> 都以秒为单位。点开始时调用 <code>start()</code>，暂停调用 <code>pause()</code>；<code>reset()</code> 清零时钟并暂停，游戏数据和初始画面由示例自己重置。回调返回 <code>false</code> 可以结束一次动画。</p>
 <p>面板离开视口或浏览器标签页隐藏时，运行时会暂停调度；回来后继续原来的播放状态，离开的时间不算入小游戏。每帧 <code>delta</code> 有上限，示例也限制了积分步长、轨迹和障碍数量，避免把渲染压力越积越大。</p></div></aside>
-<aside class="callout callout-note"><div class="callout-title">想在自己的文章里用</div><div class="callout-body"><p>照抄上面的写法就行。示例运行在不透明源的 sandbox iframe 中（<code>sandbox="allow-scripts"</code> 且不给 <code>allow-same-origin</code>），
+<aside class="callout callout-note"><div class="callout-title">想在自己的文章里用</div><div class="callout-body"><p>建议先验证一行 <code>console.log</code> 能否输出，再添加画布和输入控件。若输出正常但图形空白，检查绘制代码是否把元素放进了 <code>demo.root</code>，以及画布的宽高是否大于零。示例运行在不透明源的 sandbox iframe 中（<code>sandbox="allow-scripts"</code> 且不给 <code>allow-same-origin</code>），
 所以 demo 里的代码读不到本站的 DOM、cookie 和 localStorage，也改不了顶层页面——
 发布前仍需检查代码来源与运行成本；沙箱并不阻止全部网络请求。</p></div></aside>
 <aside class="callout callout-warn"><div class="callout-title">一点限制</div><div class="callout-body"><p>如果代码里写了同步死循环，浏览器没法从外面打断它，这一块会一直转。
-面板会在定时器能够运行时提示超时，并提供<strong>重置</strong>。iframe 不保证独立进程或独立主线程，同步死循环也可能卡住父页面，使超时提示和重置按钮暂时无法响应；不要在示例中运行无界循环。</p></div></aside></div>
+面板会在定时器能够运行时提示超时，并提供<strong>重置</strong>。iframe 不保证独立进程或独立主线程，同步死循环也可能卡住父页面，使超时提示和重置按钮暂时无法响应；不要在示例中运行无界循环。</p></div></aside>
+</div>
+      <script type="application/json" id="study-data">{"examples":{"1":{"steps":[{"start":1,"end":2,"text":"把一次控制周期分成串行阶段，耗时统一用微秒。"},{"start":3,"end":9,"text":"按执行顺序存入名称与时间。这里的六个值都是假设值。"},{"start":10,"end":10,"text":"从 0 开始累加，每轮只取数组里的第二个数。"},{"start":12,"end":13,"text":"按顺序取出阶段名和耗时。"},{"start":14,"end":14,"text":"每 18 微秒约画一个方块，最短也保留一格。"},{"start":15,"end":16,"text":"数字右对齐，便于横向比较各阶段。"},{"start":17,"end":18,"text":"用周期预算 1000 减去总耗时，预留 200 微秒。"},{"start":19,"end":20,"text":"超过 1000 微秒时，本轮已经错过截止时间。"},{"start":21,"end":22,"text":"总耗时大于 800 微秒但未超期时，提示余量不足两成。"},{"start":23,"end":25,"text":"刚好 800 微秒会走这个分支，仍要用实测检验。"}],"variant":["310","550"]}},"symbols":{},"anchors":["例-1纯计算看输出","例-2算完画出来","例-3带交互","例-4缓动曲线工具","例-5弹簧追踪器","例-6陨石航线","例-7记忆翻牌"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
       </div>
-
       
-      <section class="related">
-        <h2>相关文章</h2>
-        <div class="grid grid-3">
-          <article class="card post-card reveal" data-tiltable>
+      <nav class="study-route" aria-label="学习路径">
+        <h2>接着学什么</h2>
+        <ol>
+          
+          <li><a href="/docs/what-is-programming/">
+            <span>课件</span><strong>编程概述</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/realtime-control-loop/">
+            <span>文章</span><strong>运控回路的实时性：1 kHz 到底能不能跑满</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/projects/git-vis/">
+            <span>项目</span><strong>git-vis</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/runnable-demos/#例-3带交互">
+            <span>实验</span><strong>参数实验台</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+        </ol>
+      </nav>
+      
+    </div>
+  </div>
+
+  
+  <section class="related">
+    <h2>相关文章</h2>
+    <div class="grid grid-3">
+      <article class="card post-card reveal" data-tiltable data-minutes="13" data-featured="" data-reading-url="/posts/cpp-toolchain/">
   
   <a class="card-link" href="/posts/cpp-toolchain/"><span class="sr-only">C++ 工程工具链：构建、调试、依赖与代码质量</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/bg/paper.webp"
-           alt=""
-           width="1920" height="1080"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img src="/assets/bg/paper.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -880,33 +989,41 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
       </div>
       
       <h3 class="card-title">C++ 工程工具链：构建、调试、依赖与代码质量</h3>
-      <p class="card-summary">把一套能长期维护的 C++ 工程该配的东西过一遍：构建系统怎么选、调试与分析工具各自回答什么问题、依赖怎么管，以及 clang-tidy 与 clang-format 两份可以直接拿去用的配置。</p>
+      <p class="card-summary">从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2025-09-08">2025 年 9 月 8 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>10 分钟</span>
+        <span>13 分钟</span>
         <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · C++ 工程工具链：构建、调试、依赖与代码质量" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
 
-        </div>
-      </section>
-      
     </div>
-  </div>
+  </section>
+  
 
   <nav class="post-nav" aria-label="上下篇">
-    <span class="post-nav-item empty"></span>
+    
+    <a class="post-nav-item prev" href="/posts/sim2real-policy-checklist/">
+      <span class="dir">← 上一篇</span>
+      <span class="t">强化学习从训练到实机部署，先回放一帧</span>
+    </a>
+    
     
     <a class="post-nav-item next" href="/posts/dds-qos-tuning/">
       <span class="dir">下一篇 →</span>
@@ -953,10 +1070,10 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -964,19 +1081,19 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -990,22 +1107,22 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -1017,7 +1134,7 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -1039,7 +1156,7 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -1127,7 +1244,7 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -1301,15 +1418,31 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -1360,19 +1493,34 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -1383,15 +1531,16 @@ canvas<span class="tok-punct">.</span>onpointermove <span class="tok-operator">=
 
 
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/library.js?v=ba87b73a" defer></script>
+<script src="/assets/annotation-sync.js?v=ba87b73a" defer></script>
+<script src="/assets/study.js?v=ba87b73a" defer></script>
+<script src="/assets/demo.js?v=ba87b73a" defer></script>
+<script src="/assets/lab-embed.js?v=ba87b73a" defer></script>
 
-<script defer src="/assets/vendor/katex/katex.min.js"></script>
-
-
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,26 +17,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>初识 ROS · 洛叶白</title>
-<meta name="description" content="以 ROS 2 Jazzy 为实验基线，理解节点、话题、接口和发现机制，并完成一次可观察的通信。">
+<meta name="description" content="让 C++ 发布者和 Python 订阅者互通。用第三个终端核对话题类型、端点和频率，最后通过重映射恢复中断的通信。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="初识 ROS">
-<meta property="og:description" content="以 ROS 2 Jazzy 为实验基线，理解节点、话题、接口和发现机制，并完成一次可观察的通信。">
+<meta property="og:description" content="让 C++ 发布者和 Python 订阅者互通。用第三个终端核对话题类型、端点和频率，最后通过重映射恢复中断的通信。">
 <meta property="og:url" content="https://luoyebai.github.io/docs/ros-intro/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="初识 ROS">
+<meta name="twitter:description" content="让 C++ 发布者和 Python 订阅者互通。用第三个终端核对话题类型、端点和频率，最后通过重映射恢复中断的通信。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"初识 ROS","url":"https://luoyebai.github.io/docs/ros-intro/","inLanguage":"zh-CN","description":"让 C++ 发布者和 Python 订阅者互通。用第三个终端核对话题类型、端点和频率，最后通过重映射恢复中断的通信。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/ros-intro/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
 
 
 
@@ -45,6 +49,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +69,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +97,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +137,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +161,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -177,7 +193,7 @@
     </nav>
 
     <h1 class="doc-title">初识 ROS</h1>
-    <p class="doc-lede">以 ROS 2 Jazzy 为实验基线，理解节点、话题、接口和发现机制，并完成一次可观察的通信。</p>
+    <p class="doc-lede">让 C++ 发布者和 Python 订阅者互通。用第三个终端核对话题类型、端点和频率，最后通过重映射恢复中断的通信。</p>
 
     <p class="doc-meta">
       <span class="meta-item"><b>1</b> / 6 篇</span>
@@ -213,6 +229,7 @@
         <button type="button" class="deck-btn deck-btn--text" data-deck-outline aria-expanded="false" aria-controls="deck-outline">目录</button>
         <div class="deck-seg" role="group" aria-label="阅读方式">
           <button type="button" data-deck-mode="paged" class="is-on" aria-pressed="true">逐页</button>
+          <button type="button" data-deck-mode="steps" aria-pressed="false">分步</button>
           <button type="button" data-deck-mode="scroll" aria-pressed="false">通读</button>
         </div>
         <button type="button" class="deck-btn" data-deck-full aria-label="全屏演示" title="全屏演示  F">
@@ -230,7 +247,7 @@
         
         <li class="is-section">
           <button type="button" data-deck-goto="0">
-            <span class="ol-no">0</span>初识 ROS
+            <span class="ol-no">0</span>两个终端，第一条 ROS 2 消息
           </button>
         </li>
         
@@ -301,10 +318,11 @@
          aria-label="幻灯片内容，用左右方向键翻页">
       
       <section class="slide slide--section" data-slide="0"
-               data-title="初识 ROS" data-section="1">
-        <div class="slide-inner"><h1>初识 ROS</h1>
-<div class="deck-fragment"><p>ROS 提供机器人软件的通信、工具与约定；进程调度和内存管理仍由操作系统负责。</p></div>
-<div class="deck-fragment"><p>本系列实验基线：<strong>Ubuntu 24.04 + ROS 2 Jazzy</strong>。命令需先完成官方安装并加载环境。</p></div></div>
+               data-title="两个终端，第一条 ROS 2 消息" data-section="1">
+        <div class="slide-inner"><h1>两个终端，第一条 ROS 2 消息</h1>
+<div class="deck-fragment"><p>一个 C++ 程序每隔一会儿发出一句问候，Python 程序负责接收。它们用什么名字找到对方，怎样约定数据格式？</p></div>
+<div class="deck-fragment"><p>本系列使用 <strong>Ubuntu 24.04 和 ROS 2 Jazzy</strong>。ROS 提供通信、工具和开发约定，进程调度与内存管理由操作系统负责。先按官方说明安装 ROS 2。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-hello.webp" alt="三花猫用喇叭喊话" decoding="async"><figcaption>C++ 喊了声 hello，Python 在隔壁话题等了一宿。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
@@ -359,20 +377,20 @@ ROS 生态包含驱动和算法包，但具体硬件兼容性、控制性能和�
 ros2 run demo_nodes_cpp talker</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-keyword">source</span> <span class="tok-operator">/</span>opt<span class="tok-operator">/</span>ros<span class="tok-operator">/</span>jazzy<span class="tok-operator">/</span>setup.bash
 ros2 run demo_nodes_py listener</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>预期 listener 持续收到消息。停止使用 Ctrl+C。
-若包未安装，按 <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy 安装文档</a> 安装相应 demo 包。</p></div></div>
+<div class="deck-fragment"><p>第二个终端会陆续打印带递增编号的 <code>Hello World</code>。先保持两个程序运行，下一页会用到它们。若提示找不到包，先对照 <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy 安装文档</a> 检查环境和示例包。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="让通信可观察">
         <div class="slide-inner"><h2>让通信可观察</h2>
-<div class="deck-fragment"><p>第三个已加载环境的终端：</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="4"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">ros2 node list
+<div class="deck-fragment"><p>打开第三个终端，按从上到下的顺序查看节点、话题、端点和实际消息。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-keyword">source</span> <span class="tok-operator">/</span>opt<span class="tok-operator">/</span>ros<span class="tok-operator">/</span>jazzy<span class="tok-operator">/</span>setup.bash
+ros2 node list
 ros2 topic list <span class="tok-operator">-</span>t
 ros2 topic info <span class="tok-operator">/</span>chatter <span class="tok-operator">--</span>verbose
-ros2 topic echo <span class="tok-operator">/</span>chatter</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>分别查看节点、话题类型、端点配置与实际消息。
-接口类型相同不代表业务含义自动一致；单位、坐标系、采样时间仍需约定。</p></div></div>
+ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-operator">--</span>once</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>在列表里找 <code>/chatter [std_msgs/msg/String]</code>。只有上面两个示例运行时，应能看到一个发布端和一个订阅端。最后一条命令收到一条消息就退出。</p></div>
+<div class="deck-fragment"><p>按 Ctrl+C 停下第一个终端里的 talker，保留 listener。等发现信息更新后，再查 <code>topic info</code>。即使还能看到话题名，发布端计数也会降为 0。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -387,19 +405,23 @@ ros2 topic echo <span class="tok-operator">/</span>chatter</code></pre><button c
       <section class="slide" data-slide="6"
                data-title="一个完整的 Python 发布节点">
         <div class="slide-inner"><h2>一个完整的 Python 发布节点</h2>
-<div class="deck-fragment"><p>保存为 <code>talker.py</code>，在加载 ROS 环境后执行 <code>python3 talker.py</code>：</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="20"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> rclpy
+<div class="deck-fragment"><p>把下面的代码保存为 <code>talker.py</code>，在刚才第一个终端运行 <code>python3 talker.py</code>。第二个终端的 listener 可以继续使用。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="24"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> rclpy
 <span class="tok-keyword">from</span> rclpy<span class="tok-punct">.</span>node <span class="tok-keyword">import</span> <span class="tok-type">Node</span>
+<span class="tok-keyword">from</span> rclpy<span class="tok-punct">.</span>executors <span class="tok-keyword">import</span> <span class="tok-type">ExternalShutdownException</span>
 <span class="tok-keyword">from</span> std_msgs<span class="tok-punct">.</span>msg <span class="tok-keyword">import</span> <span class="tok-type">String</span>
 
 <span class="tok-keyword">def</span> <span class="tok-function">main</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
     rclpy<span class="tok-punct">.</span><span class="tok-function">init</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
     node <span class="tok-operator">=</span> <span class="tok-function">Node</span><span class="tok-punct">(</span><span class="tok-string">&#x27;lesson_talker&#x27;</span><span class="tok-punct">)</span>
     publisher <span class="tok-operator">=</span> node<span class="tok-punct">.</span><span class="tok-function">create_publisher</span><span class="tok-punct">(</span><span class="tok-type">String</span><span class="tok-punct">,</span> <span class="tok-string">&#x27;chatter&#x27;</span><span class="tok-punct">,</span> <span class="tok-number">10</span><span class="tok-punct">)</span>
-    timer <span class="tok-operator">=</span> node<span class="tok-punct">.</span><span class="tok-function">create_timer</span><span class="tok-punct">(</span><span class="tok-number">0.5</span><span class="tok-punct">,</span> <span class="tok-keyword">lambda</span><span class="tok-punct">:</span> publisher<span class="tok-punct">.</span><span class="tok-function">publish</span><span class="tok-punct">(</span><span class="tok-function">String</span><span class="tok-punct">(</span>data<span class="tok-operator">=</span><span class="tok-string">&#x27;hello&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">def</span> <span class="tok-function">greet</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        publisher<span class="tok-punct">.</span><span class="tok-function">publish</span><span class="tok-punct">(</span><span class="tok-function">String</span><span class="tok-punct">(</span>data<span class="tok-operator">=</span><span class="tok-string">&#x27;hello&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+
+    node<span class="tok-punct">.</span><span class="tok-function">create_timer</span><span class="tok-punct">(</span><span class="tok-number">0.5</span><span class="tok-punct">,</span> greet<span class="tok-punct">)</span>
     <span class="tok-keyword">try</span><span class="tok-punct">:</span>
         rclpy<span class="tok-punct">.</span><span class="tok-function">spin</span><span class="tok-punct">(</span>node<span class="tok-punct">)</span>
-    <span class="tok-keyword">except</span> <span class="tok-type">KeyboardInterrupt</span><span class="tok-punct">:</span>
+    <span class="tok-keyword">except</span> <span class="tok-punct">(</span><span class="tok-type">KeyboardInterrupt</span><span class="tok-punct">,</span> <span class="tok-type">ExternalShutdownException</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
         <span class="tok-keyword">pass</span>
     <span class="tok-keyword">finally</span><span class="tok-punct">:</span>
         node<span class="tok-punct">.</span><span class="tok-function">destroy_node</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
@@ -408,7 +430,7 @@ ros2 topic echo <span class="tok-operator">/</span>chatter</code></pre><button c
 
 <span class="tok-keyword">if</span> __name__ <span class="tok-operator">==</span> <span class="tok-string">&#x27;__main__&#x27;</span><span class="tok-punct">:</span>
     <span class="tok-function">main</span><span class="tok-punct">(</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>spin</code> 驱动回调执行；定时器不是独立的硬实时调度保证。</p></div></div>
+<div class="deck-fragment"><p>listener 现在收到的是 <code>hello</code>。<code>0.5</code> 是以秒为单位的定时周期，<code>spin</code> 负责调度回调。用 <code>ros2 topic hz /chatter</code> 观察几秒，接收频率应接近 2 Hz，个别间隔会波动。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -428,7 +450,8 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
 <div class="deck-fragment"><ol start="3"><li>QoS 兼容规则决定端点能否通信。</li></ol></div>
 <div class="deck-fragment"><ol start="4"><li>Executor 与回调执行决定数据何时被业务处理。</li></ol></div>
 <div class="deck-fragment"><p>可靠发布者可以匹配 best-effort 订阅者；best-effort 发布者不能满足 reliable 订阅者。
-不兼容可通过事件或部分实现的警告发现，不能一概说“默认永远不报错”。</p></div></div>
+不兼容可通过事件或部分实现的警告发现，不能一概说“默认永远不报错”。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="318" height="314" loading="lazy" src="/assets/docs/memes/cat-plugs.webp" alt="三花猫用力对接两个插头" decoding="async"><figcaption>话题名对上了，QoS 还没谈拢。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="9"
@@ -453,16 +476,18 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
       <section class="slide" data-slide="10"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
-<div class="deck-fragment"><p>将发布节点的话题改为 <code>status</code>，listener 是否自动收到？</p></div>
-<div class="deck-fragment"><p><strong>答案</strong>：不会。需要修改订阅配置或使用重映射，例如 <code>--ros-args -r chatter:=status</code>。</p></div>
+<div class="deck-fragment"><p>把 <code>talker.py</code> 里的 <code>chatter</code> 改成 <code>status</code> 并重启它。原 listener 还能收到 <code>hello</code> 吗？怎样在不改 listener 源码的情况下恢复通信？</p></div>
+<div class="deck-fragment"><p>原 listener 仍订阅 <code>/chatter</code>，收不到新消息。按 Ctrl+C 停止它，在第二个终端用重映射重新启动。中间的 <code>:=</code> 左侧是程序使用的旧名，右侧是新名。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">ros2 run demo_nodes_py listener <span class="tok-operator">--</span>ros-args <span class="tok-operator">-</span>r chatter:<span class="tok-operator">=</span>status</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>listener 应再次打印 <code>hello</code>。用第三个终端运行 <code>ros2 topic info /status --verbose</code> 复核端点。实验结束后，用 Ctrl+C 分别停止程序。</p></div>
 <div class="deck-fragment"><p>接着阅读 <a href="/docs/ros-tools/">节点和工具</a>。</p></div>
-<div class="deck-fragment"><p>参考：<a href="https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 节点概念</a>、<a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>QoS</a>、<a href="https://www.ros.org/blog/noetic-eol/" target="_blank" rel="noopener" class="site-link" data-site="www.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Noetic 支持结束公告</a>。</p></div></div>
+<div class="deck-fragment"><p>延伸阅读可从 <a href="https://github.com/ros2/demos/blob/jazzy/demo_nodes_py/demo_nodes_py/topics/talker.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Jazzy Python 发布示例</a>、<a href="https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 节点概念</a>、<a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>QoS</a>、<a href="https://www.ros.org/blog/noetic-eol/" target="_blank" rel="noopener" class="site-link" data-site="www.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Noetic 支持结束公告</a>。</p></div></div>
       </section>
       
     </div>
 
     <p class="deck-hint">
-      <kbd>←</kbd><kbd>→</kbd> 逐步收起 / 展开，展开完翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
+      <kbd>←</kbd><kbd>→</kbd> 翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
     </p>
 
     
@@ -526,10 +551,10 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -537,19 +562,19 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -563,22 +588,22 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -590,7 +615,7 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -612,7 +637,7 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -700,7 +725,7 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -874,15 +899,31 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -933,19 +974,34 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -954,14 +1010,15 @@ QoS、生命周期与安全机制提供配置能力，但不会自动带来硬�
 
 
 
-<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-ros" viewBox="0 0 24 24"><path d="M2.807 0C1.353 0 .173 1.22.173 2.722c0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.635-1.22 2.635-2.723S4.262 0 2.807 0zM12 0c-1.455 0-2.634 1.22-2.634 2.722 0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.634-1.22 2.634-2.723S13.454 0 12 0zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723S22.647 0 21.193 0zM2.807 9.277C1.353 9.277.173 10.497.173 12s1.18 2.722 2.634 2.722c1.455 0 2.635-1.219 2.635-2.722 0-1.504-1.18-2.723-2.635-2.723zm9.193 0c-1.455 0-2.634 1.22-2.634 2.723s1.18 2.722 2.634 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zm9.193 0c-1.455 0-2.635 1.22-2.635 2.723s1.18 2.722 2.635 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zM2.807 18.555c-1.454 0-2.634 1.22-2.634 2.722C.173 22.781 1.353 24 2.807 24c1.455 0 2.635-1.22 2.635-2.723s-1.18-2.722-2.635-2.722zm9.193 0c-1.455 0-2.634 1.22-2.634 2.722C9.366 22.781 10.546 24 12 24c1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722z"/></symbol></svg>
+<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="site-ros" viewBox="0 0 24 24"><path d="M2.807 0C1.353 0 .173 1.22.173 2.722c0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.635-1.22 2.635-2.723S4.262 0 2.807 0zM12 0c-1.455 0-2.634 1.22-2.634 2.722 0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.634-1.22 2.634-2.723S13.454 0 12 0zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723S22.647 0 21.193 0zM2.807 9.277C1.353 9.277.173 10.497.173 12s1.18 2.722 2.634 2.722c1.455 0 2.635-1.219 2.635-2.722 0-1.504-1.18-2.723-2.635-2.723zm9.193 0c-1.455 0-2.634 1.22-2.634 2.723s1.18 2.722 2.634 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zm9.193 0c-1.455 0-2.635 1.22-2.635 2.723s1.18 2.722 2.635 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zM2.807 18.555c-1.454 0-2.634 1.22-2.634 2.722C.173 22.781 1.353 24 2.807 24c1.455 0 2.635-1.22 2.635-2.723s-1.18-2.722-2.635-2.722zm9.193 0c-1.455 0-2.634 1.22-2.634 2.722C9.366 22.781 10.546 24 12 24c1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-<script src="/assets/docs.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/docs.js?v=ba87b73a" defer></script>
+<script src="/assets/demo.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

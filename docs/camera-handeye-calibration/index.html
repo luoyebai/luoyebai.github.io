@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,26 +17,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>标定：相机与手眼 · 洛叶白</title>
-<meta name="description" content="从相机内参到眼在手上的外参求解，明确坐标变换方向、采样要求与独立验证方法。">
+<meta name="description" content="用滑块观察深度怎样改变像素位置，运行相机标定脚本并检查留出图。把手眼结果接回坐标链，验证固定标定板的位置是否稳定。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="标定：相机与手眼">
-<meta property="og:description" content="从相机内参到眼在手上的外参求解，明确坐标变换方向、采样要求与独立验证方法。">
+<meta property="og:description" content="用滑块观察深度怎样改变像素位置，运行相机标定脚本并检查留出图。把手眼结果接回坐标链，验证固定标定板的位置是否稳定。">
 <meta property="og:url" content="https://luoyebai.github.io/docs/camera-handeye-calibration/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="标定：相机与手眼">
+<meta name="twitter:description" content="用滑块观察深度怎样改变像素位置，运行相机标定脚本并检查留出图。把手眼结果接回坐标链，验证固定标定板的位置是否稳定。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"标定：相机与手眼","url":"https://luoyebai.github.io/docs/camera-handeye-calibration/","inLanguage":"zh-CN","description":"用滑块观察深度怎样改变像素位置，运行相机标定脚本并检查留出图。把手眼结果接回坐标链，验证固定标定板的位置是否稳定。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/camera-handeye-calibration/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
 
 
 
@@ -45,6 +49,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +69,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +97,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +137,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +161,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -165,7 +181,7 @@
 
 
 <article class="doc" id="doc"
-         data-slides="14"
+         data-slides="16"
          data-title="标定：相机与手眼">
   <header class="doc-head">
     <nav class="crumbs" aria-label="面包屑">
@@ -177,11 +193,11 @@
     </nav>
 
     <h1 class="doc-title">标定：相机与手眼</h1>
-    <p class="doc-lede">从相机内参到眼在手上的外参求解，明确坐标变换方向、采样要求与独立验证方法。</p>
+    <p class="doc-lede">用滑块观察深度怎样改变像素位置，运行相机标定脚本并检查留出图。把手眼结果接回坐标链，验证固定标定板的位置是否稳定。</p>
 
     <p class="doc-meta">
       <span class="meta-item"><b>6</b> / 6 篇</span>
-      <span class="meta-item"><b>14</b> 页幻灯片</span>
+      <span class="meta-item"><b>16</b> 页幻灯片</span>
       
     </p>
   </header>
@@ -203,7 +219,7 @@
           </svg>
         </button>
         <p class="deck-counter" aria-live="polite">
-          <b data-deck-no>1</b> / 14
+          <b data-deck-no>1</b> / 16
         </p>
       </div>
 
@@ -213,6 +229,7 @@
         <button type="button" class="deck-btn deck-btn--text" data-deck-outline aria-expanded="false" aria-controls="deck-outline">目录</button>
         <div class="deck-seg" role="group" aria-label="阅读方式">
           <button type="button" data-deck-mode="paged" class="is-on" aria-pressed="true">逐页</button>
+          <button type="button" data-deck-mode="steps" aria-pressed="false">分步</button>
           <button type="button" data-deck-mode="scroll" aria-pressed="false">通读</button>
         </div>
         <button type="button" class="deck-btn" data-deck-full aria-label="全屏演示" title="全屏演示  F">
@@ -230,13 +247,13 @@
         
         <li class="is-section">
           <button type="button" data-deck-goto="0">
-            <span class="ol-no">0</span>标定：相机与手眼
+            <span class="ol-no">0</span>相机跟着手走，标定板在基座中还静止吗？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="1">
-            <span class="ol-no">1</span>两种标定分别求什么
+            <span class="ol-no">1</span>两次标定之间还差一个位姿
           </button>
         </li>
         
@@ -254,61 +271,73 @@
         
         <li>
           <button type="button" data-deck-goto="4">
-            <span class="ol-no">4</span>采集内参图像
+            <span class="ol-no">4</span>同一个横向偏移，为什么越远越靠近主点？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>建立对应点
+            <span class="ol-no">5</span>采集内参图像
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="6">
-            <span class="ol-no">6</span>运行内参实验
+            <span class="ol-no">6</span>建立对应点
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="7">
-            <span class="ol-no">7</span>留出独立图像验证
+            <span class="ol-no">7</span>运行内参实验
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="8">
-            <span class="ol-no">8</span>单帧 solvePnP 的输出方向
+            <span class="ol-no">8</span>留出独立图像验证
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="9">
-            <span class="ol-no">9</span>眼在手上的坐标链
+            <span class="ol-no">9</span>把留出的图像交给 solvePnP
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="10">
-            <span class="ol-no">10</span>AX = XB 从哪里来
+            <span class="ol-no">10</span>把角点投回原图
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="11">
-            <span class="ol-no">11</span>调用手眼接口
+            <span class="ol-no">11</span>眼在手上的坐标链
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="12">
-            <span class="ol-no">12</span>验证比“返回矩阵”更重要
+            <span class="ol-no">12</span>AX = XB 从哪里来
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="13">
-            <span class="ol-no">13</span>练习与答案
+            <span class="ol-no">13</span>调用手眼接口
+          </button>
+        </li>
+        
+        <li>
+          <button type="button" data-deck-goto="14">
+            <span class="ol-no">14</span>验证比“返回矩阵”更重要
+          </button>
+        </li>
+        
+        <li>
+          <button type="button" data-deck-goto="15">
+            <span class="ol-no">15</span>练习与答案
           </button>
         </li>
         
@@ -319,15 +348,16 @@
          aria-label="幻灯片内容，用左右方向键翻页">
       
       <section class="slide slide--section" data-slide="0"
-               data-title="标定：相机与手眼" data-section="1">
-        <div class="slide-inner"><h1>标定：相机与手眼</h1>
-<div class="deck-fragment"><p>目标：知道每个矩阵把哪个坐标系变换到哪里，能组织数据、调用标定接口并检查结果。</p></div>
-<div class="deck-fragment"><p>基线：OpenCV 4.x、Python 3；手眼部分采用<strong>眼在手上</strong>、标定板固定在工作空间的配置。</p></div></div>
+               data-title="相机跟着手走，标定板在基座中还静止吗？" data-section="1">
+        <div class="slide-inner"><h1>相机跟着手走，标定板在基座中还静止吗？</h1>
+<div class="deck-fragment"><p>把标定板固定在桌上。机械臂换一个姿态，相机里的角点会移动，但把它们换算到机器人基座坐标系后，同一个角点应回到原处。</p></div>
+<div class="deck-fragment"><p>用 OpenCV 4.x 和 Python 3 做一次<strong>眼在手上</strong>的标定。先从像素求出板相对相机的位姿，再用多组机器人姿态求相机相对末端的安装关系。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/bot-board.webp" alt="机器人举着棋盘格标定板" decoding="async"><figcaption>相机说板子动了，板子说你先把手放下。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
-               data-title="两种标定分别求什么">
-        <div class="slide-inner"><h2>两种标定分别求什么</h2>
+               data-title="两次标定之间还差一个位姿">
+        <div class="slide-inner"><h2>两次标定之间还差一个位姿</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>标定</th><th>输出</th><th>作用</th></tr></thead>
 <tbody>
@@ -335,7 +365,7 @@
 <tr><td>单帧目标位姿</td><td>目标到相机的变换</td><td>解释标定板相对相机的位置</td></tr>
 <tr><td>手眼外参</td><td>相机到末端的固定变换</td><td>把视觉结果接到机器人坐标链</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>内参会受焦距、分辨率和图像裁剪影响；手眼外参会受安装变化影响。</p></div></div>
+<div class="deck-fragment"><p>镜头重新对焦、图像尺寸或裁剪区域变化后，要复核内参。相机支架移动后，要复核手眼外参。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -352,15 +382,45 @@ inverse(T_A_B) = T_B_A</code></pre><button class="code-more" type="button" data-
       <section class="slide" data-slide="3"
                data-title="相机投影模型">
         <div class="slide-inner"><h2>相机投影模型</h2>
-<div class="deck-fragment"><p>忽略畸变时：</p></div>
+<div class="deck-fragment"><p>在相机坐标系中取一个位于镜头前方的点，令 <code>Zc &gt; 0</code>。先忽略畸变。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">u = fx · Xc / Zc + cx
 v = fy · Yc / Zc + cy
 K = [[fx, 0, cx], [0, fy, cy], [0, 0, 1]]</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>焦距和主点以像素计。透视投影需要深度，单个像素不能唯一确定空间点。
-普通针孔畸变与鱼眼模型不同，应根据镜头选择接口，不能混用系数。</p></div></div>
+普通针孔与鱼眼使用的畸变模型不同，应按镜头选接口。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
+               data-title="同一个横向偏移，为什么越远越靠近主点？">
+        <div class="slide-inner"><h2>同一个横向偏移，为什么越远越靠近主点？</h2>
+<div class="deck-fragment"><p>设 <code>fx = 600 px</code>、<code>cx = 320 px</code>，点始终在光轴右侧 <code>0.1 m</code>。拖动滑块改变深度，看看它在图像上的横坐标。虚线标出主点，图中只画了附近的一段横轴。</p></div>
+<div class="deck-fragment"><div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
+root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
+  &lt;label&gt;深度 Z（米）&lt;input type=&quot;range&quot; min=&quot;0.5&quot; max=&quot;2&quot; step=&quot;0.1&quot; value=&quot;1&quot;&gt;&lt;/label&gt;
+  &lt;svg viewBox=&quot;0 0 400 74&quot; role=&quot;img&quot; aria-label=&quot;虚线是主点，圆点是投影位置&quot;&gt;
+    &lt;path d=&quot;M8 36H392&quot; stroke=&quot;currentColor&quot; opacity=&quot;.35&quot;/&gt;
+    &lt;path d=&quot;M126 5V68&quot; stroke=&quot;currentColor&quot; stroke-dasharray=&quot;3 4&quot;/&gt;
+    &lt;path id=&quot;segment&quot; stroke=&quot;var(--accent)&quot; stroke-width=&quot;3&quot;/&gt;
+    &lt;circle cy=&quot;36&quot; r=&quot;6&quot; fill=&quot;var(--accent)&quot;/&gt;
+    &lt;text x=&quot;120&quot; y=&quot;24&quot; text-anchor=&quot;end&quot; font-size=&quot;15&quot; fill=&quot;currentColor&quot;&gt;320 px&lt;/text&gt;
+  &lt;/svg&gt;
+  &lt;output aria-live=&quot;polite&quot;&gt;&lt;/output&gt;`</span><span class="tok-punct">;</span>
+<span class="tok-keyword">const</span> depth <span class="tok-operator">=</span> root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&quot;input&quot;</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">function</span> <span class="tok-function">project</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
+  <span class="tok-keyword">const</span> z <span class="tok-operator">=</span> depth<span class="tok-punct">.</span>valueAsNumber<span class="tok-punct">;</span>
+  <span class="tok-keyword">const</span> u <span class="tok-operator">=</span> <span class="tok-number">320</span> <span class="tok-operator">+</span> <span class="tok-number">600</span> <span class="tok-operator">*</span> <span class="tok-number">0.1</span> <span class="tok-operator">/</span> z<span class="tok-punct">;</span>
+  <span class="tok-keyword">const</span> x <span class="tok-operator">=</span> <span class="tok-number">126</span> <span class="tok-operator">+</span> <span class="tok-number">2</span> <span class="tok-operator">*</span> <span class="tok-punct">(</span>u <span class="tok-operator">-</span> <span class="tok-number">320</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+  root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&quot;circle&quot;</span><span class="tok-punct">)</span><span class="tok-punct">.</span><span class="tok-function">setAttribute</span><span class="tok-punct">(</span><span class="tok-string">&quot;cx&quot;</span><span class="tok-punct">,</span> x<span class="tok-punct">)</span><span class="tok-punct">;</span>
+  root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&quot;#segment&quot;</span><span class="tok-punct">)</span><span class="tok-punct">.</span><span class="tok-function">setAttribute</span><span class="tok-punct">(</span><span class="tok-string">&quot;d&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;M126 36H&quot;</span> <span class="tok-operator">+</span> x<span class="tok-punct">)</span><span class="tok-punct">;</span>
+  root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&quot;output&quot;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>textContent <span class="tok-operator">=</span>
+    <span class="tok-string">`Z = ${z.toFixed(1)} m，u = ${u.toFixed(1)} px`</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>
+depth<span class="tok-punct">.</span><span class="tok-function">addEventListener</span><span class="tok-punct">(</span><span class="tok-string">&quot;input&quot;</span><span class="tok-punct">,</span> project<span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-function">project</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const root = demo.root;\nroot.innerHTML = `\n  \u003clabel>深度 Z（米）\u003cinput type=\"range\" min=\"0.5\" max=\"2\" step=\"0.1\" value=\"1\">\u003c/label>\n  \u003csvg viewBox=\"0 0 400 74\" role=\"img\" aria-label=\"虚线是主点，圆点是投影位置\">\n    \u003cpath d=\"M8 36H392\" stroke=\"currentColor\" opacity=\".35\"/>\n    \u003cpath d=\"M126 5V68\" stroke=\"currentColor\" stroke-dasharray=\"3 4\"/>\n    \u003cpath id=\"segment\" stroke=\"var(--accent)\" stroke-width=\"3\"/>\n    \u003ccircle cy=\"36\" r=\"6\" fill=\"var(--accent)\"/>\n    \u003ctext x=\"120\" y=\"24\" text-anchor=\"end\" font-size=\"15\" fill=\"currentColor\">320 px\u003c/text>\n  \u003c/svg>\n  \u003coutput aria-live=\"polite\">\u003c/output>`;\nconst depth = root.querySelector(\"input\");\nfunction project() {\n  const z = depth.valueAsNumber;\n  const u = 320 + 600 * 0.1 / z;\n  const x = 126 + 2 * (u - 320);\n  root.querySelector(\"circle\").setAttribute(\"cx\", x);\n  root.querySelector(\"#segment\").setAttribute(\"d\", \"M126 36H\" + x);\n  root.querySelector(\"output\").textContent =\n    `Z = ${z.toFixed(1)} m，u = ${u.toFixed(1)} px`;\n}\ndepth.addEventListener(\"input\", project);\nproject();"</script></div></div>
+<div class="deck-fragment"><p>深度从 1 m 变成 2 m，横坐标从 380 px 变为 350 px。减半的是相对主点的偏移量，从 60 px 变成 30 px。</p></div></div>
+      </section>
+      
+      <section class="slide" data-slide="5"
                data-title="采集内参图像">
         <div class="slide-inner"><h2>采集内参图像</h2>
 <div class="deck-fragment"><p>使用平整标定板，记录<strong>内角点</strong>的列数、行数与方格边长。</p></div>
@@ -368,32 +428,35 @@ K = [[fx, 0, cx], [0, fy, cy], [0, 0, 1]]</code></pre><button class="code-more" 
 <div class="deck-fragment"><ul><li>改变倾角、距离和位置，避免全部正对且距离相同。</li></ul></div>
 <div class="deck-fragment"><ul><li>保持焦距、分辨率和对焦策略一致。</li></ul></div>
 <div class="deck-fragment"><ul><li>排除严重模糊、遮挡和错误角点；保留原图供复查。</li></ul></div>
-<div class="deck-fragment"><p>可以从二十张左右的多姿态图像开始，但有效覆盖比固定张数更重要。</p></div></div>
-      </section>
-      
-      <section class="slide" data-slide="5"
-               data-title="建立对应点">
-        <div class="slide-inner"><h2>建立对应点</h2>
-<div class="deck-fragment"><p>示例：9 列 × 6 行内角点、方格边长 0.025 m。</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="5"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> cv2
-<span class="tok-keyword">import</span> numpy <span class="tok-keyword">as</span> np
-pattern <span class="tok-operator">=</span> <span class="tok-punct">(</span><span class="tok-number">9</span><span class="tok-punct">,</span> <span class="tok-number">6</span><span class="tok-punct">)</span>
-object_points <span class="tok-operator">=</span> np<span class="tok-punct">.</span><span class="tok-function">zeros</span><span class="tok-punct">(</span><span class="tok-punct">(</span>pattern<span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">]</span> <span class="tok-operator">*</span> pattern<span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">]</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">)</span><span class="tok-punct">,</span> np<span class="tok-punct">.</span>float32<span class="tok-punct">)</span>
-object_points<span class="tok-punct">[</span><span class="tok-punct">:</span><span class="tok-punct">,</span> <span class="tok-punct">:</span><span class="tok-number">2</span><span class="tok-punct">]</span> <span class="tok-operator">=</span> np<span class="tok-punct">.</span>mgrid<span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">:</span><span class="tok-number">9</span><span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">:</span><span class="tok-number">6</span><span class="tok-punct">]</span><span class="tok-punct">.</span><span class="tok-type">T</span><span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">)</span> <span class="tok-operator">*</span> <span class="tok-number">0.025</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>每张有效图像配对一组板面三维点与同序像素角点。
-本课提供 <a href="/assets/docs/camera-handeye-calibration/calibrate_camera.py">完整内参脚本</a>：检测、校验尺寸、计算误差并保存参数。</p></div></div>
+<div class="deck-fragment"><p>可以从二十张左右的多姿态图像开始，但有效覆盖比固定张数更重要。</p></div>
+<div class="deck-fragment"><figure class="deck-meme"><img width="314" height="313" loading="lazy" src="/assets/docs/memes/cat-camera.webp" alt="三花猫按下快门" decoding="async"><figcaption>同个角度连拍二十张，标定板只摆了一个姿势。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="6"
-               data-title="运行内参实验">
-        <div class="slide-inner"><h2>运行内参实验</h2>
-<div class="deck-fragment"><p>在已安装 <code>opencv-python</code> 的虚拟环境中，将图像放到独立的 <code>images/</code>：</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">python calibrate_camera.py <span class="tok-operator">--</span>images images <span class="tok-operator">--</span>cols <span class="tok-number">9</span> <span class="tok-operator">--</span>rows <span class="tok-number">6</span> <span class="tok-operator">--</span>square <span class="tok-number">0</span>.<span class="tok-number">025</span> <span class="tok-operator">--</span>output camera.npz</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>输出总体 RMS、逐帧重投影 RMS，并保存 <code>K</code>、<code>dist</code>、图像尺寸等数据。
-RMS 以像素计，不是机器人末端的毫米误差，也没有对所有镜头通用的合格阈值。</p></div></div>
+               data-title="建立对应点">
+        <div class="slide-inner"><h2>建立对应点</h2>
+<div class="deck-fragment"><p>棋盘有 10 列、7 行方格，每格边长 25 mm。去掉外边界，相邻格线在内部相交得到 9 列、6 行，共 54 个角点。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="7"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> cv2
+<span class="tok-keyword">import</span> numpy <span class="tok-keyword">as</span> np
+pattern <span class="tok-operator">=</span> <span class="tok-punct">(</span><span class="tok-number">9</span><span class="tok-punct">,</span> <span class="tok-number">6</span><span class="tok-punct">)</span>
+object_points <span class="tok-operator">=</span> np<span class="tok-punct">.</span><span class="tok-function">zeros</span><span class="tok-punct">(</span><span class="tok-punct">(</span>pattern<span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">]</span> <span class="tok-operator">*</span> pattern<span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">]</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">)</span><span class="tok-punct">,</span> np<span class="tok-punct">.</span>float32<span class="tok-punct">)</span>
+cols<span class="tok-punct">,</span> rows <span class="tok-operator">=</span> pattern
+grid <span class="tok-operator">=</span> np<span class="tok-punct">.</span>mgrid<span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">:</span>cols<span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">:</span>rows<span class="tok-punct">]</span><span class="tok-punct">.</span><span class="tok-type">T</span><span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">)</span>
+object_points<span class="tok-punct">[</span><span class="tok-punct">:</span><span class="tok-punct">,</span> <span class="tok-punct">:</span><span class="tok-number">2</span><span class="tok-punct">]</span> <span class="tok-operator">=</span> grid <span class="tok-operator">*</span> <span class="tok-number">0.025</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>每张有效图像配对一组板面三维点与同序像素角点。
+本课提供 <a href="/assets/docs/camera-handeye-calibration/calibrate_camera.py" download>完整内参脚本</a>：检测、校验尺寸、计算误差并保存参数。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
+               data-title="运行内参实验">
+        <div class="slide-inner"><h2>运行内参实验</h2>
+<div class="deck-fragment"><p>在新虚拟环境中运行 <code>python -m pip install "opencv-python&gt;=4.8,&lt;5"</code>，再把拟合图放进 <code>images/</code>。另留一张同分辨率的 <code>check.jpg</code>，放在脚本旁边，避免参与拟合。脚本至少需要 5 张成功检出角点的图片。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">python calibrate_camera.py <span class="tok-operator">--</span>images images <span class="tok-operator">--</span>cols <span class="tok-number">9</span> <span class="tok-operator">--</span>rows <span class="tok-number">6</span> <span class="tok-operator">--</span>square <span class="tok-number">0</span>.<span class="tok-number">025</span> <span class="tok-operator">--</span>output camera.npz</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>输出总体 RMS、逐帧重投影 RMS，并保存 <code>K</code>、<code>dist</code>、图像尺寸等数据。
+RMS 的单位是像素，无法直接换成末端的毫米误差。先找出误差偏大的原始图像，再看是否有角点错序或视角过于集中。</p></div></div>
+      </section>
+      
+      <section class="slide" data-slide="8"
                data-title="留出独立图像验证">
         <div class="slide-inner"><h2>留出独立图像验证</h2>
 <div class="deck-fragment"><p>用未参与内参拟合的标定板图像，固定 K 与畸变，通过 PnP 估计每张图的位姿，再比较观测角点与重投影。</p></div>
@@ -402,19 +465,43 @@ RMS 以像素计，不是机器人末端的毫米误差，也没有对所有镜�
 <div class="deck-fragment"><p>图像缩放需相应缩放焦距与主点；裁剪还需平移主点坐标。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
-               data-title="单帧 solvePnP 的输出方向">
-        <div class="slide-inner"><h2>单帧 solvePnP 的输出方向</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="4"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">ok<span class="tok-punct">,</span> rvec<span class="tok-punct">,</span> tvec <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><span class="tok-function">solvePnP</span><span class="tok-punct">(</span>object_points<span class="tok-punct">,</span> image_points<span class="tok-punct">,</span> <span class="tok-type">K</span><span class="tok-punct">,</span> dist<span class="tok-punct">)</span>
+      <section class="slide" data-slide="9"
+               data-title="把留出的图像交给 solvePnP">
+        <div class="slide-inner"><h2>把留出的图像交给 solvePnP</h2>
+<div class="deck-fragment"><p>在前面创建 <code>object_points</code> 的代码后接上这一段。运行目录里需要 <code>camera.npz</code> 和 <code>check.jpg</code>。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="15"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">with</span> np<span class="tok-punct">.</span><span class="tok-function">load</span><span class="tok-punct">(</span><span class="tok-string">&quot;camera.npz&quot;</span><span class="tok-punct">)</span> <span class="tok-keyword">as</span> data<span class="tok-punct">:</span>
+    <span class="tok-type">K</span><span class="tok-punct">,</span> dist <span class="tok-operator">=</span> data<span class="tok-punct">[</span><span class="tok-string">&quot;K&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span> data<span class="tok-punct">[</span><span class="tok-string">&quot;dist&quot;</span><span class="tok-punct">]</span>
+    size <span class="tok-operator">=</span> <span class="tok-builtin">tuple</span><span class="tok-punct">(</span>data<span class="tok-punct">[</span><span class="tok-string">&quot;image_size&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">if</span> <span class="tok-builtin">tuple</span><span class="tok-punct">(</span>data<span class="tok-punct">[</span><span class="tok-string">&quot;pattern&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-operator">!=</span> pattern <span class="tok-keyword">or</span> <span class="tok-keyword">not</span> np<span class="tok-punct">.</span><span class="tok-function">isclose</span><span class="tok-punct">(</span>data<span class="tok-punct">[</span><span class="tok-string">&quot;square_metres&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span> <span class="tok-number">0.025</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">raise</span> <span class="tok-function">ValueError</span><span class="tok-punct">(</span><span class="tok-string">&quot;棋盘参数不一致&quot;</span><span class="tok-punct">)</span>
+gray <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><span class="tok-function">imread</span><span class="tok-punct">(</span><span class="tok-string">&quot;check.jpg&quot;</span><span class="tok-punct">,</span> cv2<span class="tok-punct">.</span><span class="tok-type">IMREAD_GRAYSCALE</span><span class="tok-punct">)</span>
+<span class="tok-keyword">if</span> gray <span class="tok-keyword">is</span> <span class="tok-keyword">None</span> <span class="tok-keyword">or</span> gray<span class="tok-punct">.</span>shape<span class="tok-punct">[</span><span class="tok-punct">:</span><span class="tok-punct">:</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punct">]</span> <span class="tok-operator">!=</span> size<span class="tok-punct">:</span>
+    <span class="tok-keyword">raise</span> <span class="tok-function">ValueError</span><span class="tok-punct">(</span><span class="tok-string">&quot;检查文件路径与分辨率&quot;</span><span class="tok-punct">)</span>
+found<span class="tok-punct">,</span> image_points <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><span class="tok-function">findChessboardCornersSB</span><span class="tok-punct">(</span>gray<span class="tok-punct">,</span> pattern<span class="tok-punct">)</span>
+<span class="tok-keyword">if</span> <span class="tok-keyword">not</span> found<span class="tok-punct">:</span>
+    <span class="tok-keyword">raise</span> <span class="tok-function">ValueError</span><span class="tok-punct">(</span><span class="tok-string">&quot;未检出完整棋盘&quot;</span><span class="tok-punct">)</span>
+ok<span class="tok-punct">,</span> rvec<span class="tok-punct">,</span> tvec <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><span class="tok-function">solvePnP</span><span class="tok-punct">(</span>object_points<span class="tok-punct">,</span> image_points<span class="tok-punct">,</span> <span class="tok-type">K</span><span class="tok-punct">,</span> dist<span class="tok-punct">)</span>
 <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> ok<span class="tok-punct">:</span>
     <span class="tok-keyword">raise</span> <span class="tok-function">RuntimeError</span><span class="tok-punct">(</span><span class="tok-string">&#x27;PnP failed&#x27;</span><span class="tok-punct">)</span>
 <span class="tok-type">R</span><span class="tok-punct">,</span> _ <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><span class="tok-function">Rodrigues</span><span class="tok-punct">(</span>rvec<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>这是接口片段，<code>image_points</code> 来自该帧角点，K/dist 来自内参标定。
-输出表示 <strong>target → camera</strong>，即 <code>T_camera_target</code>；平移单位跟三维标定板点一致。
-还应检查正深度、重投影误差与相邻帧连续性。</p></div></div>
+<div class="deck-fragment"><p>输出表示 <strong>target → camera</strong>，即 <code>T_camera_target</code>。三维点以米为单位，<code>tvec</code> 也用米。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="10"
+               data-title="把角点投回原图">
+        <div class="slide-inner"><h2>把角点投回原图</h2>
+<div class="deck-fragment"><p>把下面的代码接在上一步后面。先检查所有角点是否在相机前方。相减之前把两组像素坐标都整理成 54 行、2 列，避免数组广播把每个点与所有角点比较。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="7"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">points_cam <span class="tok-operator">=</span> <span class="tok-type">R</span> <span class="tok-operator">@</span> object_points<span class="tok-punct">.</span><span class="tok-type">T</span> <span class="tok-operator">+</span> tvec<span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-number">3</span><span class="tok-punct">,</span> <span class="tok-number">1</span><span class="tok-punct">)</span>
+<span class="tok-keyword">if</span> np<span class="tok-punct">.</span><span class="tok-builtin">any</span><span class="tok-punct">(</span>points_cam<span class="tok-punct">[</span><span class="tok-number">2</span><span class="tok-punct">]</span> <span class="tok-operator">&lt;=</span> <span class="tok-number">0</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+    <span class="tok-keyword">raise</span> <span class="tok-function">ValueError</span><span class="tok-punct">(</span><span class="tok-string">&quot;存在非正深度点&quot;</span><span class="tok-punct">)</span>
+uv<span class="tok-punct">,</span> _ <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><span class="tok-function">projectPoints</span><span class="tok-punct">(</span>object_points<span class="tok-punct">,</span> rvec<span class="tok-punct">,</span> tvec<span class="tok-punct">,</span> <span class="tok-type">K</span><span class="tok-punct">,</span> dist<span class="tok-punct">)</span>
+error <span class="tok-operator">=</span> uv<span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">)</span> <span class="tok-operator">-</span> image_points<span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">)</span>
+rms <span class="tok-operator">=</span> np<span class="tok-punct">.</span><span class="tok-function">sqrt</span><span class="tok-punct">(</span>np<span class="tok-punct">.</span><span class="tok-function">mean</span><span class="tok-punct">(</span>np<span class="tok-punct">.</span><span class="tok-builtin">sum</span><span class="tok-punct">(</span>error <span class="tok-operator">**</span> <span class="tok-number">2</span><span class="tok-punct">,</span> axis<span class="tok-operator">=</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+<span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-string">f&quot;RMS {rms:.3f} px&quot;</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>留出图没有参与内参拟合，但这张图的位姿仍由它自己的角点估计。这个 RMS 检查投影是否自洽。要评估绝对测量精度，还需另一个已知长度或位置作参照。</p></div></div>
+      </section>
+      
+      <section class="slide" data-slide="11"
                data-title="眼在手上的坐标链">
         <div class="slide-inner"><h2>眼在手上的坐标链</h2>
 <div class="deck-fragment"><p>标定板固定，相机固定在末端。每帧满足：</p></div>
@@ -424,7 +511,7 @@ RMS 以像素计，不是机器人末端的毫米误差，也没有对所有镜�
 必须确认机器人接口给的是 gripper→base 还是反方向；不要只按变量名猜测。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="10"
+      <section class="slide" data-slide="12"
                data-title="AX = XB 从哪里来">
         <div class="slide-inner"><h2>AX = XB 从哪里来</h2>
 <div class="deck-fragment"><p>令 <code>G_i = T_base_gripper(i)</code>，<code>C_i = T_camera_target(i)</code>，未知 <code>X = T_gripper_camera</code>。</p></div>
@@ -436,7 +523,7 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
 只有平移、或所有旋转都绕同一轴，会造成信息不足；应采集多个非平行旋转轴与丰富姿态。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="11"
+      <section class="slide" data-slide="13"
                data-title="调用手眼接口">
         <div class="slide-inner"><h2>调用手眼接口</h2>
 <div class="deck-fragment"><p>对每帧保存对应的旋转矩阵和平移向量列表，长度与顺序必须一致：</p></div>
@@ -449,16 +536,17 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
 <div class="deck-fragment"><p>所有帧还必须使用同一个标定板原点与轴方向。对称棋盘可能出现角点顺序翻转，手眼采集应标记方向或使用带唯一标识的标定板，并检查位姿连续性。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="12"
+      <section class="slide" data-slide="14"
                data-title="验证比“返回矩阵”更重要">
         <div class="slide-inner"><h2>验证比“返回矩阵”更重要</h2>
-<div class="deck-fragment"><p>对未参与求解的新姿态计算 <code>G_i X C_i</code>，比较它们的平移与旋转散布。</p></div>
+<div class="deck-fragment"><p>对未参与求解的新姿态计算 <code>H_i = G_i X C_i</code>。取第一帧为参照，算相对变换 <code>D_i = inverse(H_0) H_i</code>。如果标定板保持静止，<code>D_i</code> 应接近单位矩阵。</p></div>
+<div class="deck-fragment"><p>平移偏差用 <code>D_i</code> 最后一列前三项的长度，乘 1000 换算为毫米。若三项是 <code>[0.003, 0.004, 0]</code> 米，偏差就是 5 mm。旋转偏差可取 <code>cv2.Rodrigues(D_i[:3, :3])[0]</code> 的模长，单位为弧度。</p></div>
 <div class="deck-fragment"><p>再用独立目标验证视觉点变换到 base 的位置，记录毫米误差与角度误差。
 如果只有训练姿态好，检查覆盖、退化、时间同步、板尺寸和机器人运动学误差。</p></div>
 <div class="deck-fragment"><p>眼在手外的固定相机拓扑不同，不能原样套用上面的输入方向。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="13"
+      <section class="slide" data-slide="15"
                data-title="练习与答案">
         <div class="slide-inner"><h2>练习与答案</h2>
 <div class="deck-fragment"><p>把方格边长从 25 mm 错填为 25 m，会发生什么？</p></div>
@@ -470,7 +558,7 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
     </div>
 
     <p class="deck-hint">
-      <kbd>←</kbd><kbd>→</kbd> 逐步收起 / 展开，展开完翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
+      <kbd>←</kbd><kbd>→</kbd> 翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
     </p>
 
     
@@ -534,10 +622,10 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -545,19 +633,19 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -571,22 +659,22 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -598,7 +686,7 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -620,7 +708,7 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -708,7 +796,7 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -882,15 +970,31 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -941,19 +1045,34 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -964,12 +1083,13 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
 
 <svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-opencv" viewBox="0 0 24 24"><path d="M11.8992.8525C8.735.8525 6.17 3.4175 6.17 6.5817c0 2.102 1.1321 3.9398 2.8198 4.9366l1.6412-2.7849c.0411-.0699.0176-.1593-.0495-.2048-.6233-.4227-1.0328-1.137-1.0328-1.947 0-1.298 1.0524-2.3504 2.3505-2.3504 1.2981 0 2.3505 1.0524 2.3505 2.3505 0 .8098-.4095 1.5242-1.0328 1.947-.0671.0454-.0907.1348-.0495.2047l1.6414 2.785c1.6878-.9969 2.8199-2.8346 2.8199-4.9367 0-3.1642-2.5653-5.7292-5.7295-5.7292zm-6.17 10.8366C2.565 11.6891 0 14.2541 0 17.4183c0 3.1642 2.565 5.7292 5.7292 5.7292 3.1798 0 5.8074-2.6995 5.7275-5.8762H8.2313c-.0847 0-.1513.0717-.1519.1564-.0082 1.266-1.0644 2.3411-2.3502 2.3411-1.2981 0-2.3505-1.0524-2.3505-2.3505 0-1.2982 1.0524-2.3505 2.3505-2.3505.34 0 .663.0724.9547.2022.0713.0318.1566.0077.1962-.0595l1.6464-2.7935c-.8273-.4636-1.7815-.7279-2.7973-.7279zm15.4424.7614l-1.6366 2.7878c-.041.07-.0172.1594.05.2048.624.4217 1.0348 1.1354 1.0363 1.9452.0022 1.298-1.0483 2.352-2.3465 2.3542-1.298.0023-2.3523-1.0482-2.3545-2.3462-.0015-.8098.4068-1.5248 1.0294-1.9486.067-.0457.0905-.1353.0492-.2051l-1.6464-2.7818c-1.6859.9998-2.8146 2.8394-2.811 4.9415.0056 3.1641 2.575 5.7248 5.7393 5.7192 3.1641-.0054 5.7246-2.575 5.7192-5.7392-.0037-2.1022-1.139-3.938-2.8284-4.9318z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-<script src="/assets/docs.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/docs.js?v=ba87b73a" defer></script>
+<script src="/assets/demo.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,28 +17,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>joysonrobot_comm · 洛叶白</title>
-<meta name="description" content="把机器人通信里反复要重做的那部分收进一个库：DDS 发布订阅、RPC 服务、IDL 生成代码，以及与 ROS 2 的互通。">
+<meta name="description" content="从一条相机话题入手，核对 ROS 2 和 DDS 的命名、IDL 与 QoS，再排查运行时动态库不匹配的问题。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="joysonrobot_comm">
-<meta property="og:description" content="把机器人通信里反复要重做的那部分收进一个库：DDS 发布订阅、RPC 服务、IDL 生成代码，以及与 ROS 2 的互通。">
+<meta property="og:description" content="从一条相机话题入手，核对 ROS 2 和 DDS 的命名、IDL 与 QoS，再排查运行时动态库不匹配的问题。">
 <meta property="og:url" content="https://luoyebai.github.io/projects/joysonrobot_comm/">
-
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/neon.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="joysonrobot_comm">
+<meta name="twitter:description" content="从一条相机话题入手，核对 ROS 2 和 DDS 的命名、IDL 与 QoS，再排查运行时动态库不匹配的问题。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/neon.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"joysonrobot_comm","url":"https://luoyebai.github.io/projects/joysonrobot_comm/","inLanguage":"zh-CN","description":"从一条相机话题入手，核对 ROS 2 和 DDS 的命名、IDL 与 QoS，再排查运行时动态库不匹配的问题。","image":"https://luoyebai.github.io/assets/bg/neon.jpg","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/projects/joysonrobot_comm/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-
-
-<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
 
 
@@ -47,6 +48,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -63,10 +68,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -85,7 +96,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -126,19 +136,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -147,13 +160,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -170,7 +183,7 @@
   <header class="phero has-media">
     
     <div class="phero-media media-shim">
-      <img src="/assets/bg/neon.jpg"
+      <img srcset="/assets/responsive/ee9e7582f291a201ad6b-480.webp 480w, /assets/responsive/ee9e7582f291a201ad6b-864.webp 864w, /assets/responsive/ee9e7582f291a201ad6b-1280.webp 1280w, /assets/bg/neon.jpg 2560w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/bg/neon.jpg"
            alt="" aria-hidden="true"
            width="2560" height="1440"
            style="object-position: 50% 50%"
@@ -198,7 +211,7 @@
       </div>
 
       <h1 class="phero-title reveal">joysonrobot_comm</h1>
-      <p class="phero-lede reveal">把机器人通信里反复要重做的那部分收进一个库：DDS 发布订阅、RPC 服务、IDL 生成代码，以及与 ROS 2 的互通。</p>
+      <p class="phero-lede reveal">从一条相机话题入手，核对 ROS 2 和 DDS 的命名、IDL 与 QoS，再排查运行时动态库不匹配的问题。</p>
 
       
       <div class="stack reveal">
@@ -243,7 +256,7 @@
           
           <li class="toc-l2"><a href="#依赖与构建">依赖与构建</a></li>
           
-          <li class="toc-l2"><a href="#几个环境上的坑">几个环境上的坑</a></li>
+          <li class="toc-l2"><a href="#编译通过启动时却找不到符号">编译通过，启动时却找不到符号</a></li>
           
           <li class="toc-l2"><a href="#边界与后续">边界与后续</a></li>
           
@@ -257,12 +270,13 @@
       <details class="mobile-toc">
         <summary>本页目录</summary>
         <nav aria-label="本页目录"><ul>
-          <li class="toc-l2"><a href="#仓库里有什么">仓库里有什么</a></li><li class="toc-l2"><a href="#idl-与代码生成">IDL 与代码生成</a></li><li class="toc-l2"><a href="#与-ros-2-互通">与 ROS 2 互通</a></li><li class="toc-l2"><a href="#依赖与构建">依赖与构建</a></li><li class="toc-l2"><a href="#几个环境上的坑">几个环境上的坑</a></li><li class="toc-l2"><a href="#边界与后续">边界与后续</a></li>
+          <li class="toc-l2"><a href="#仓库里有什么">仓库里有什么</a></li><li class="toc-l2"><a href="#idl-与代码生成">IDL 与代码生成</a></li><li class="toc-l2"><a href="#与-ros-2-互通">与 ROS 2 互通</a></li><li class="toc-l2"><a href="#依赖与构建">依赖与构建</a></li><li class="toc-l2"><a href="#编译通过启动时却找不到符号">编译通过，启动时却找不到符号</a></li><li class="toc-l2"><a href="#边界与后续">边界与后续</a></li>
         </ul></nav>
       </details>
       
 
-      <div class="prose reveal"><p>机器人项目里通信层每次都要重来一遍：topic 命名各不相同、类型定义散落在各处、换一台机器又要重新接一遍。这个库把其中稳定的部分收拢起来——基于 <a href="https://github.com/eProsima/Fast-DDS" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Fast-DDS</a> 的发布订阅与对应的 RPC 服务，配一套从 IDL 生成代码的流程，测试用 <a href="https://github.com/catchorg/Catch2" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Catch2</a>。C++17 + CMake，目标平台是 Linux。</p>
+      <div class="prose reveal"><p>机器人换了一台电脑，发送端仍在发布，接收端却读不到消息。先把话题名、消息类型、生成代码和加载的库版本逐项对上，往往比直接修改应用逻辑更容易定位问题。</p>
+<p>joysonrobot_comm 把基于 <a href="https://github.com/eProsima/Fast-DDS" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Fast DDS</a> 的发布订阅、RPC 和 IDL 代码生成整理成一个面向 Linux 的 C++17 库。工程用 CMake 构建，用 <a href="https://github.com/catchorg/Catch2" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Catch2</a> 测试。</p>
 <p>模块划分参考了 <a href="https://github.com/BoosterRobotics/booster_robotics_sdk" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Booster Robotics SDK</a> 的组织方式，并按实际使用做了扩展。</p>
 <h2 id="仓库里有什么">仓库里有什么<a class="heading-anchor" href="#仓库里有什么" aria-label="锚点">#</a></h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -278,7 +292,14 @@
 <p>类型定义集中在 <code>idl/</code>，生成器在 <code>third_party/scripts/ddsgen/</code>（需要 <code>openjdk17-jdk</code>）：先 <code>./gradlew assemble</code> 构建工具，再 <code>./run.sh &lt;FILE_NAME&gt;</code> 生成到 <code>idl/genfiles/</code>，随后用 <code>-DREGEN_IDL=ON</code> 构建，生成物会被拷到 <code>include/idl</code> 与 <code>src/idl</code>。</p>
 <p><strong>标识符只用英文</strong>：IDL 里写中文会被生成器拒绝，这一步要一次写对，否则报错信息很不直观。</p>
 <h2 id="与-ros-2-互通">与 ROS 2 互通<a class="heading-anchor" href="#与-ros-2-互通" aria-label="锚点">#</a></h2>
-<p>话题名遵循 ROS 2 的约定，写成 <code>rt/xxx</code>（<code>rt</code> 是 ROS TOPIC 的缩写，<code>xxx</code> 是 ROS 2 侧发现的话题名），并要求 ROS 2 里的 msg 接口与 IDL 对得上。这条通道适合让 COMM 写的节点和已有的 ROS 2 生态对接，而不是替代 ROS 2。</p>
+<p>以机器人左侧相机为例。按 <a href="https://design.ros2.org/articles/topic_and_service_names.html" target="_blank" rel="noopener" class="site-link" data-site="design.ros2.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 默认 DDS 名称映射</a>，ROS 2 一侧看到的 <code>/robot/left/image</code>，在直接使用 DDS 的一侧对应 <code>rt/robot/left/image</code>。先确认自己正在填写哪一侧的配置，避免把前缀加两次。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>现象</th><th>先检查</th><th>验证方法</th></tr></thead>
+<tbody>
+<tr><td>没找到预期端点</td><td>域、发现范围和完整名称</td><td>核对双方运行时使用的配置，比较展开后的名称</td></tr>
+<tr><td>看得见话题但收不到样本</td><td>消息类型和 QoS</td><td>检查生成代码所依据的 IDL，再用 <a href="/docs/ros-tools/">QoS 练习</a> 对照收发配置</td></tr>
+<tr><td>能收到但数据过旧</td><td>发布频率、消费速度和队列</td><td>记录序号与采样时刻，用 <a href="/posts/dds-qos-tuning/#小实验消息到了为什么还是旧的">接收队列实验</a> 比较不同深度</td></tr>
+</tbody></table></div>
 <h2 id="依赖与构建">依赖与构建<a class="heading-anchor" href="#依赖与构建" aria-label="锚点">#</a></h2>
 <div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">sudo apt-get update
 sudo apt-get install cmake build-essential python3-dev python3-pip
@@ -291,8 +312,9 @@ make <span class="tok-operator">-</span>j$<span class="tok-punct">(</span>nproc<
 make test            <span class="tok-comment"># 在 build/tests 下跑测试</span>
 sudo make install</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
 <p>在别的工程里用有两种方式：装到系统里之后 <code>find_package(jsrcomm REQUIRED)</code>，再 <code>target_link_libraries(&lt;TARGET&gt; PRIVATE jsrcomm fastcdr fastrtps)</code>；或者直接放一份预编译产物到 <code>third_party/jsrcomm/{lib,include}</code> 里链接。</p>
-<h2 id="几个环境上的坑">几个环境上的坑<a class="heading-anchor" href="#几个环境上的坑" aria-label="锚点">#</a></h2>
-<ul><li><strong>tinyxml 必须是 9.0.0</strong>，版本对不上会直接构建失败。</li><li><code>undefined symbol: …fastcdr3Cdr9serializeEt</code> 基本是 <strong>libfastcdr 被别的库顶掉了</strong>：ROS 2 自带一份 <code>libfastcdr.so.2</code>，会把项目里那份覆盖掉。用 <code>ldd</code> 确认实际加载的是哪一个，构建时<strong>不要</strong> source ROS 2 的环境；要一起用就在 CMake 里显式指定动态库路径。</li><li>Ubuntu 20.04 上可能遇到 <code>GLIBCXX_3.4.30 not found</code>，需要自行编译 Fast DDS 并替换 <code>third_party/lib/&lt;ARCH&gt;/</code> 下的库。</li></ul>
+<h2 id="编译通过启动时却找不到符号">编译通过，启动时却找不到符号<a class="heading-anchor" href="#编译通过启动时却找不到符号" aria-label="锚点">#</a></h2>
+<p>先区分三个阶段。配置阶段检查 CMake 找到的依赖，链接阶段检查构建命令，启动阶段再核对实际加载的动态库路径。仓库 README 对其依赖组合注明了 tinyxml 9.0.0 的版本要求，示例安装包名为 <code>libtinyxml2-dev</code>。不同发行版的软件源不一定提供同一版本。</p>
+<ul><li>若出现 <code>undefined symbol: …fastcdr3Cdr9serializeEt</code>，先在未加载 ROS 2 环境的终端对照运行。在自己的构建产物上用 <code>ldd</code> 查看 <code>libfastcdr</code> 的实际路径，再与编译时的库版本比较。</li><li>若出现 <code>GLIBCXX_3.4.30 not found</code>，记录缺失符号的库和当前加载的 <code>libstdc++.so.6</code>。项目 README 提到 Ubuntu 20.04 下预编译 Fast DDS 的兼容问题，可在目标工具链中重新编译依赖并单独验证。</li></ul>
 <h2 id="边界与后续">边界与后续<a class="heading-anchor" href="#边界与后续" aria-label="锚点">#</a></h2>
 <p>已支持 DDS 异步 RPC 与 gRPC；MQTT 和 WebRTC 还没做。动态类型可以走 <code>examples/cpp</code> 里的 <code>pub_json</code> / <code>sub_json</code> / <code>pub_dynamic</code> / <code>sub_dynamic</code>，但<strong>目前不支持动态 map 类型</strong>。Python 接口在 2.1.0 之后移到 jsrsdk，本仓库不再维护。</p>
 <p>仓库：<a href="https://github.com/luoyebai/joysonrobot_comm" target="_blank" rel="noopener">https://github.com/luoyebai/joysonrobot_comm</a>（Apache-2.0）。上面的构建步骤、目录结构与限制来自项目 README；QoS 与延迟测量上的取舍见 <a href="/posts/dds-qos-tuning/">DDS 选型与调参</a>。</p></div>
@@ -338,10 +360,10 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -349,19 +371,19 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -375,22 +397,22 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -402,7 +424,7 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -424,7 +446,7 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -512,7 +534,7 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -686,15 +708,31 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -745,19 +783,34 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/" class="is-active" aria-current="page">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/" class="is-active" aria-current="page">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -766,17 +819,13 @@ sudo make install</code></pre><button class="code-more" type="button" data-fold 
 
 
 
-<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol></svg>
+<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="site-ros" viewBox="0 0 24 24"><path d="M2.807 0C1.353 0 .173 1.22.173 2.722c0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.635-1.22 2.635-2.723S4.262 0 2.807 0zM12 0c-1.455 0-2.634 1.22-2.634 2.722 0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.634-1.22 2.634-2.723S13.454 0 12 0zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723S22.647 0 21.193 0zM2.807 9.277C1.353 9.277.173 10.497.173 12s1.18 2.722 2.634 2.722c1.455 0 2.635-1.219 2.635-2.722 0-1.504-1.18-2.723-2.635-2.723zm9.193 0c-1.455 0-2.634 1.22-2.634 2.723s1.18 2.722 2.634 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zm9.193 0c-1.455 0-2.635 1.22-2.635 2.723s1.18 2.722 2.635 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zM2.807 18.555c-1.454 0-2.634 1.22-2.634 2.722C.173 22.781 1.353 24 2.807 24c1.455 0 2.635-1.22 2.635-2.723s-1.18-2.722-2.635-2.722zm9.193 0c-1.455 0-2.634 1.22-2.634 2.722C9.366 22.781 10.546 24 12 24c1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
+<script src="/assets/site.js?v=ba87b73a" defer></script>
 
-<script defer src="/assets/vendor/katex/katex.min.js"></script>
-
-
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

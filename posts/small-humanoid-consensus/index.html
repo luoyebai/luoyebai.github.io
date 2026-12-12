@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -17,34 +17,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>小型人形机器人的结构、硬件与算法共识 · 洛叶白</title>
-<meta name="description" content="把市面上四款小型人形机器人（G1 / PM01 / T1 / X2）的公开规格摆在一起看：关节数与运动空间、算力与传感器配置、电池与电机选型，以及它们在 SDK 通讯、状态机和行走算法上不约而同的选择。">
+<meta name="description" content="对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="小型人形机器人的结构、硬件与算法共识">
-<meta property="og:description" content="把市面上四款小型人形机器人（G1 / PM01 / T1 / X2）的公开规格摆在一起看：关节数与运动空间、算力与传感器配置、电池与电机选型，以及它们在 SDK 通讯、状态机和行走算法上不约而同的选择。">
+<meta property="og:description" content="对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/small-humanoid-consensus/">
-<meta property="og:image" content="https://luoyebai.github.io/assets/images/favicon.svg">
+<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="小型人形机器人的结构、硬件与算法共识">
+<meta name="twitter:description" content="对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"小型人形机器人的结构、硬件与算法共识","url":"https://luoyebai.github.io/posts/small-humanoid-consensus/","inLanguage":"zh-CN","description":"对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。","image":"https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"小型人形机器人的结构、硬件与算法共识","mainEntityOfPage":"https://luoyebai.github.io/posts/small-humanoid-consensus/","keywords":["人形","强化学习","系统工程"],"timeRequired":"PT13M","datePublished":"2026-02-20"}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/small-humanoid-consensus/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
+<link rel="stylesheet" href="/assets/library.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/study.css?v=ba87b73a">
 
 
-<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp">
-  <meta name="author" content="洛叶白">
+
 <script>
 /* 在首次绘制前恢复外观偏好；URL 参数优先，便于分享特定主题的链接 */
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +70,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +98,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +138,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +162,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -169,7 +186,7 @@
   <header class="phero has-media">
     
     <div class="phero-media media-shim">
-      <img src="/assets/uploads/gpzko7-gpzko7-996c03172c.webp"
+      <img srcset="/assets/responsive/54f28b58ac55374eb4ee-480.webp 480w, /assets/responsive/54f28b58ac55374eb4ee-864.webp 864w, /assets/responsive/54f28b58ac55374eb4ee-1280.webp 1280w, /assets/uploads/gpzko7-gpzko7-996c03172c.webp 1920w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/uploads/gpzko7-gpzko7-996c03172c.webp"
            alt="" aria-hidden="true"
            width="1920" height="1080"
            style="object-position: 50% 50%"
@@ -179,10 +196,8 @@
     <span class="phero-scrim" aria-hidden="true"></span>
 
     <div class="phero-inner">
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="/posts/">文章</a>
-        <span aria-hidden="true">/</span>
-        <span class="current">小型人形机器人的结构、硬件与算法共识</span>
+      <nav class="crumbs" aria-label="文章导航">
+        <a href="/posts/">← 返回文章列表</a>
       </nav>
 
       
@@ -197,10 +212,10 @@
       </div>
       
 
-      <h1 class="phero-title reveal">小型人形机器人的结构、硬件与算法共识</h1>
-      <p class="phero-lede reveal">把市面上四款小型人形机器人（G1 / PM01 / T1 / X2）的公开规格摆在一起看：关节数与运动空间、算力与传感器配置、电池与电机选型，以及它们在 SDK 通讯、状态机和行走算法上不约而同的选择。</p>
+      <h1 class="phero-title">小型人形机器人的结构、硬件与算法共识</h1>
+      <p class="phero-lede">对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。</p>
 
-      <div class="phero-meta reveal">
+      <div class="phero-meta">
         <span class="meta-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
@@ -211,7 +226,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          10 分钟
+          13 分钟
         </span>
         
       </div>
@@ -222,18 +237,21 @@
     
     <aside class="post-aside">
       <nav class="toc" data-toc aria-label="目录">
-        <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
-                aria-controls="toc-list" aria-label="折叠或展开目录">
-          <span class="toc-title">目录</span>
-          
-          <span class="toc-current" data-toc-current aria-hidden="true"></span>
-          <span class="toc-count">7 节</span>
-          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#市面上常见的人形机器人产品">市面上常见的人形机器人产品</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#结构上的共同点">结构上的共同点</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#硬件上的共同点">硬件上的共同点</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#软件上的共同点">软件上的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#sdk接口的共同点">SDK接口的共同点</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#客户端的共同点">客户端的共同点</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#行走跳舞控制算法的共同点">行走/跳舞控制算法的共同点</a></div></li></ul></li></ul>
+        <noscript><p class="toc-title">目录</p></noscript>
+        <div class="toc-tools">
+          <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
+                  aria-controls="toc-list" aria-label="折叠或展开目录">
+            <span class="toc-title">目录</span>
+            <span class="toc-current" data-toc-current aria-hidden="true"></span>
+            <span class="toc-count">11 节</span>
+            <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+        </div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#市面上常见的人形机器人产品">市面上常见的人形机器人产品</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#结构上的共同点">结构上的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#如何核对规格表">如何核对规格表</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#硬件上的共同点">硬件上的共同点</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#软件上的共同点">软件上的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#sdk接口的共同点">SDK接口的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把接口和实现分开记">把接口和实现分开记</a></div></li></ul></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#客户端的共同点">客户端的共同点</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#行走跳舞控制算法的共同点">行走/跳舞控制算法的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#同一段演示可能对应不同训练目标">同一段演示，可能对应不同训练目标</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#参考动作从哪里来">参考动作从哪里来</a></div></li></ul></li></ul></li></ul></div>
       </nav>
     </aside>
     
@@ -241,157 +259,261 @@
     <div class="post-main">
       
       <details class="mobile-toc">
-        <summary>本页目录</summary>
-        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#市面上常见的人形机器人产品">市面上常见的人形机器人产品</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#结构上的共同点">结构上的共同点</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#硬件上的共同点">硬件上的共同点</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#软件上的共同点">软件上的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#sdk接口的共同点">SDK接口的共同点</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#客户端的共同点">客户端的共同点</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#行走跳舞控制算法的共同点">行走/跳舞控制算法的共同点</a></div></li></ul></li></ul></nav>
+        <summary>
+          <span>目录</span>
+          <span class="toc-section" data-toc-section></span>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#市面上常见的人形机器人产品">市面上常见的人形机器人产品</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#结构上的共同点">结构上的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#如何核对规格表">如何核对规格表</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#硬件上的共同点">硬件上的共同点</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#软件上的共同点">软件上的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#sdk接口的共同点">SDK接口的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把接口和实现分开记">把接口和实现分开记</a></div></li></ul></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#客户端的共同点">客户端的共同点</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#行走跳舞控制算法的共同点">行走/跳舞控制算法的共同点</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#同一段演示可能对应不同训练目标">同一段演示，可能对应不同训练目标</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#参考动作从哪里来">参考动作从哪里来</a></div></li></ul></li></ul></li></ul></nav>
       </details>
       
 
-      <div class="prose reveal"><aside class="callout callout-note"><div class="callout-title">迁移说明</div><div class="callout-body"><p>规格数据来自各厂商公开资料与实测，判断性结论都标注了「推测」。</p></div></aside>
+      
+      <section class="study-guide" aria-label="阅读导览">
+        <p><strong>读前准备</strong>不需要编程。先区分自由度、关节类型和传感器在系统中的用途。</p>
+        <details>
+          <summary>章节提要 <span>约 13 分钟</span></summary>
+          <ol>
+            
+            <li><a href="#市面上常见的人形机器人产品">
+              <span class="study-num" aria-hidden="true">01</span>
+              <span class="study-topic">市面上常见的人形机器人产品</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-abstract">先核对 G1、PM01、T1 和 X2 的版本与重量口径，再比较参数。</span>
+            </a></li>
+            
+            <li><a href="#结构上的共同点">
+              <span class="study-num" aria-hidden="true">02</span>
+              <span class="study-topic">结构上的共同点</span><span class="study-time">约 4 分钟</span>
+              <span class="study-abstract">沿髋、膝、踝到脚底的承重路径，观察关节与传动的取舍。</span>
+            </a></li>
+            
+            <li><a href="#硬件上的共同点">
+              <span class="study-num" aria-hidden="true">03</span>
+              <span class="study-topic">硬件上的共同点</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">把传感器、计算平台、电池和电机放在同一套系统里看。</span>
+            </a></li>
+            
+            <li><a href="#软件上的共同点">
+              <span class="study-num" aria-hidden="true">04</span>
+              <span class="study-topic">软件上的共同点</span><span class="study-time">约 7 分钟</span>
+              <span class="study-abstract">SDK 能说明哪些数据可读取、哪些指令能下发，控制效果仍需单独验证。</span>
+            </a></li>
+            
+          </ol>
+        </details>
+      </section>
+      
+
+      <div class="prose"><aside class="callout callout-note"><div class="callout-title">怎么看这几张表</div><div class="callout-body"><p>想把现有步态代码移到另一台机器人上，先问三个问题。能控制的关节有几路？每一帧状态从哪里来？切到目标模式后，谁持有控制权？下面依次看 <a href="#结构上的共同点">关节布局</a>、<a href="#硬件上的共同点">硬件配置</a> 和 <a href="#sdk接口的共同点">SDK 接口</a>。原始对照表记录的是当时查到或接触到的配置，厂商后续改版单独注明。最后一节将开源代码可验证的内容与实机算法推测分开。</p></div></aside>
 <h2 id="市面上常见的人形机器人产品">市面上常见的人形机器人产品<a class="heading-anchor" href="#市面上常见的人形机器人产品" aria-label="锚点">#</a></h2>
-<p>以下面四款小型人形机器人为例：</p>
-<ul><li>宇树G1：<a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">https://www.unitree.com/cn/g1</a></li><li>众擎PM01：<a href="https://www.engineai.com.cn/product-pm01" target="_blank" rel="noopener">https://www.engineai.com.cn/product-pm01</a></li><li>加速进化T1：<a href="https://www.booster.tech/cn/booster-t1/" target="_blank" rel="noopener">https://www.booster.tech/cn/booster-t1/</a></li><li>智元灵犀X2：<a href="https://www.zhiyuan-robot.com/products/X2" target="_blank" rel="noopener">https://www.zhiyuan-robot.com/products/X2</a></li></ul>
-<p>以下简称G1、PM01、T1、X2。</p>
+<p>本文对照 <a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">宇树 G1</a>、<a href="https://www.engineai.com.cn/product-pm01.html" target="_blank" rel="noopener">众擎 PM01</a>、<a href="https://www.booster.tech/cn/booster-t1/" target="_blank" rel="noopener">加速进化 T1</a> 和 <a href="https://www.agibot.com.cn/products/X2" target="_blank" rel="noopener">智元灵犀 X2</a>。同名产品也有多个版本。部署前先确定机型、版本和选配件，再选对应的模型与 SDK。</p>
 <div class="media-row" data-cols="4" style="--cols:4"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-01.webp" alt="宇树 G1" loading="lazy" decoding="async"></div><figcaption>宇树 G1</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-02.webp" alt="众擎 PM01" loading="lazy" decoding="async"></div><figcaption>众擎 PM01</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-03.webp" alt="加速进化 T1" loading="lazy" decoding="async"></div><figcaption>加速进化 T1</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-04.webp" alt="智元灵犀 X2" loading="lazy" decoding="async"></div><figcaption>智元灵犀 X2</figcaption></figure></div>
 <hr>
 <h2 id="结构上的共同点">结构上的共同点<a class="heading-anchor" href="#结构上的共同点" aria-label="锚点">#</a></h2>
-<ul><li>构形特征</li></ul>
-<p>四款机器人都采用 <strong>两条腿</strong>作为主要支撑和推进结构，而非轮式或履带式。</p>
-<p>每条腿通常由髋（hip）、膝（knee）、踝（ankle）关节组成，形成类似人类的下肢结构。</p>
-<p>上身通常由腰（waist）连接腿部与躯干，上身再延伸出手臂。这样的 “腿–腰–躯干–手臂–头”结构是人形机器人的通用骨架形式。</p>
-<p><img src="/assets/feishu/small-humanoid-consensus/fig-05.webp" alt="图片.png" loading="lazy" decoding="async"></p>
-<p><img src="/assets/feishu/small-humanoid-consensus/fig-06.webp" alt="图片.png" loading="lazy" decoding="async"></p>
-<p><strong>腿部脚踝处</strong>基本采用并链结构：</p>
-<p><img src="/assets/feishu/small-humanoid-consensus/fig-07.webp" alt="image.png" loading="lazy" decoding="async"></p>
-<p>详细解算：</p>
-<ul><li>规格总结</li></ul>
+<p>读下肢结构时，可以沿着承重路径从髋关节（hip）走到膝关节（knee），再到踝关节（ankle）和脚底。腰部连接骨盆与躯干，手臂和头部的运动会改变整机的质量分布。</p>
+<p><strong>先数一条腿。</strong> 髋部俯仰、横滚、偏航各一轴，膝部屈伸一轴，踝部俯仰、横滚各一轴，合计 3 + 1 + 2 = 6 个自由度。到了并联踝，脚底的两个转动方向和两台电机的角度之间还要做一次转换。</p>
+<p><img src="/assets/feishu/small-humanoid-consensus/fig-05.webp" alt="髋部、膝部与脚踝连成的双腿机构示意" loading="lazy" decoding="async"></p>
+<p><img src="/assets/feishu/small-humanoid-consensus/fig-06.webp" alt="腿部连杆模型与原型机照片的尺寸对照" loading="lazy" decoding="async"></p>
+<p>按下表记录的版本，G1、PM01 和 T1 的脚踝采用并联结构，X2 的设计有所不同。核对其他版本时要看关节传动图，单看踝部有两个自由度不能判断传动结构。</p>
+<p><img src="/assets/feishu/small-humanoid-consensus/fig-07.webp" alt="G1 单腿各关节及脚踝 Pitch、Roll 两个转动方向" loading="lazy" decoding="async"></p>
+<p>两台电机怎样配合才能让脚底只向一个方向转？可以在 <a href="/lab/ankle/">并联踝实验台</a> 观察教学机构，再对照 <a href="/posts/parallel-ankle-kinematics/#先统一坐标顺序和单位">正逆运动学推导</a>。实验台上的模型与这四款机器人的实际尺寸和零位有区别。</p>
+<h3 id="如何核对规格表">如何核对规格表<a class="heading-anchor" href="#如何核对规格表" aria-label="锚点">#</a></h3>
+<p>先看原始调研记录。P、R、Y 分别表示俯仰、横滚、偏航。G1 腰部沿用资料里的 X、Y、Z 轴标法。单侧关节角的正负依赖坐标系和零位定义，表中范围只用于对照，不能直接复制成另一台机器人的限位。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>机器人</th><th>G1</th><th>PM01</th><th>T1</th><th>X2</th></tr></thead>
 <tbody>
-<tr><td>关节数（无灵巧手）</td><td>23~25（腰部可选1~3）</td><td>24</td><td>23</td><td>25/29/30</td></tr>
+<tr><td>关节数（原记录，不含灵巧手）</td><td>23～25（腰部可选1～3）</td><td>24</td><td>23</td><td>25/29/30</td></tr>
 <tr><td>头部关节数</td><td>0</td><td>1</td><td>2</td><td>0/1</td></tr>
-<tr><td>腰部关节数</td><td>1~3</td><td>1</td><td>1</td><td>3</td></tr>
+<tr><td>腰部关节数</td><td>1～3</td><td>1</td><td>1</td><td>3</td></tr>
 <tr><td>单腿关节数</td><td>6</td><td>6</td><td>6</td><td>6/7</td></tr>
 <tr><td>单手臂关节数</td><td>5</td><td>5</td><td>4</td><td>5</td></tr>
-<tr><td>关节运动空间</td><td>腰关节：Z±155°、X±45°、Y±30°</td><td>腰关节：-230°~90°</td><td>腰关节：Y±58°</td><td>腰关节：P±18°、Y-196.5° ~ +136.5°、R±28°</td></tr>
-<tr><td></td><td>髋关节：P±154°、R-30~+170°、Y±158°</td><td>髋关节:R-29°~+134°、P-180°~+140°、Y-90°~+230°</td><td>髋关节：P±118°、R-21°~88°、Y±58°</td><td>髋关节：P±146.5°、R-166.5°~+13.5°、Y-96.5°~196.5°</td></tr>
-<tr><td></td><td>膝关节：0~165°</td><td>膝关节：-30°~+137°</td><td>膝关节：0°~123°</td><td>膝关节：0°~121.5°</td></tr>
-<tr><td></td><td>踝关节：P-50°~30°、R±15°</td><td>踝关节：P-39°~41.5°、R±15°</td><td>踝关节：P-50°~20°、R±25°</td><td>踝关节：P-46°~26°、R±15°</td></tr>
-<tr><td>高长宽（mm）</td><td>1320x450x200</td><td>1400x 535.55x252.66</td><td>1180x470x230</td><td>1310x460x210</td></tr>
+<tr><td>腰部范围</td><td>Z±155°、X±45°、Y±30°</td><td>-230°～90°</td><td>Y±58°</td><td>P±18°、Y-196.5° ～ +136.5°、R±28°</td></tr>
+<tr><td>髋部范围</td><td>P±154°、R-30～+170°、Y±158°</td><td>R-29°～+134°、P-180°～+140°、Y-90°～+230°</td><td>P±118°、R-21°～88°、Y±58°</td><td>P±146.5°、R-166.5°～+13.5°、Y-96.5°～196.5°</td></tr>
+<tr><td>膝部范围</td><td>0～165°</td><td>-30°～+137°</td><td>0°～123°</td><td>0°～121.5°</td></tr>
+<tr><td>踝部范围</td><td>P-50°～30°、R±15°</td><td>P-39°～41.5°、R±15°</td><td>P-50°～20°、R±25°</td><td>P-46°～26°、R±15°</td></tr>
+<tr><td>外形尺寸（mm，高度在前）</td><td>1320 × 450 × 200</td><td>1400 × 535.55 × 252.66</td><td>1180 × 470 × 230</td><td>1310 × 460 × 210</td></tr>
 <tr><td>大致重量（kg）</td><td>35</td><td>42</td><td>30</td><td>35</td></tr>
-<tr><td>脚踝处是否采用并链结构</td><td>是</td><td>是</td><td>是</td><td>否</td></tr>
+<tr><td>并联踝</td><td>是</td><td>是</td><td>是</td><td>否</td></tr>
 </tbody></table></div>
-<ul><li>结构形态上：这些尺寸表明它们是 “成人小型”或 “青少年成人” 级别的人形机器人，接近人体下肢高度比例。上肢、腿部长度比例、关节布局都向人体结构靠近。</li><li>关节自由度上：他们手臂设计为4或5自由度、腿部除了X2皆为6自由度（同时X2并没有使用并链结构）、腰部1～3自由度、头部按需0～2自由度。</li><li>重量：都在30kg～45kg之间。</li><li>脚部：在这些机器人中，脚部通常设计为平面或带有限接触区域，以便于支撑和步态稳定。</li></ul>
-<p>总结：</p>
-<ul><li>结构设计前就需要确定机器人的关节数量，因为关系到后续关节选型、URDF、SDK封装等，因而需要尽早确定。</li><li>目前单条腿基本都为6自由度（6个关节）</li><li>小型人形机器人整机重量基本控制在 40kg 内（不含灵巧手）</li></ul>
+<p><strong>用总数反查分项。</strong> 按表中 T1 的构型，两条腿占 12 个自由度，两臂占 8 个，再加头部 2 个和腰部 1 个，得到 23。把同一算法套到 X2 的旧记录上，有些组合不能相加得到总数。这提示我们，当时的资料混有不同版本或统计口径，不能把同一列中每个最大值拼成一台机器。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>型号</th><th>回看产品资料时要注意的口径</th></tr></thead>
+<tbody>
+<tr><td><a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">G1 与 G1 EDU</a></td><td>G1 基础款列 23 路。EDU 可增配腰部、手腕和手部关节，整机宣传的上限不能直接当作基础款的控制维数。</td></tr>
+<tr><td><a href="https://www.engineai.com.cn/open/docs/pm01/pm01/01?entry=home" target="_blank" rel="noopener">PM01 教育版</a></td><td>文档列出 24 个自由度和约 43 kg 的带电重量。原表的约 42 kg 没有注明是否含电池，称重条件应单独记录。</td></tr>
+<tr><td><a href="https://www.booster.tech/booster-t1/" target="_blank" rel="noopener">T1</a></td><td>先按具体配置核对 23 路版本。选配手臂或手部模组后，重新检查模型和状态数组。</td></tr>
+<tr><td><a href="https://www.agibot.com.cn/products/X2" target="_blank" rel="noopener">X2 焕新版</a></td><td>青春焕新版与旗舰焕新版分别为 30、31 个本体自由度。单臂均为 7、腰部 3、单腿 6，头部的 1 或 2 解释了总数之差。末端灵巧手另计。</td></tr>
+</tbody></table></div>
+<p>原表中整机约重 30～42 kg。早期把 40 kg 作为目标的想法不能当成四款产品的共同上限。做结构设计时应先冻结关节名称、顺序、方向和可控范围。模型、SDK 和策略都从这份清单核对，脚底接触形状再单独检查。</p>
 <hr>
 <h2 id="硬件上的共同点">硬件上的共同点<a class="heading-anchor" href="#硬件上的共同点" aria-label="锚点">#</a></h2>
-<ul><li>算力平台配置、传感器配置、电池容量、电机选型（方案）在一定程度上趋同，具体数据如下表</li></ul>
+<p>下面保留当时记录的计算平台、感知设备、电池和电机。选配件与推测值已标出。对比这张表时，先圈出实际交付清单中的项目。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>机器人</th><th>G1</th><th>PM01</th><th>T1</th><th>X2</th></tr></thead>
 <tbody>
-<tr><td>算力配置</td><td>8核高性能CPU+NVIDIA Jetson Orin（可选）</td><td>4核高性能CPU+NVIDIA Jetson Orin NX (16G) 157Tops</td><td>8核高性能CPU（Express-i7、可选）+Jetson AGX Orin 32GB 200Tops<br></td><td>（RK3588*2）<br>+NVIDIA Jetson Orin NX 157Tops（可选）</td></tr>
-<tr><td>传感器配置</td><td>深度相机（头部 realsense D435i）+3D激光雷达（LIVOX-MID360）<br></td><td>深度相机*2（头部和腰部）<br></td><td>深度相机（头部）</td><td>RGB相机（交互）+ RGB相机*2（前后视）、双目RGB相机（前视）、3D激光雷达（可选）</td></tr>
-<tr><td>电池容量</td><td>48V 9Ah</td><td>48V（推测） 10Ah</td><td>48V 10.5Ah</td><td>48V（推测） 10.42Ah</td></tr>
-<tr><td>电机选型</td><td>双编码器旋转电机<br></td><td>双编码器全行星旋转电机</td><td>双编码器全行星旋转电机（因克斯）</td><td>Unknow<br></td></tr>
+<tr><td>算力配置</td><td>8 核 CPU+NVIDIA Jetson Orin（可选）</td><td>4 核 CPU+NVIDIA Jetson Orin NX (16G) 157 TOPS</td><td>8 核 CPU（Express-i7、可选）+Jetson AGX Orin 32GB 200 TOPS</td><td>（RK3588 × 2）<br>+NVIDIA Jetson Orin NX 157 TOPS（可选）</td></tr>
+<tr><td>传感器配置</td><td>深度相机（头部 RealSense D435i）+3D激光雷达（LIVOX-MID360）</td><td>深度相机 × 2（头部和腰部）</td><td>深度相机（头部）</td><td>RGB相机（交互）+ RGB相机 × 2（前后视）、双目RGB相机（前视）、3D激光雷达（可选）</td></tr>
+<tr><td>电池容量</td><td>48 V 9 Ah</td><td>48 V（推测） 10 Ah</td><td>48 V 10.5 Ah</td><td>48 V（推测） 10.42 Ah</td></tr>
+<tr><td>电机选型</td><td>双编码器旋转电机</td><td>双编码器全行星旋转电机</td><td>双编码器全行星旋转电机（因克斯）</td><td>未知</td></tr>
 </tbody></table></div>
-<ul><li>电机：多数人形机器人平台在腿部、膝关节等处采用高扭矩电机＋减速机构＋高精度编码器，以应对步态中快速切换、支撑变换、冲击力等。</li><li>目前已经售卖的产品基本都是旋转关节，而非直线关节，这可能是由于直线关节在结构、硬件、算法上的适配难度远高于旋转关节，但是直线关节在性能、能耗等方面均有较大优势，目前作为前沿的设计方案之一，如小鹏机器人*IRON。*</li><li>传感器：普遍参用多个深度相机 +  3D激光雷达（可选）的方案作为机器人的感知硬件配置，除此之外，IMU作为本体感知也是必不可少的传感器。</li><li>主控方案：基本都采用了 4/8核CPU+ Orin（可选）的方案。</li><li>电池：电池容量在10Ah左右，且都采用 48V 供电输出。</li></ul>
-<p>目前已经产品化的机器人基本都采用了相似的电机选型，几乎相同的电池配置和主控平台。</p>
+<p><strong>电池。</strong> Ah 表示电荷容量，Wh 才是能量单位。若铭牌标称电压为 48 V，容量为 9 Ah，标称能量约为 48 × 9 = 432 Wh。两列电压仍属推测，所以不能把四台都按 48 V 算续航。即使标称能量相同，站立、行走和上肢操作的平均功率也会不同。</p>
+<p><strong>电机。</strong> 这组样本以旋转关节为主，常见组合是电机、减速机构和编码器。选型时要把峰值扭矩、持续负载、速度范围和安装空间放在一起看。直线执行器是另一条机构路线，脱离具体传动与负载数据，很难仅凭构型判断效率高低。</p>
+<p><strong>感知与计算。</strong> 对步态控制，先列出 IMU 和关节反馈，标明时间戳与更新频率。对环境感知，再看深度相机、双目相机和激光雷达覆盖的视场。计算平台要分清哪一块板运行底层程序，哪一块给开发者部署模型。仅凭 TOPS 数值无法推算一次策略推理耗时。</p>
 <hr>
 <h2 id="软件上的共同点">软件上的共同点<a class="heading-anchor" href="#软件上的共同点" aria-label="锚点">#</a></h2>
-<p>各厂商机器人后台代码基本都不会开放，因为这可能会暴露所使用的技术路线和硬件选择，也可能被破解逆向造成损失或是发现其中二进制漏洞造成事故。</p>
+<p>从 SDK 能查到的，主要是程序和机器人之间的接口。比如应用能订阅关节状态，并不能说明电机驱动器内部用什么总线，也不能据此还原厂商的全部后台实现。</p>
 <h3 id="sdk接口的共同点">SDK接口的共同点<a class="heading-anchor" href="#sdk接口的共同点" aria-label="锚点">#</a></h3>
-<ul><li>算力平台的软件配置基本均为<ul><li><strong>操作系统</strong>：Ubuntu 22.04/20.04 LTS</li><li><strong>ROS2 版本</strong>：Humble/Foxy</li><li><strong>Python 版本</strong>：Python 3.8 及以上</li><li><strong>C++ 标准</strong>：C++17</li></ul></li><li>都采用FSM（有限状态机）来进行模式切换</li></ul>
-<figure class="media-group"><div class="media-row" data-cols="2" style="--cols:2"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-08.webp" alt="image.png" loading="lazy" decoding="async"></div></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-09.webp" alt="image.png" loading="lazy" decoding="async"></div></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-10.webp" alt="image.png" loading="lazy" decoding="async"></div></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-11.webp" alt="image.png" loading="lazy" decoding="async"></div></figure></div><figcaption>四款机器人的状态机与模式切换</figcaption></figure>
-<p><strong>通常包括以下状态：</strong></p>
-<ul><li><strong>零力矩模式</strong></li><li><strong>阻尼模式</strong></li><li><strong>站立准备模式</strong></li><li><strong>行走模式/跑步模式</strong></li><li><strong>其他特殊模式</strong></li></ul>
-<ul><li>SDK 通讯方案汇总</li></ul>
+<p>原调研涉及 Ubuntu 20.04、22.04，ROS 2 Foxy、Humble，以及 Python 3.8 以上和 C++17 的开发环境。复现场景时，应把操作系统、SDK 版本、ROS 2 发行版和目标板架构写成一组记录，避免把不同平台的依赖混在一起。</p>
+<p>先读状态机图。选中「行走」，逆着进入箭头往回看。程序要从哪个模式发起？切换请求被接受后，哪一路状态能证明切换完成？</p>
+<figure class="media-group"><div class="media-row" data-cols="2" style="--cols:2"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-08.webp" alt="从开机、待机到运动模式的切换路径" loading="lazy" decoding="async"></div><figcaption>从开机、待机到运动模式的切换路径</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-09.webp" alt="关节控制、行走和示教等模式之间的切换条件" loading="lazy" decoding="async"></div><figcaption>关节控制、行走和示教等模式之间的切换条件</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-10.webp" alt="从阻尼、准备到行走和其他模式的状态转换图" loading="lazy" decoding="async"></div><figcaption>从阻尼、准备到行走和其他模式的状态转换图</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-11.webp" alt="控制模式和控制权之间的切换流程" loading="lazy" decoding="async"></div><figcaption>控制模式和控制权之间的切换流程</figcaption></figure></div><figcaption>四款机器人的状态机与模式切换</figcaption></figure>
+<p>图中常见的模式有零力矩、阻尼、站立准备、行走或跑步，以及厂商定义的特殊模式。名字相同也不一定允许同样的跳转。调试日志应分开记录请求时刻、返回结果和实际状态变化。</p>
+<h4 id="把接口和实现分开记">把接口和实现分开记<a class="heading-anchor" href="#把接口和实现分开记" aria-label="锚点">#</a></h4>
+<p>原始记录里有些列只查到了 ROS 2 接口，还有些列能查到具体的 DDS 实现。表中「支持」表示当时文档提到了相应功能，「未知」表示没有确认。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>通讯方案支持</th><th>G1</th><th>PM01</th><th>T1</th><th>X2</th></tr></thead>
 <tbody>
-<tr><td>DDS<br></td><td>Cyclone DDS<br></td><td>ROS2<br></td><td>Fast DDS</td><td>支持</td></tr>
-<tr><td>RPC<br></td><td>通过 DDS 自主实现的RPC</td><td>ROS2</td><td>通过 DDS 自主实现的RPC</td><td>支持</td></tr>
-<tr><td>ROS2接口</td><td>支持</td><td>支持</td><td>支持</td><td>支持</td></tr>
-<tr><td>自动类型发现</td><td>是</td><td>否</td><td>否</td><td>Unknow</td></tr>
-<tr><td>关节通讯频率</td><td>500hz</td><td>500hz</td><td>500hz</td><td>Unknow</td></tr>
-<tr><td>备注<br></td><td><img src="/assets/feishu/small-humanoid-consensus/fig-12.webp" alt="image.png" loading="lazy" decoding="async"></td><td>无<br></td><td><img src="/assets/feishu/small-humanoid-consensus/fig-13.webp" alt="image.png" loading="lazy" decoding="async"><br></td><td>无<br></td></tr>
+<tr><td>DDS 实现</td><td>Cyclone DDS</td><td>仅确认 ROS 2 接口</td><td>Fast DDS</td><td>支持，具体实现待核对</td></tr>
+<tr><td>请求与应答</td><td>基于 DDS 的 RPC</td><td>ROS 2 服务接口</td><td>基于 DDS 的 RPC</td><td>支持</td></tr>
+<tr><td>ROS 2 接口</td><td>支持</td><td>支持</td><td>支持</td><td>支持</td></tr>
+<tr><td>自动类型发现</td><td>是</td><td>否</td><td>否</td><td>未知</td></tr>
+<tr><td>关节通讯频率</td><td>500 Hz</td><td>500 Hz</td><td>500 Hz</td><td>未知</td></tr>
+<tr><td>备注</td><td><img src="/assets/feishu/small-humanoid-consensus/fig-12.webp" alt="Unitree Explore App 与机载程序的通信关系" loading="lazy" decoding="async"></td><td>无</td><td><img src="/assets/feishu/small-humanoid-consensus/fig-13.webp" alt="客户端与底层服务之间的通信分层" loading="lazy" decoding="async"></td><td>无</td></tr>
 </tbody></table></div>
-<ul><li>这四家SDK通讯频率基本接近PM01参数：</li></ul>
-<p><img src="/assets/feishu/small-humanoid-consensus/fig-14.webp" alt="image.png" loading="lazy" decoding="async"></p>
-<ul><li>底层控制在500hz、高层控制5~50hz</li></ul>
-<ul><li>基本可以断定，目前都使用DDS作为通讯底层（读写硬件）接口。</li><li>内部实现是否使用其他组件通讯暂不清楚，可能存在部分进程间通讯会使用以下方案之一<ul><li>POSIX Shared Memory + Lock-Free Ring Buffer（手写底层通讯，与DDS底层相同）</li><li>LCM（其他类型的通讯组件）</li></ul></li></ul>
-<p><a href="https://lcm-proj.github.io/lcm/" target="_blank" rel="noopener">https://lcm-proj.github.io/lcm/</a></p>
-<ul><li>ZeroMQ（其他类型的通讯组件）</li></ul>
-<a class="link-card" href="https://github.com/zeromq/libzmq" target="_blank" rel="noopener" title="https://github.com/zeromq/libzmq" data-site="github.com"><span class="link-card-icon"><svg class="site-mark is-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg></span><span class="link-card-text"><span class="link-card-title">libzmq</span><span class="link-card-host">github.com</span></span><svg class="link-card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<ul><li>UDS（unix domain socket）</li></ul>
-<p>&gt; 小机器人内部除了DDS外还使用了UDS作为动态配置的方案，如通过UDS启动看门狗实现自动重启、暂停底层控制、启动底层控制等
-    &gt;
-    &gt;</p>
-<ul><li>与云端、手机客户端通讯方案<ul><li>为了支持 <strong>网络穿透（ICE/STUN/TURN）、长连接与实时性</strong>，通常采用 <strong>WebRTC</strong> 或 <strong>gRPC</strong> 作为通讯框架。</li><li><strong>WebRTC</strong><ul><li>信令阶段通常使用 JSON（因为信令由开发者自定义实现），</li><li>实际数据传输可使用任意格式，包括 JSON、Protobuf 或自定义二进制格式。</li></ul></li><li><strong>gRPC</strong><ul><li>使用 <strong>Protocol Buffers（Protobuf）</strong> 作为强类型、高效的序列化格式。</li><li>适用于结构化 RPC 调用和客户端-服务端通讯。</li></ul></li></ul></li></ul>
+<p>用 PM01 的话题表举例。读一个接口时，同时抄下话题名、类型、更新频率和行为说明。</p>
+<p><img src="/assets/feishu/small-humanoid-consensus/fig-14.webp" alt="PM01 消息话题的名称、类型、频率和用途" loading="lazy" decoding="async"></p>
+<p>原记录中，底层关节接口为 500 Hz，高层命令大约为 5～50 Hz。500 Hz 对应 2 ms 一包，50 Hz 对应 20 ms 一次更新。<strong>十个底层周期可能都在使用同一条高层参考。</strong> 要判断数据是不是过期，应分别记录高层生成时间、底层采样时间和实际读取时间。可以动手试试 <a href="/posts/humanoid-0-to-1-toolchain/#提前验证">不同采样频率的时间轴</a>。</p>
 <h3 id="客户端的共同点">客户端的共同点<a class="heading-anchor" href="#客户端的共同点" aria-label="锚点">#</a></h3>
-<ul><li>基本都配备了手机客户端（Android）。</li><li>具备图形化界面，图形化编程，上层控制等功能。</li><li>基本都采用AP直连的进行局域网通信。</li></ul>
+<p>把通信链路分三段画，能避免把「有客户端」「支持 ROS 2」「内部用 DDS」混成同一件事。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>范围</th><th>本文能说明什么</th><th>还需核对什么</th></tr></thead>
+<tbody>
+<tr><td>客户端与机器人</td><td>图形界面可查看状态或切换模式，部分机型支持手机连接、图形化编程或 AP 直连</td><td>实际开放的控制权限、支持的客户端版本</td></tr>
+<tr><td>机载进程之间</td><td>自研小机器人的动态配置使用 Unix 域套接字（UDS），可做任务暂停、恢复等操作</td><td>其他产品是否使用共享内存、环形缓冲区、<a href="https://lcm-proj.github.io/lcm/" target="_blank" rel="noopener">LCM</a> 或 <a href="https://github.com/zeromq/libzmq" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>ZeroMQ</a>，要看实现证据</td></tr>
+<tr><td>远程服务与媒体</td><td>可以分别评估 <a href="https://grpc.io/docs/what-is-grpc/introduction/" target="_blank" rel="noopener">gRPC</a> 的结构化调用和 <a href="https://webrtc.org/getting-started/peer-connections" target="_blank" rel="noopener">WebRTC</a> 的实时通信</td><td>信令、媒体和业务消息各走什么通路，如何处理断开与重连</td></tr>
+</tbody></table></div>
+<p>例如，WebRTC 信令可以由应用用 JSON 实现，连接建立时还可能涉及 ICE、STUN 或 TURN。gRPC 常用 Protocol Buffers 描述服务接口。这里列的是可选技术，不能由客户端截图反推四家厂商都采用了其中某一种。</p>
 <h3 id="行走跳舞控制算法的共同点">行走/跳舞控制算法的共同点<a class="heading-anchor" href="#行走跳舞控制算法的共同点" aria-label="锚点">#</a></h3>
-<blockquote><p>运控主流的 IL(Imitation Learning) 算法可参考： 8.3小节
-一些前沿的机器人算法论文/存储库可关注：
-<a href="https://github.com/YanjieZe/awesome-humanoid-robot-learning" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>https://github.com/YanjieZe/awesome-humanoid-robot-learning</a></p></blockquote>
-<p>这部分内容无法了解全貌，根据相关厂商开源：</p>
-<ul><li>宇树开源：</li></ul>
-<a class="link-card" href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener" title="https://github.com/unitreerobotics/unitree_rl_gym" data-site="github.com"><span class="link-card-icon"><svg class="site-mark is-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg></span><span class="link-card-text"><span class="link-card-title">unitree_rl_gym</span><span class="link-card-host">github.com</span></span><svg class="link-card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<a class="link-card" href="https://github.com/unitreerobotics/unitree_rl_lab" target="_blank" rel="noopener" title="https://github.com/unitreerobotics/unitree_rl_lab" data-site="github.com"><span class="link-card-icon"><svg class="site-mark is-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg></span><span class="link-card-text"><span class="link-card-title">unitree_rl_lab</span><span class="link-card-host">github.com</span></span><svg class="link-card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<ul><li>第一份仓库基于IsaacGym进行训练，主要通过修改 <a href="https://github.com/leggedrobotics/legged_gym" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>legged_gym</a> 实现基础的行走（线速度、角速度追踪任务）策略，仅使用下半身关节（12dof）。</li><li>第二份仓库基于IsaacLab进行训练，包括基础的行走策略和基于 <a href="https://github.com/HybridRobotics/whole_body_tracking" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>BeyondMimic</a> 实现的全身追踪控制策略，</li></ul>
-<ul><li>众擎开源：</li></ul>
-<a class="link-card" href="https://github.com/engineai-robotics/engineai_rl_workspace" target="_blank" rel="noopener" title="https://github.com/engineai-robotics/engineai_rl_workspace" data-site="github.com"><span class="link-card-icon"><svg class="site-mark is-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg></span><span class="link-card-text"><span class="link-card-title">engineai_rl_workspace</span><span class="link-card-host">github.com</span></span><svg class="link-card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<ul><li>基于IsaacGym进行训练，同上，仅使用下半身关节（12dof）。</li><li>可能存在基于 <a href="https://github.com/Alescontrela/AMP_for_hardware" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>AMP_for_hardware</a> 实现的风格化策略（比如拟人行走），但是并为开源数据集和代码。</li></ul>
-<ul><li>加速进化开源：</li></ul>
-<a class="link-card" href="https://github.com/BoosterRobotics/booster_gym" target="_blank" rel="noopener" title="https://github.com/BoosterRobotics/booster_gym" data-site="github.com"><span class="link-card-icon"><svg class="site-mark is-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg></span><span class="link-card-text"><span class="link-card-title">booster_gym</span><span class="link-card-host">github.com</span></span><svg class="link-card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<ul><li>基于IsaacGym进行训练，同上，仅使用下半身关节（12dof）。</li></ul>
-<ul><li>智元没有开源 X2 相关的训练，但是开源了 X1 相关的训练：</li></ul>
-<a class="link-card" href="https://github.com/AgibotTech/agibot_x1_train" target="_blank" rel="noopener" title="https://github.com/AgibotTech/agibot_x1_train" data-site="github.com"><span class="link-card-icon"><svg class="site-mark is-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg></span><span class="link-card-text"><span class="link-card-title">agibot_x1_train</span><span class="link-card-host">github.com</span></span><svg class="link-card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<ul><li>基于IsaacGym进行训练，同上，仅使用下半身关节（12dof）。</li></ul>
-<p>目前常见的小机器人产品厂商开源的RL训练内容均与实际所使用的策略存在巨大差异，推测均为早期实现的开源，参考价值不大。</p>
-<p>根据实机表现，推测目前主流的方案如下：</p>
-<ol><li>风格化行走策略：基于 <a href="https://github.com/Alescontrela/AMP_for_hardware" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>AMP_for_hardware</a> 实现的站立、行走、跑步自动切换（线速度追踪任务，根据参考数据集进行风格化处理和自动切换）。</li><li>全身控制（用于全身遥操，跳舞等）：基于 <a href="https://github.com/HybridRobotics/whole_body_tracking" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>BeyondMimic</a> 实现的全身追踪，详细可参考，技术路线可参考 <a href="https://zhuanlan.zhihu.com/p/1973155848332280065" target="_blank" rel="noopener" class="site-link" data-site="zhuanlan.zhihu.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-zhihu"/></svg>机器人跳舞技术路线概述</a> 。</li><li>数据集来源：</li></ol>
-<ul><li><strong>开源人体动作数据集</strong></li></ul>
-<p>这些数据集主要来自动作捕捉（MoCap）系统，常用于 IM 模仿学习、Diffusion Policy、Trajectory Library 训练等。</p>
-<p>常用的开源数据集包括：</p>
-<ul><li><strong>AMASS</strong>：当前最大的统一 MoCap 数据集（包含 CMU、HumanEva、MPI 等子集）</li><li><strong>OMOMO</strong>：多场景、多动作的人体动作序列</li><li><strong>LAFAN1</strong>：适用于动作预测、单步步态生成</li></ul>
-<p>这些数据集通常提供 <strong>人体关节位姿（SMPL 或 3D 关节点）</strong>，可直接转为机器人可用的 joint-space 或 task-space 演示数据。</p>
-<ul><li><strong>通过视频生成动作数据：GVHMR + GMR</strong></li></ul>
-<p>从视频中恢复 3D 人类姿态 → 转换为机器人动作轨迹。最终得到的人形机器人“模仿数据”可直接用于：强化学习 warm-up、行为克隆（BC）、Diffusion Policy 训练、多技能融合策略（如站立、走路、挥手、踢腿等）。</p>
-<p>流程：详细请查看 。</p>
-<ul><li><strong>直接采集（遥操作 / Teleoperation）</strong></li></ul>
-<p>通过以下方式直接记录机器人自身的关节空间数据：</p>
-<ul><li>VR 手柄（Oculus/HTC）、外骨骼装置、力反馈机械臂、手持六维力传感器、操作者直接操控机器人。</li></ul>
-<p>采集的数据包括：</p>
-<ul><li>Joint position&amp;velocity、Base pose（IMU）、End-effector trajectory、Force/torque 数据。</li></ul>
-<p>遥操作的数据具有：</p>
-<ul><li><strong>高质量、可控动作</strong>（如抓取、搬运、平衡）</li><li><strong>最接近实际机器人动力学</strong>（最利于 sim2real）</li></ul>
-<p>通常用于：</p>
-<ul><li>复杂技能学习（如上楼梯、搬物、跑跳等）</li><li>低延迟控制策略（MPC+RL）</li><li>行为克隆 BC → PPO 微调</li></ul>
-<hr></div>
+<p>模仿学习（IL）的论文与实现可以从 <a href="https://github.com/YanjieZe/awesome-humanoid-robot-learning" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Awesome Humanoid Robot Learning</a> 查起。阅读训练仓库时，先找目标机型、关节列表、观测量和奖励函数，再判断哪些部分能拿来做对照。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>公开代码</th><th>可以拿来核对的问题</th></tr></thead>
+<tbody>
+<tr><td>宇树 <a href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>unitree_rl_gym</a> 与 <a href="https://github.com/unitreerobotics/unitree_rl_lab" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>unitree_rl_lab</a></td><td>前者沿用 Isaac Gym 与 <a href="https://github.com/leggedrobotics/legged_gym" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>legged_gym</a> 路线，后者使用 Isaac Lab。换训练框架后，观测顺序和控制周期是否相同？</td></tr>
+<tr><td>众擎 <a href="https://github.com/engineai-robotics/engineai_rl_lab/blob/main/README_EN.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>engineai_rl_lab</a></td><td>原调研记录的是 <code>engineai_rl_workspace</code>。查看新仓库时先选 PM01 配置，避免把其他机型的动作维数搬过来。</td></tr>
+<tr><td>加速进化 <a href="https://github.com/BoosterRobotics/booster_gym" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>booster_gym</a></td><td>从训练环境追到部署程序，核对每个动作索引对应的关节，以及输出经过了哪些缩放。</td></tr>
+<tr><td>智元 <a href="https://github.com/AgibotTech/agibot_x1_train" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>agibot_x1_train</a></td><td>这是 X1 的训练参考，不能直接当作 X2 的出厂策略。</td></tr>
+</tbody></table></div>
+<p>原调研中见过只控制下半身 12 个自由度的基础行走任务。若训练配置只输出 12 维，而一帧状态有 23 路关节反馈，先确认策略驱动的是哪 12 路，其他关节由谁控制。动作维数和硬件关节数可以不同。</p>
+<h4 id="同一段演示可能对应不同训练目标">同一段演示，可能对应不同训练目标<a class="heading-anchor" href="#同一段演示可能对应不同训练目标" aria-label="锚点">#</a></h4>
+<ul><li><strong>速度跟踪与风格化行走。</strong> 给定线速度、角速度命令，先看速度跟踪误差，再看落脚和摆臂是否接近参考动作。可以参考 <a href="https://github.com/Alescontrela/AMP_for_hardware" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>AMP_for_hardware</a> 的思路。</li><li><strong>全身动作跟踪。</strong> 跳舞或遥操作可以把整段参考姿态作为输入，再检查躯干、手和脚的跟踪偏差。可对照 <a href="https://github.com/HybridRobotics/whole_body_tracking" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>BeyondMimic</a> 和 <a href="https://zhuanlan.zhihu.com/p/1973155848332280065" target="_blank" rel="noopener" class="site-link" data-site="zhuanlan.zhihu.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-zhihu"/></svg>机器人跳舞技术路线概述</a>。</li></ul>
+<p>这两条只是解释演示效果的候选路线。公开仓库能帮助复现某项任务，仅凭视频无法确认出厂策略的训练算法、训练数据和模型版本。</p>
+<h4 id="参考动作从哪里来">参考动作从哪里来<a class="heading-anchor" href="#参考动作从哪里来" aria-label="锚点">#</a></h4>
+<ol><li><strong>动作捕捉数据。</strong> <a href="https://amass.is.tue.mpg.de/" target="_blank" rel="noopener">AMASS</a> 汇集了多套人体动捕数据。<a href="https://lijiaman.github.io/projects/omomo/" target="_blank" rel="noopener">OMOMO</a> 关注人与物体的交互，<a href="https://github.com/ubisoft/ubisoft-laforge-animation-dataset" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LAFAN1</a> 可用于动作过渡研究。先核对许可、骨架、采样率和坐标定义。</li><li><strong>普通视频。</strong> 可以先用 <a href="https://github.com/zju3dv/GVHMR" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>GVHMR</a> 恢复人体运动，再用 <a href="https://github.com/YanjieZe/GMR" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>GMR</a> 把动作重定向到目标机器人。先挑一段站立和一次迈步回放，检查脚底是否滑动、左右方向有没有颠倒、膝踝是否超出模型范围。</li><li><strong>遥操作录制。</strong> 用 VR 手柄、外骨骼、力反馈机械臂等输入动作，分别记录操作指令、关节位置与速度、基座状态估计、末端轨迹以及可获得的力和力矩数据。保留每路时间戳，才能把「操作者想做什么」和「机器人最后做到了什么」对齐。</li></ol>
+<p>处理好这些差异后，才适合比较行为克隆、强化学习预训练或微调、扩散策略及多技能组合等方案。动作文件能被读取，只完成了最前面的一步。</p>
+<hr>
+<p>选定关节和传感器之后，下一步是把这些信息写进模型和接口。可以接着看 <a href="/posts/humanoid-0-to-1-toolchain/">小型人形机器人 0→1</a>，对照 URDF、通信 SDK 和仿真器中的同一组关节。</p>
+</div>
+      <script type="application/json" id="study-data">{"examples":{},"symbols":{},"anchors":["市面上常见的人形机器人产品","结构上的共同点","硬件上的共同点","软件上的共同点"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
       </div>
-
       
-      <section class="related">
-        <h2>相关文章</h2>
-        <div class="grid grid-3">
-          <article class="card post-card reveal" data-tiltable>
+      <nav class="study-route" aria-label="学习路径">
+        <h2>接着学什么</h2>
+        <ol>
+          
+          <li><a href="/docs/ros-intro/">
+            <span>课件</span><strong>初识 ROS</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/humanoid-0-to-1-toolchain/">
+            <span>文章</span><strong>小型人形机器人 0→1：从 URDF 到真机部署的工具链</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/projects/joysonrobot_comm/">
+            <span>项目</span><strong>joysonrobot_comm</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/humanoid-0-to-1-toolchain/#提前验证">
+            <span>实验</span><strong>IMU 采样时序</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+        </ol>
+      </nav>
+      
+    </div>
+  </div>
+
+  
+  <section class="related">
+    <h2>相关文章</h2>
+    <div class="grid grid-3">
+      <article class="card post-card reveal" data-tiltable data-minutes="5" data-featured="" data-reading-url="/posts/sim2real-policy-checklist/">
+  
+  <a class="card-link" href="/posts/sim2real-policy-checklist/"><span class="sr-only">强化学习从训练到实机部署，先回放一帧</span></a>
+  <div class="card-tilt">
+    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/a286efabeabcbbb2be0f-480.webp 480w, /assets/responsive/a286efabeabcbbb2be0f-864.webp 864w, /assets/responsive/a286efabeabcbbb2be0f-1280.webp 1280w, /assets/bg/neon.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/neon.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+      
+      <div class="card-tags">
+        <a class="pill" href="/tags/强化学习/">强化学习</a><a class="pill" href="/tags/sim2real/">Sim2Real</a><a class="pill" href="/tags/仿真/">仿真</a><a class="pill" href="/tags/python/">Python</a>
+      </div>
+      
+      <h3 class="card-title">强化学习从训练到实机部署，先回放一帧</h3>
+      <p class="card-summary">用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2026-12-13">2026 年 12 月 13 日</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>5 分钟</span>
+        <span class="card-meta-end">
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · 强化学习从训练到实机部署，先回放一帧" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="8" data-featured="true" data-reading-url="/posts/dds-qos-tuning/">
   
   <a class="card-link" href="/posts/dds-qos-tuning/"><span class="sr-only">DDS 选型与调参：从 QoS 到零拷贝</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/o5g367-o5g367-7c1a3f136a.webp"
-           alt=""
-           width="1600" height="900"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/3cdd3876bc3321bf2a3b-480.webp 480w, /assets/responsive/3cdd3876bc3321bf2a3b-864.webp 864w, /assets/responsive/3cdd3876bc3321bf2a3b-1280.webp 1280w, /assets/uploads/o5g367-o5g367-7c1a3f136a.webp 1600w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/o5g367-o5g367-7c1a3f136a.webp"
+       alt=""
+       width="1600" height="900"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -399,39 +521,45 @@
       </div>
       
       <h3 class="card-title">DDS 选型与调参：从 QoS 到零拷贝</h3>
-      <p class="card-summary">从消息语义出发选择 QoS，区分进程内通信、共享内存和零拷贝，并用可复现的测量定位 DDS 延迟与抖动。</p>
+      <p class="card-summary">消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-04-12">2026 年 4 月 12 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>5 分钟</span>
+        <span>8 分钟</span>
         <span class="card-meta-end">
-          
-          <span class="pin" title="精选">精选</span>
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  <span class="pin" title="精选">精选</span>
+  <button type="button" class="card-options" aria-label="更多操作 · DDS 选型与调参：从 QoS 到零拷贝" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable>
+<article class="card post-card reveal" data-tiltable data-minutes="17" data-featured="" data-reading-url="/posts/humanoid-0-to-1-toolchain/">
   
   <a class="card-link" href="/posts/humanoid-0-to-1-toolchain/"><span class="sr-only">小型人形机器人 0→1：从 URDF 到真机部署的工具链</span></a>
   <div class="card-tilt">
     
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp"
-           alt=""
-           width="1920" height="1080"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/a4446f0f2bbe1e78a73e-480.webp 480w, /assets/responsive/a4446f0f2bbe1e78a73e-864.webp 864w, /assets/responsive/a4446f0f2bbe1e78a73e-1280.webp 1280w, /assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
     <div class="card-body">
       
       <div class="card-tags">
@@ -439,70 +567,33 @@
       </div>
       
       <h3 class="card-title">小型人形机器人 0→1：从 URDF 到真机部署的工具链</h3>
-      <p class="card-summary">把一台小型人形机器人从结构图纸做到能跑策略，中间要过的每一道工具：URDF 导出后怎么查零件与关节、用 IDL + Fast DDS 设计通讯 SDK、怎么在 MuJoCo 里提前验证算法所需的硬件频率与鲁棒性、真机后台的分层架构，以及仿真到真机不改代码的部署方式。</p>
+      <p class="card-summary">一份 SDK 怎么同时接仿真和真机？从 URDF 检查、Fast DDS 通信到 MuJoCo 验证和后台分层。</p>
+      <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-02-14">2026 年 2 月 14 日</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>13 分钟</span>
+        <span>17 分钟</span>
         <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
-      </div>
-    </div>
-  </div>
-</article>
-<article class="card post-card reveal" data-tiltable>
   
-  <a class="card-link" href="/posts/cpp-python-code-style/"><span class="sr-only">C++ / Python 代码规范</span></a>
-  <div class="card-tilt">
-    
-    <div class="card-cover media-shim">
-      
-      <img src="/assets/uploads/w5opq7-w5opq7-d521b09390.webp"
-           alt=""
-           width="1920" height="1080"
-           style="object-position: 50% 50%"
-           loading="lazy" decoding="async">
-      <span class="card-cover-veil"></span>
-    </div>
-    
-    <div class="card-body">
-      
-      <div class="card-tags">
-        <a class="pill" href="/tags/c/">C++</a><a class="pill" href="/tags/python/">Python</a><a class="pill" href="/tags/系统工程/">系统工程</a>
-      </div>
-      
-      <h3 class="card-title">C++ / Python 代码规范</h3>
-      <p class="card-summary">一份可以贴进项目仓库的代码规范：头文件自给自足与 include 顺序、命名空间与静态变量、类的隐式转换与继承、函数签名怎么设计、命名约定，以及平台相关代码不能假设什么。核心是「正确性优先，必要时才为优化让路」。</p>
-      <div class="card-meta">
-        <time datetime="2025-10-12">2025 年 10 月 12 日</time>
-        <span class="sep" aria-hidden="true"></span>
-        <span>42 分钟</span>
-        <span class="card-meta-end">
-          
-          
-          <span class="card-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-            </svg>
-          </span>
-        </span>
+  
+  <button type="button" class="card-options" aria-label="更多操作 · 小型人形机器人 0→1：从 URDF 到真机部署的工具链" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
       </div>
     </div>
   </div>
 </article>
 
-        </div>
-      </section>
-      
     </div>
-  </div>
+  </section>
+  
 
   <nav class="post-nav" aria-label="上下篇">
     
@@ -557,10 +648,10 @@
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -568,19 +659,19 @@
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -594,22 +685,22 @@
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -621,7 +712,7 @@
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -643,7 +734,7 @@
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -731,7 +822,7 @@
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -905,15 +996,31 @@
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -964,19 +1071,34 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -987,11 +1109,14 @@
 
 <svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="site-zhihu" viewBox="0 0 24 24"><path d="M5.721 0C2.251 0 0 2.25 0 5.719V18.28C0 21.751 2.252 24 5.721 24h12.56C21.751 24 24 21.75 24 18.281V5.72C24 2.249 21.75 0 18.281 0zm1.964 4.078c-.271.73-.5 1.434-.68 2.11h4.587c.545-.006.445 1.168.445 1.171H9.384a58.104 58.104 0 01-.112 3.797h2.712c.388.023.393 1.251.393 1.266H9.183a9.223 9.223 0 01-.408 2.102l.757-.604c.452.456 1.512 1.712 1.906 2.177.473.681.063 2.081.063 2.081l-2.794-3.382c-.653 2.518-1.845 3.607-1.845 3.607-.523.468-1.58.82-2.64.516 2.218-1.73 3.44-3.917 3.667-6.497H4.491c0-.015.197-1.243.806-1.266h2.71c.024-.32.086-3.254.086-3.797H6.598c-.136.406-.158.447-.268.753-.594 1.095-1.603 1.122-1.907 1.155.906-1.821 1.416-3.6 1.591-4.064.425-1.124 1.671-1.125 1.671-1.125zM13.078 6h6.377v11.33h-2.573l-2.184 1.373-.401-1.373h-1.219zm1.313 1.219v8.86h.623l.263.937 1.455-.938h1.456v-8.86z"/></symbol></svg>
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/library.js?v=ba87b73a" defer></script>
+<script src="/assets/annotation-sync.js?v=ba87b73a" defer></script>
+<script src="/assets/study.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

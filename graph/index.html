@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -20,23 +20,28 @@
 <meta name="description" content="把全部文章与项目铺成一座三维书库，按标签连线看它们之间的关系。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="知识图谱">
 <meta property="og:description" content="把全部文章与项目铺成一座三维书库，按标签连线看它们之间的关系。">
 <meta property="og:url" content="https://luoyebai.github.io/graph/">
-
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="知识图谱">
+<meta name="twitter:description" content="把全部文章与项目铺成一座三维书库，按标签连线看它们之间的关系。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"知识图谱","url":"https://luoyebai.github.io/graph/","inLanguage":"zh-CN","description":"把全部文章与项目铺成一座三维书库，按标签连线看它们之间的关系。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/graph/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/graph.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/catalog.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/graph.css?v=ba87b73a">
 
 
 
@@ -45,6 +50,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +70,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +98,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +138,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +162,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -164,515 +181,694 @@
 <main id="main">
 
 
-<section class="graph-page">
-  <header class="graph-head">
-    <div class="graph-head-copy">
-      <p class="graph-kicker"><span class="dot" aria-hidden="true"></span>KNOWLEDGE ATLAS</p>
-      <h1>知识图谱<span class="graph-title-note">让知识彼此连接。</span></h1>
-      <p class="graph-lede">在书架间翻阅，在星云中发现联系。每一条弧线，都来自两篇内容共同的主题。</p>
-      <a class="graph-route-link" href="/learning/">从学习路线开始 <span aria-hidden="true">↗</span></a>
-    </div>
-    <dl class="graph-overview" aria-label="书库概览">
-      <div><dt>文章</dt><dd>12</dd></div>
-      <div><dt>项目</dt><dd>4</dd></div>
-      <div><dt>主题</dt><dd>27</dd></div>
-    </dl>
-  </header>
-
-  <div class="graph-bar">
-    <label class="graph-search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
-      </svg>
-      <input id="graph-q" type="search" placeholder="找一本书，或一个主题…" autocomplete="off" aria-label="搜索书目" aria-controls="graph-result-list">
-    </label>
-    <div class="graph-seg" id="graph-layout" role="group" aria-label="布局">
-      <button type="button" data-val="shelf" class="is-on" aria-pressed="true">书架</button>
-      <button type="button" data-val="nebula" aria-pressed="false">星云</button>
-    </div>
-    <button type="button" class="graph-btn" id="graph-auto" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
-      </svg>
-      自动巡航
-    </button>
-    <button type="button" class="graph-btn" id="graph-reset">复位视角</button>
+<header class="list-head catalog-head">
+  <div>
+    
+    <h1>知识图谱</h1>
+    <p>16 篇文章 · 4 个项目 · 32 个主题</p>
   </div>
+  
+  <nav class="catalog-links" aria-label="相关入口">
+    
+    <a href="/learning/">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 6h8a3 3 0 0 1 0 6H8a3 3 0 1 0 0 6h8m-2-3 3 3-3 3"/></svg>
+      学习路线
+    </a>
+    
+    <a href="/tags/">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 5 20M19 4l-4 16M4 9h17M3 15h17"/></svg>
+      全部标签
+    </a>
+    
+  </nav>
+  
+</header>
 
-  <div class="graph-filter-row">
-    <div class="graph-seg" id="graph-kind" role="group" aria-label="内容类型">
-      <button type="button" data-kind="all" class="is-on" aria-pressed="true">全部</button>
-      <button type="button" data-kind="post" aria-pressed="false">文章</button>
-      <button type="button" data-kind="project" aria-pressed="false">项目</button>
-    </div>
-    <button type="button" class="graph-btn" id="graph-clear" hidden>清除筛选</button>
-    <p class="graph-filter-note">悬停看关联，点击开始阅读。</p>
-  </div>
 
-  <div class="graph-stage" id="graph-stage" role="region" aria-label="三维知识书库" aria-describedby="graph-hint" tabindex="0" data-cursor="drag" data-cursor-label="拖动探索">
-    <canvas class="graph-canvas" id="graph-canvas" aria-hidden="true"></canvas>
+<section class="section graph-page" aria-label="浏览知识图谱">
+  <div id="graph-viewer" class="graph-viewer">
+    <div class="catalog-tools graph-bar" data-catalog="graph"
+     >
+  <div class="ui-tabs" id="graph-kind" role="group" aria-label="快速筛选">
+  
+  <button type="button" data-filter="all" data-kind="all" aria-pressed="true">全部</button>
+  
+  <button type="button" data-filter="post" data-kind="post" aria-pressed="false">文章</button>
+  
+  <button type="button" data-filter="project" data-kind="project" aria-pressed="false">项目</button>
+  
+</div>
+
+  <div class="catalog-actions">
+    <label class="ui-field ui-search">
+  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+  <input type="search" id="graph-q" data-query placeholder="搜索标题、摘要或标签"
+         aria-label="搜索标题、摘要或标签" autocomplete="off" aria-controls="graph-result-list">
+</label>
 
     
-    <div class="boot" id="graph-boot" data-boot="graph" role="status" aria-live="polite">
-      <div class="boot-visual" aria-hidden="true">
-        <div class="boot-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="boot-corners"><span></span><span></span><span></span><span></span></div>
-      </div>
-      <p class="boot-label">
-        <span class="boot-text">正在取书库数据</span>
-        <span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      </p>
-      <div class="boot-bar" aria-hidden="true"><i></i></div>
-      <p class="boot-hint">书库还在准备。可以先在下方书目目录中阅读。</p>
-    </div>
+    <div class="ui-segment" id="graph-layout" role="group" aria-label="布局">
+  <button type="button" data-val="shelf" class="is-on" aria-pressed="true">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16m5-16v16m5-16v16m3-15 4 14"/></svg>书架
+  </button>
+  <button type="button" data-val="nebula" aria-pressed="false">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="3"/><circle cx="5" cy="19" r="2"/><circle cx="18" cy="14" r="3"/><path d="m7 9-2 8m2 1 8-3m-5-7 6 4"/></svg>星云
+  </button>
+</div>
+<button type="button" class="ui-action" id="graph-auto" aria-pressed="false" aria-label="自动巡航" title="自动巡航">
+  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+  <span>巡航</span>
+</button>
+<button type="button" class="ui-action" id="graph-reset" aria-label="复位视角" title="复位视角">
+  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg>
+  <span>复位</span>
+</button>
+<button type="button" class="ui-action" id="graph-expand" title="全屏查看" aria-label="全屏查看" aria-pressed="false" hidden>
+  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+    <path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
+  </svg>
+</button>
 
-    <div class="graph-world" id="graph-world">
-      
-      <a class="gcard gcl-5" href="/posts/runnable-demos/"
-         data-idx="0" data-kind="post" data-year="2026" data-cloth="5"
-         data-date="2026-09-24" data-tags="本站|工具">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2026 年 9 月 24 日</span>
-          </span>
-          <span class="gcard-title">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="gcard-sum">七个可以直接操作的浏览器示例：计算与绘图、阻尼调参、缓动曲线编辑、弹簧追踪，以及陨石躲避和记忆翻牌。每个面板独立运行，动画可以暂停和重置。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">本站</span><span class="gcard-tag">工具</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-6" href="/posts/dds-qos-tuning/"
-         data-idx="1" data-kind="post" data-year="2026" data-cloth="6"
-         data-date="2026-04-12" data-tags="DDS|中间件|系统工程">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2026 年 4 月 12 日</span>
-          </span>
-          <span class="gcard-title">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="gcard-sum">从消息语义出发选择 QoS，区分进程内通信、共享内存和零拷贝，并用可复现的测量定位 DDS 延迟与抖动。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">DDS</span><span class="gcard-tag">中间件</span><span class="gcard-tag">系统工程</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-3" href="/posts/quadruped-mpc-kinematics/"
-         data-idx="2" data-kind="post" data-year="2026" data-cloth="3"
-         data-date="2026-03-08" data-tags="四足|运动控制|MPC|运动学">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2026 年 3 月 8 日</span>
-          </span>
-          <span class="gcard-title">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="gcard-sum">把 MPC 从状态转移方程推到有限时域 QP 的代价函数，并解释为什么直接对输入加权会留下稳态误差、改用输入增量就能修掉；再从单腿三个关节的变换矩阵推出足端正运动学、从足端位置反解关节角。文末是三块工程细节：电机的力位速混合控制、状态观测器与拓展卡尔曼滤波，以及 MuJoCo + OCS2 的仿真链路和三种地形上的实测结果与边界。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">四足</span><span class="gcard-tag">运动控制</span><span class="gcard-tag">MPC</span><span class="gcard-tag">运动学</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-2" href="/posts/small-humanoid-consensus/"
-         data-idx="3" data-kind="post" data-year="2026" data-cloth="2"
-         data-date="2026-02-20" data-tags="人形|强化学习|系统工程">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2026 年 2 月 20 日</span>
-          </span>
-          <span class="gcard-title">小型人形机器人的结构、硬件与算法共识</span>
-          <span class="gcard-sum">把市面上四款小型人形机器人（G1 / PM01 / T1 / X2）的公开规格摆在一起看：关节数与运动空间、算力与传感器配置、电池与电机选型，以及它们在 SDK 通讯、状态机和行走算法上不约而同的选择。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">人形</span><span class="gcard-tag">强化学习</span><span class="gcard-tag">系统工程</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-2" href="/posts/humanoid-0-to-1-toolchain/"
-         data-idx="4" data-kind="post" data-year="2026" data-cloth="2"
-         data-date="2026-02-14" data-tags="人形|工具链|DDS|仿真">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2026 年 2 月 14 日</span>
-          </span>
-          <span class="gcard-title">小型人形机器人 0→1：从 URDF 到真机部署的工具链</span>
-          <span class="gcard-sum">把一台小型人形机器人从结构图纸做到能跑策略，中间要过的每一道工具：URDF 导出后怎么查零件与关节、用 IDL + Fast DDS 设计通讯 SDK、怎么在 MuJoCo 里提前验证算法所需的硬件频率与鲁棒性、真机后台的分层架构，以及仿真到真机不改代码的部署方式。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">人形</span><span class="gcard-tag">工具链</span><span class="gcard-tag">DDS</span><span class="gcard-tag">仿真</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-1" href="/posts/arm-impedance-control/"
-         data-idx="5" data-kind="post" data-year="2026" data-cloth="1"
-         data-date="2026-01-22" data-tags="机械臂|运动控制|力控">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2026 年 1 月 22 日</span>
-          </span>
-          <span class="gcard-title">机械臂运控：阻抗控制与力位混合</span>
-          <span class="gcard-sum">从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">机械臂</span><span class="gcard-tag">运动控制</span><span class="gcard-tag">力控</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-4" href="/posts/sam3-foundationpose-6d-pose/"
-         data-idx="6" data-kind="post" data-year="2025" data-cloth="4"
-         data-date="2025-12-26" data-tags="机器视觉|机械臂|ROS2">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2025 年 12 月 26 日</span>
-          </span>
-          <span class="gcard-title">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</span>
-          <span class="gcard-sum">免训练的 6D 姿态估计路线：SAM3 负责按语义把工件分出来，FoundationPose 只在给 CAD 数模和少量参考图的前提下估计并跟踪位姿。记录显存与耗时实测、姿态注册的旋转网格参数怎么调，以及精度不够时几条可落地的改进方向。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">机器视觉</span><span class="gcard-tag">机械臂</span><span class="gcard-tag">ROS2</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-3" href="/posts/realtime-control-loop/"
-         data-idx="7" data-kind="post" data-year="2025" data-cloth="3"
-         data-date="2025-12-18" data-tags="实时系统|ROS2|运控">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2025 年 12 月 18 日</span>
-          </span>
-          <span class="gcard-title">运控回路的实时性：1 kHz 到底能不能跑满</span>
-          <span class="gcard-sum">区分周期、执行时间、数据年龄与截止时间，建立有界的测量路径，再评估线程调度、内存与系统配置对控制回路的影响。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">实时系统</span><span class="gcard-tag">ROS2</span><span class="gcard-tag">运控</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-3" href="/posts/cpp-python-code-style/"
-         data-idx="8" data-kind="post" data-year="2025" data-cloth="3"
-         data-date="2025-10-12" data-tags="C++|Python|系统工程">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2025 年 10 月 12 日</span>
-          </span>
-          <span class="gcard-title">C++ / Python 代码规范</span>
-          <span class="gcard-sum">一份可以贴进项目仓库的代码规范：头文件自给自足与 include 顺序、命名空间与静态变量、类的隐式转换与继承、函数签名怎么设计、命名约定，以及平台相关代码不能假设什么。核心是「正确性优先，必要时才为优化让路」。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">C++</span><span class="gcard-tag">Python</span><span class="gcard-tag">系统工程</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-4" href="/posts/cpp-toolchain/"
-         data-idx="9" data-kind="post" data-year="2025" data-cloth="4"
-         data-date="2025-09-08" data-tags="工具|C++|系统工程">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2025 年 9 月 8 日</span>
-          </span>
-          <span class="gcard-title">C++ 工程工具链：构建、调试、依赖与代码质量</span>
-          <span class="gcard-sum">把一套能长期维护的 C++ 工程该配的东西过一遍：构建系统怎么选、调试与分析工具各自回答什么问题、依赖怎么管，以及 clang-tidy 与 clang-format 两份可以直接拿去用的配置。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">工具</span><span class="gcard-tag">C++</span><span class="gcard-tag">系统工程</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-4" href="/posts/parallel-ankle-kinematics/"
-         data-idx="10" data-kind="post" data-year="2025" data-cloth="4"
-         data-date="2025-07-20" data-tags="运动控制|运动学|人形">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2025 年 7 月 20 日</span>
-          </span>
-          <span class="gcard-title">脚踝并联机构：正逆运动学与静力学解算</span>
-          <span class="gcard-sum">从三维连杆约束推导并联踝的逆解、正解、雅可比与力矩映射，并在浏览器中的 MuJoCo 闭环机构里观察两台电机如何带动被动脚底关节。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">运动控制</span><span class="gcard-tag">运动学</span><span class="gcard-tag">人形</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-3 is-archived" href="/posts/legacy-gait-tuning/"
-         data-idx="11" data-kind="post" data-year="2023" data-cloth="3"
-         data-date="2023-06-11" data-tags="四足|步态|调参">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">文章</span>
-            <span class="gcard-date">2023 年 6 月 11 日</span>
-          </span>
-          <span class="gcard-title">早期四足步态调参笔记（已归档）</span>
-          <span class="gcard-sum">保留早期 Trot 调参的学习脉络，补齐轨迹示例，重新说明零位、接触与驱动限制；历史参数不作为其他平台的推荐值。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">四足</span><span class="gcard-tag">步态</span><span class="gcard-tag">调参</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-3" href="/projects/cordis-cpp/"
-         data-idx="12" data-kind="project" data-year="2026" data-cloth="3"
-         data-date="2026-09-28" data-tags="C++|架构|运行时">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">项目</span>
-            <span class="gcard-date">2026 年 9 月 28 日</span>
-          </span>
-          <span class="gcard-title">cordis-cpp</span>
-          <span class="gcard-sum">把「可回滚的副作用」与「响应式 coeffect」做成运行时机制，据此实现插件的运行时装入、卸载、依赖解析与配置热重载。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">C++</span><span class="gcard-tag">架构</span><span class="gcard-tag">运行时</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-5" href="/projects/git-vis/"
-         data-idx="13" data-kind="project" data-year="2026" data-cloth="5"
-         data-date="2026-09-15" data-tags="工具|git|可视化">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">项目</span>
-            <span class="gcard-date">2026 年 9 月 15 日</span>
-          </span>
-          <span class="gcard-title">git-vis</span>
-          <span class="gcard-sum">在本地浏览 Git 历史、回放分支演进，并在执行命令前预览文件与引用变化。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">工具</span><span class="gcard-tag">git</span><span class="gcard-tag">可视化</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-4" href="/projects/joysonrobot_comm/"
-         data-idx="14" data-kind="project" data-year="2026" data-cloth="4"
-         data-date="2026-04-02" data-tags="DDS|中间件|系统工程">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">项目</span>
-            <span class="gcard-date">2026 年 4 月 2 日</span>
-          </span>
-          <span class="gcard-title">joysonrobot_comm</span>
-          <span class="gcard-sum">把机器人通信里反复要重做的那部分收进一个库：DDS 发布订阅、RPC 服务、IDL 生成代码，以及与 ROS 2 的互通。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">DDS</span><span class="gcard-tag">中间件</span><span class="gcard-tag">系统工程</span>
-          </span>
-        </span>
-      </a>
-      
-      <a class="gcard gcl-2" href="/projects/arm-impedance-ctrl/"
-         data-idx="15" data-kind="project" data-year="2026" data-cloth="2"
-         data-date="2026-01-28" data-tags="机械臂|力控|运动控制">
-        <span class="gcard-frame" aria-hidden="true"></span>
-        <span class="gcard-head" aria-hidden="true"></span>
-        <span class="gcard-edge" aria-hidden="true"></span>
-        <span class="gcard-body">
-          <span class="gcard-top">
-            <span class="gcard-kind">项目</span>
-            <span class="gcard-date">2026 年 1 月 28 日</span>
-          </span>
-          <span class="gcard-title">arm-impedance-ctrl</span>
-          <span class="gcard-sum">按驱动接口区分阻抗、导纳与力位混合控制，整理参数整定和接触实验的记录方式。</span>
-          <span class="gcard-foot">
-            <span class="gcard-tag">机械臂</span><span class="gcard-tag">力控</span><span class="gcard-tag">运动控制</span>
-          </span>
-        </span>
-      </a>
-      
-    </div>
-
-    <div class="graph-labels" id="graph-labels" aria-hidden="true"></div>
-    <canvas class="graph-links" id="graph-links" aria-hidden="true"></canvas>
-    <div class="graph-vignette" aria-hidden="true"></div>
-
+    
   </div>
+  <div class="catalog-feedback">
+    <span id="graph-matches" data-results role="status"></span>
+    <button type="button" data-clear id="graph-clear" hidden>清除筛选</button>
+  </div>
+</div>
 
-  <div class="graph-stage-footer">
-    <div class="graph-stage-meta">
-      <span class="graph-chip" id="graph-status">16 本书 · 正在准备视图</span>
-      <p id="graph-hint">拖空白处转动 · 拖书本抽出 · Shift + 滚轮缩放</p>
-    </div>
-    <div class="graph-zoom" role="group" aria-label="缩放视图">
-      <button type="button" class="graph-btn" id="graph-zoom-out" aria-label="缩小视图">−</button>
-      <output id="graph-zoom-label" aria-label="当前缩放">100%</output>
-      <button type="button" class="graph-btn" id="graph-zoom-in" aria-label="放大视图">+</button>
+
+    <div class="ui-panel graph-frame">
+      <div class="graph-stage" id="graph-stage" role="region" aria-label="三维知识书库" aria-describedby="graph-hint" tabindex="0" data-cursor="drag" data-cursor-label="拖动探索">
+        <canvas class="graph-canvas" id="graph-canvas" aria-hidden="true"></canvas>
+        <canvas class="graph-space" id="graph-space" aria-hidden="true" data-engine="/assets/tools/graph/space.js?v=ba87b73a"></canvas>
+
+        
+        <div class="boot" id="graph-boot" data-boot="graph" role="status" aria-live="polite">
+          <div class="boot-visual" aria-hidden="true">
+            <div class="boot-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="boot-corners"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <p class="boot-label">
+            <span class="boot-text">正在取书库数据</span>
+            <span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </p>
+          <div class="boot-bar" aria-hidden="true"><i></i></div>
+          <p class="boot-hint">书库还在准备。可以先在下方书目目录中阅读。</p>
+        </div>
+
+        <div class="graph-world" id="graph-world">
+          
+          <a class="gcard gcl-4" href="/posts/mpc-qp-workshop/"
+             data-idx="0" data-kind="post" data-year="2026" data-cloth="4"
+             data-date="2026-12-13" data-tags="MPC|运动控制|优化|Python" data-reading-url="/posts/mpc-qp-workshop/" aria-label="文章 · MPC 从公式到求解器，两步走多远">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/7c9068c59a6400b7b272-480.webp 480w, /assets/responsive/7c9068c59a6400b7b272-864.webp 864w, /assets/responsive/7c9068c59a6400b7b272-1280.webp 1280w, /assets/bg/sakura.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/sakura.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 12 月 13 日</span>
+              </span>
+              <span class="gcard-title">MPC 从公式到求解器，两步走多远</span>
+              <span class="gcard-sum">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">MPC</span><span class="gcard-tag">运动控制</span><span class="gcard-tag">优化</span><span class="gcard-tag">Python</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-6" href="/posts/mujoco-dynamics-viewer/"
+             data-idx="1" data-kind="post" data-year="2026" data-cloth="6"
+             data-date="2026-12-13" data-tags="MuJoCo|仿真|运动控制|Python" data-reading-url="/posts/mujoco-dynamics-viewer/" aria-label="文章 · MuJoCo 动力学可视化，逐帧核对滑块受力">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/a3743a0d95b86a5e671c-480.webp 480w, /assets/responsive/a3743a0d95b86a5e671c-864.webp 864w, /assets/responsive/a3743a0d95b86a5e671c-1280.webp 1280w, /assets/bg/lantern.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/lantern.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 12 月 13 日</span>
+              </span>
+              <span class="gcard-title">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+              <span class="gcard-sum">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">MuJoCo</span><span class="gcard-tag">仿真</span><span class="gcard-tag">运动控制</span><span class="gcard-tag">Python</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-2" href="/posts/ros2-latency-benchmark/"
+             data-idx="2" data-kind="post" data-year="2026" data-cloth="2"
+             data-date="2026-12-13" data-tags="ROS 2|DDS|中间件|实时性" data-reading-url="/posts/ros2-latency-benchmark/" aria-label="文章 · ROS 2 通信性能分析，如何找到最慢的那几包">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/787448a0c7e22e15a30e-480.webp 480w, /assets/responsive/787448a0c7e22e15a30e-864.webp 864w, /assets/responsive/787448a0c7e22e15a30e-1280.webp 1280w, /assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 12 月 13 日</span>
+              </span>
+              <span class="gcard-title">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+              <span class="gcard-sum">采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">ROS 2</span><span class="gcard-tag">DDS</span><span class="gcard-tag">中间件</span><span class="gcard-tag">实时性</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-2" href="/posts/sim2real-policy-checklist/"
+             data-idx="3" data-kind="post" data-year="2026" data-cloth="2"
+             data-date="2026-12-13" data-tags="强化学习|Sim2Real|仿真|Python" data-reading-url="/posts/sim2real-policy-checklist/" aria-label="文章 · 强化学习从训练到实机部署，先回放一帧">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/a286efabeabcbbb2be0f-480.webp 480w, /assets/responsive/a286efabeabcbbb2be0f-864.webp 864w, /assets/responsive/a286efabeabcbbb2be0f-1280.webp 1280w, /assets/bg/neon.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/neon.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 12 月 13 日</span>
+              </span>
+              <span class="gcard-title">强化学习从训练到实机部署，先回放一帧</span>
+              <span class="gcard-sum">用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">强化学习</span><span class="gcard-tag">Sim2Real</span><span class="gcard-tag">仿真</span><span class="gcard-tag">Python</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-5" href="/posts/runnable-demos/"
+             data-idx="4" data-kind="post" data-year="2026" data-cloth="5"
+             data-date="2026-09-24" data-tags="本站|工具" data-reading-url="/posts/runnable-demos/" aria-label="文章 · 可运行示例：让文章里的代码真的跑起来">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/dfd2eda1cb607ebfc280-480.webp 480w, /assets/responsive/dfd2eda1cb607ebfc280-864.webp 864w, /assets/responsive/dfd2eda1cb607ebfc280-1280.webp 1280w, /assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 9 月 24 日</span>
+              </span>
+              <span class="gcard-title">可运行示例：让文章里的代码真的跑起来</span>
+              <span class="gcard-sum">从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">本站</span><span class="gcard-tag">工具</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-6" href="/posts/dds-qos-tuning/"
+             data-idx="5" data-kind="post" data-year="2026" data-cloth="6"
+             data-date="2026-04-12" data-tags="DDS|中间件|系统工程" data-reading-url="/posts/dds-qos-tuning/" aria-label="文章 · DDS 选型与调参：从 QoS 到零拷贝">
+            <span class="gcard-cover" aria-hidden="true"><img width="1600" height="900" srcset="/assets/responsive/3cdd3876bc3321bf2a3b-480.webp 480w, /assets/responsive/3cdd3876bc3321bf2a3b-864.webp 864w, /assets/responsive/3cdd3876bc3321bf2a3b-1280.webp 1280w, /assets/uploads/o5g367-o5g367-7c1a3f136a.webp 1600w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/o5g367-o5g367-7c1a3f136a.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 4 月 12 日</span>
+              </span>
+              <span class="gcard-title">DDS 选型与调参：从 QoS 到零拷贝</span>
+              <span class="gcard-sum">消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">DDS</span><span class="gcard-tag">中间件</span><span class="gcard-tag">系统工程</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-3" href="/posts/quadruped-mpc-kinematics/"
+             data-idx="6" data-kind="post" data-year="2026" data-cloth="3"
+             data-date="2026-03-08" data-tags="四足|运动控制|MPC|运动学" data-reading-url="/posts/quadruped-mpc-kinematics/" aria-label="文章 · 四足运控：MPC 代价函数推导与腿部正逆运动学">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/631773194f7261375c92-480.webp 480w, /assets/responsive/631773194f7261375c92-864.webp 864w, /assets/responsive/631773194f7261375c92-1280.webp 1280w, /assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 3 月 8 日</span>
+              </span>
+              <span class="gcard-title">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
+              <span class="gcard-sum">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">四足</span><span class="gcard-tag">运动控制</span><span class="gcard-tag">MPC</span><span class="gcard-tag">运动学</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-2" href="/posts/small-humanoid-consensus/"
+             data-idx="7" data-kind="post" data-year="2026" data-cloth="2"
+             data-date="2026-02-20" data-tags="人形|强化学习|系统工程" data-reading-url="/posts/small-humanoid-consensus/" aria-label="文章 · 小型人形机器人的结构、硬件与算法共识">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/54f28b58ac55374eb4ee-480.webp 480w, /assets/responsive/54f28b58ac55374eb4ee-864.webp 864w, /assets/responsive/54f28b58ac55374eb4ee-1280.webp 1280w, /assets/uploads/gpzko7-gpzko7-996c03172c.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/gpzko7-gpzko7-996c03172c.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 2 月 20 日</span>
+              </span>
+              <span class="gcard-title">小型人形机器人的结构、硬件与算法共识</span>
+              <span class="gcard-sum">对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">人形</span><span class="gcard-tag">强化学习</span><span class="gcard-tag">系统工程</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-2" href="/posts/humanoid-0-to-1-toolchain/"
+             data-idx="8" data-kind="post" data-year="2026" data-cloth="2"
+             data-date="2026-02-14" data-tags="人形|工具链|DDS|仿真" data-reading-url="/posts/humanoid-0-to-1-toolchain/" aria-label="文章 · 小型人形机器人 0→1：从 URDF 到真机部署的工具链">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/a4446f0f2bbe1e78a73e-480.webp 480w, /assets/responsive/a4446f0f2bbe1e78a73e-864.webp 864w, /assets/responsive/a4446f0f2bbe1e78a73e-1280.webp 1280w, /assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 2 月 14 日</span>
+              </span>
+              <span class="gcard-title">小型人形机器人 0→1：从 URDF 到真机部署的工具链</span>
+              <span class="gcard-sum">一份 SDK 怎么同时接仿真和真机？从 URDF 检查、Fast DDS 通信到 MuJoCo 验证和后台分层。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">人形</span><span class="gcard-tag">工具链</span><span class="gcard-tag">DDS</span><span class="gcard-tag">仿真</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-1" href="/posts/arm-impedance-control/"
+             data-idx="9" data-kind="post" data-year="2026" data-cloth="1"
+             data-date="2026-01-22" data-tags="机械臂|运动控制|力控" data-reading-url="/posts/arm-impedance-control/" aria-label="文章 · 机械臂运控：阻抗控制与力位混合">
+            <span class="gcard-cover" aria-hidden="true"><img width="2560" height="1440" srcset="/assets/responsive/e9b8c2be0c22a4ca9db9-480.webp 480w, /assets/responsive/e9b8c2be0c22a4ca9db9-864.webp 864w, /assets/responsive/e9b8c2be0c22a4ca9db9-1280.webp 1280w, /assets/bg/cyber.jpg 2560w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/cyber.jpg" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2026 年 1 月 22 日</span>
+              </span>
+              <span class="gcard-title">机械臂运控：阻抗控制与力位混合</span>
+              <span class="gcard-sum">从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">机械臂</span><span class="gcard-tag">运动控制</span><span class="gcard-tag">力控</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-4" href="/posts/sam3-foundationpose-6d-pose/"
+             data-idx="10" data-kind="post" data-year="2025" data-cloth="4"
+             data-date="2025-12-26" data-tags="机器视觉|机械臂|ROS2" data-reading-url="/posts/sam3-foundationpose-6d-pose/" aria-label="文章 · 用 SAM3 与 FoundationPose 做工件 6D 姿态估计">
+            <span class="gcard-cover" aria-hidden="true"><img width="2000" height="1125" srcset="/assets/responsive/c1f6bd4cf3f8a0371655-480.webp 480w, /assets/responsive/c1f6bd4cf3f8a0371655-864.webp 864w, /assets/responsive/c1f6bd4cf3f8a0371655-1280.webp 1280w, /assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp 2000w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2025 年 12 月 26 日</span>
+              </span>
+              <span class="gcard-title">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</span>
+              <span class="gcard-sum">用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">机器视觉</span><span class="gcard-tag">机械臂</span><span class="gcard-tag">ROS2</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-3" href="/posts/realtime-control-loop/"
+             data-idx="11" data-kind="post" data-year="2025" data-cloth="3"
+             data-date="2025-12-18" data-tags="实时系统|ROS2|运控" data-reading-url="/posts/realtime-control-loop/" aria-label="文章 · 运控回路的实时性：1 kHz 到底能不能跑满">
+            <span class="gcard-cover" aria-hidden="true"><img width="2560" height="1440" srcset="/assets/responsive/20d0f2cebf6982cee8a0-480.webp 480w, /assets/responsive/20d0f2cebf6982cee8a0-864.webp 864w, /assets/responsive/20d0f2cebf6982cee8a0-1280.webp 1280w, /assets/bg/void.jpg 2560w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/void.jpg" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2025 年 12 月 18 日</span>
+              </span>
+              <span class="gcard-title">运控回路的实时性：1 kHz 到底能不能跑满</span>
+              <span class="gcard-sum">计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">实时系统</span><span class="gcard-tag">ROS2</span><span class="gcard-tag">运控</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-3" href="/posts/cpp-python-code-style/"
+             data-idx="12" data-kind="post" data-year="2025" data-cloth="3"
+             data-date="2025-10-12" data-tags="C++|Python|系统工程" data-reading-url="/posts/cpp-python-code-style/" aria-label="文章 · C++ / Python 代码规范">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/258c1bf6348dc6ac292e-480.webp 480w, /assets/responsive/258c1bf6348dc6ac292e-864.webp 864w, /assets/responsive/258c1bf6348dc6ac292e-1280.webp 1280w, /assets/uploads/w5opq7-w5opq7-d521b09390.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/w5opq7-w5opq7-d521b09390.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2025 年 10 月 12 日</span>
+              </span>
+              <span class="gcard-title">C++ / Python 代码规范</span>
+              <span class="gcard-sum">提交前先过十条自检，再按问题查 C++ 所有权与接口设计、Python 类型与异常，以及跨平台注意事项。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">C++</span><span class="gcard-tag">Python</span><span class="gcard-tag">系统工程</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-4" href="/posts/cpp-toolchain/"
+             data-idx="13" data-kind="post" data-year="2025" data-cloth="4"
+             data-date="2025-09-08" data-tags="工具|C++|系统工程" data-reading-url="/posts/cpp-toolchain/" aria-label="文章 · C++ 工程工具链：构建、调试、依赖与代码质量">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" src="/assets/bg/paper.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2025 年 9 月 8 日</span>
+              </span>
+              <span class="gcard-title">C++ 工程工具链：构建、调试、依赖与代码质量</span>
+              <span class="gcard-sum">从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">工具</span><span class="gcard-tag">C++</span><span class="gcard-tag">系统工程</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-4" href="/posts/parallel-ankle-kinematics/"
+             data-idx="14" data-kind="post" data-year="2025" data-cloth="4"
+             data-date="2025-07-20" data-tags="运动控制|运动学|人形" data-reading-url="/posts/parallel-ankle-kinematics/" aria-label="文章 · 脚踝并联机构：正逆运动学与静力学解算">
+            <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/ecde4158f46754825dc8-480.webp 480w, /assets/responsive/ecde4158f46754825dc8-864.webp 864w, /assets/responsive/ecde4158f46754825dc8-1280.webp 1280w, /assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2025 年 7 月 20 日</span>
+              </span>
+              <span class="gcard-title">脚踝并联机构：正逆运动学与静力学解算</span>
+              <span class="gcard-sum">在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">运动控制</span><span class="gcard-tag">运动学</span><span class="gcard-tag">人形</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-3 is-archived" href="/posts/legacy-gait-tuning/"
+             data-idx="15" data-kind="post" data-year="2023" data-cloth="3"
+             data-date="2023-06-11" data-tags="四足|步态|调参" data-reading-url="/posts/legacy-gait-tuning/" aria-label="文章 · 早期四足步态调参笔记（已归档）">
+            <span class="gcard-cover" aria-hidden="true"><img width="1366" height="768" srcset="/assets/responsive/3d5e90b5095bf1ae9252-480.webp 480w, /assets/responsive/3d5e90b5095bf1ae9252-864.webp 864w, /assets/uploads/42dyl6-42dyl6-10220f2d81.webp 1366w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/42dyl6-42dyl6-10220f2d81.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">文章</span>
+                <span class="gcard-date">2023 年 6 月 11 日</span>
+              </span>
+              <span class="gcard-title">早期四足步态调参笔记（已归档）</span>
+              <span class="gcard-sum">用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">四足</span><span class="gcard-tag">步态</span><span class="gcard-tag">调参</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-3" href="/projects/cordis-cpp/"
+             data-idx="16" data-kind="project" data-year="2026" data-cloth="3"
+             data-date="2026-09-28" data-tags="C++|架构|运行时" data-reading-url="/projects/cordis-cpp/" aria-label="项目 · cordis-cpp">
+            <span class="gcard-cover" aria-hidden="true"><img width="2560" height="1440" srcset="/assets/responsive/6ecca20b6f31cd974e7d-480.webp 480w, /assets/responsive/6ecca20b6f31cd974e7d-864.webp 864w, /assets/responsive/6ecca20b6f31cd974e7d-1280.webp 1280w, /assets/bg/comet.jpg 2560w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/comet.jpg" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">项目</span>
+                <span class="gcard-date">2026 年 9 月 28 日</span>
+              </span>
+              <span class="gcard-title">cordis-cpp</span>
+              <span class="gcard-sum">以数据库服务下线和恢复为例，追踪插件何时启动、为什么逆序释放资源，以及如何排查重载后的重复回调。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">C++</span><span class="gcard-tag">架构</span><span class="gcard-tag">运行时</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-5" href="/projects/git-vis/"
+             data-idx="17" data-kind="project" data-year="2026" data-cloth="5"
+             data-date="2026-09-15" data-tags="工具|git|可视化" data-reading-url="/projects/git-vis/" aria-label="项目 · git-vis">
+            <span class="gcard-cover" aria-hidden="true"><img width="2560" height="1440" srcset="/assets/responsive/f7bdc590d88e652381c8-480.webp 480w, /assets/responsive/f7bdc590d88e652381c8-864.webp 864w, /assets/responsive/f7bdc590d88e652381c8-1280.webp 1280w, /assets/bg/sketch.jpg 2560w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/sketch.jpg" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">项目</span>
+                <span class="gcard-date">2026 年 9 月 15 日</span>
+              </span>
+              <span class="gcard-title">git-vis</span>
+              <span class="gcard-sum">用演示仓库区分工作区、暂存区和上次提交。读懂分支合并后，再预览一条命令会改变哪些文件与引用。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">工具</span><span class="gcard-tag">git</span><span class="gcard-tag">可视化</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-4" href="/projects/joysonrobot_comm/"
+             data-idx="18" data-kind="project" data-year="2026" data-cloth="4"
+             data-date="2026-04-02" data-tags="DDS|中间件|系统工程" data-reading-url="/projects/joysonrobot_comm/" aria-label="项目 · joysonrobot_comm">
+            <span class="gcard-cover" aria-hidden="true"><img width="2560" height="1440" srcset="/assets/responsive/ee9e7582f291a201ad6b-480.webp 480w, /assets/responsive/ee9e7582f291a201ad6b-864.webp 864w, /assets/responsive/ee9e7582f291a201ad6b-1280.webp 1280w, /assets/bg/neon.jpg 2560w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/neon.jpg" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">项目</span>
+                <span class="gcard-date">2026 年 4 月 2 日</span>
+              </span>
+              <span class="gcard-title">joysonrobot_comm</span>
+              <span class="gcard-sum">从一条相机话题入手，核对 ROS 2 和 DDS 的命名、IDL 与 QoS，再排查运行时动态库不匹配的问题。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">DDS</span><span class="gcard-tag">中间件</span><span class="gcard-tag">系统工程</span>
+              </span>
+            </span>
+          </a>
+          
+          <a class="gcard gcl-2" href="/projects/arm-impedance-ctrl/"
+             data-idx="19" data-kind="project" data-year="2026" data-cloth="2"
+             data-date="2026-01-28" data-tags="机械臂|力控|运动控制" data-reading-url="/projects/arm-impedance-ctrl/" aria-label="项目 · arm-impedance-ctrl">
+            <span class="gcard-cover" aria-hidden="true"><img width="2560" height="1440" srcset="/assets/responsive/e9b8c2be0c22a4ca9db9-480.webp 480w, /assets/responsive/e9b8c2be0c22a4ca9db9-864.webp 864w, /assets/responsive/e9b8c2be0c22a4ca9db9-1280.webp 1280w, /assets/bg/cyber.jpg 2560w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/bg/cyber.jpg" alt="" decoding="async" loading="lazy" draggable="false"></span>
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">项目</span>
+                <span class="gcard-date">2026 年 1 月 28 日</span>
+              </span>
+              <span class="gcard-title">arm-impedance-ctrl</span>
+              <span class="gcard-sum">对照阻抗、导纳和力位混合控制的输入输出，用两组阻尼参数区分首次到达、超调和持续稳定。</span>
+              <span class="gcard-foot">
+                <span class="gcard-tag">机械臂</span><span class="gcard-tag">力控</span><span class="gcard-tag">运动控制</span>
+              </span>
+            </span>
+          </a>
+          
+        </div>
+
+        <canvas class="graph-links" id="graph-links" aria-hidden="true"></canvas>
+        <div class="graph-vignette" aria-hidden="true"></div>
+        <div id="graph-inspect" class="graph-inspect" aria-hidden="true" hidden></div>
+
+      </div>
+
+      <div class="graph-flybar" id="graph-flybar" hidden>
+        <button type="button" class="ui-action" id="graph-leave">返回全景</button>
+        <strong id="graph-target" aria-live="polite"></strong>
+        <a class="ui-action" id="graph-open">打开阅读 ↗</a>
+      </div>
+      <div class="graph-domains" id="graph-domains" role="group" aria-label="按技术领域筛选星团" hidden></div>
+      <div class="graph-stage-footer">
+        <div class="graph-stage-meta">
+          <span class="graph-chip" id="graph-status">20 本书 · 正在准备视图</span>
+          <p id="graph-hint">拖空白处转动 · 拖书本抽出 · Shift + 滚轮缩放</p>
+        </div>
+        <div class="graph-zoom" role="group" aria-label="缩放视图">
+          <button type="button" class="ui-action" id="graph-zoom-out" aria-label="缩小视图">−</button>
+          <output id="graph-zoom-label" aria-label="当前缩放">100%</output>
+          <button type="button" class="ui-action" id="graph-zoom-in" aria-label="放大视图">+</button>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <div class="graph-reading">
-    <section class="graph-detail" id="graph-detail" aria-labelledby="graph-detail-title">
-      <p class="graph-detail-eyebrow">ON THE SHELF <span id="graph-detail-kind">文章</span></p>
-      <h2 id="graph-detail-title">可运行示例：让文章里的代码真的跑起来</h2>
-      <p id="graph-detail-summary">七个可以直接操作的浏览器示例：计算与绘图、阻尼调参、缓动曲线编辑、弹簧追踪，以及陨石躲避和记忆翻牌。每个面板独立运行，动画可以暂停和重置。</p>
-      <div id="graph-detail-tags" class="graph-detail-tags"><span>本站</span><span>工具</span></div>
-      <a id="graph-detail-link" class="graph-read-link" href="/posts/runnable-demos/">打开阅读 <span aria-hidden="true">↗</span></a>
+    <section class="graph-detail ui-panel" id="graph-detail" aria-labelledby="graph-detail-title">
+      <p class="graph-detail-eyebrow">当前条目 <span id="graph-detail-kind">文章</span></p>
+      <h2 id="graph-detail-title">MPC 从公式到求解器，两步走多远</h2>
+      <p id="graph-detail-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+      <div id="graph-detail-tags" class="graph-detail-tags"><span>MPC</span><span>运动控制</span><span>优化</span><span>Python</span></div>
+      <a id="graph-detail-link" class="graph-read-link btn primary small" href="/posts/mpc-qp-workshop/">打开阅读 <span aria-hidden="true">↗</span></a>
       <div id="graph-detail-related" class="graph-detail-related"></div>
     </section>
-    <section class="graph-topics" aria-labelledby="graph-topics-title">
-      <p class="graph-detail-eyebrow">FIND A CONNECTION</p>
-      <h2 id="graph-topics-title">沿着主题继续探索</h2>
-      <p class="graph-topics-note">选择标签，聚焦书库中的相关内容。</p>
-      <div class="graph-legend" id="graph-legend">
+    <section class="graph-topics ui-panel" aria-labelledby="graph-topics-title">
+      <h2 id="graph-topics-title">按主题探索</h2>
+      <p class="graph-topics-note">选择标签查看关联，重复点击取消筛选。</p>
+      <div class="tag-cloud graph-legend" id="graph-legend">
         
-        <button type="button" class="graph-tag-chip" data-tag="系统工程" aria-pressed="false" style="--n:5">
-          系统工程<i>5</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="运动控制" aria-pressed="false">
+          <span>运动控制</span><b>6</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="运动控制" aria-pressed="false" style="--n:4">
-          运动控制<i>4</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="系统工程" aria-pressed="false">
+          <span>系统工程</span><b>5</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="C++" aria-pressed="false" style="--n:3">
-          C++<i>3</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="DDS" aria-pressed="false">
+          <span>DDS</span><b>4</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="DDS" aria-pressed="false" style="--n:3">
-          DDS<i>3</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="Python" aria-pressed="false">
+          <span>Python</span><b>4</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="人形" aria-pressed="false" style="--n:3">
-          人形<i>3</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="C++" aria-pressed="false">
+          <span>C++</span><b>3</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="工具" aria-pressed="false" style="--n:3">
-          工具<i>3</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="中间件" aria-pressed="false">
+          <span>中间件</span><b>3</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="机械臂" aria-pressed="false" style="--n:3">
-          机械臂<i>3</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="人形" aria-pressed="false">
+          <span>人形</span><b>3</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="ROS2" aria-pressed="false" style="--n:2">
-          ROS2<i>2</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="仿真" aria-pressed="false">
+          <span>仿真</span><b>3</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="中间件" aria-pressed="false" style="--n:2">
-          中间件<i>2</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="工具" aria-pressed="false">
+          <span>工具</span><b>3</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="力控" aria-pressed="false" style="--n:2">
-          力控<i>2</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="机械臂" aria-pressed="false">
+          <span>机械臂</span><b>3</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="四足" aria-pressed="false" style="--n:2">
-          四足<i>2</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="MPC" aria-pressed="false">
+          <span>MPC</span><b>2</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="运动学" aria-pressed="false" style="--n:2">
-          运动学<i>2</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="ROS2" aria-pressed="false">
+          <span>ROS2</span><b>2</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="MPC" aria-pressed="false" style="--n:1">
-          MPC<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="力控" aria-pressed="false">
+          <span>力控</span><b>2</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="Python" aria-pressed="false" style="--n:1">
-          Python<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="四足" aria-pressed="false">
+          <span>四足</span><b>2</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="git" aria-pressed="false" style="--n:1">
-          git<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="强化学习" aria-pressed="false">
+          <span>强化学习</span><b>2</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="仿真" aria-pressed="false" style="--n:1">
-          仿真<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="运动学" aria-pressed="false">
+          <span>运动学</span><b>2</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="可视化" aria-pressed="false" style="--n:1">
-          可视化<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="MuJoCo" aria-pressed="false">
+          <span>MuJoCo</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="实时系统" aria-pressed="false" style="--n:1">
-          实时系统<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="ROS 2" aria-pressed="false">
+          <span>ROS 2</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="工具链" aria-pressed="false" style="--n:1">
-          工具链<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="Sim2Real" aria-pressed="false">
+          <span>Sim2Real</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="强化学习" aria-pressed="false" style="--n:1">
-          强化学习<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="git" aria-pressed="false">
+          <span>git</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="本站" aria-pressed="false" style="--n:1">
-          本站<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="优化" aria-pressed="false">
+          <span>优化</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="机器视觉" aria-pressed="false" style="--n:1">
-          机器视觉<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="可视化" aria-pressed="false">
+          <span>可视化</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="架构" aria-pressed="false" style="--n:1">
-          架构<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="实时性" aria-pressed="false">
+          <span>实时性</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="步态" aria-pressed="false" style="--n:1">
-          步态<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="实时系统" aria-pressed="false">
+          <span>实时系统</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="调参" aria-pressed="false" style="--n:1">
-          调参<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="工具链" aria-pressed="false">
+          <span>工具链</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="运控" aria-pressed="false" style="--n:1">
-          运控<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="本站" aria-pressed="false">
+          <span>本站</span><b>1</b>
         </button>
         
-        <button type="button" class="graph-tag-chip" data-tag="运行时" aria-pressed="false" style="--n:1">
-          运行时<i>1</i>
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="机器视觉" aria-pressed="false">
+          <span>机器视觉</span><b>1</b>
+        </button>
+        
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="架构" aria-pressed="false">
+          <span>架构</span><b>1</b>
+        </button>
+        
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="步态" aria-pressed="false">
+          <span>步态</span><b>1</b>
+        </button>
+        
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="调参" aria-pressed="false">
+          <span>调参</span><b>1</b>
+        </button>
+        
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="运控" aria-pressed="false">
+          <span>运控</span><b>1</b>
+        </button>
+        
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="运行时" aria-pressed="false">
+          <span>运行时</span><b>1</b>
         </button>
         
       </div>
@@ -680,167 +876,267 @@
   </div>
 
   <details class="graph-results" id="graph-results">
-    <summary><span>书目目录</span><span id="graph-result-count" role="status" aria-live="polite">16 本，可直接阅读</span></summary>
+    <summary><span>书目目录</span><span id="graph-result-count">20 本，可直接阅读</span></summary>
     <p id="graph-empty" hidden>没有找到匹配的书目。试试更短的关键词，或清除筛选。</p>
-    <ul class="graph-result-list" id="graph-result-list">
+    <ul class="grid grid-2 catalog-entries graph-result-list" id="graph-result-list">
       
       <li class="graph-result" data-idx="0" data-kind="post">
-        <a class="graph-result-link" href="/posts/runnable-demos/">
-          <span class="graph-result-kind">文章</span>
-          <h3>可运行示例：让文章里的代码真的跑起来</h3>
-          <p class="graph-result-summary">七个可以直接操作的浏览器示例：计算与绘图、阻尼调参、缓动曲线编辑、弹簧追踪，以及陨石躲避和记忆翻牌。每个面板独立运行，动画可以暂停和重置。</p>
-          <span class="graph-result-tags"><span>本站</span><span>工具</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/mpc-qp-workshop/" data-reading-url="/posts/mpc-qp-workshop/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>MPC 从公式到求解器，两步走多远</h3>
+            <p class="graph-result-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+            <span class="graph-result-tags"><span>MPC</span><span>运动控制</span><span>优化</span><span>Python</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="1" data-kind="post">
-        <a class="graph-result-link" href="/posts/dds-qos-tuning/">
-          <span class="graph-result-kind">文章</span>
-          <h3>DDS 选型与调参：从 QoS 到零拷贝</h3>
-          <p class="graph-result-summary">从消息语义出发选择 QoS，区分进程内通信、共享内存和零拷贝，并用可复现的测量定位 DDS 延迟与抖动。</p>
-          <span class="graph-result-tags"><span>DDS</span><span>中间件</span><span>系统工程</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/mujoco-dynamics-viewer/" data-reading-url="/posts/mujoco-dynamics-viewer/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>MuJoCo 动力学可视化，逐帧核对滑块受力</h3>
+            <p class="graph-result-summary">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</p>
+            <span class="graph-result-tags"><span>MuJoCo</span><span>仿真</span><span>运动控制</span><span>Python</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="2" data-kind="post">
-        <a class="graph-result-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="graph-result-kind">文章</span>
-          <h3>四足运控：MPC 代价函数推导与腿部正逆运动学</h3>
-          <p class="graph-result-summary">把 MPC 从状态转移方程推到有限时域 QP 的代价函数，并解释为什么直接对输入加权会留下稳态误差、改用输入增量就能修掉；再从单腿三个关节的变换矩阵推出足端正运动学、从足端位置反解关节角。文末是三块工程细节：电机的力位速混合控制、状态观测器与拓展卡尔曼滤波，以及 MuJoCo + OCS2 的仿真链路和三种地形上的实测结果与边界。</p>
-          <span class="graph-result-tags"><span>四足</span><span>运动控制</span><span>MPC</span><span>运动学</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/ros2-latency-benchmark/" data-reading-url="/posts/ros2-latency-benchmark/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>ROS 2 通信性能分析，如何找到最慢的那几包</h3>
+            <p class="graph-result-summary">采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。</p>
+            <span class="graph-result-tags"><span>ROS 2</span><span>DDS</span><span>中间件</span><span>实时性</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="3" data-kind="post">
-        <a class="graph-result-link" href="/posts/small-humanoid-consensus/">
-          <span class="graph-result-kind">文章</span>
-          <h3>小型人形机器人的结构、硬件与算法共识</h3>
-          <p class="graph-result-summary">把市面上四款小型人形机器人（G1 / PM01 / T1 / X2）的公开规格摆在一起看：关节数与运动空间、算力与传感器配置、电池与电机选型，以及它们在 SDK 通讯、状态机和行走算法上不约而同的选择。</p>
-          <span class="graph-result-tags"><span>人形</span><span>强化学习</span><span>系统工程</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/sim2real-policy-checklist/" data-reading-url="/posts/sim2real-policy-checklist/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>强化学习从训练到实机部署，先回放一帧</h3>
+            <p class="graph-result-summary">用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。</p>
+            <span class="graph-result-tags"><span>强化学习</span><span>Sim2Real</span><span>仿真</span><span>Python</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="4" data-kind="post">
-        <a class="graph-result-link" href="/posts/humanoid-0-to-1-toolchain/">
-          <span class="graph-result-kind">文章</span>
-          <h3>小型人形机器人 0→1：从 URDF 到真机部署的工具链</h3>
-          <p class="graph-result-summary">把一台小型人形机器人从结构图纸做到能跑策略，中间要过的每一道工具：URDF 导出后怎么查零件与关节、用 IDL + Fast DDS 设计通讯 SDK、怎么在 MuJoCo 里提前验证算法所需的硬件频率与鲁棒性、真机后台的分层架构，以及仿真到真机不改代码的部署方式。</p>
-          <span class="graph-result-tags"><span>人形</span><span>工具链</span><span>DDS</span><span>仿真</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/runnable-demos/" data-reading-url="/posts/runnable-demos/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>可运行示例：让文章里的代码真的跑起来</h3>
+            <p class="graph-result-summary">从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。</p>
+            <span class="graph-result-tags"><span>本站</span><span>工具</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="5" data-kind="post">
-        <a class="graph-result-link" href="/posts/arm-impedance-control/">
-          <span class="graph-result-kind">文章</span>
-          <h3>机械臂运控：阻抗控制与力位混合</h3>
-          <p class="graph-result-summary">从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。</p>
-          <span class="graph-result-tags"><span>机械臂</span><span>运动控制</span><span>力控</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/dds-qos-tuning/" data-reading-url="/posts/dds-qos-tuning/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>DDS 选型与调参：从 QoS 到零拷贝</h3>
+            <p class="graph-result-summary">消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。</p>
+            <span class="graph-result-tags"><span>DDS</span><span>中间件</span><span>系统工程</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="6" data-kind="post">
-        <a class="graph-result-link" href="/posts/sam3-foundationpose-6d-pose/">
-          <span class="graph-result-kind">文章</span>
-          <h3>用 SAM3 与 FoundationPose 做工件 6D 姿态估计</h3>
-          <p class="graph-result-summary">免训练的 6D 姿态估计路线：SAM3 负责按语义把工件分出来，FoundationPose 只在给 CAD 数模和少量参考图的前提下估计并跟踪位姿。记录显存与耗时实测、姿态注册的旋转网格参数怎么调，以及精度不够时几条可落地的改进方向。</p>
-          <span class="graph-result-tags"><span>机器视觉</span><span>机械臂</span><span>ROS2</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/quadruped-mpc-kinematics/" data-reading-url="/posts/quadruped-mpc-kinematics/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>四足运控：MPC 代价函数推导与腿部正逆运动学</h3>
+            <p class="graph-result-summary">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</p>
+            <span class="graph-result-tags"><span>四足</span><span>运动控制</span><span>MPC</span><span>运动学</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="7" data-kind="post">
-        <a class="graph-result-link" href="/posts/realtime-control-loop/">
-          <span class="graph-result-kind">文章</span>
-          <h3>运控回路的实时性：1 kHz 到底能不能跑满</h3>
-          <p class="graph-result-summary">区分周期、执行时间、数据年龄与截止时间，建立有界的测量路径，再评估线程调度、内存与系统配置对控制回路的影响。</p>
-          <span class="graph-result-tags"><span>实时系统</span><span>ROS2</span><span>运控</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/small-humanoid-consensus/" data-reading-url="/posts/small-humanoid-consensus/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>小型人形机器人的结构、硬件与算法共识</h3>
+            <p class="graph-result-summary">对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。</p>
+            <span class="graph-result-tags"><span>人形</span><span>强化学习</span><span>系统工程</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="8" data-kind="post">
-        <a class="graph-result-link" href="/posts/cpp-python-code-style/">
-          <span class="graph-result-kind">文章</span>
-          <h3>C++ / Python 代码规范</h3>
-          <p class="graph-result-summary">一份可以贴进项目仓库的代码规范：头文件自给自足与 include 顺序、命名空间与静态变量、类的隐式转换与继承、函数签名怎么设计、命名约定，以及平台相关代码不能假设什么。核心是「正确性优先，必要时才为优化让路」。</p>
-          <span class="graph-result-tags"><span>C++</span><span>Python</span><span>系统工程</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/humanoid-0-to-1-toolchain/" data-reading-url="/posts/humanoid-0-to-1-toolchain/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>小型人形机器人 0→1：从 URDF 到真机部署的工具链</h3>
+            <p class="graph-result-summary">一份 SDK 怎么同时接仿真和真机？从 URDF 检查、Fast DDS 通信到 MuJoCo 验证和后台分层。</p>
+            <span class="graph-result-tags"><span>人形</span><span>工具链</span><span>DDS</span><span>仿真</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="9" data-kind="post">
-        <a class="graph-result-link" href="/posts/cpp-toolchain/">
-          <span class="graph-result-kind">文章</span>
-          <h3>C++ 工程工具链：构建、调试、依赖与代码质量</h3>
-          <p class="graph-result-summary">把一套能长期维护的 C++ 工程该配的东西过一遍：构建系统怎么选、调试与分析工具各自回答什么问题、依赖怎么管，以及 clang-tidy 与 clang-format 两份可以直接拿去用的配置。</p>
-          <span class="graph-result-tags"><span>工具</span><span>C++</span><span>系统工程</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/arm-impedance-control/" data-reading-url="/posts/arm-impedance-control/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>机械臂运控：阻抗控制与力位混合</h3>
+            <p class="graph-result-summary">从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。</p>
+            <span class="graph-result-tags"><span>机械臂</span><span>运动控制</span><span>力控</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="10" data-kind="post">
-        <a class="graph-result-link" href="/posts/parallel-ankle-kinematics/">
-          <span class="graph-result-kind">文章</span>
-          <h3>脚踝并联机构：正逆运动学与静力学解算</h3>
-          <p class="graph-result-summary">从三维连杆约束推导并联踝的逆解、正解、雅可比与力矩映射，并在浏览器中的 MuJoCo 闭环机构里观察两台电机如何带动被动脚底关节。</p>
-          <span class="graph-result-tags"><span>运动控制</span><span>运动学</span><span>人形</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/sam3-foundationpose-6d-pose/" data-reading-url="/posts/sam3-foundationpose-6d-pose/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>用 SAM3 与 FoundationPose 做工件 6D 姿态估计</h3>
+            <p class="graph-result-summary">用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。</p>
+            <span class="graph-result-tags"><span>机器视觉</span><span>机械臂</span><span>ROS2</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
       <li class="graph-result" data-idx="11" data-kind="post">
-        <a class="graph-result-link" href="/posts/legacy-gait-tuning/">
-          <span class="graph-result-kind">文章 · 归档</span>
-          <h3>早期四足步态调参笔记（已归档）</h3>
-          <p class="graph-result-summary">保留早期 Trot 调参的学习脉络，补齐轨迹示例，重新说明零位、接触与驱动限制；历史参数不作为其他平台的推荐值。</p>
-          <span class="graph-result-tags"><span>四足</span><span>步态</span><span>调参</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/realtime-control-loop/" data-reading-url="/posts/realtime-control-loop/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>运控回路的实时性：1 kHz 到底能不能跑满</h3>
+            <p class="graph-result-summary">计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。</p>
+            <span class="graph-result-tags"><span>实时系统</span><span>ROS2</span><span>运控</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
-      <li class="graph-result" data-idx="12" data-kind="project">
-        <a class="graph-result-link" href="/projects/cordis-cpp/">
-          <span class="graph-result-kind">项目</span>
-          <h3>cordis-cpp</h3>
-          <p class="graph-result-summary">把「可回滚的副作用」与「响应式 coeffect」做成运行时机制，据此实现插件的运行时装入、卸载、依赖解析与配置热重载。</p>
-          <span class="graph-result-tags"><span>C++</span><span>架构</span><span>运行时</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+      <li class="graph-result" data-idx="12" data-kind="post">
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/cpp-python-code-style/" data-reading-url="/posts/cpp-python-code-style/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>C++ / Python 代码规范</h3>
+            <p class="graph-result-summary">提交前先过十条自检，再按问题查 C++ 所有权与接口设计、Python 类型与异常，以及跨平台注意事项。</p>
+            <span class="graph-result-tags"><span>C++</span><span>Python</span><span>系统工程</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
-      <li class="graph-result" data-idx="13" data-kind="project">
-        <a class="graph-result-link" href="/projects/git-vis/">
-          <span class="graph-result-kind">项目</span>
-          <h3>git-vis</h3>
-          <p class="graph-result-summary">在本地浏览 Git 历史、回放分支演进，并在执行命令前预览文件与引用变化。</p>
-          <span class="graph-result-tags"><span>工具</span><span>git</span><span>可视化</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+      <li class="graph-result" data-idx="13" data-kind="post">
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/cpp-toolchain/" data-reading-url="/posts/cpp-toolchain/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>C++ 工程工具链：构建、调试、依赖与代码质量</h3>
+            <p class="graph-result-summary">从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。</p>
+            <span class="graph-result-tags"><span>工具</span><span>C++</span><span>系统工程</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
-      <li class="graph-result" data-idx="14" data-kind="project">
-        <a class="graph-result-link" href="/projects/joysonrobot_comm/">
-          <span class="graph-result-kind">项目</span>
-          <h3>joysonrobot_comm</h3>
-          <p class="graph-result-summary">把机器人通信里反复要重做的那部分收进一个库：DDS 发布订阅、RPC 服务、IDL 生成代码，以及与 ROS 2 的互通。</p>
-          <span class="graph-result-tags"><span>DDS</span><span>中间件</span><span>系统工程</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+      <li class="graph-result" data-idx="14" data-kind="post">
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/parallel-ankle-kinematics/" data-reading-url="/posts/parallel-ankle-kinematics/">
+          <div>
+            <span class="graph-result-kind">文章</span>
+            <h3>脚踝并联机构：正逆运动学与静力学解算</h3>
+            <p class="graph-result-summary">在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。</p>
+            <span class="graph-result-tags"><span>运动控制</span><span>运动学</span><span>人形</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
-      <li class="graph-result" data-idx="15" data-kind="project">
-        <a class="graph-result-link" href="/projects/arm-impedance-ctrl/">
-          <span class="graph-result-kind">项目</span>
-          <h3>arm-impedance-ctrl</h3>
-          <p class="graph-result-summary">按驱动接口区分阻抗、导纳与力位混合控制，整理参数整定和接触实验的记录方式。</p>
-          <span class="graph-result-tags"><span>机械臂</span><span>力控</span><span>运动控制</span></span>
-          <span class="graph-result-arrow" aria-hidden="true">↗</span>
+      <li class="graph-result" data-idx="15" data-kind="post">
+        <a class="ui-panel catalog-entry graph-result-link" href="/posts/legacy-gait-tuning/" data-reading-url="/posts/legacy-gait-tuning/">
+          <div>
+            <span class="graph-result-kind">文章 · 归档</span>
+            <h3>早期四足步态调参笔记（已归档）</h3>
+            <p class="graph-result-summary">用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。</p>
+            <span class="graph-result-tags"><span>四足</span><span>步态</span><span>调参</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+        </a>
+      </li>
+      
+      <li class="graph-result" data-idx="16" data-kind="project">
+        <a class="ui-panel catalog-entry graph-result-link" href="/projects/cordis-cpp/" data-reading-url="/projects/cordis-cpp/">
+          <div>
+            <span class="graph-result-kind">项目</span>
+            <h3>cordis-cpp</h3>
+            <p class="graph-result-summary">以数据库服务下线和恢复为例，追踪插件何时启动、为什么逆序释放资源，以及如何排查重载后的重复回调。</p>
+            <span class="graph-result-tags"><span>C++</span><span>架构</span><span>运行时</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+        </a>
+      </li>
+      
+      <li class="graph-result" data-idx="17" data-kind="project">
+        <a class="ui-panel catalog-entry graph-result-link" href="/projects/git-vis/" data-reading-url="/projects/git-vis/">
+          <div>
+            <span class="graph-result-kind">项目</span>
+            <h3>git-vis</h3>
+            <p class="graph-result-summary">用演示仓库区分工作区、暂存区和上次提交。读懂分支合并后，再预览一条命令会改变哪些文件与引用。</p>
+            <span class="graph-result-tags"><span>工具</span><span>git</span><span>可视化</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+        </a>
+      </li>
+      
+      <li class="graph-result" data-idx="18" data-kind="project">
+        <a class="ui-panel catalog-entry graph-result-link" href="/projects/joysonrobot_comm/" data-reading-url="/projects/joysonrobot_comm/">
+          <div>
+            <span class="graph-result-kind">项目</span>
+            <h3>joysonrobot_comm</h3>
+            <p class="graph-result-summary">从一条相机话题入手，核对 ROS 2 和 DDS 的命名、IDL 与 QoS，再排查运行时动态库不匹配的问题。</p>
+            <span class="graph-result-tags"><span>DDS</span><span>中间件</span><span>系统工程</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+        </a>
+      </li>
+      
+      <li class="graph-result" data-idx="19" data-kind="project">
+        <a class="ui-panel catalog-entry graph-result-link" href="/projects/arm-impedance-ctrl/" data-reading-url="/projects/arm-impedance-ctrl/">
+          <div>
+            <span class="graph-result-kind">项目</span>
+            <h3>arm-impedance-ctrl</h3>
+            <p class="graph-result-summary">对照阻抗、导纳和力位混合控制的输入输出，用两组阻尼参数区分首次到达、超调和持续稳定。</p>
+            <span class="graph-result-tags"><span>机械臂</span><span>力控</span><span>运动控制</span></span>
+          </div>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
         </a>
       </li>
       
@@ -885,10 +1181,10 @@
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -896,19 +1192,19 @@
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -922,22 +1218,22 @@
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -949,7 +1245,7 @@
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -971,7 +1267,7 @@
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -1059,7 +1355,7 @@
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -1233,15 +1529,31 @@
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -1292,19 +1604,34 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/" class="is-active" aria-current="page">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/" class="is-active" aria-current="page">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -1315,12 +1642,12 @@
 
 
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
-<script src="/assets/graph.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
+<script src="/assets/graph.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 

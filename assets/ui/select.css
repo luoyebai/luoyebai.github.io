@@ -1,0 +1,64 @@
+/* 文章、实验室与写作后台共用。保留原生表单值、键盘导航和移动端选择器。 */
+html[data-mode="dark"] select { color-scheme: dark; }
+html[data-mode="light"] select { color-scheme: light; }
+select {
+  --pick-panel: var(--surface, var(--panel));
+  --pick-border: var(--border-2, var(--line));
+  --pick-accent: var(--accent, var(--a));
+  --pick-tint: color-mix(in oklab, var(--pick-accent) 16%, var(--pick-panel));
+  cursor: pointer; font-family: var(--font-sans, system-ui);
+}
+select:disabled { cursor: default; opacity: .6; }
+select option { color: var(--text); background-color: var(--pick-panel); }
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select:not([multiple]):not([size]), select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple]):not([size]) {
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  select::picker-icon {
+    content: ""; width: 7px; height: 7px; border: solid currentColor;
+    border-width: 0 1.6px 1.6px 0; border-radius: 0 0 1px 0;
+    flex: none; margin: 0 3px 3px 0; transform: rotate(45deg); opacity: .8;
+  }
+  select:open::picker-icon { transform: rotate(225deg); margin-block: 3px 0; color: var(--pick-accent); }
+  select::picker(select) {
+    margin-block: 7px; padding: 5px; border: 1px solid var(--pick-border);
+    border-radius: 13px; background: var(--pick-panel); color: var(--text);
+    min-inline-size: min(calc(100vw - 24px), max(156px, anchor-size(width)));
+    max-inline-size: calc(100vw - 24px); max-block-size: min(45dvh, 360px);
+    box-shadow: var(--shadow-2, 0 14px 38px -10px rgb(0 0 0 / .32)), 0 3px 8px rgb(0 0 0 / .08);
+    overscroll-behavior: contain; scrollbar-width: thin;
+    scroll-padding-block: 5px; scrollbar-color: var(--pick-border) transparent;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+  select:not([multiple]):not([size]) option {
+    background: transparent; display: flex; align-items: center; gap: 14px;
+    padding: 8px 11px; min-height: 38px; border-radius: var(--radius-sm,8px); cursor: pointer;
+    font: 500 14px/1.5 var(--font-sans, system-ui); letter-spacing: normal;
+    white-space: normal; overflow-wrap: anywhere; text-transform: none;
+  }
+  select option::checkmark {
+    content: ""; order: 1; margin-inline-start: auto; flex: none;
+    width: 6px; height: 10px; border: solid var(--pick-accent); border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg); opacity: 0;
+  }
+  select option:checked::checkmark { opacity: 1; }
+  select:not([multiple]):not([size]) option:checked {
+    color: color-mix(in oklab, var(--pick-accent) 70%, var(--text)); background: var(--pick-tint);
+  }
+  select:not([multiple]):not([size]) option:is(:hover, :focus-visible):not(:checked,:disabled) {
+    background: color-mix(in oklab, var(--text) 8%, var(--pick-panel));
+  }
+  select option:focus-visible { outline: 1px solid var(--pick-accent); outline-offset: -2px; }
+  select:not([multiple]):not([size]) option:disabled { opacity: .55; cursor: default; }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) select::picker-icon { transition: transform .18s ease; }
+    html:not([data-motion="off"]) select::picker(select) { transition: opacity .14s ease; }
+    @starting-style { html:not([data-motion="off"]) select:open::picker(select) { opacity: 0; } }
+  }
+  @media (pointer: coarse) {
+    select:not([multiple]):not([size]) option { min-height: 44px; }
+  }
+}

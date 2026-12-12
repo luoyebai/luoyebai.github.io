@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"
-      data-theme="dusk"
+      data-theme="void"
       data-mode="dark"
-      data-bg="on"
+      data-bg="off"
       data-bgmode="image"
-      data-tilt="12"
+      data-tilt="5"
       data-glass="med"
-      data-font="serif"
+      data-font="sans"
       data-motion="on"
       data-width="normal"
       data-cursor="glow"
@@ -20,23 +20,28 @@
 <meta name="description" content="幻灯片形式的技术文档与教程，可以像看课件一样翻页。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="文档">
 <meta property="og:description" content="幻灯片形式的技术文档与教程，可以像看课件一样翻页。">
 <meta property="og:url" content="https://luoyebai.github.io/docs/">
-
+<meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="文档">
+<meta name="twitter:description" content="幻灯片形式的技术文档与教程，可以像看课件一样翻页。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"文档","url":"https://luoyebai.github.io/docs/","inLanguage":"zh-CN","description":"幻灯片形式的技术文档与教程，可以像看课件一样翻页。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=be56d4e4">
-<link rel="stylesheet" href="/assets/site.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/themes.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/site.css?v=ba87b73a">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=be56d4e4">
+<link rel="stylesheet" href="/assets/catalog.css?v=ba87b73a">
+<link rel="stylesheet" href="/assets/docs.css?v=ba87b73a">
 
 
 
@@ -45,6 +50,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -61,10 +70,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -83,7 +98,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
@@ -124,19 +138,22 @@
       
       <a href="/archive/">归档</a>
       
-      <a href="/links/">一些网站</a>
+      <a href="/links/">链接</a>
       
       <a href="/about/">关于</a>
       
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="搜索 (Ctrl+K)" title="搜索  Ctrl+K">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" title="切换明暗">
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
         </svg>
@@ -145,13 +162,13 @@
           <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
         </svg>
       </button>
-      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" title="外观设置">
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
           <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
         </svg>
       </button>
-      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单">
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -163,23 +180,37 @@
 
 <main id="main">
 
-
-<section class="docs-page">
-  <header class="docs-head">
-    <p class="docs-kicker"><span class="dot"></span>DOCS · SLIDES</p>
+<header class="list-head catalog-head">
+  <div>
+    
     <h1>文档</h1>
-    <p class="docs-lede">
-      从编程基础到机器人系统，把概念、代码和实验串成一套课件，支持逐页演示与连续阅读。
-      在早期 <a href="https://github.com/luoyebai/doc_html" rel="noopener">doc_html</a> 的基础上持续修订，
-      补充环境说明、练习答案与官方参考资料。
-    </p>
-    <p class="docs-stats">
-      <span><b>4</b> 个系列</span>
-      <span><b>19</b> 篇</span>
-      <span><b>204</b> 页幻灯片</span>
-      
-    </p>
-  </header>
+    <p>从编程基础到机器人系统，支持逐页演示与连续阅读。</p>
+  </div>
+  
+  <nav class="catalog-links" aria-label="相关入口">
+    
+    <a href="/learning/">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 6h8a3 3 0 0 1 0 6H8a3 3 0 1 0 0 6h8m-2-3 3 3-3 3"/></svg>
+      学习路线
+    </a>
+    
+    <a href="/graph/">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M10 8l-4 7m8-7 4 7M8 18h8"/></svg>
+      知识图谱
+    </a>
+    
+  </nav>
+  
+</header>
+
+
+<section class="section docs-page">
+  <p class="docs-stats">
+    <span><b>4</b> 个系列</span>
+    <span><b>19</b> 篇</span>
+    <span><b>228</b> 页幻灯片</span>
+    
+  </p>
 
   <div class="ds-collections">
     
@@ -188,78 +219,84 @@
         <div class="ds-col-text">
           <p class="ds-col-sub">视觉组教程</p>
           <h2><a href="/docs/windows-to-linux/">从 Windows 到 Linux</a></h2>
-          <p class="ds-col-desc">给刚上手 Linux 的同学的一条线：先会用命令行，再写出第一个 C 程序，然后真正看懂指针，最后把工程搭起来、维护住。每篇都是幻灯片，左右键翻页。</p>
+          <p class="ds-col-desc">从 Bash 文件操作和 C 程序编译开始，弄清数组边界、脚本参数和构建依赖，最后做出一个带自动测试的小工程。</p>
         </div>
-        <p class="ds-col-meta"><b>6</b> 篇 · <b>67</b> 页</p>
+        <p class="ds-col-meta"><b>6</b> 篇 · <b>77</b> 页</p>
       </header>
 
       <ol class="ds-list">
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/linux-intro/">
-            <span class="ds-no">1</span>
-            <span class="ds-body">
-              <span class="ds-title">初识 Linux</span>
-              <span class="ds-sum">认识 Linux 的组成，在虚拟机或 WSL 中建立练习环境，掌握路径、权限、软件包与求助方法。</span>
-            </span>
-            <span class="ds-pages">10<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/linux-intro/">
+    <span class="ds-no">1</span>
+    <span class="ds-body">
+      <span class="ds-title">初识 Linux</span>
+      <span class="ds-sum">在 Windows 上选择 WSL 或虚拟机，进入 Bash 后创建第一份日志，读懂路径、文件权限和常见错误。</span>
+    </span>
+    <span class="ds-pages">11<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/linux-c/">
-            <span class="ds-no">2</span>
-            <span class="ds-body">
-              <span class="ds-title">尝试在 Linux 上编写 C 程序</span>
-              <span class="ds-sum">完成编译、链接、调试与检查的最小闭环，认识退出码、编译警告和常见内存错误。</span>
-            </span>
-            <span class="ds-pages">10<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/linux-c/">
+    <span class="ds-no">2</span>
+    <span class="ds-body">
+      <span class="ds-title">在 Linux 下编写第一个 C 程序</span>
+      <span class="ds-sum">从 hello.c 到多文件求和程序，亲手分开编译和链接，读懂缺少定义的报错，再用 GDB 和测试检查程序。</span>
+    </span>
+    <span class="ds-pages">11<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/pointers/">
-            <span class="ds-no">3</span>
-            <span class="ds-body">
-              <span class="ds-title">从指针来理解程序的执行</span>
-              <span class="ds-sum">从地址与生命周期出发，正确理解数组、指针运算、动态内存和函数参数，避开未定义行为。</span>
-            </span>
-            <span class="ds-pages">11<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/pointers/">
+    <span class="ds-no">3</span>
+    <span class="ds-body">
+      <span class="ds-title">指针、数组边界与对象生命周期</span>
+      <span class="ds-sum">用一个三元素数组练习指针移动，看清尾后位置与越界的区别，再追踪对象何时失效、谁负责释放内存。</span>
+    </span>
+    <span class="ds-pages">12<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/shell-and-languages/">
-            <span class="ds-no">4</span>
-            <span class="ds-body">
-              <span class="ds-title">编程语言的使用</span>
-              <span class="ds-sum">用 Bash 正确处理路径、引号、状态码和管道，再根据任务选择 Shell、Python 或 C++。</span>
-            </span>
-            <span class="ds-pages">10<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/shell-and-languages/">
+    <span class="ds-no">4</span>
+    <span class="ds-body">
+      <span class="ds-title">编程语言的使用</span>
+      <span class="ds-sum">用带空格的文件名测试 Bash 参数，亲手比较管道成功与失败时的状态码，再决定何时把脚本交给 Python 或 C++。</span>
+    </span>
+    <span class="ds-pages">13<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/build-and-maintain/">
-            <span class="ds-no">5</span>
-            <span class="ds-body">
-              <span class="ds-title">工程的构建与维护</span>
-              <span class="ds-sum">从构建依赖到调试、测试与版本管理，补齐工具链和设计方法，把小程序维护成可靠工程。</span>
-            </span>
-            <span class="ds-pages">14<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/build-and-maintain/">
+    <span class="ds-no">5</span>
+    <span class="ds-body">
+      <span class="ds-title">工程的构建与维护</span>
+      <span class="ds-sum">把求和函数做成一个小库，给同一份源码写出 Make 与 CMake 两种构建方式，再用 CTest 验证一次故意写错的改动。</span>
+    </span>
+    <span class="ds-pages">17<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/cpp-build-packages/">
-            <span class="ds-no">6</span>
-            <span class="ds-body">
-              <span class="ds-title">C++ 的构建与包管理</span>
-              <span class="ds-sum">用一个可下载的 C++17 工程串起 CMake、CTest、依赖发现和包管理，理解可复现构建。</span>
-            </span>
-            <span class="ds-pages">12<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/cpp-build-packages/">
+    <span class="ds-no">6</span>
+    <span class="ds-body">
+      <span class="ds-title">C++ 的构建与包管理</span>
+      <span class="ds-sum">从一个整数限幅函数出发，搭起 CMake 库、应用和 CTest 测试。故意改错一行验证测试，再用 vcpkg 或 Conan 给应用接入 fmt。</span>
+    </span>
+    <span class="ds-pages">13<i>页</i></span>
+  </a>
+</li>
+
         
       </ol>
 
@@ -270,17 +307,17 @@
         <span class="ds-refs-label">相关</span>
         
         <a class="ds-ref" href="https://opencv.org/" rel="noopener" target="_blank">
-          <img src="/assets/docs/brand/opencv.png" alt="" loading="lazy" decoding="async">
+          <img width="2623" height="2436" srcset="/assets/responsive/7e80628182e22ddc3260-480.webp 480w, /assets/responsive/7e80628182e22ddc3260-864.webp 864w, /assets/responsive/7e80628182e22ddc3260-1280.webp 1280w, /assets/docs/brand/opencv.png 2623w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/brand/opencv.png" alt="" loading="lazy" decoding="async">
           OpenCV
         </a>
         
         <a class="ds-ref" href="https://www.ros.org/" rel="noopener" target="_blank">
-          <img src="/assets/docs/brand/ros.jpg" alt="" loading="lazy" decoding="async">
+          <img width="474" height="171" src="/assets/docs/brand/ros.jpg" alt="" loading="lazy" decoding="async">
           ROS
         </a>
         
         <a class="ds-ref" href="https://isocpp.org/" rel="noopener" target="_blank">
-          <img src="/assets/docs/brand/cpp.png" alt="" loading="lazy" decoding="async">
+          <img width="360" height="405" src="/assets/docs/brand/cpp.png" alt="" loading="lazy" decoding="async">
           C++
         </a>
         
@@ -293,23 +330,24 @@
         <div class="ds-col-text">
           <p class="ds-col-sub">语言进阶</p>
           <h2><a href="/docs/cpp/">从 C 语言到 C++</a></h2>
-          <p class="ds-col-desc">C++ 不是「带类的 C」。先把 C 的边界看清楚，再看它到底补了哪几个洞，最后决定哪些特性值得用、哪些先当它不存在。</p>
+          <p class="ds-col-desc">用 C 和 C++ 读取同一份文件，比较两种写法如何处理空文件和读取失败。再看资源由谁释放、引用何时失效、移动构造转移了什么。</p>
         </div>
-        <p class="ds-col-meta"><b>1</b> 篇 · <b>10</b> 页</p>
+        <p class="ds-col-meta"><b>1</b> 篇 · <b>11</b> 页</p>
       </header>
 
       <ol class="ds-list">
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/c-to-cpp/">
-            <span class="ds-no">1</span>
-            <span class="ds-body">
-              <span class="ds-title">从 C 语言到 C++ 的转变</span>
-              <span class="ds-sum">用 RAII、值语义、容器和模板改进 C 风格代码，理解引用、移动与所有权的实际边界。</span>
-            </span>
-            <span class="ds-pages">10<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/c-to-cpp/">
+    <span class="ds-no">1</span>
+    <span class="ds-body">
+      <span class="ds-title">从 C 到 C++，让类型说明资源归谁</span>
+      <span class="ds-sum">用两种语言读取同一文件的首字节，区分空文件、读取失败与正常数据。再练习借用、移动和按值返回。</span>
+    </span>
+    <span class="ds-pages">11<i>页</i></span>
+  </a>
+</li>
+
         
       </ol>
 
@@ -320,7 +358,7 @@
         <span class="ds-refs-label">相关</span>
         
         <a class="ds-ref" href="https://isocpp.github.io/CppCoreGuidelines/" rel="noopener" target="_blank">
-          <img src="/assets/docs/brand/cpp.png" alt="" loading="lazy" decoding="async">
+          <img width="360" height="405" src="/assets/docs/brand/cpp.png" alt="" loading="lazy" decoding="async">
           C++ 核心准则
         </a>
         
@@ -333,78 +371,84 @@
         <div class="ds-col-text">
           <p class="ds-col-sub">视觉组教程</p>
           <h2><a href="/docs/vision/">ROS 与机器视觉</a></h2>
-          <p class="ds-col-desc">从 ROS 2 通信、坐标与工具开始，连接仿真、视觉检测与识别、SLAM 和相机手眼标定，逐步建立机器人感知系统。</p>
+          <p class="ds-col-desc">从第一条 ROS 2 消息出发，排查 QoS、坐标变换和仿真时钟问题。再通过人脸检测、SLAM 和手眼标定，练习验证感知结果。</p>
         </div>
-        <p class="ds-col-meta"><b>6</b> 篇 · <b>72</b> 页</p>
+        <p class="ds-col-meta"><b>6</b> 篇 · <b>79</b> 页</p>
       </header>
 
       <ol class="ds-list">
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/ros-intro/">
-            <span class="ds-no">1</span>
-            <span class="ds-body">
-              <span class="ds-title">初识 ROS</span>
-              <span class="ds-sum">以 ROS 2 Jazzy 为实验基线，理解节点、话题、接口和发现机制，并完成一次可观察的通信。</span>
-            </span>
-            <span class="ds-pages">11<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/ros-intro/">
+    <span class="ds-no">1</span>
+    <span class="ds-body">
+      <span class="ds-title">初识 ROS</span>
+      <span class="ds-sum">让 C++ 发布者和 Python 订阅者互通。用第三个终端核对话题类型、端点和频率，最后通过重映射恢复中断的通信。</span>
+    </span>
+    <span class="ds-pages">11<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/ros-tools/">
-            <span class="ds-no">2</span>
-            <span class="ds-body">
-              <span class="ds-title">节点和工具</span>
-              <span class="ds-sum">按任务语义选择通信方式，正确检查 QoS、TF 与时钟，并用命令行和录包定位问题。</span>
-            </span>
-            <span class="ds-pages">12<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/ros-tools/">
+    <span class="ds-no">2</span>
+    <span class="ds-body">
+      <span class="ds-title">节点和工具</span>
+      <span class="ds-sum">相机话题能被发现，检测器却收不到图像。用两个可切换的 QoS 策略复现问题，再从消息头、坐标变换和录包中找线索。</span>
+    </span>
+    <span class="ds-pages">13<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/ros-sim/">
-            <span class="ds-no">3</span>
-            <span class="ds-body">
-              <span class="ds-title">仿真</span>
-              <span class="ds-sum">从模型、时钟和控制周期建立可信的仿真实验，再用实测数据评估 sim2real 差距。</span>
-            </span>
-            <span class="ds-pages">11<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/ros-sim/">
+    <span class="ds-no">3</span>
+    <span class="ds-body">
+      <span class="ds-title">仿真</span>
+      <span class="ds-sum">把仿真步长减半，观察控制频率会不会翻倍。再核算 URDF 里的立方体惯量，用三组对照分清步长与控制周期的影响。</span>
+    </span>
+    <span class="ds-pages">12<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/face-recognition/">
-            <span class="ds-no">4</span>
-            <span class="ds-body">
-              <span class="ds-title">简单的人脸识别</span>
-              <span class="ds-sum">正确区分图像处理、检测与身份比对，完成一个可运行的人脸检测示例，并理解模型与阈值验证。</span>
-            </span>
-            <span class="ds-pages">12<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/face-recognition/">
+    <span class="ds-no">4</span>
+    <span class="ds-body">
+      <span class="ds-title">人脸检测与特征比对</span>
+      <span class="ds-sum">用 OpenCV 在本地图片上画出人脸框，区分检测和比对。拖动阈值观察两类错误，理解怎样从同人对和异人对分别计算错误率。</span>
+    </span>
+    <span class="ds-pages">13<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/slam-intro/">
-            <span class="ds-no">5</span>
-            <span class="ds-body">
-              <span class="ds-title">SLAM 入门</span>
-              <span class="ds-sum">区分定位、建图与导航，从里程计和回环理解 SLAM，并跑通 ROS 2 二维激光建图的检查流程。</span>
-            </span>
-            <span class="ds-pages">12<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/slam-intro/">
+    <span class="ds-no">5</span>
+    <span class="ds-body">
+      <span class="ds-title">SLAM 入门</span>
+      <span class="ds-sum">用三个位姿理解 20 cm 的回环偏差如何分摊。再检查 ROS 2 的激光消息、TF 与时钟，用同一段墙评估地图一致性。</span>
+    </span>
+    <span class="ds-pages">14<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/camera-handeye-calibration/">
-            <span class="ds-no">6</span>
-            <span class="ds-body">
-              <span class="ds-title">标定：相机与手眼</span>
-              <span class="ds-sum">从相机内参到眼在手上的外参求解，明确坐标变换方向、采样要求与独立验证方法。</span>
-            </span>
-            <span class="ds-pages">14<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/camera-handeye-calibration/">
+    <span class="ds-no">6</span>
+    <span class="ds-body">
+      <span class="ds-title">标定：相机与手眼</span>
+      <span class="ds-sum">用滑块观察深度怎样改变像素位置，运行相机标定脚本并检查留出图。把手眼结果接回坐标链，验证固定标定板的位置是否稳定。</span>
+    </span>
+    <span class="ds-pages">16<i>页</i></span>
+  </a>
+</li>
+
         
       </ol>
 
@@ -415,12 +459,12 @@
         <span class="ds-refs-label">相关</span>
         
         <a class="ds-ref" href="https://www.ros.org/" rel="noopener" target="_blank">
-          <img src="/assets/docs/brand/ros.jpg" alt="" loading="lazy" decoding="async">
+          <img width="474" height="171" src="/assets/docs/brand/ros.jpg" alt="" loading="lazy" decoding="async">
           ROS
         </a>
         
         <a class="ds-ref" href="https://opencv.org/" rel="noopener" target="_blank">
-          <img src="/assets/docs/brand/opencv.png" alt="" loading="lazy" decoding="async">
+          <img width="2623" height="2436" srcset="/assets/responsive/7e80628182e22ddc3260-480.webp 480w, /assets/responsive/7e80628182e22ddc3260-864.webp 864w, /assets/responsive/7e80628182e22ddc3260-1280.webp 1280w, /assets/docs/brand/opencv.png 2623w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/brand/opencv.png" alt="" loading="lazy" decoding="async">
           OpenCV
         </a>
         
@@ -433,78 +477,84 @@
         <div class="ds-col-text">
           <p class="ds-col-sub">编程基础</p>
           <h2><a href="/docs/learning/">从编程开始的学习</a></h2>
-          <p class="ds-col-desc">从「为什么要学」开始：编程到底在做什么、图灵机是什么、操作系统从哪来，以及一些关于学习本身的思考。同样是幻灯片。</p>
+          <p class="ds-col-desc">用两道温度题学会循环和测试，再启动最小 Linux 系统、手写 Shell。最后验证缓存的效果，追查空列表报错。</p>
         </div>
-        <p class="ds-col-meta"><b>6</b> 篇 · <b>55</b> 页</p>
+        <p class="ds-col-meta"><b>6</b> 篇 · <b>61</b> 页</p>
       </header>
 
       <ol class="ds-list">
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/what-is-programming/">
-            <span class="ds-no">1</span>
-            <span class="ds-body">
-              <span class="ds-title">编程概述</span>
-              <span class="ds-sum">从输入、状态与算法认识程序，完成一个可运行的小程序，再用边界测试检验它。</span>
-            </span>
-            <span class="ds-pages">8<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/what-is-programming/">
+    <span class="ds-no">1</span>
+    <span class="ds-body">
+      <span class="ds-title">编程概述</span>
+      <span class="ds-sum">从一组全为负数的温度开始，逐项追踪最大值，用 Python 写出算法，再处理空输入和并列第一。</span>
+    </span>
+    <span class="ds-pages">9<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/python-first/">
-            <span class="ds-no">2</span>
-            <span class="ds-body">
-              <span class="ds-title">从 Python 入手</span>
-              <span class="ds-sum">从虚拟环境和第一个脚本开始，理解名字与对象、函数、异常和可执行测试。</span>
-            </span>
-            <span class="ds-pages">11<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/python-first/">
+    <span class="ds-no">2</span>
+    <span class="ds-body">
+      <span class="ds-title">从 Python 入手</span>
+      <span class="ds-sum">用温度换算器练习 Python 函数、列表复制和异常处理。用几条断言检查数值和空输入，再把函数导入另一个脚本。</span>
+    </span>
+    <span class="ds-pages">13<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/mini-linux/">
-            <span class="ds-no">3</span>
-            <span class="ds-body">
-              <span class="ds-title">从源码构建 mini Linux</span>
-              <span class="ds-sum">把 Linux 内核、BusyBox 与 initramfs 接起来，完成从源码构建到 QEMU 启动的实验。</span>
-            </span>
-            <span class="ds-pages">10<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/mini-linux/">
+    <span class="ds-no">3</span>
+    <span class="ds-body">
+      <span class="ds-title">从源码构建 mini Linux</span>
+      <span class="ds-sum">用 Linux 6.12.111、静态 BusyBox 和一个 /init 脚本启动 QEMU，逐段核对启动链路。改一行脚本后，只重做需要更新的镜像。</span>
+    </span>
+    <span class="ds-pages">11<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/mini-sh/">
-            <span class="ds-no">4</span>
-            <span class="ds-body">
-              <span class="ds-title">mini_sh · 手写一个 shell</span>
-              <span class="ds-sum">用可下载的最小 C Shell 理解 fork、exec、wait，再区分引号解析、管道与作业控制。</span>
-            </span>
-            <span class="ds-pages">10<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/mini-sh/">
+    <span class="ds-no">4</span>
+    <span class="ds-body">
+      <span class="ds-title">手写一个最小 Shell</span>
+      <span class="ds-sum">从一段可下载的 C 程序理解 fork、exec 与 waitpid 的分工，在浏览器里拆解引号和空参数，最后给 Shell 加上内建 pwd。</span>
+    </span>
+    <span class="ds-pages">10<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/attributes-and-reasons/">
-            <span class="ds-no">5</span>
-            <span class="ds-body">
-              <span class="ds-title">属性及其原因</span>
-              <span class="ds-sum">区分现象、属性与因果解释，用受控实验和反例检查工程判断。</span>
-            </span>
-            <span class="ds-pages">8<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/attributes-and-reasons/">
+    <span class="ds-no">5</span>
+    <span class="ds-body">
+      <span class="ds-title">程序变快了，真是缓存的功劳吗？</span>
+      <span class="ds-sum">用一项缓存对照实验，分清延迟、命中率和因果解释。拖动慢请求的耗时，观察平均值与超时率为什么会给出不同结论。</span>
+    </span>
+    <span class="ds-pages">9<i>页</i></span>
+  </a>
+</li>
+
         
         <li class="ds-item">
-          <a class="ds-link" href="/docs/be-a-detective/">
-            <span class="ds-no">6</span>
-            <span class="ds-body">
-              <span class="ds-title">像侦探一样地</span>
-              <span class="ds-sum">从最小复现到假设验证，沿着证据定位故障，并把修复变成回归测试。</span>
-            </span>
-            <span class="ds-pages">8<i>页</i></span>
-          </a>
-        </li>
+  <a class="ds-link" href="/docs/be-a-detective/">
+    <span class="ds-no">6</span>
+    <span class="ds-body">
+      <span class="ds-title">像侦探一样排查问题</span>
+      <span class="ds-sum">沿一条空列表报错追踪数据，分辨“没有采样”和“全部被过滤”，补上调用方的处理逻辑与回归测试。</span>
+    </span>
+    <span class="ds-pages">9<i>页</i></span>
+  </a>
+</li>
+
         
       </ol>
 
@@ -515,12 +565,12 @@
         <span class="ds-refs-label">相关</span>
         
         <a class="ds-ref" href="https://csdiy.wiki/" rel="noopener" target="_blank">
-          <img src="/assets/docs/brand/cs-self-learning.jpg" alt="" loading="lazy" decoding="async">
+          <img width="3239" height="1261" srcset="/assets/responsive/23cf2841caca049496a7-480.webp 480w, /assets/responsive/23cf2841caca049496a7-864.webp 864w, /assets/responsive/23cf2841caca049496a7-1280.webp 1280w, /assets/docs/brand/cs-self-learning.jpg 3239w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/brand/cs-self-learning.jpg" alt="" loading="lazy" decoding="async">
           CS-Self-Learning
         </a>
         
         <a class="ds-ref" href="https://github.com/" rel="noopener" target="_blank">
-          <img src="/assets/docs/brand/github.jpg" alt="" loading="lazy" decoding="async">
+          <img width="187" height="198" src="/assets/docs/brand/github.jpg" alt="" loading="lazy" decoding="async">
           GitHub
         </a>
         
@@ -538,10 +588,11 @@
   
   <aside class="ds-aside">
     <p class="ds-aside-kicker">外部资源</p>
-    <h2><a href="/links/">一些网站</a></h2>
-    <p class="ds-aside-desc">平时真正会点开的那些：技术指南、C++ / GNU/Linux 参考、常用工具和一点点趣味链接。</p>
+    <h2><a href="/links/">开发者书签</a></h2>
+    <p class="ds-aside-desc">查 C++ 接口、读 Linux 手册、对照汇编，或找一门课从头学起。按用途分类，可以搜索名称和域名。</p>
   </aside>
   
+  <p class="ds-source">课件基于 <a href="https://github.com/luoyebai/doc_html" rel="noopener" target="_blank">doc_html</a> 修订，补充了环境说明、练习答案和参考资料。</p>
 </section>
 
 </main>
@@ -581,10 +632,10 @@
       </div>
 
       <dl class="footer-stats">
-        <div><dt>12</dt><dd>篇文章</dd></div>
+        <div><dt>16</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>204</dt><dd>页幻灯片</dd></div>
+        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
@@ -592,19 +643,19 @@
       <div class="footer-col">
         <h4>最新文章</h4>
         
-        <a class="footer-link" href="/posts/runnable-demos/">
-          <span class="t">可运行示例：让文章里的代码真的跑起来</span>
-          <span class="d">2026 年 9 月 24 日</span>
+        <a class="footer-link" href="/posts/mpc-qp-workshop/">
+          <span class="t">MPC 从公式到求解器，两步走多远</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/dds-qos-tuning/">
-          <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
-          <span class="d">2026 年 4 月 12 日</span>
+        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
-        <a class="footer-link" href="/posts/quadruped-mpc-kinematics/">
-          <span class="t">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-          <span class="d">2026 年 3 月 8 日</span>
+        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+          <span class="d">2026 年 12 月 13 日</span>
         </a>
         
         <a class="footer-more" href="/posts/">
@@ -618,22 +669,22 @@
         
         <a class="footer-link" href="/docs/windows-to-linux/">
           <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 67 页</span>
+          <span class="d">6 篇 · 77 页</span>
         </a>
         
         <a class="footer-link" href="/docs/cpp/">
           <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 10 页</span>
+          <span class="d">1 篇 · 11 页</span>
         </a>
         
         <a class="footer-link" href="/docs/vision/">
           <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 72 页</span>
+          <span class="d">6 篇 · 79 页</span>
         </a>
         
         <a class="footer-link" href="/docs/learning/">
           <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 55 页</span>
+          <span class="d">6 篇 · 61 页</span>
         </a>
         
         <a class="footer-more" href="/docs/">
@@ -645,7 +696,7 @@
       <div class="footer-col">
         <h4>导航</h4>
         <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         </nav>
 
         <h4 class="footer-h4-gap">站点</h4>
@@ -667,7 +718,7 @@
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-10-26">2026-10-26</time></span>
+      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -755,7 +806,7 @@
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
               <span class="theme-swatches">
-                <i style="background:#6ea8ff"></i><i style="background:#ffd166"></i><i style="background:#06080f"></i>
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
               </span>
             </span>
             <span class="theme-name">虚空龙息</span>
@@ -929,15 +980,31 @@
             <button type="button" data-val="video">动态视频</button>
           </div>
         </div>
-        <p class="set-note">无声循环视频按当前主题加载；切到「动态视频」后才加载，后台标签页会暂停。</p>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
         <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
         <div class="set-field">
           <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
-          <input type="range" data-range="bgOpacity" min="0" max="100" step="2" value="62" aria-label="壁纸可见度">
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
         </div>
         <div class="set-field">
           <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
           <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
         </div>
       </section>
 
@@ -988,19 +1055,34 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
       </svg>
-      <input type="search" placeholder="搜索文章、项目、文档…" autocomplete="off" spellcheck="false" data-search-input>
-      <kbd>Esc</kbd>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
     </div>
-    <div class="search-results" data-search-results>
-      <p class="search-hint">输入关键词开始搜索 · ↑↓ 选择 · Enter 打开</p>
-    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
   </div>
 </div>
 
-<div class="mobile-menu" id="mobile-menu" hidden>
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
   <div class="mobile-menu-backdrop" data-close-menu></div>
-  <nav class="mobile-menu-panel">
-    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">一些网站</a><a href="/about/">关于</a>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/" class="is-active" aria-current="page">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
     <div class="mobile-menu-social">
       <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
     </div>
@@ -1011,11 +1093,11 @@
 
 
 
-<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#6ea8ff","#ffd166","#06080f"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=be56d4e4" defer></script>
+<script src="/assets/site.js?v=ba87b73a" defer></script>
 
-<script src="/assets/reading.js?v=be56d4e4" defer></script>
+<script src="/assets/reading.js?v=ba87b73a" defer></script>
 </body>
 </html>
 
