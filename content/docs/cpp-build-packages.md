@@ -15,15 +15,14 @@ collection: windows-to-linux
 
 --
 
-输入 12，上限 10，结果却还是 12。**谁能抓住这个错误？**
+一个函数负责把输入限制在区间内。上限明明是 10，传入 12 却还是得到 12。**谁能抓住这个错误？**
 
-让应用和测试链接同一个库，再故意改错实现。
+让应用和测试链接同一个库，再故意改错函数，看看会发生什么。
 
 
 --
 
-- 准备 C++17 编译器和 CMake 3.20 或更高版本。
-- 下载后可离线练习，最后的 fmt 扩展另需依赖。
+使用 C++17 编译器和 CMake 3.20 或更高版本。下载后，除 fmt 扩展外均可离线练习。
 
 --
 
@@ -44,9 +43,9 @@ collection: windows-to-linux
 
 --
 
-- 包管理器准备依赖，CMake 生成构建规则。
-- 真正把源文件编成目标文件的是**编译器**。
-- 下载成功后，还要核对架构、ABI 和编译选项。
+包管理器准备依赖，CMake 生成构建规则。把源码变成目标文件的工作由**编译器**完成。
+
+包能下载下来，还得看它的架构、ABI 和编译选项是否与项目兼容。
 
 ----
 ## 获取完整示例
@@ -70,10 +69,9 @@ tests/test_clamp.cpp
 
 --
 
-**先看懂 `clamp_value` 的约定。**
+先看库里唯一的函数 **`clamp_value`**。
 
-- 上下界有序时，把整数限制在闭区间内。
-- 上下界反转时，抛出 `std::invalid_argument`。
+它把整数限制在闭区间内。如果把上下界写反了，函数就会抛出 `std::invalid_argument`。
 
 ----
 ## 把依赖挂到目标上
@@ -100,9 +98,9 @@ endif()
 
 --
 
-- `lesson_demo` 和 `lesson_tests` 都链接 `lesson`。
-- **`PUBLIC`** 让两者继承 `include` 路径和 C++17 要求。
-- 两边都能直接写 `#include "lesson/clamp.hpp"`。
+`lesson_demo` 和 `lesson_tests` 都链接了 `lesson`。通过 **`PUBLIC`**，它们也继承了头文件路径和 C++17 要求。
+
+因此，应用和测试都可以直接写 `#include "lesson/clamp.hpp"`。
 
 ----
 ## 配置、构建、测试
@@ -119,7 +117,7 @@ ctest --test-dir build -C Debug --output-on-failure
 
 --
 
-**配置选在哪一步？**
+**什么时候选 Debug？** 这取决于 CMake 使用的生成器。
 
 - Ninja 或 Make 单配置构建，配置时指定 `CMAKE_BUILD_TYPE`。
 - Visual Studio 多配置构建，构建与测试时再选 Debug。
@@ -127,10 +125,9 @@ ctest --test-dir build -C Debug --output-on-failure
 
 --
 
-- 单配置运行 `./build/lesson_demo`。
-- Visual Studio 通常运行 `build\Debug\lesson_demo.exe`。
+单配置构建完成后，运行 `./build/lesson_demo`。用 Visual Studio 时，可执行文件通常在 `build\Debug\lesson_demo.exe`。
 
-**验收**　程序输出 `10`，`clamp_contract` 测试通过。
+如果程序输出 **`10`**，而且 `clamp_contract` 通过，就可以继续了。
 
 ----
 ## 一个目标没找到，从哪一步查？
@@ -165,10 +162,9 @@ ctest --test-dir build -C Debug --output-on-failure
 
 --
 
-- 只在实现文件中使用，通常选 `PRIVATE`。
-- 公开头文件也用到依赖的类型，使用方也得拿到相应配置。
+只有实现文件用到某个库时，通常选 `PRIVATE`。如果公开头文件也用到了它的类型，调用方就需要相应的配置。
 
-**注意静态库的最终链接。** 即使标了 `PRIVATE`，最终程序也可能需要链接该依赖。
+**静态库还要考虑最终链接。** 即使依赖标为 `PRIVATE`，最终程序仍可能需要链接它。
 
 ----
 ## 让测试在 Release 中也有效
@@ -181,8 +177,7 @@ ctest --test-dir build -C Debug --output-on-failure
 
 --
 
-- 常规输入测区间内、低于下界和高于上界。
-- 特殊区间测两端相等和上下界反转。
+先测区间内、低于下界和高于上界的输入，再试试两端相等和上下界反转。
 
 
 --
@@ -205,7 +200,7 @@ ctest --test-dir build -C Debug --output-on-failure
 
 --
 
-可选练习。在 `CMakeLists.txt` 定义 `lesson_demo` 后加上这两行。
+想换一种输出格式？在 `CMakeLists.txt` 里定义 `lesson_demo` 后，加上这两行。
 
 
 --
@@ -218,8 +213,7 @@ target_link_libraries(lesson_demo PRIVATE fmt::fmt)
 
 --
 
-- 在 `src/main.cpp` 保留 `lesson/clamp.hpp`，换掉输出部分。
-- 先按后两页任选一种方式准备 fmt，再构建。
+在 `src/main.cpp` 中保留 `lesson/clamp.hpp`，只替换输出部分。构建前，从后两页任选一种方式准备 fmt。
 
 --
 
@@ -232,7 +226,7 @@ int main() {
 
 --
 
-**预期输出 `value = 10`。** 配置找不到 fmt 时，检查工具链和包搜索路径。
+运行后应看到 **`value = 10`**。如果配置时找不到 fmt，先检查工具链和包搜索路径。
 
 
 --
@@ -273,9 +267,9 @@ cmake --build build-vcpkg
 
 --
 
-- 沿用上一页的 `find_package` 查找 fmt。
-- **只写包名锁不住版本。**
-- 团队还要记录 baseline、registry 和目标 triplet。
+现在就能沿用上一页的 `find_package` 查找 fmt 了。
+
+**只写包名锁不住版本。** 要复现构建，团队还需记录 baseline、registry 和目标 triplet。
 
 ----
 ## Conan 2：显式安装与工具链
@@ -309,9 +303,9 @@ cmake --build build-conan --config Release
 
 --
 
-- **首次**创建默认配置才运行 `conan profile detect`。
-- 沿用配置时，核对架构、编译器和运行库。
-- 示例版本先查远端配方。团队项目保存锁文件和配置。
+只有**首次创建默认配置**才需要运行 `conan profile detect`。已有配置先核对架构、编译器和运行库。
+
+示例中的版本请对照远端配方确认。团队项目还要保存锁文件和配置。
 
 ----
 ## 构建缓存不是源代码
@@ -360,8 +354,7 @@ cmake --build build-conan --config Release
 
 给库增加 `is_in_range(value, low, high)`。**怎样复用已有检查？**
 
-- 两个端点都算在区间内。
-- 上下界反转时，沿用原来的异常约定。
+区间包含两端。上下界写反时，沿用 `clamp_value` 的异常约定。
 
 --
 

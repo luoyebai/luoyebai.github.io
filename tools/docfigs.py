@@ -178,27 +178,17 @@ def fig_memory_layout() -> Fig:
 
 
 def fig_pointer_array() -> Fig:
-    """数组名、指针、地址三者关系。"""
-    f = Fig("pointer-array", 780, 330,
-            "数组在多数表达式中转换为首元素指针；sizeof 和取地址等语境例外")
-    # 内存格子
-    cell_w, y = 84, 120
-    x0 = 250
-    for i in range(4):
-        f.rect(x0 + i * cell_w, y, cell_w, 64, f"x[{i}]", kind="accent" if i == 0 else "")
-        f.text(x0 + i * cell_w + cell_w / 2, y + 46, f"{114 + i * 400}", cls="fg-s", fs=12)
-        f.text(x0 + i * cell_w + cell_w / 2, y + 82, f"0x7ffd{0x10 + i * 4:03x}",
-               cls="fg-note", fs=11)
-    f.text(x0 + 2 * cell_w, y - 34, "int x[4]：4 个元素；此图假设 sizeof(int) = 4",
-           cls="fg-s", fs=12)
-    f.text(x0 - 18, y + 32, "x →", cls="fg-t", fs=15, anchor="end")
-
-    # 指针变量
-    f.rect(60, 220, 190, 64, "int *p", kind="accent2")
-    f.text(155, 268, "p 自己也有地址", cls="fg-s", fs=11)
-    f.arrow(155, 220, x0 + 10, 118, label="p 里存的值 = x 的地址")
-    f.text(60, 200, "指针是一个变量", cls="fg-s", fs=12, anchor="start")
-    f.note(60, 312, "x 不是指针：它没有另存地址的格子，它就是那块内存本身。")
+    """与指针课循环的初始状态一致。用边界线表示尾后位置。"""
+    f = Fig("pointer-array", 410, 116,
+            "从 a[0] 开始，最后一次进入循环体时，p 指向哪个元素？")
+    f.text(57, 21, "p = a", mono=True)
+    f.arrow(57, 27, 57, 42, kind="accent")
+    for i, value in enumerate((10, 20, 30)):
+        f.rect(19 + 84 * i, 46, 76, 54, str(value), kind="accent" if i == 0 else "",
+               sub=f"a[{i}]", mono=True)
+    f.line(272, 34, 272, 104, kind="accent2", dash=True)
+    f.text(337, 63, "end = a + 3", mono=True)
+    f.text(337, 85, "尾后位置", cls="fg-s")
     return f
 
 

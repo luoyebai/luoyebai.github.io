@@ -119,10 +119,10 @@ print("普通示例")
         body = (f"# 开场\n\n----\n## 第二页\n\n--\n\n{long}\n**{long}**\n\n"
                 f"`{long * 3}`\n\n```text\n{long * 3}\n```\n\n- {long}\n- {long}")
         result = self.scan(body, kind="doc", slug="intro")
-        advice = [item for item in result["issues"] if "分条说明" in item["message"]]
+        advice = [item for item in result["issues"] if "讲解较长" in item["message"]]
         self.assertEqual([(item["line"], item["level"]) for item in advice], [(8, "hint")])
         self.assertIn("第 2 页", advice[0]["message"])
-        self.assertFalse(any("分条说明" in item["message"] for item in self.scan(body)["issues"]))
+        self.assertFalse(any("讲解较长" in item["message"] for item in self.scan(body)["issues"]))
 
     def test_typos_are_suggestions_and_exclude_fenced_code_inline_math_and_comments(self):
         text = """这个步骤以经完成。。

@@ -17,4 +17,7 @@ html = sticker['slides'][0]['html']
 assert 'class="deck-meme"' in html and 'alt="A &lt; B"' in html
 assert '<figcaption>A &amp; B</figcaption>' in html
 assert 'deck-meme' not in deck.parse('![普通图片](assets/docs/test.webp)')['slides'][0]['html']
+array = deck.parse('<!--fig:pointer-array-->', expand_figures=True)['slides'][0]['html']
+assert array.count('class="fg-box') == 3 and 'end = a + 3' in array
+assert all(f'>a[{i}]<' in array and f'>{value}<' in array for i, value in enumerate((10, 20, 30)))
 print('Step boundaries, ordinary slides and fenced code passed.')

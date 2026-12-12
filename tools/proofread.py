@@ -157,7 +157,7 @@ class Markup(html.parser.HTMLParser):
             # non-blocking suggestion, independent of the presentation zoom.
             width = sum(1 if c.isascii() else 2 for c in text if not c.isspace())
             if width >= 96:
-                self.issue("文字", f"第 {self.slide_number} 页有一段较长的讲解，建议先写结论，再分条说明。",
+                self.issue("文字", f"第 {self.slide_number} 页的这段讲解较长。可以精简铺垫，或在话题转换处另起一段。",
                            self.paragraph_line, "hint")
         if tag == "script":
             self.in_demo = False

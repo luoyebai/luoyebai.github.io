@@ -16,13 +16,12 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-拿到一份机器人运行日志，怎样**保留原件**，再确认副本有多少行？
+机器人跑了一晚，留下一份日志。怎样在**不改动原件**的前提下，复制一份并核对行数？
 
 
 --
 
-- 练习环境为 Ubuntu 24.04 LTS 和 Bash。
-- 换用其他发行版时，注意包管理命令的差异。
+我们用 Ubuntu 24.04 LTS 的 Bash 来练习。换个发行版，管理软件包的命令可能会不同。
 
 --
 
@@ -34,26 +33,26 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-- **Linux 内核**管理进程、内存和设备，提供文件系统接口。
+**Linux 内核**管理进程、内存和设备，也提供访问文件系统的接口。
 
 --
 
-- 发行版把内核、用户空间工具、包管理器和默认配置打包在一起。
+平时安装的 Ubuntu 是一个发行版。它把内核、用户空间工具、包管理器和默认配置打包在一起。
 
 --
 
-- 桌面环境提供图形界面，服务器可以不装桌面。
+桌面环境提供图形界面。服务器即使不装桌面，也能通过终端操作。
 
 --
 
-- 终端负责输入和显示，**Shell 负责解释命令**。
+终端负责接收输入和显示结果，**Shell 负责解释命令**。
 
 
 --
 
-在 Windows Terminal 分别打开 PowerShell 和 Ubuntu 的 Bash。
+试着在 Windows Terminal 里分别打开 PowerShell 和 Ubuntu 的 Bash。
 
-**窗口没换，解释命令的程序换了。**
+窗口没换，解释命令的程序却换了。
 
 ----
 ## 为什么机器人项目常用 Linux
@@ -61,20 +60,19 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-机器人即使不接显示器，也能运行驱动和 ROS 节点。
+机器人即使不接显示器，也能运行驱动和 ROS 节点。开发者在终端里就能读日志、编译代码、跑测试。
 
 
 --
 
-- 开发时，用终端读日志、编译代码、反复跑测试。
-- 选平台时，先查驱动和厂商 SDK 支持哪些发行版、处理器架构与内核版本。
+选平台前，先查驱动和厂商 SDK 支持哪些发行版、处理器架构和内核版本。
 
 
 --
 
-**换用 Linux 就能满足实时要求吗？**
+换用 Linux 就能满足实时要求吗？
 
-实时性、性能和安全性还取决于系统配置与软件设计。
+**实时性还取决于系统配置和软件设计**，性能和安全性也一样。
 
 ----
 ## 先选择练习方式
@@ -91,22 +89,20 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-- 只读写普通文件，用**虚拟机或 WSL 2** 都行。
-- 已有 Linux 环境？直接开始路径练习。
+这次只读写普通文件，用虚拟机或 WSL 2 都能完成。已有 Linux 环境就从路径练习开始。
 
 ----
 ## 在 Windows 上进入 Ubuntu
 
 **首次安装 WSL**，先按 [微软的安装步骤](https://learn.microsoft.com/windows/wsl/install) 核对系统版本。
-- 以管理员身份打开 PowerShell，运行 `wsl --install`。
-- 按提示重启，再创建 Linux 用户。
+
+以管理员身份打开 PowerShell，运行 `wsl --install`，再按提示重启并创建 Linux 用户。
 
 --
 
-**已经装过 WSL**，先运行 `wsl --list --verbose`。
-- 已有合适的 Ubuntu 版本，直接打开。
-- 需要其他版本，用 `wsl --list --online` 查名称。
-- 把查到的名称填进 `wsl --install -d 发行版名称`。
+已经装过 WSL，就用 `wsl --list --verbose` 查看现有版本。
+- 已有合适的 Ubuntu 版本，直接打开即可。
+- 需要其他版本，先用 `wsl --list --online` 查名称，再把它填进 `wsl --install -d 发行版名称`。
 
 --
 
@@ -127,7 +123,7 @@ printf '%s\n' "$HOME"
 
 
 --
-**先检查目录中有没有重要的同名文件**。`>` 会覆盖原内容，`>>` 在末尾追加。
+写入前先检查有没有同名文件。**`>` 会覆盖原内容**，`>>` 则在末尾追加。
 
 ```bash
 pwd
@@ -141,7 +137,7 @@ cat notes/hello.txt
 
 --
 
-最后一条命令会显示刚写入的 `hello`。
+最后一行显示 `hello`，说明刚写入的内容已经能读出来了。
 
 --
 
@@ -152,10 +148,9 @@ $HOME/
         └── hello.txt
 ```
 
-- 绝对路径从根目录 `/` 开始。
-- 相对路径 `notes/hello.txt` 从当前目录出发。
-- 用 `cd notes` 进入子目录，再用 `cat ./hello.txt` 读文件。
-- `.` 指当前目录，`..` 指上层目录。用 `cd ..` 返回。
+绝对路径从根目录 `/` 开始。图中的 `notes/hello.txt` 是相对路径，从当前目录出发。
+
+试着用 `cd notes` 进入子目录，执行 `cat ./hello.txt`。这里的 `.` 指当前目录，`cd ..` 则返回上层目录。
 
 ----
 ## 文件操作与检查
@@ -173,10 +168,11 @@ wc -l notes/hello.txt
 
 --
 
-- `cp` 复制文件，`mv` 把副本改名为 `greeting.txt`。
+`cp` 先复制文件，`mv` 再把副本改名为 `greeting.txt`。接下来核对两条命令的输出。
 - `find` 应列出 `hello.txt` 和 `greeting.txt`，顺序不限。
-- 给 `'*.txt'` 加引号，让 `find` 匹配文件名，避免 Bash 提前展开。
-- `wc -l` 显示原文件有 **1 个换行符**。
+- `wc -l` 应显示 `1`，因为原文件里只有一个换行符。
+
+为什么给 `'*.txt'` 加引号？这样 Bash 会把完整的匹配规则交给 `find`，避免提前展开。
 
 
 --
@@ -208,8 +204,7 @@ chmod u+rw notes/hello.txt
 
 --
 
-- 日常写代码、编译都用普通账户，无需设置 root 密码。
-- **需要管理员权限时**才用 `sudo`。
+日常编译和写代码用普通账户就够了，无需设置 root 密码。确实需要管理员权限时才用 `sudo`。
 
 ----
 ## 软件包与更新
@@ -231,9 +226,9 @@ sudo apt install build-essential gdb
 
 --
 
-- `apt update` 刷新可用软件包的索引。
-- `apt show` 查看说明，`apt install` 安装工具。
-- 安装后运行 `cc --version` 和 `gdb --version`，确认两者都能显示版本号。
+`apt update` 先刷新软件包索引。用 `apt show` 看过说明后，就能用 `apt install` 安装工具。
+
+安装好了吗？运行 `cc --version` 和 `gdb --version`，确认两者都能显示版本号。
 
 ----
 ## 看到报错，先查哪一项
@@ -285,9 +280,9 @@ wc -l backup.txt
 
 --
 
-- 副本显示 `2`，因为两行末尾都有换行符。
-- 试试 `printf 'first\nsecond' | wc -l`，结果是 `1`。
-- **`wc -l` 统计换行符**，第二行末尾没有换行符就不计入。
+副本的两行末尾都有换行符，所以结果为 `2`。试试 `printf 'first\nsecond' | wc -l`，为什么只剩 `1`？
+
+**`wc -l` 数的是换行符**。第二次输出的 `second` 后面少了一个换行符。
 
 下一课学习 [在 Linux 下编写 C 程序](/docs/linux-c/)。
 
