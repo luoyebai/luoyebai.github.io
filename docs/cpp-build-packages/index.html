@@ -332,9 +332,9 @@
       <section class="slide slide--section" data-slide="0"
                data-title="C++ 的构建与包管理" data-section="1">
         <div class="slide-inner"><h1>C++ 的构建与包管理</h1>
-<div class="deck-fragment"><p>输入 12，上限 10，结果却还是 12。<strong>谁能抓住这个错误？</strong></p>
-<p>让应用和测试链接同一个库，再故意改错实现。</p></div>
-<div class="deck-fragment"><ul><li>准备 C++17 编译器和 CMake 3.20 或更高版本。</li><li>下载后可离线练习，最后的 fmt 扩展另需依赖。</li></ul></div>
+<div class="deck-fragment"><p>一个函数负责把输入限制在区间内。上限明明是 10，传入 12 却还是得到 12。<strong>谁能抓住这个错误？</strong></p>
+<p>让应用和测试链接同一个库，再故意改错函数，看看会发生什么。</p></div>
+<div class="deck-fragment"><p>使用 C++17 编译器和 CMake 3.20 或更高版本。下载后，除 fmt 扩展外均可离线练习。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="318" height="314" loading="lazy" src="/assets/docs/memes/bot-parcels.webp" alt="机器人抱着一摞包裹" decoding="async"><figcaption>一个库，两位收件人。应用和测试都要签收。</figcaption></figure></div></div>
       </section>
       
@@ -344,7 +344,8 @@
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">配置 configure → 检查环境、建立目标与依赖
 生成 generate  → 输出 Ninja / Make / IDE 构建文件
 构建 build     → 编译、归档、链接</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>包管理器准备依赖，CMake 生成构建规则。</li><li>真正把源文件编成目标文件的是<strong>编译器</strong>。</li><li>下载成功后，还要核对架构、ABI 和编译选项。</li></ul></div></div>
+<div class="deck-fragment"><p>包管理器准备依赖，CMake 生成构建规则。把源码变成目标文件的工作由<strong>编译器</strong>完成。</p>
+<p>包能下载下来，还得看它的架构、ABI 和编译选项是否与项目兼容。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -356,8 +357,8 @@ include/lesson/clamp.hpp
 src/clamp.cpp
 src/main.cpp
 tests/test_clamp.cpp</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><strong>先看懂 <code>clamp_value</code> 的约定。</strong></p>
-<ul><li>上下界有序时，把整数限制在闭区间内。</li><li>上下界反转时，抛出 <code>std::invalid_argument</code>。</li></ul></div></div>
+<div class="deck-fragment"><p>先看库里唯一的函数 <strong><code>clamp_value</code></strong>。</p>
+<p>它把整数限制在闭区间内。如果把上下界写反了，函数就会抛出 <code>std::invalid_argument</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -376,7 +377,8 @@ tests/test_clamp.cpp</code></pre><button class="code-more" type="button" data-fo
   <span class="tok-keyword">target_link_libraries</span><span class="tok-punct">(</span>lesson_tests <span class="tok-type">PRIVATE</span> lesson<span class="tok-punct">)</span>
   <span class="tok-function">add_test</span><span class="tok-punct">(</span><span class="tok-type">NAME</span> clamp_contract <span class="tok-type">COMMAND</span> lesson_tests<span class="tok-punct">)</span>
 <span class="tok-keyword">endif</span><span class="tok-punct">(</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>lesson_demo</code> 和 <code>lesson_tests</code> 都链接 <code>lesson</code>。</li><li><strong><code>PUBLIC</code></strong> 让两者继承 <code>include</code> 路径和 C++17 要求。</li><li>两边都能直接写 <code>#include "lesson/clamp.hpp"</code>。</li></ul></div></div>
+<div class="deck-fragment"><p><code>lesson_demo</code> 和 <code>lesson_tests</code> 都链接了 <code>lesson</code>。通过 <strong><code>PUBLIC</code></strong>，它们也继承了头文件路径和 C++17 要求。</p>
+<p>因此，应用和测试都可以直接写 <code>#include "lesson/clamp.hpp"</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -385,10 +387,10 @@ tests/test_clamp.cpp</code></pre><button class="code-more" type="button" data-fo
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build <span class="tok-operator">-</span><span class="tok-type">DCMAKE_BUILD_TYPE</span><span class="tok-operator">=</span><span class="tok-type">Debug</span>
 cmake <span class="tok-operator">--</span>build build <span class="tok-operator">--</span>config <span class="tok-type">Debug</span>
 ctest <span class="tok-operator">--</span>test-dir build <span class="tok-operator">-</span><span class="tok-type">C</span> <span class="tok-type">Debug</span> <span class="tok-operator">--</span>output-on-failure</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><strong>配置选在哪一步？</strong></p>
+<div class="deck-fragment"><p><strong>什么时候选 Debug？</strong> 这取决于 CMake 使用的生成器。</p>
 <ul><li>Ninja 或 Make 单配置构建，配置时指定 <code>CMAKE_BUILD_TYPE</code>。</li><li>Visual Studio 多配置构建，构建与测试时再选 Debug。</li></ul></div>
-<div class="deck-fragment"><ul><li>单配置运行 <code>./build/lesson_demo</code>。</li><li>Visual Studio 通常运行 <code>build\Debug\lesson_demo.exe</code>。</li></ul>
-<p><strong>验收</strong>　程序输出 <code>10</code>，<code>clamp_contract</code> 测试通过。</p></div></div>
+<div class="deck-fragment"><p>单配置构建完成后，运行 <code>./build/lesson_demo</code>。用 Visual Studio 时，可执行文件通常在 <code>build\Debug\lesson_demo.exe</code>。</p>
+<p>如果程序输出 <strong><code>10</code></strong>，而且 <code>clamp_contract</code> 通过，就可以继续了。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -416,15 +418,15 @@ ctest <span class="tok-operator">--</span>test-dir build <span class="tok-operat
 <tr><td>PUBLIC</td><td>是</td><td>是</td></tr>
 <tr><td>INTERFACE</td><td>否</td><td>是</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><ul><li>只在实现文件中使用，通常选 <code>PRIVATE</code>。</li><li>公开头文件也用到依赖的类型，使用方也得拿到相应配置。</li></ul>
-<p><strong>注意静态库的最终链接。</strong> 即使标了 <code>PRIVATE</code>，最终程序也可能需要链接该依赖。</p></div></div>
+<div class="deck-fragment"><p>只有实现文件用到某个库时，通常选 <code>PRIVATE</code>。如果公开头文件也用到了它的类型，调用方就需要相应的配置。</p>
+<p><strong>静态库还要考虑最终链接。</strong> 即使依赖标为 <code>PRIVATE</code>，最终程序仍可能需要链接它。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
                data-title="让测试在 Release 中也有效">
         <div class="slide-inner"><h2>让测试在 Release 中也有效</h2>
 <div class="deck-fragment"><p>定义 <code>NDEBUG</code> 后，<code>assert</code> 会失效。示例用<strong>非零退出码</strong>报告失败。</p></div>
-<div class="deck-fragment"><ul><li>常规输入测区间内、低于下界和高于上界。</li><li>特殊区间测两端相等和上下界反转。</li></ul></div>
+<div class="deck-fragment"><p>先测区间内、低于下界和高于上界的输入，再试试两端相等和上下界反转。</p></div>
 <div class="deck-fragment"><ol><li>把 <code>src/clamp.cpp</code> 的 <code>return high;</code> 改成 <code>return value;</code>。</li><li>重新构建，运行 CTest。</li><li>预期仅 <code>above range</code> 和 <code>maximum int</code> 失败。</li></ol></div>
 <div class="deck-fragment"><p>恢复原实现后，<strong>先构建，再测试</strong>。只跑 <code>ctest</code> 会重测旧程序。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/bot-green.webp" alt="冒烟的机器人高举绿色对勾" decoding="async"><figcaption>测试全绿！原来 NDEBUG 给 assert 放了假。</figcaption></figure></div></div>
@@ -433,15 +435,15 @@ ctest <span class="tok-operator">--</span>test-dir build <span class="tok-operat
       <section class="slide" data-slide="8"
                data-title="让应用找到并使用 fmt">
         <div class="slide-inner"><h2>让应用找到并使用 fmt</h2>
-<div class="deck-fragment"><p>可选练习。在 <code>CMakeLists.txt</code> 定义 <code>lesson_demo</code> 后加上这两行。</p></div>
+<div class="deck-fragment"><p>想换一种输出格式？在 <code>CMakeLists.txt</code> 里定义 <code>lesson_demo</code> 后，加上这两行。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="cmake" data-lines="2"><div class="code-head"><span class="code-lang">cmake</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cmake"><span class="tok-keyword">find_package</span><span class="tok-punct">(</span>fmt <span class="tok-type">CONFIG</span> <span class="tok-type">REQUIRED</span><span class="tok-punct">)</span>
 <span class="tok-keyword">target_link_libraries</span><span class="tok-punct">(</span>lesson_demo <span class="tok-type">PRIVATE</span> fmt::fmt<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>在 <code>src/main.cpp</code> 保留 <code>lesson/clamp.hpp</code>，换掉输出部分。</li><li>先按后两页任选一种方式准备 fmt，再构建。</li></ul></div>
+<div class="deck-fragment"><p>在 <code>src/main.cpp</code> 中保留 <code>lesson/clamp.hpp</code>，只替换输出部分。构建前，从后两页任选一种方式准备 fmt。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="4"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>fmt<span class="tok-operator">/</span>format<span class="tok-punct">.</span>h<span class="tok-operator">&gt;</span>
 <span class="tok-keyword">int</span> <span class="tok-function">main</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">{</span>
     fmt<span class="tok-operator">::</span><span class="tok-function">print</span><span class="tok-punct">(</span><span class="tok-string">&quot;value = {}\n&quot;</span><span class="tok-punct">,</span> <span class="tok-function">clamp_value</span><span class="tok-punct">(</span><span class="tok-number">12</span><span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">,</span> <span class="tok-number">10</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><strong>预期输出 <code>value = 10</code>。</strong> 配置找不到 fmt 时，检查工具链和包搜索路径。</p></div>
+<div class="deck-fragment"><p>运行后应看到 <strong><code>value = 10</code></strong>。如果配置时找不到 fmt，先检查工具链和包搜索路径。</p></div>
 <div class="deck-fragment"><p>通常由包管理器准备依赖，<code>find_package</code> 查找包配置。</p>
 <p>也有项目会<a href="https://cmake.org/cmake/help/latest/command/find_package.html#fetchcontent-redirection-mode" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>把查找重定向给 FetchContent</a>。</p></div></div>
       </section>
@@ -455,7 +457,8 @@ ctest <span class="tok-operator">--</span>test-dir build <span class="tok-operat
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build-vcpkg \
   <span class="tok-operator">-</span><span class="tok-type">DCMAKE_TOOLCHAIN_FILE</span><span class="tok-operator">=</span><span class="tok-string">&quot;$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake&quot;</span>
 cmake <span class="tok-operator">--</span>build build-vcpkg</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>沿用上一页的 <code>find_package</code> 查找 fmt。</li><li><strong>只写包名锁不住版本。</strong></li><li>团队还要记录 baseline、registry 和目标 triplet。</li></ul></div></div>
+<div class="deck-fragment"><p>现在就能沿用上一页的 <code>find_package</code> 查找 fmt 了。</p>
+<p><strong>只写包名锁不住版本。</strong> 要复现构建，团队还需记录 baseline、registry 和目标 triplet。</p></div></div>
       </section>
       
       <section class="slide" data-slide="10"
@@ -471,7 +474,8 @@ CMakeToolchain</code></pre><button class="code-more" type="button" data-fold ari
 conan install . <span class="tok-operator">--</span>output-folder<span class="tok-operator">=</span>build-conan <span class="tok-operator">--</span>build<span class="tok-operator">=</span>missing <span class="tok-operator">-</span>s build_type<span class="tok-operator">=</span><span class="tok-type">Release</span>
 cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build-conan <span class="tok-operator">-</span><span class="tok-type">DCMAKE_TOOLCHAIN_FILE</span><span class="tok-operator">=</span>conan_toolchain.cmake <span class="tok-operator">-</span><span class="tok-type">DCMAKE_BUILD_TYPE</span><span class="tok-operator">=</span><span class="tok-type">Release</span>
 cmake <span class="tok-operator">--</span>build build-conan <span class="tok-operator">--</span>config <span class="tok-type">Release</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><strong>首次</strong>创建默认配置才运行 <code>conan profile detect</code>。</li><li>沿用配置时，核对架构、编译器和运行库。</li><li>示例版本先查远端配方。团队项目保存锁文件和配置。</li></ul></div></div>
+<div class="deck-fragment"><p>只有<strong>首次创建默认配置</strong>才需要运行 <code>conan profile detect</code>。已有配置先核对架构、编译器和运行库。</p>
+<p>示例中的版本请对照远端配方确认。团队项目还要保存锁文件和配置。</p></div></div>
       </section>
       
       <section class="slide" data-slide="11"
@@ -491,7 +495,7 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
 <div class="deck-fragment"><p>给库增加 <code>is_in_range(value, low, high)</code>。<strong>怎样复用已有检查？</strong></p>
-<ul><li>两个端点都算在区间内。</li><li>上下界反转时，沿用原来的异常约定。</li></ul></div>
+<p>区间包含两端。上下界写反时，沿用 <code>clamp_value</code> 的异常约定。</p></div>
 <div class="deck-fragment"><p>在头文件的 <code>#endif</code> 前声明 <code>bool is_in_range(int value, int low, int high);</code>。</p>
 <p>再把下面的实现放进 <code>src/clamp.cpp</code>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="3"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">bool</span> <span class="tok-function">is_in_range</span><span class="tok-punct">(</span><span class="tok-keyword">int</span> value<span class="tok-punct">,</span> <span class="tok-keyword">int</span> low<span class="tok-punct">,</span> <span class="tok-keyword">int</span> high<span class="tok-punct">)</span> <span class="tok-punct">{</span>

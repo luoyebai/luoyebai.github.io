@@ -326,9 +326,9 @@
       <section class="slide slide--section" data-slide="0"
                data-title="指针：地址之外还有边界" data-section="1">
         <div class="slide-inner"><h1>指针：地址之外还有边界</h1>
-<div class="deck-fragment"><p>画四个刻度，前三格各放一个元素。</p>
-<p><strong>从首元素往后走三步，还能比较位置吗？还能读取数据吗？</strong></p></div>
-<div class="deck-fragment"><p>沿用 <a href="/docs/linux-c/">上一课</a> 的 C17 环境。每次解引用前，先问自己三件事。</p>
+<div class="deck-fragment"><p>试着画出一个只有三个元素的数组，再在末尾多标一个刻度。</p>
+<p><strong>从首元素往后走三步，还能比较位置吗？还能读到数据吗？</strong></p></div>
+<div class="deck-fragment"><p>继续用 <a href="/docs/linux-c/">上一课</a> 的 C17 环境做实验。每次解引用前，都先想一想下面三个问题。</p>
 <ul><li>指向哪个对象？</li><li>位置在边界内吗？</li><li>对象还活着吗？</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="314" height="313" loading="lazy" src="/assets/docs/memes/cat-empty.webp" alt="三花猫盯着空纸箱" decoding="async"><figcaption>尾后指针有门牌，敲门可没人。</figcaption></figure></div></div>
       </section>
@@ -345,8 +345,9 @@ int main(void) {
     printf(&quot;%p\n&quot;, (void *)p);
     return 0;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>把代码存为 <code>example.c</code>，对照两行输出。</p>
-<ul><li>第一行是 <code>43</code>。<strong><code>*p</code> 和 <code>value</code> 访问同一个对象。</strong></li><li>第二行是地址。转为 <code>void *</code> 后用 <code>%p</code> 打印，格式和数值因环境而异。</li></ul></div></div>
+<div class="deck-fragment"><p>把代码存为 <code>example.c</code>。运行后，为什么第一行输出的是 <code>43</code>？</p>
+<p><code>*p</code> 和 <code>value</code> 访问的是<strong>同一个对象</strong>。通过指针修改它，再读 <code>value</code> 就能看到新值。</p>
+<p>第二行把地址转成 <code>void *</code> 后用 <code>%p</code> 打印。具体格式和数值会随环境变化。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -387,9 +388,9 @@ int main(void) {
 </svg>
 <figcaption>常见进程地址空间示意；具体布局与增长方向依赖平台，不是 C 语言保证</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>进程通常包含代码区、静态存储区、栈和动态分配区。</p></div>
-<div class="deck-fragment"><ul><li>C 语言规定对象的<strong>存储期和访问规则</strong>。</li><li>平台决定具体布局和增长方向。局部变量没有固定的栈地址。</li></ul></div>
-<div class="deck-fragment"><p>一个数字像地址，也得先确认<strong>指针有效、对象还活着</strong>。</p></div></div>
+<div class="deck-fragment"><p>图中画的是常见的进程布局，包含代码区、静态存储区、栈和动态分配区。</p></div>
+<div class="deck-fragment"><p>C 语言规定对象的<strong>存储期和访问规则</strong>。至于栈往哪边增长、局部变量放在哪里，要看具体平台和编译器。</p></div>
+<div class="deck-fragment"><p>所以，即使一个数看起来像地址，也要先确认指针有效、对象还活着。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -401,43 +402,33 @@ size_t bytes = sizeof a; /* 3 * sizeof(int) */</code></pre><button class="code-m
 <div class="deck-fragment"><p>数组连续存放元素，指针变量存放指针值。</p></div>
 <div class="deck-fragment"><p><strong>指针加一，跨过多远？</strong></p>
 <ul><li><code>a + 1</code> 跨过一个 <code>int</code>。</li><li><code>&amp;a + 1</code> 跨过整个数组。<code>&amp;a</code> 的类型是 <code>int (*)[3]</code>。</li></ul></div>
-<div class="deck-fragment"><p><code>sizeof a</code> 和 <code>&amp;a</code> 都保留数组类型，不会转为首元素指针。</p>
-<ul><li>若每个 <code>int</code> 占 4 字节，<code>sizeof a</code> 就是 12。</li><li><code>sizeof p</code> 只给出指针大小。使用 <code>size_t</code> 请包含 <code>&lt;stddef.h&gt;</code>。</li></ul></div></div>
+<div class="deck-fragment"><p>在 <code>sizeof a</code> 和 <code>&amp;a</code> 里，数组都不会转成首元素指针。</p>
+<p>假设每个 <code>int</code> 占 4 字节，<code>sizeof a</code> 就是 12，而 <code>sizeof p</code> 只给出指针本身的大小。</p>
+<p>例子中的 <code>size_t</code> 由 <code>&lt;stddef.h&gt;</code> 声明。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="指针运算必须留在同一个数组范围">
         <div class="slide-inner"><h2>指针运算必须留在同一个数组范围</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="pointer-array">
-<svg class="docfig" viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数组在多数表达式中转换为首元素指针；sizeof 和取地址等语境例外">
+<svg class="docfig" viewBox="0 0 410 116" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从 a[0] 开始，最后一次进入循环体时，p 指向哪个元素？">
   <defs><marker id="f689e538-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
-  <rect class="fg-box is-accent" x="250" y="120" width="84" height="64" rx="9"/>
-  <text class="fg-t" x="292.0" y="152.0" text-anchor="middle" font-size="15">x[0]</text>
-  <text class="fg-s" x="292.0" y="166" text-anchor="middle" font-size="12">114</text>
-  <text class="fg-note" x="292.0" y="202" text-anchor="middle" font-size="11">0x7ffd010</text>
-  <rect class="fg-box" x="334" y="120" width="84" height="64" rx="9"/>
-  <text class="fg-t" x="376.0" y="152.0" text-anchor="middle" font-size="15">x[1]</text>
-  <text class="fg-s" x="376.0" y="166" text-anchor="middle" font-size="12">514</text>
-  <text class="fg-note" x="376.0" y="202" text-anchor="middle" font-size="11">0x7ffd014</text>
-  <rect class="fg-box" x="418" y="120" width="84" height="64" rx="9"/>
-  <text class="fg-t" x="460.0" y="152.0" text-anchor="middle" font-size="15">x[2]</text>
-  <text class="fg-s" x="460.0" y="166" text-anchor="middle" font-size="12">914</text>
-  <text class="fg-note" x="460.0" y="202" text-anchor="middle" font-size="11">0x7ffd018</text>
-  <rect class="fg-box" x="502" y="120" width="84" height="64" rx="9"/>
-  <text class="fg-t" x="544.0" y="152.0" text-anchor="middle" font-size="15">x[3]</text>
-  <text class="fg-s" x="544.0" y="166" text-anchor="middle" font-size="12">1314</text>
-  <text class="fg-note" x="544.0" y="202" text-anchor="middle" font-size="11">0x7ffd01c</text>
-  <text class="fg-s" x="418" y="86" text-anchor="middle" font-size="12">int x[4]：4 个元素；此图假设 sizeof(int) = 4</text>
-  <text class="fg-t" x="232" y="152" text-anchor="end" font-size="15">x →</text>
-  <rect class="fg-box is-accent2" x="60" y="220" width="190" height="64" rx="9"/>
-  <text class="fg-t" x="155.0" y="252.0" text-anchor="middle" font-size="15">int *p</text>
-  <text class="fg-s" x="155" y="268" text-anchor="middle" font-size="11">p 自己也有地址</text>
-  <path class="fg-line" d="M 155 220 L 260 118" fill="none" marker-end="url(#f689e538-a)"/>
-  <text class="fg-s" x="207.5" y="162.0" text-anchor="middle" font-size="12">p 里存的值 = x 的地址</text>
-  <text class="fg-s" x="60" y="200" text-anchor="start" font-size="12">指针是一个变量</text>
-  <text class="fg-note" x="60" y="312" text-anchor="start" font-size="12">x 不是指针：它没有另存地址的格子，它就是那块内存本身。</text>
+  <text class="fg-t" x="57" y="21" text-anchor="middle" font-family="var(--font-mono)">p = a</text>
+  <path class="fg-line is-accent" d="M 57 27 L 57 42" fill="none" marker-end="url(#f689e538-a)"/>
+  <rect class="fg-box is-accent" x="19" y="46" width="76" height="54" rx="9"/>
+  <text class="fg-t" x="57.0" y="65.0" text-anchor="middle" font-size="15" font-family="var(--font-mono)">10</text>
+  <text class="fg-s" x="57.0" y="86.0" text-anchor="middle" font-size="12">a[0]</text>
+  <rect class="fg-box" x="103" y="46" width="76" height="54" rx="9"/>
+  <text class="fg-t" x="141.0" y="65.0" text-anchor="middle" font-size="15" font-family="var(--font-mono)">20</text>
+  <text class="fg-s" x="141.0" y="86.0" text-anchor="middle" font-size="12">a[1]</text>
+  <rect class="fg-box" x="187" y="46" width="76" height="54" rx="9"/>
+  <text class="fg-t" x="225.0" y="65.0" text-anchor="middle" font-size="15" font-family="var(--font-mono)">30</text>
+  <text class="fg-s" x="225.0" y="86.0" text-anchor="middle" font-size="12">a[2]</text>
+  <line class="fg-line is-accent2" x1="272" y1="34" x2="272" y2="104" stroke-dasharray="5 5"/>
+  <text class="fg-t" x="337" y="63" text-anchor="middle" font-family="var(--font-mono)">end = a + 3</text>
+  <text class="fg-s" x="337" y="85" text-anchor="middle">尾后位置</text>
 </svg>
-<figcaption>数组在多数表达式中转换为首元素指针；sizeof 和取地址等语境例外</figcaption>
+<figcaption>从 a[0] 开始，最后一次进入循环体时，p 指向哪个元素？</figcaption>
 </figure></div>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="6"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">int a[3] = {10, 20, 30};
 int *p = a;
@@ -445,7 +436,8 @@ int *end = a + 3;       /* 可以形成尾后指针 */
 for (; p != end; ++p) {
     printf(&quot;%d\n&quot;, *p); /* 只解引用有效元素 */
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>循环依次读取 10、20、30，在 <code>p == end</code> 时停止。</li><li><code>a + 3</code> 是尾后指针。<strong>能比较，不能解引用。</strong></li><li>计算 <code>a + 4</code> 本身就已越界。</li></ul></div></div>
+<div class="deck-fragment"><p>循环依次读出 10、20、30。当 <code>p == end</code> 时，指针刚好走到 <code>a + 3</code>，循环随即停止。</p>
+<p>这个尾后位置<strong>能用来比较，不能解引用</strong>。再往前一步，光是计算 <code>a + 4</code> 就已经越界了。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -488,14 +480,14 @@ range<span class="tok-punct">.</span>oninput <span class="tok-operator">=</span>
       <section class="slide" data-slide="6"
                data-title="越界时，为什么有时看不出错误">
         <div class="slide-inner"><h2>越界时，为什么有时看不出错误</h2>
-<div class="deck-fragment"><p><strong>越界读取属于未定义行为。</strong> 一次输出正确，推不出下一次的结果。</p></div>
-<div class="deck-fragment"><ul><li>程序可能崩溃，也可能在开启优化后才出现异常。</li></ul></div>
-<div class="deck-fragment"><ul><li>栈保护、页权限和地址消毒器能发现部分错误。</li></ul></div>
-<div class="deck-fragment"><ul><li>关闭优化或加上无限循环，都修不好越界。</li></ul></div>
+<div class="deck-fragment"><p><strong>越界读取属于未定义行为。</strong> 这次碰巧读到了期望的值，下次还会如此吗？</p></div>
+<div class="deck-fragment"><p>同一段代码有时能跑，有时会崩溃，还有时要等开启优化才暴露问题。</p></div>
+<div class="deck-fragment"><p>栈保护、页权限和地址消毒器能帮你发现一部分错误。</p></div>
+<div class="deck-fragment"><p>即使关掉优化或加上无限循环，越界访问依然存在。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>g <span class="tok-operator">-</span><span class="tok-type">O1</span> \
   <span class="tok-operator">-</span>fsanitize<span class="tok-operator">=</span>address<span class="tok-punct">,</span>undefined example.c <span class="tok-operator">-</span>o example
 .<span class="tok-operator">/</span>example</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>排查时先核对<strong>数组长度</strong>和<strong>对象生命周期</strong>。</p></div>
+<div class="deck-fragment"><p>要找出原因，先核对<strong>数组长度</strong>和<strong>对象生命周期</strong>。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/cat-smoke.webp" alt="三花猫惊恐地看着冒烟的电脑" decoding="async"><figcaption>越界居然没崩？这次的运气可不写进标准。</figcaption></figure></div></div>
       </section>
       
@@ -507,8 +499,8 @@ int *bad(void) {
     int temporary = 7;
     return &amp;temporary;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p><code>temporary</code> 在函数返回时就失效了。</p>
-<p><strong>只需要数值，就直接返回它。</strong></p>
+<div class="deck-fragment"><p>函数一返回，局部变量 <code>temporary</code> 的生命周期就结束了。它的地址不能再用来读取那个 7。</p>
+<p>如果调用者只需要这个数，<strong>直接返回数值</strong>就好。</p>
 <p><code>int answer(void) { return 7; }</code></p></div>
 <div class="deck-fragment"><ul><li><code>free</code> 后别再使用或重复释放。</li><li><code>realloc</code> 成功后，改用它返回的新指针。</li><li>给一个指针赋 <code>NULL</code>，不会清掉其他别名里的旧地址。</li></ul></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-ghost.webp" alt="三花猫追着幽灵跑" decoding="async"><figcaption>对象下班了，指针还在打卡。</figcaption></figure></div></div>
@@ -531,7 +523,7 @@ int main(void) {
     free(a);
     return 0;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>示例固定申请 4 个元素。若 <code>n</code> 来自外部，先过两道检查。</p>
+<div class="deck-fragment"><p>这里固定申请 4 个元素。如果改成由外部传入 <code>n</code>，就得多做两项检查。</p>
 <ul><li>访问 <code>a[0]</code> 前，确认 <strong><code>n &gt; 0</code></strong>。</li><li>使用 <code>malloc(n * sizeof *a)</code> 前，确认 <strong><code>n &lt;= SIZE_MAX / sizeof *a</code></strong>，防止乘法溢出。</li></ul>
 <p><code>SIZE_MAX</code> 由 <code>&lt;stdint.h&gt;</code> 提供。</p></div></div>
       </section>
@@ -545,8 +537,9 @@ void zero(int *values, size_t count) {
         values[i] = 0;
     }
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>调用者保证前 <code>count</code> 个元素可写。传入 0 时不会解引用。</li><li>形参 <code>int values[]</code> 会调整为指针，<code>sizeof values</code> 算不出数组长度。</li></ul></div>
-<div class="deck-fragment"><p><strong>在数组定义处算好长度，再传入函数。</strong></p>
+<div class="deck-fragment"><p>调用者要保证前 <code>count</code> 个元素可写。传入 0 时，函数不会解引用。</p>
+<p>即使形参写成 <code>int values[]</code>，它也会被调整为指针。函数内部用 <code>sizeof values</code> 算不出数组长度。</p></div>
+<div class="deck-fragment"><p>所以，<strong>在数组定义处算好长度，再传给函数</strong>。</p>
 <p><code>zero(a, sizeof a / sizeof a[0])</code></p>
 <p>如果只读数据，形参可用 <code>const int *</code>。</p></div></div>
       </section>
@@ -584,7 +577,7 @@ int apply(int (*operation)(int), int x) {
 <tr><td><code>*(a + 2)</code></td><td>越界解引用，未定义行为</td></tr>
 <tr><td><code>sizeof a / sizeof a[0]</code></td><td>在这里得到元素数 2</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>查阅 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener" class="site-link" data-site="www.open-std.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C11 委员会草案 N1570</a> 时，可按章节定位。</p>
+<div class="deck-fragment"><p>如果想核对这几道题的依据，可以翻看 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener" class="site-link" data-site="www.open-std.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>C11 委员会草案 N1570</a> 的相关章节。</p>
 <ul><li>6.2.4　对象的生命周期</li><li>6.5.6　指针运算</li><li>6.7.6.3　参数类型调整</li></ul></div></div>
       </section>
       

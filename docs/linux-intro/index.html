@@ -320,29 +320,29 @@
       <section class="slide slide--section" data-slide="0"
                data-title="从 Windows 到 Linux" data-section="1">
         <div class="slide-inner"><h1>从 Windows 到 Linux</h1>
-<div class="deck-fragment"><p>拿到一份机器人运行日志，怎样<strong>保留原件</strong>，再确认副本有多少行？</p></div>
-<div class="deck-fragment"><ul><li>练习环境为 Ubuntu 24.04 LTS 和 Bash。</li><li>换用其他发行版时，注意包管理命令的差异。</li></ul></div>
+<div class="deck-fragment"><p>机器人跑了一晚，留下一份日志。怎样在<strong>不改动原件</strong>的前提下，复制一份并核对行数？</p></div>
+<div class="deck-fragment"><p>我们用 Ubuntu 24.04 LTS 的 Bash 来练习。换个发行版，管理软件包的命令可能会不同。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-logs.webp" alt="三花猫埋在纸堆里" decoding="async"><figcaption>说好看最后十行，怎么整晚的日志都来了？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
                data-title="Linux、发行版与桌面">
         <div class="slide-inner"><h2>Linux、发行版与桌面</h2>
-<div class="deck-fragment"><ul><li><strong>Linux 内核</strong>管理进程、内存和设备，提供文件系统接口。</li></ul></div>
-<div class="deck-fragment"><ul><li>发行版把内核、用户空间工具、包管理器和默认配置打包在一起。</li></ul></div>
-<div class="deck-fragment"><ul><li>桌面环境提供图形界面，服务器可以不装桌面。</li></ul></div>
-<div class="deck-fragment"><ul><li>终端负责输入和显示，<strong>Shell 负责解释命令</strong>。</li></ul></div>
-<div class="deck-fragment"><p>在 Windows Terminal 分别打开 PowerShell 和 Ubuntu 的 Bash。</p>
-<p><strong>窗口没换，解释命令的程序换了。</strong></p></div></div>
+<div class="deck-fragment"><p><strong>Linux 内核</strong>管理进程、内存和设备，也提供访问文件系统的接口。</p></div>
+<div class="deck-fragment"><p>平时安装的 Ubuntu 是一个发行版。它把内核、用户空间工具、包管理器和默认配置打包在一起。</p></div>
+<div class="deck-fragment"><p>桌面环境提供图形界面。服务器即使不装桌面，也能通过终端操作。</p></div>
+<div class="deck-fragment"><p>终端负责接收输入和显示结果，<strong>Shell 负责解释命令</strong>。</p></div>
+<div class="deck-fragment"><p>试着在 Windows Terminal 里分别打开 PowerShell 和 Ubuntu 的 Bash。</p>
+<p>窗口没换，解释命令的程序却换了。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="为什么机器人项目常用 Linux">
         <div class="slide-inner"><h2>为什么机器人项目常用 Linux</h2>
-<div class="deck-fragment"><p>机器人即使不接显示器，也能运行驱动和 ROS 节点。</p></div>
-<div class="deck-fragment"><ul><li>开发时，用终端读日志、编译代码、反复跑测试。</li><li>选平台时，先查驱动和厂商 SDK 支持哪些发行版、处理器架构与内核版本。</li></ul></div>
-<div class="deck-fragment"><p><strong>换用 Linux 就能满足实时要求吗？</strong></p>
-<p>实时性、性能和安全性还取决于系统配置与软件设计。</p></div></div>
+<div class="deck-fragment"><p>机器人即使不接显示器，也能运行驱动和 ROS 节点。开发者在终端里就能读日志、编译代码、跑测试。</p></div>
+<div class="deck-fragment"><p>选平台前，先查驱动和厂商 SDK 支持哪些发行版、处理器架构和内核版本。</p></div>
+<div class="deck-fragment"><p>换用 Linux 就能满足实时要求吗？</p>
+<p><strong>实时性还取决于系统配置和软件设计</strong>，性能和安全性也一样。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -355,16 +355,16 @@
 <tr><td>WSL 2</td><td>在 Windows 中使用 Linux 工具</td><td>核对设备直通、网络与桌面依赖</td></tr>
 <tr><td>原生安装</td><td>实际硬件与驱动联调</td><td>先备份，再处理磁盘分区</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><ul><li>只读写普通文件，用<strong>虚拟机或 WSL 2</strong> 都行。</li><li>已有 Linux 环境？直接开始路径练习。</li></ul></div></div>
+<div class="deck-fragment"><p>这次只读写普通文件，用虚拟机或 WSL 2 都能完成。已有 Linux 环境就从路径练习开始。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="在 Windows 上进入 Ubuntu">
         <div class="slide-inner"><h2>在 Windows 上进入 Ubuntu</h2>
 <p><strong>首次安装 WSL</strong>，先按 <a href="https://learn.microsoft.com/windows/wsl/install" target="_blank" rel="noopener">微软的安装步骤</a> 核对系统版本。</p>
-<ul><li>以管理员身份打开 PowerShell，运行 <code>wsl --install</code>。</li><li>按提示重启，再创建 Linux 用户。</li></ul>
-<div class="deck-fragment"><p><strong>已经装过 WSL</strong>，先运行 <code>wsl --list --verbose</code>。</p>
-<ul><li>已有合适的 Ubuntu 版本，直接打开。</li><li>需要其他版本，用 <code>wsl --list --online</code> 查名称。</li><li>把查到的名称填进 <code>wsl --install -d 发行版名称</code>。</li></ul></div>
+<p>以管理员身份打开 PowerShell，运行 <code>wsl --install</code>，再按提示重启并创建 Linux 用户。</p>
+<div class="deck-fragment"><p>已经装过 WSL，就用 <code>wsl --list --verbose</code> 查看现有版本。</p>
+<ul><li>已有合适的 Ubuntu 版本，直接打开即可。</li><li>需要其他版本，先用 <code>wsl --list --online</code> 查名称，再把它填进 <code>wsl --install -d 发行版名称</code>。</li></ul></div>
 <div class="deck-fragment"><p>在 Ubuntu 的 Bash 里依次查看系统、用户名和主目录。</p>
 <div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cat <span class="tok-operator">/</span>etc<span class="tok-operator">/</span>os-release
 whoami
@@ -375,19 +375,20 @@ printf <span class="tok-string">&#x27;%s\n&#x27;</span> <span class="tok-string"
       <section class="slide" data-slide="5"
                data-title="路径：知道自己在哪里">
         <div class="slide-inner"><h2>路径：知道自己在哪里</h2>
-<div class="deck-fragment"><p><strong>先检查目录中有没有重要的同名文件</strong>。<code>&gt;</code> 会覆盖原内容，<code>&gt;&gt;</code> 在末尾追加。</p>
+<div class="deck-fragment"><p>写入前先检查有没有同名文件。<strong><code>&gt;</code> 会覆盖原内容</strong>，<code>&gt;&gt;</code> 则在末尾追加。</p>
 <div class="code-block" data-lang="bash" data-lines="6"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">pwd
 mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$HOME/linux-practice/notes&quot;</span>
 cd <span class="tok-string">&quot;$HOME/linux-practice&quot;</span>
 printf <span class="tok-string">&#x27;hello\n&#x27;</span> <span class="tok-operator">&gt;</span> notes<span class="tok-operator">/</span>hello.txt
 ls <span class="tok-operator">-</span>l notes
 cat notes<span class="tok-operator">/</span>hello.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>最后一条命令会显示刚写入的 <code>hello</code>。</p></div>
+<div class="deck-fragment"><p>最后一行显示 <code>hello</code>，说明刚写入的内容已经能读出来了。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="4"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">$HOME/
 └── linux-practice/        ← 当前目录
     └── notes/
         └── hello.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<ul><li>绝对路径从根目录 <code>/</code> 开始。</li><li>相对路径 <code>notes/hello.txt</code> 从当前目录出发。</li><li>用 <code>cd notes</code> 进入子目录，再用 <code>cat ./hello.txt</code> 读文件。</li><li><code>.</code> 指当前目录，<code>..</code> 指上层目录。用 <code>cd ..</code> 返回。</li></ul></div></div>
+<p>绝对路径从根目录 <code>/</code> 开始。图中的 <code>notes/hello.txt</code> 是相对路径，从当前目录出发。</p>
+<p>试着用 <code>cd notes</code> 进入子目录，执行 <code>cat ./hello.txt</code>。这里的 <code>.</code> 指当前目录，<code>cd ..</code> 则返回上层目录。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -397,7 +398,9 @@ cat notes<span class="tok-operator">/</span>hello.txt</code></pre><button class=
 mv notes<span class="tok-operator">/</span>hello-copy.txt notes<span class="tok-operator">/</span>greeting.txt
 find notes <span class="tok-operator">-</span>type f <span class="tok-operator">-</span>name <span class="tok-string">&#x27;*.txt&#x27;</span>
 wc <span class="tok-operator">-</span>l notes<span class="tok-operator">/</span>hello.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>cp</code> 复制文件，<code>mv</code> 把副本改名为 <code>greeting.txt</code>。</li><li><code>find</code> 应列出 <code>hello.txt</code> 和 <code>greeting.txt</code>，顺序不限。</li><li>给 <code>'*.txt'</code> 加引号，让 <code>find</code> 匹配文件名，避免 Bash 提前展开。</li><li><code>wc -l</code> 显示原文件有 <strong>1 个换行符</strong>。</li></ul></div>
+<div class="deck-fragment"><p><code>cp</code> 先复制文件，<code>mv</code> 再把副本改名为 <code>greeting.txt</code>。接下来核对两条命令的输出。</p>
+<ul><li><code>find</code> 应列出 <code>hello.txt</code> 和 <code>greeting.txt</code>，顺序不限。</li><li><code>wc -l</code> 应显示 <code>1</code>，因为原文件里只有一个换行符。</li></ul>
+<p>为什么给 <code>'*.txt'</code> 加引号？这样 Bash 会把完整的匹配规则交给 <code>find</code>，避免提前展开。</p></div>
 <div class="deck-fragment"><p>修改配置前先备份。遇到看不懂的删除命令，先查清作用。</p></div></div>
       </section>
       
@@ -410,7 +413,7 @@ chmod u<span class="tok-operator">+</span>rw notes<span class="tok-operator">/</
 <div class="deck-fragment"><p>以 <code>-rw-r-----</code> 为例，开头的 <code>-</code> 表示普通文件。<strong>剩下九位，每三位一组</strong>。</p>
 <ul><li><code>rw-</code> 允许文件所有者读取和写入。</li><li><code>r--</code> 允许同组用户读取，不能写入。</li><li><code>---</code> 表示其他用户没有权限。</li></ul>
 <p>对目录来说，<code>x</code> 表示允许穿过这一级目录访问下级路径。</p></div>
-<div class="deck-fragment"><ul><li>日常写代码、编译都用普通账户，无需设置 root 密码。</li><li><strong>需要管理员权限时</strong>才用 <code>sudo</code>。</li></ul></div></div>
+<div class="deck-fragment"><p>日常编译和写代码用普通账户就够了，无需设置 root 密码。确实需要管理员权限时才用 <code>sudo</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -420,7 +423,8 @@ chmod u<span class="tok-operator">+</span>rw notes<span class="tok-operator">/</
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">sudo apt update
 apt show build-essential
 sudo apt install build-essential gdb</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>apt update</code> 刷新可用软件包的索引。</li><li><code>apt show</code> 查看说明，<code>apt install</code> 安装工具。</li><li>安装后运行 <code>cc --version</code> 和 <code>gdb --version</code>，确认两者都能显示版本号。</li></ul></div></div>
+<div class="deck-fragment"><p><code>apt update</code> 先刷新软件包索引。用 <code>apt show</code> 看过说明后，就能用 <code>apt install</code> 安装工具。</p>
+<p>安装好了吗？运行 <code>cc --version</code> 和 <code>gdb --version</code>，确认两者都能显示版本号。</p></div></div>
       </section>
       
       <section class="slide" data-slide="9"
@@ -448,7 +452,8 @@ cd <span class="tok-string">&quot;$HOME/linux-practice/logs&quot;</span>
 printf <span class="tok-string">&#x27;first\nsecond\n&#x27;</span> <span class="tok-operator">&gt;</span> sample.txt
 cp sample.txt backup.txt
 wc <span class="tok-operator">-</span>l backup.txt</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>副本显示 <code>2</code>，因为两行末尾都有换行符。</li><li>试试 <code>printf 'first\nsecond' | wc -l</code>，结果是 <code>1</code>。</li><li><strong><code>wc -l</code> 统计换行符</strong>，第二行末尾没有换行符就不计入。</li></ul>
+<div class="deck-fragment"><p>副本的两行末尾都有换行符，所以结果为 <code>2</code>。试试 <code>printf 'first\nsecond' | wc -l</code>，为什么只剩 <code>1</code>？</p>
+<p><strong><code>wc -l</code> 数的是换行符</strong>。第二次输出的 <code>second</code> 后面少了一个换行符。</p>
 <p>下一课学习 <a href="/docs/linux-c/">在 Linux 下编写 C 程序</a>。</p></div>
 <div class="deck-fragment"><p>更多练习见 <a href="https://ubuntu.com/tutorials/command-line-for-beginners" target="_blank" rel="noopener" class="site-link" data-site="ubuntu.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ubuntu"/></svg>Ubuntu 命令行教程</a> 和 <a href="https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html" target="_blank" rel="noopener" class="site-link" data-site="www.gnu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-gnu"/></svg>GNU wc 手册</a>。</p></div></div>
       </section>

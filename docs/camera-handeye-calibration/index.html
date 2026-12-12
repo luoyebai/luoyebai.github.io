@@ -350,8 +350,9 @@
       <section class="slide slide--section" data-slide="0"
                data-title="相机跟着手走，标定板在基座中还静止吗？" data-section="1">
         <div class="slide-inner"><h1>相机跟着手走，标定板在基座中还静止吗？</h1>
-<div class="deck-fragment"><ul><li>把标定板固定在桌上，让机械臂换个姿态。</li><li>相机里的角点移动了，换算到机器人基座坐标系后，<strong>同一个角点应回到原处</strong>。</li></ul></div>
-<div class="deck-fragment"><ul><li>本课用 OpenCV 4.x 和 Python 3 做一次<strong>眼在手上</strong>的标定。</li><li>先从图像角点求出标定板相对相机的位姿。</li><li>再结合多组机械臂姿态，求出相机相对末端的安装位姿。</li></ul></div>
+<div class="deck-fragment"><p>桌上的标定板没动。机械臂换个姿态，图像里的角点移动了，换算到基座坐标系后却应回到原处。</p></div>
+<div class="deck-fragment"><p>本课用 OpenCV 4.x 和 Python 3 做一次<strong>眼在手上</strong>的标定。</p>
+<p>先从角点算出标定板相对相机的位姿，再结合多组机械臂姿态，求出相机相对末端的位置和朝向。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/bot-board.webp" alt="机器人举着棋盘格标定板" decoding="async"><figcaption>相机说板子动了，板子说你先把手放下。</figcaption></figure></div></div>
       </section>
       
@@ -375,7 +376,8 @@
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">p_A = T_A_B · p_B
 T_A_C = T_A_B · T_B_C
 inverse(T_A_B) = T_B_A</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>把点写成齐次坐标 <code>[x, y, z, 1]</code>。</li><li>两段变换相乘时，检查相邻的坐标系标签是否相同。</li><li>长度统一用米，旋转要注明用矩阵、旋转向量还是四元数，并说明约定。</li></ul></div></div>
+<div class="deck-fragment"><p>用 <code>[x, y, z, 1]</code> 表示点的齐次坐标。两段变换相乘时，先看中间的坐标系标签能不能对上。</p>
+<p>长度统一用米。旋转可以用矩阵、旋转向量或四元数表示，要说明具体约定。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -385,13 +387,15 @@ inverse(T_A_B) = T_B_A</code></pre><button class="code-more" type="button" data-
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">u = fx · Xc / Zc + cx
 v = fy · Yc / Zc + cy
 K = [[fx, 0, cx], [0, fy, cy], [0, 0, 1]]</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>焦距和主点坐标都以像素为单位。</li><li><strong>一个像素无法唯一确定空间点</strong>，还需要深度。</li><li>针孔镜头和鱼眼镜头的畸变模型不同，要选对应的接口。</li></ul></div></div>
+<div class="deck-fragment"><p>焦距和主点坐标都以像素为单位。反过来，想从一个像素确定空间点，还缺一个量，就是<strong>深度</strong>。</p>
+<p>实际处理图像时，针孔镜头和鱼眼镜头要选用各自的畸变模型和接口。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="同一个横向偏移，为什么越远越靠近主点？">
         <div class="slide-inner"><h2>同一个横向偏移，为什么越远越靠近主点？</h2>
-<div class="deck-fragment"><ul><li>设 <code>fx = 600 px</code>、<code>cx = 320 px</code>，点固定在光轴右侧 <code>0.1 m</code>。</li><li>图中只画出主点附近的一段横轴，虚线标出主点。</li><li>拖动滑块改变深度，观察投影点的横坐标。</li></ul></div>
+<div class="deck-fragment"><p>设 <code>fx = 600 px</code>、<code>cx = 320 px</code>，让点始终位于光轴右侧 <code>0.1 m</code>。</p>
+<p>图中只画了主点附近的一段横轴，虚线标出主点。拖动滑块改变深度，看看投影点的横坐标怎么变。</p></div>
 <div class="deck-fragment"><div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
 root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
   &lt;label&gt;深度 Z（米）&lt;input type=&quot;range&quot; min=&quot;0.5&quot; max=&quot;2&quot; step=&quot;0.1&quot; value=&quot;1&quot;&gt;&lt;/label&gt;
@@ -415,7 +419,7 @@ root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span
 <span class="tok-punct">}</span>
 depth<span class="tok-punct">.</span><span class="tok-function">addEventListener</span><span class="tok-punct">(</span><span class="tok-string">&quot;input&quot;</span><span class="tok-punct">,</span> project<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-function">project</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const root = demo.root;\nroot.innerHTML = `\n  \u003clabel>深度 Z（米）\u003cinput type=\"range\" min=\"0.5\" max=\"2\" step=\"0.1\" value=\"1\">\u003c/label>\n  \u003csvg viewBox=\"0 0 400 74\" role=\"img\" aria-label=\"虚线是主点，圆点是投影位置\">\n    \u003cpath d=\"M8 36H392\" stroke=\"currentColor\" opacity=\".35\"/>\n    \u003cpath d=\"M126 5V68\" stroke=\"currentColor\" stroke-dasharray=\"3 4\"/>\n    \u003cpath id=\"segment\" stroke=\"var(--accent)\" stroke-width=\"3\"/>\n    \u003ccircle cy=\"36\" r=\"6\" fill=\"var(--accent)\"/>\n    \u003ctext x=\"120\" y=\"24\" text-anchor=\"end\" font-size=\"15\" fill=\"currentColor\">320 px\u003c/text>\n  \u003c/svg>\n  \u003coutput aria-live=\"polite\">\u003c/output>`;\nconst depth = root.querySelector(\"input\");\nfunction project() {\n  const z = depth.valueAsNumber;\n  const u = 320 + 600 * 0.1 / z;\n  const x = 126 + 2 * (u - 320);\n  root.querySelector(\"circle\").setAttribute(\"cx\", x);\n  root.querySelector(\"#segment\").setAttribute(\"d\", \"M126 36H\" + x);\n  root.querySelector(\"output\").textContent =\n    `Z = ${z.toFixed(1)} m，u = ${u.toFixed(1)} px`;\n}\ndepth.addEventListener(\"input\", project);\nproject();"</script></div></div>
-<div class="deck-fragment"><ul><li>深度从 1 m 增至 2 m，横坐标从 380 px 变到 350 px。</li><li><strong>相对主点的偏移量减半</strong>，从 60 px 变到 30 px。</li></ul></div></div>
+<div class="deck-fragment"><p>深度从 1 m 增至 2 m，横坐标从 380 px 变成 350 px。<strong>减半的是相对主点的偏移量</strong>，它从 60 px 缩到 30 px。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -433,7 +437,7 @@ depth<span class="tok-punct">.</span><span class="tok-function">addEventListener
       <section class="slide" data-slide="6"
                data-title="建立对应点">
         <div class="slide-inner"><h2>建立对应点</h2>
-<div class="deck-fragment"><ul><li>棋盘有 10 列、7 行方格，每格边长 25 mm。</li><li>去掉外边界，内部格线的交点共有 <strong>9 列、6 行，也就是 54 个内角点</strong>。</li></ul></div>
+<div class="deck-fragment"><p>棋盘有 10 列、7 行方格，每格边长 25 mm。去掉外边界，内角点就只有 9 列、6 行，共 <strong>54 个</strong>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="7"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> cv2
 <span class="tok-keyword">import</span> numpy <span class="tok-keyword">as</span> np
 pattern <span class="tok-operator">=</span> <span class="tok-punct">(</span><span class="tok-number">9</span><span class="tok-punct">,</span> <span class="tok-number">6</span><span class="tok-punct">)</span>
@@ -441,7 +445,8 @@ object_points <span class="tok-operator">=</span> np<span class="tok-punct">.</s
 cols<span class="tok-punct">,</span> rows <span class="tok-operator">=</span> pattern
 grid <span class="tok-operator">=</span> np<span class="tok-punct">.</span>mgrid<span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">:</span>cols<span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">:</span>rows<span class="tok-punct">]</span><span class="tok-punct">.</span><span class="tok-type">T</span><span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">)</span>
 object_points<span class="tok-punct">[</span><span class="tok-punct">:</span><span class="tok-punct">,</span> <span class="tok-punct">:</span><span class="tok-number">2</span><span class="tok-punct">]</span> <span class="tok-operator">=</span> grid <span class="tok-operator">*</span> <span class="tok-number">0.025</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>每张有效图像都要把三维点和像素角点按相同顺序配对。</li><li><a href="/assets/docs/camera-handeye-calibration/calibrate_camera.py" download>完整内参脚本</a> 会检测角点、核对尺寸、计算误差并保存参数。</li></ul></div></div>
+<div class="deck-fragment"><p>每张图的像素角点与板面三维点要按<strong>同一顺序</strong>配对。</p>
+<p><a href="/assets/docs/camera-handeye-calibration/calibrate_camera.py" download>完整内参脚本</a> 会检测角点、核对尺寸、计算误差并保存参数。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -449,21 +454,23 @@ object_points<span class="tok-punct">[</span><span class="tok-punct">:</span><sp
         <div class="slide-inner"><h2>运行内参实验</h2>
 <div class="deck-fragment"><ul><li>在新虚拟环境里运行 <code>python -m pip install "opencv-python&gt;=4.8,&lt;5"</code>。</li><li>把拟合图放进 <code>images/</code>，至少要有 5 张图能成功检出角点。</li><li>另留一张同分辨率的 <code>check.jpg</code>，放在脚本旁，<strong>不要放入拟合目录</strong>。</li></ul></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">python calibrate_camera.py <span class="tok-operator">--</span>images images <span class="tok-operator">--</span>cols <span class="tok-number">9</span> <span class="tok-operator">--</span>rows <span class="tok-number">6</span> <span class="tok-operator">--</span>square <span class="tok-number">0</span>.<span class="tok-number">025</span> <span class="tok-operator">--</span>output camera.npz</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>脚本输出总体和逐帧重投影 RMS，保存 <code>K</code>、<code>dist</code> 和图像尺寸等数据。</li><li>RMS 的单位是像素，不能直接换算成末端的毫米误差。</li><li>先看高误差帧的原图，检查角点有无错序，再看采集视角是否过于集中。</li></ul></div></div>
+<div class="deck-fragment"><p>脚本保存 <code>K</code>、<code>dist</code> 和图像尺寸，输出总体和逐帧重投影 RMS。像素误差不能直接换算成末端的毫米误差。</p>
+<p>先调出误差较大的原图检查角点顺序，再看采集视角是否过于集中。</p></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="留出独立图像验证">
         <div class="slide-inner"><h2>留出独立图像验证</h2>
-<div class="deck-fragment"><ul><li>选用没参与拟合的图像，固定 K 和畸变系数。</li><li>逐张用 PnP 求出位姿，再把角点投回图像，与观测位置比较。</li></ul></div>
-<div class="deck-fragment"><ul><li>看误差是否集中在画面边缘，去畸变后直线是否仍然弯曲。</li><li>只靠删除高误差图降低拟合 RMS，可能掩盖覆盖不足或模型选错的问题。</li></ul></div>
-<div class="deck-fragment"><ul><li>缩放图像时，焦距和主点坐标也要按比例缩放。</li><li>如果还做了裁剪，要按裁剪区域的起点平移主点坐标。</li></ul></div></div>
+<div class="deck-fragment"><p>固定 K 和畸变系数，用 PnP 逐张求出留出图的位姿。把角点投回图像，和实际观测位置对比。</p></div>
+<div class="deck-fragment"><p>留意误差是否集中在画面边缘，去畸变后直线是否仍然弯曲。</p>
+<p>如果只为降低拟合 RMS 就删掉高误差图，反而可能掩盖覆盖不足或模型选错的问题。</p></div>
+<div class="deck-fragment"><p>图像缩放了，焦距和主点坐标也要按比例缩放。若还做了裁剪，主点坐标要减去裁剪区域的起点坐标。</p></div></div>
       </section>
       
       <section class="slide" data-slide="9"
                data-title="把留出的图像交给 solvePnP">
         <div class="slide-inner"><h2>把留出的图像交给 solvePnP</h2>
-<div class="deck-fragment"><ul><li>把以下代码接在创建 <code>object_points</code> 的代码后面。</li><li>确认运行目录中有 <code>camera.npz</code> 和 <code>check.jpg</code>。</li></ul></div>
+<div class="deck-fragment"><p>把下面的代码接在创建 <code>object_points</code> 的代码后面。运行前确认目录里有 <code>camera.npz</code> 和 <code>check.jpg</code>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="15"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">with</span> np<span class="tok-punct">.</span><span class="tok-function">load</span><span class="tok-punct">(</span><span class="tok-string">&quot;camera.npz&quot;</span><span class="tok-punct">)</span> <span class="tok-keyword">as</span> data<span class="tok-punct">:</span>
     <span class="tok-type">K</span><span class="tok-punct">,</span> dist <span class="tok-operator">=</span> data<span class="tok-punct">[</span><span class="tok-string">&quot;K&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span> data<span class="tok-punct">[</span><span class="tok-string">&quot;dist&quot;</span><span class="tok-punct">]</span>
     size <span class="tok-operator">=</span> <span class="tok-builtin">tuple</span><span class="tok-punct">(</span>data<span class="tok-punct">[</span><span class="tok-string">&quot;image_size&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
@@ -479,13 +486,13 @@ ok<span class="tok-punct">,</span> rvec<span class="tok-punct">,</span> tvec <sp
 <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> ok<span class="tok-punct">:</span>
     <span class="tok-keyword">raise</span> <span class="tok-function">RuntimeError</span><span class="tok-punct">(</span><span class="tok-string">&#x27;PnP failed&#x27;</span><span class="tok-punct">)</span>
 <span class="tok-type">R</span><span class="tok-punct">,</span> _ <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><span class="tok-function">Rodrigues</span><span class="tok-punct">(</span>rvec<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>输出 <code>T_camera_target</code> 的方向为 <strong>target → camera</strong>。</li><li>三维点用米表示，平移向量 <code>tvec</code> 的单位也是米。</li></ul></div></div>
+<div class="deck-fragment"><p>输出 <code>T_camera_target</code> 的方向是 <strong>target → camera</strong>。三维点用米表示，所以平移向量 <code>tvec</code> 的单位也是米。</p></div></div>
       </section>
       
       <section class="slide" data-slide="10"
                data-title="把角点投回原图">
         <div class="slide-inner"><h2>把角点投回原图</h2>
-<div class="deck-fragment"><ul><li>接着上一步，先确认所有角点都位于相机前方。</li><li>相减前，把两组像素坐标都整理成 <strong>54 行、2 列</strong>。</li><li>这样只比较同一对角点，避免数组广播把一个点与所有点相减。</li></ul></div>
+<div class="deck-fragment"><p>确认所有角点都在相机前方后，把两组像素坐标整理成 54 行、2 列再相减，避免数组广播造成错配。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="7"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">points_cam <span class="tok-operator">=</span> <span class="tok-type">R</span> <span class="tok-operator">@</span> object_points<span class="tok-punct">.</span><span class="tok-type">T</span> <span class="tok-operator">+</span> tvec<span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-number">3</span><span class="tok-punct">,</span> <span class="tok-number">1</span><span class="tok-punct">)</span>
 <span class="tok-keyword">if</span> np<span class="tok-punct">.</span><span class="tok-builtin">any</span><span class="tok-punct">(</span>points_cam<span class="tok-punct">[</span><span class="tok-number">2</span><span class="tok-punct">]</span> <span class="tok-operator">&lt;=</span> <span class="tok-number">0</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
     <span class="tok-keyword">raise</span> <span class="tok-function">ValueError</span><span class="tok-punct">(</span><span class="tok-string">&quot;存在非正深度点&quot;</span><span class="tok-punct">)</span>
@@ -493,16 +500,18 @@ uv<span class="tok-punct">,</span> _ <span class="tok-operator">=</span> cv2<spa
 error <span class="tok-operator">=</span> uv<span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">)</span> <span class="tok-operator">-</span> image_points<span class="tok-punct">.</span><span class="tok-function">reshape</span><span class="tok-punct">(</span><span class="tok-operator">-</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">)</span>
 rms <span class="tok-operator">=</span> np<span class="tok-punct">.</span><span class="tok-function">sqrt</span><span class="tok-punct">(</span>np<span class="tok-punct">.</span><span class="tok-function">mean</span><span class="tok-punct">(</span>np<span class="tok-punct">.</span><span class="tok-builtin">sum</span><span class="tok-punct">(</span>error <span class="tok-operator">**</span> <span class="tok-number">2</span><span class="tok-punct">,</span> axis<span class="tok-operator">=</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-string">f&quot;RMS {rms:.3f} px&quot;</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>留出图没参与内参拟合，但它的位姿仍由本图角点估计。</li><li>这里的 RMS 反映投影是否自洽。</li><li>要验证绝对精度，还得另找已知长度或位置作为参照。</li></ul></div></div>
+<div class="deck-fragment"><p>留出图没有参与内参拟合，但它的位姿仍来自本图角点。因此这里的 RMS 只能检验投影是否自洽。</p>
+<p>要评估绝对测量精度，还需要独立的已知长度或位置作参照。</p></div></div>
       </section>
       
       <section class="slide" data-slide="11"
                data-title="眼在手上的坐标链">
         <div class="slide-inner"><h2>眼在手上的坐标链</h2>
-<div class="deck-fragment"><ul><li>标定板固定在桌上，相机随机械臂末端移动。</li><li>每帧沿坐标链换算后，<strong>同一点在基座中的位置应保持不变</strong>。</li></ul></div>
+<div class="deck-fragment"><p>标定板固定在桌上，相机随末端移动。沿坐标链换算后，<strong>同一点在基座中的位置应保持不变</strong>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="2"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">T_base_gripper(i) · T_gripper_camera · T_camera_target(i)
     = T_base_target  （应保持不变）</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>左边第一项来自机器人末端位姿，第三项来自视觉 PnP。</li><li>待求的是中间那项，即<strong>相机到末端的固定变换</strong>。</li><li>先查机器人接口给出的是 gripper → base 还是反向变换，不能只看变量名。</li></ul></div></div>
+<div class="deck-fragment"><p>左边第一项是机器人末端位姿，第三项由 PnP 算出。中间那项就是要找的<strong>相机到末端的固定变换</strong>。</p>
+<p>先查机器人接口给的是 gripper → base 还是反向变换，别只凭变量名判断。</p></div></div>
       </section>
       
       <section class="slide" data-slide="12"
@@ -513,27 +522,32 @@ rms <span class="tok-operator">=</span> np<span class="tok-punct">.</span><span 
 A = inverse(G_j) G_i
 B = C_j inverse(C_i)
 A X = X B</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>联立两帧的方程，就能消去标定板相对基座的固定位姿。</li><li>只做平移，或只绕同一根轴旋转，提供的约束都不够。</li><li>采集时要<strong>绕多根不平行的轴旋转</strong>，覆盖不同姿态。</li></ul></div></div>
+<div class="deck-fragment"><p>联立两帧的方程，标定板相对基座的固定位姿就消去了。</p>
+<p>只做平移或只绕同一根轴转动，约束都不够。采集时要<strong>绕多根不平行的轴旋转</strong>，覆盖不同姿态。</p></div></div>
       </section>
       
       <section class="slide" data-slide="13"
                data-title="调用手眼接口">
         <div class="slide-inner"><h2>调用手眼接口</h2>
-<div class="deck-fragment"><ul><li>每帧记录机器人和标定板各自的旋转矩阵与平移向量。</li><li>传入接口前，核对四个列表的长度和帧顺序是否一致。</li></ul></div>
+<div class="deck-fragment"><p>逐帧记录机器人和标定板各自的旋转矩阵与平移向量。调用接口前，核对四个列表的长度和帧顺序。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="4"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-type">R_cam2gripper</span><span class="tok-punct">,</span> t_cam2gripper <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><span class="tok-function">calibrateHandEye</span><span class="tok-punct">(</span>
     <span class="tok-type">R_gripper2base</span><span class="tok-punct">,</span> t_gripper2base<span class="tok-punct">,</span>
     <span class="tok-type">R_target2cam</span><span class="tok-punct">,</span> t_target2cam<span class="tok-punct">,</span>
     method<span class="tok-operator">=</span>cv2<span class="tok-punct">.</span><span class="tok-type">CALIB_HAND_EYE_PARK</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>接口返回 <code>T_gripper_camera</code>，这段代码不含机器人采集驱动。</li><li>等机械臂停稳再拍照，图像与机器人位姿按同一时刻配对。</li><li>否则运动中的时间偏差会影响空间外参。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>每帧的标定板原点和轴方向必须一致。</strong></li><li>对称棋盘的角点顺序可能翻转，可标记方向或选带唯一标识的标定板。</li><li>采集后再检查相邻位姿有没有异常跳变。</li></ul></div></div>
+<div class="deck-fragment"><p>接口返回 <code>T_gripper_camera</code>。这段代码只演示接口调用，不含机器人采集驱动。</p>
+<p>等机械臂停稳再拍照，把图像和同一时刻的机器人位姿配对，避免时间偏差影响外参。</p></div>
+<div class="deck-fragment"><p>对称棋盘的角点顺序可能翻转，导致标定板的原点和轴方向在不同帧里对不上。</p>
+<p>可以标记方向或选用带唯一标识的标定板，采集后再检查相邻帧的位姿有没有异常跳变。</p></div></div>
       </section>
       
       <section class="slide" data-slide="14"
                data-title="验证比“返回矩阵”更重要">
         <div class="slide-inner"><h2>验证比“返回矩阵”更重要</h2>
-<div class="deck-fragment"><ul><li>选一组未参与求解的新姿态，逐帧计算 <code>H_i = G_i X C_i</code>。</li><li>以首帧为参照，计算相对变换 <code>D_i = inverse(H_0) H_i</code>。</li><li>标定板保持静止时，<strong><code>D_i</code> 应接近单位矩阵</strong>。</li></ul></div>
-<div class="deck-fragment"><ul><li>取 <code>D_i</code> 最后一列的前三项，求向量长度再乘 1000，得到毫米偏差。</li><li>例如 <code>[0.003, 0.004, 0]</code> 米，对应 <strong>5 mm</strong> 的平移偏差。</li><li>旋转偏差取 <code>cv2.Rodrigues(D_i[:3, :3])[0]</code> 的模长，单位为弧度。</li></ul></div>
-<div class="deck-fragment"><ul><li>再用独立目标核验视觉点在 base 坐标系中的位置，记录毫米误差和角度误差。</li><li>若只有训练姿态误差小，先查姿态覆盖和运动退化。</li><li>再核对时间同步、标定板尺寸和机器人运动学误差。</li></ul></div>
+<div class="deck-fragment"><p>选取未参与求解的新姿态，逐帧计算 <code>H_i = G_i X C_i</code>，再求相对首帧的变换 <code>D_i = inverse(H_0) H_i</code>。</p>
+<p>标定板静止时，<strong><code>D_i</code> 应接近单位矩阵</strong>。</p></div>
+<div class="deck-fragment"><ul><li>平移偏差取 <code>D_i</code> 最后一列前三项的向量长度，乘 1000 换算为毫米。例如 <code>[0.003, 0.004, 0]</code> 米对应 5 mm。</li><li>旋转偏差取 <code>cv2.Rodrigues(D_i[:3, :3])[0]</code> 的模长，单位为弧度。</li></ul></div>
+<div class="deck-fragment"><p>再选一个独立目标，验证视觉点在 base 坐标系中的位置，记录毫米误差和角度误差。</p>
+<p>若只有训练姿态误差小，先查姿态覆盖和运动退化，再核对时间同步、标定板尺寸和机器人运动学误差。</p></div>
 <div class="deck-fragment"><p>眼在手外时，相机固定在机械臂外部，坐标链变了，要重新核对输入方向。</p></div></div>
       </section>
       
@@ -541,7 +555,8 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
                data-title="练习与答案">
         <div class="slide-inner"><h2>练习与答案</h2>
 <div class="deck-fragment"><p>方格实际边长是 25 mm，错填成 25 m 会怎样？</p></div>
-<div class="deck-fragment"><ul><li>边长放大 <strong>1000 倍</strong>，PnP 估计的平移量也随之放大 1000 倍。</li><li>机器人仍按实际米数报告平移，手眼标定的两组数据就对不上了。</li><li>重投影误差却可能依然很小，所以还要单独核验尺度。</li></ul></div>
+<div class="deck-fragment"><p>PnP 估计的平移随边长一起放大 <strong>1000 倍</strong>，就和机器人按实际米数报告的平移对不上了。</p>
+<p>这时重投影误差仍可能很小，所以还得单独核验尺度。</p></div>
 <div class="deck-fragment"><p>参考：<a href="https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html" target="_blank" rel="noopener" class="site-link" data-site="docs.opencv.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-opencv"/></svg>OpenCV 相机与手眼标定接口</a>、<a href="https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html" target="_blank" rel="noopener" class="site-link" data-site="docs.opencv.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-opencv"/></svg>相机标定教程</a>。</p></div></div>
       </section>
       

@@ -308,15 +308,15 @@
       <section class="slide slide--section" data-slide="0"
                data-title="什么是编程" data-section="1">
         <div class="slide-inner"><h1>什么是编程</h1>
-<div class="deck-fragment"><ul><li>室外温度依次是 −8、−2、−5 ℃，程序却报出最高温 <strong>0 ℃</strong>。</li><li>三次都没测到零度，这个 0 是从哪儿来的？</li></ul></div>
-<div class="deck-fragment"><p>先定规则，再让计算机逐条执行，最后用反例检验结果。</p></div>
+<div class="deck-fragment"><p>三次测到的气温分别是 −8、−2、−5 ℃。程序报出的最高温却是 <strong>0 ℃</strong>，这个零从哪儿来？</p></div>
+<div class="deck-fragment"><p>我们就从找最高温开始，把手算的步骤写给计算机，再拿几个反例试试。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="319" loading="lazy" src="/assets/docs/memes/bot-idea.webp" alt="机器人灵光一闪" decoding="async"><figcaption>全场最高温，颁给没参赛的零度。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
                data-title="先把问题说清楚">
         <div class="slide-inner"><h2>先把问题说清楚</h2>
-<div class="deck-fragment"><p>只测到一次，最高温就是这次的读数。如果一次也没测到呢？</p></div>
+<div class="deck-fragment"><p>如果只测了一次，那次的读数就是最高温。可要是传感器还没传回数据呢？</p></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>约定</th><th>本例的选择</th></tr></thead>
 <tbody>
@@ -325,46 +325,47 @@
 <tr><td>空序列</td><td>返回 <code>None</code>，表示尚无读数</td></tr>
 <tr><td>缺测、NaN、无穷大</td><td>调用方先处理，函数只接收有限实数</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>测到 <strong>0 ℃</strong> 和尚未采样是两回事。用 <code>None</code> 表示后者，界面就能区分。</p></div></div>
+<div class="deck-fragment"><p>用 <code>None</code> 表示还没采到数据，界面就不会把它和真正的 <strong>0 ℃</strong> 混在一起。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
                data-title="程序由什么组成">
         <div class="slide-inner"><h2>程序由什么组成</h2>
-<div class="deck-fragment"><ul><li><strong>数据</strong>包括温度、传感器名称和时间戳。</li></ul></div>
+<div class="deck-fragment"><ul><li>数据包括温度、传感器名称和采样时间。</li></ul></div>
 <div class="deck-fragment"><ul><li>状态记录了读到第几项、目前最高温是多少。</li></ul></div>
 <div class="deck-fragment"><ul><li>控制流决定先做什么、何时分支、何时重复。</li></ul></div>
 <div class="deck-fragment"><ul><li>接口约定从哪里取数据、把结果交给谁。</li></ul></div>
-<div class="deck-fragment"><p>下一条读数到达时，只要把它和<strong>目前最高温</strong>比一次。</p></div></div>
+<div class="deck-fragment"><p>下一条读数到了，程序只要把它和<strong>目前最高温</strong>比一次，就知道该不该更新了。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="图灵机在讨论什么">
         <div class="slide-inner"><h2>图灵机在讨论什么</h2>
-<div class="deck-fragment"><ul><li>想象一条分格的纸带，读写头每次读一个符号。</li><li>根据当前状态和符号，查规则决定写什么、往哪移、进入哪个状态。</li></ul></div>
-<div class="deck-fragment"><ul><li>用 <code>1</code> 的个数表示自然数。从 <code>111</code> 左端开始，遇到 <code>1</code> 就右移一格。</li><li>到第一个空格时写入 <code>1</code> 并停下，得到 <code>1111</code>，完成<strong>加一</strong>。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>可计算性</strong>关心有没有算法能解决这类问题。</li></ul></div>
-<div class="deck-fragment"><ul><li>复杂度考察输入增大时，时间和空间怎么增长。</li></ul></div>
-<div class="deck-fragment"><ul><li>工程实现还要考虑机器的限制和运行的可靠性。</li></ul></div>
-<div class="deck-fragment"><p>找最高温有明确的算法。能不能跳过几条读数，再给出答案？</p></div></div>
+<div class="deck-fragment"><p>想象一条分格的纸带。读写头每次读一个符号，结合当前状态决定写什么、往哪移、进入哪个状态。</p></div>
+<div class="deck-fragment"><p>试着用 <code>1</code> 的个数表示自然数。从 <code>111</code> 左端出发，每遇到一个 <code>1</code> 就向右移一格。</p>
+<p>在第一个空格里写下 <code>1</code>，然后停下。纸带变成了 <code>1111</code>，这就完成了<strong>加一</strong>。</p></div>
+<div class="deck-fragment"><p>从纸带回到编程，先问有没有算法能解决这类问题。这是<strong>可计算性</strong>关心的事。</p></div>
+<div class="deck-fragment"><p>有了算法，还得问输入增大时要多花多少时间和空间，这就涉及复杂度。</p></div>
+<div class="deck-fragment"><p>真要在某台机器上跑，还得看看内存够不够，程序能不能可靠地给出结果。</p></div>
+<div class="deck-fragment"><p>那么，找最高温能不能省点时间，跳过几条读数？</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="每读一个数，只做一次判断">
         <div class="slide-inner"><h2>每读一个数，只做一次判断</h2>
-<div class="deck-fragment"><p>漏看的一条可能恰好最高。读数非空时，可以这样做。</p></div>
+<div class="deck-fragment"><p>漏掉的那条偏偏可能最高。只要有读数，就从第一条开始往下比。</p></div>
 <div class="deck-fragment"><ol><li>用<strong>第一条读数</strong>作为当前最高温。</li></ol></div>
 <div class="deck-fragment"><ol start="2"><li>按顺序读取剩下的每个温度值。</li></ol></div>
 <div class="deck-fragment"><ol start="3"><li>新读数更高就替换，否则保留原值。</li></ol></div>
 <div class="deck-fragment"><ol start="4"><li>读完全部数据，返回当前最高温。</li></ol></div>
-<div class="deck-fragment"><p>当前值始终是<strong>已读部分的最大值</strong>。这条规则叫循环不变量。</p></div>
-<div class="deck-fragment"><ul><li>第一项直接拿来用，n 项共比较 n − 1 次，时间复杂度为 O(n)。</li><li>除输入外，只需固定数量的变量，额外空间为 O(1)。</li></ul></div></div>
+<div class="deck-fragment"><p>每读完一项，手里留下的都是<strong>已读部分的最大值</strong>。这就是这个循环的不变量。</p></div>
+<div class="deck-fragment"><p>n 项只需比较 n − 1 次，时间复杂度为 O(n)。额外变量数量固定，空间开销为 O(1)。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
                data-title="逐步看清初值的影响">
         <div class="slide-inner"><h2>逐步看清初值的影响</h2>
-<p>两种算法只差一个初值。先猜猜结果，再按“读下一个”核对每一步。</p>
+<p>两种算法读到的温度完全相同，只有初值不同。先猜猜结果，再按“读下一个”核对。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> values <span class="tok-operator">=</span> <span class="tok-punct">[</span><span class="tok-operator">-</span><span class="tok-number">8</span><span class="tok-punct">,</span> <span class="tok-operator">-</span><span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-operator">-</span><span class="tok-number">5</span><span class="tok-punct">]</span><span class="tok-punct">;</span>
 <span class="tok-keyword">const</span> box <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
 box<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">&#x27;&lt;div class=&quot;demo-controls&quot;&gt;&lt;button&gt;读下一个&lt;/button&gt;&lt;button&gt;从头开始&lt;/button&gt;&lt;/div&gt;&#x27;</span> <span class="tok-operator">+</span>
@@ -389,13 +390,15 @@ next<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span> 
 <span class="tok-punct">}</span><span class="tok-punct">;</span>
 reset<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span> <span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-operator">=&gt;</span> <span class="tok-punct">{</span> count <span class="tok-operator">=</span> seeded <span class="tok-operator">=</span> <span class="tok-number">0</span><span class="tok-punct">;</span> best <span class="tok-operator">=</span> null<span class="tok-punct">;</span> <span class="tok-function">paint</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span> next<span class="tok-punct">.</span><span class="tok-function">focus</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span> <span class="tok-punct">}</span><span class="tok-punct">;</span>
 <span class="tok-function">paint</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const values = [-8, -2, -5];\nconst box = demo.root;\nbox.innerHTML = '\u003cdiv class=\"demo-controls\">\u003cbutton>读下一个\u003c/button>\u003cbutton>从头开始\u003c/button>\u003c/div>' +\n  '\u003coutput aria-live=\"polite\">\u003c/output>\u003cdiv style=\"margin-top:10px\">\u003c/div>';\nconst [next, reset] = box.querySelectorAll('button');\nconst out = box.querySelector('output');\nconst trace = box.lastElementChild;\nlet count = 0, seeded = 0, best = null;\nfunction paint() {\n  const seen = values.slice(0, count);\n  out.textContent = count ? '已经读到 ' + seen.join('、') + ' ℃' : '尚无读数';\n  trace.innerHTML = '\u003ctable>\u003ctr>\u003cth>初值\u003c/th>\u003cth>当前最高温\u003c/th>\u003c/tr>' +\n    '\u003ctr>\u003ctd>0 ℃\u003c/td>\u003ctd>' + seeded + ' ℃\u003c/td>\u003c/tr>' +\n    '\u003ctr>\u003ctd>首条读数\u003c/td>\u003ctd>' + (best === null ? '等待采样' : best + ' ℃') + '\u003c/td>\u003c/tr>\u003c/table>';\n  next.disabled = count === values.length;\n}\nnext.onclick = () => {\n  const value = values[count++];\n  if (value > seeded) seeded = value;\n  if (best === null || value > best) best = value;\n  paint();\n};\nreset.onclick = () => { count = seeded = 0; best = null; paint(); next.focus(); };\npaint();"</script></div>
-<div class="deck-fragment"><ul><li>从 0 ℃ 起步，相当于多放入一条读数，三个负数都赢不了它。</li><li>从第一条读数起步，最高温依次是 −8、−2、−2 ℃。</li></ul></div></div>
+<div class="deck-fragment"><p>拿 0 ℃ 当初值，相当于让没测到的零也参加了比较。三个负数当然都赢不了它。</p>
+<p>从第一条读数起步，最高温依次是 −8、−2、−2 ℃。这回的答案确实来自读数。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
                data-title="一个完整实现">
         <div class="slide-inner"><h2>一个完整实现</h2>
-<div class="deck-fragment"><ul><li>把这段 Python 3 程序存为 <code>maximum.py</code>。</li><li><code>next(it, None)</code> 取出首项，空输入时得到 <code>None</code>。</li><li>迭代器记得读到了哪儿，循环会从第二项接着读。</li></ul></div>
+<div class="deck-fragment"><p>把下面的 Python 3 程序存为 <code>maximum.py</code>。注意看第一条读数是怎么取出来的。</p>
+<p><code>next(it, None)</code> 取走首项，空输入时返回 <code>None</code>。迭代器记住了位置，循环就从第二项接着读。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="15"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">maximum</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">:</span>
     it <span class="tok-operator">=</span> <span class="tok-builtin">iter</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span>
     best <span class="tok-operator">=</span> <span class="tok-builtin">next</span><span class="tok-punct">(</span>it<span class="tok-punct">,</span> <span class="tok-keyword">None</span><span class="tok-punct">)</span>
@@ -411,7 +414,7 @@ reset<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">maximum</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-number">7</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-number">7</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">maximum</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-keyword">is</span> <span class="tok-keyword">None</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-string">&#x27;4 cases passed&#x27;</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>运行 <code>python3 maximum.py</code>，应显示 <code>4 cases passed</code>。</li><li>同样的空输入规则也能用 <code>max(values, default=None)</code> 实现。</li></ul></div></div>
+<div class="deck-fragment"><p>运行 <code>python3 maximum.py</code>，应看到 <code>4 cases passed</code>。实际使用时，<code>max(values, default=None)</code> 也遵守同样的空输入约定。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -421,14 +424,15 @@ reset<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span>
 <div class="deck-fragment"><ul><li>再查结果，输出符合约定的数值和单位吗？</li></ul></div>
 <div class="deck-fragment"><ul><li>换成空列表、全负数或重复值，还能答对吗？</li></ul></div>
 <div class="deck-fragment"><ul><li>交给同伴，变量名、接口和报错容易懂吗？</li></ul></div>
-<div class="deck-fragment"><ul><li>改成 <code>best = next(it, 0)</code>，先猜哪条测试会失败。</li><li>全负数仍能通过。只有<strong>输入为空</strong>才会用到默认值 0。</li><li>不同错误要靠不同的测试来发现。</li></ul></div>
+<div class="deck-fragment"><p>把初值改成 <code>best = next(it, 0)</code>，哪条测试会失败？</p>
+<p>这次全负数照样通过，只有<strong>输入为空</strong>才会用到默认值 0。两种错误要靠不同的测试才能发现。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="418" height="418" loading="lazy" src="/assets/docs/memes/dev-offline.webp" alt="程序员发现设备的线没插上" decoding="async"><figcaption>传感器都拔了，怎么还能报出最高温？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="练习与参考答案">
         <div class="slide-inner"><h2>练习与参考答案</h2>
-<div class="deck-fragment"><ul><li>返回 <code>(位置, 最大值)</code>，位置从 0 开始。</li><li>并列时选最早的位置，空输入仍返回 <code>None</code>。</li></ul></div>
+<div class="deck-fragment"><p>试着返回 <code>(位置, 最大值)</code>，位置从 0 开始。并列时取最早的位置，空输入仍返回 <code>None</code>。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="10"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">first_max</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">:</span>
     answer <span class="tok-operator">=</span> <span class="tok-keyword">None</span>
     <span class="tok-keyword">for</span> index<span class="tok-punct">,</span> value <span class="tok-keyword">in</span> <span class="tok-builtin">enumerate</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">:</span>
@@ -439,7 +443,8 @@ reset<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">first_max</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-number">3</span><span class="tok-punct">,</span> <span class="tok-number">8</span><span class="tok-punct">,</span> <span class="tok-number">8</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">8</span><span class="tok-punct">)</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">first_max</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-operator">-</span><span class="tok-number">3</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">(</span><span class="tok-number">0</span><span class="tok-punct">,</span> <span class="tok-operator">-</span><span class="tok-number">3</span><span class="tok-punct">)</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">first_max</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-keyword">is</span> <span class="tok-keyword">None</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>enumerate</code> 同时给出位置和值，<code>&gt;</code> 只在更大时更新。</li><li>换成 <code>&gt;=</code>，第二个 8 就会顶替第一个，第一条测试随之失败。</li></ul></div>
+<div class="deck-fragment"><p><code>enumerate</code> 同时给出位置和值。用 <code>&gt;</code> 比较，只有更大的值才能替换当前答案。</p>
+<p>换成 <code>&gt;=</code> 再试试。第二个 8 会顶替第一个，第一条测试就过不去了。</p></div>
 <div class="deck-fragment"><p>下一课 <a href="/docs/python-first/">先从 Python 开始</a>，试着把条件、循环和函数串起来。</p></div>
 <div class="deck-fragment"><p>查用法可读 <a href="https://docs.python.org/3/tutorial/controlflow.html" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>Python 控制流程</a> 和 <a href="https://docs.python.org/3/library/functions.html#max" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>max 的参数</a>。</p></div></div>
       </section>

@@ -321,8 +321,8 @@
                data-title="在 Linux 下编写 C 程序" data-section="1">
         <div class="slide-inner"><h1>在 Linux 下编写 C 程序</h1>
 <div class="deck-fragment"><p>打开 <a href="/docs/linux-intro/">上一课</a> 的 Bash 终端，在 Ubuntu 或 Debian 中使用 GCC。</p></div>
-<div class="deck-fragment"><p>先构建单文件程序，再把求和函数拆到另一个文件里。</p>
-<p><strong>明明声明了函数，为什么还会链接失败？</strong></p></div>
+<div class="deck-fragment"><p>先写一个单文件程序，再试着把求和函数拆到另一个文件里。</p>
+<p><strong>函数明明声明过，为什么还会链接失败？</strong></p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="418" height="418" loading="lazy" src="/assets/docs/memes/dev-link.webp" alt="程序员试着拼合两块拼图" decoding="async"><figcaption>头文件说认识这个函数，链接器说让它本人来。</figcaption></figure></div></div>
       </section>
       
@@ -335,7 +335,7 @@ sudo apt install build-essential gdb
 mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$HOME/c-practice&quot;</span>
 cd <span class="tok-string">&quot;$HOME/c-practice&quot;</span>
 cc <span class="tok-operator">--</span>version</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>接下来用普通用户在 <code>$HOME/c-practice</code> 中操作。能看到编译器版本号，就可以写第一个程序了。</p></div></div>
+<div class="deck-fragment"><p>看到编译器版本号后，就可以用普通账户在 <code>$HOME/c-practice</code> 里写程序了。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -352,7 +352,8 @@ int main(void) {
 cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span><span class="tok-type">Wpedantic</span> <span class="tok-operator">-</span>g hello.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>hello
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>hello
 printf <span class="tok-string">&#x27;exit status: %s\n&#x27;</span> <span class="tok-string">&quot;$?&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>屏幕先打印 <code>Hello, C!</code>，接着显示 <code>exit status: 0</code>。</li><li><strong><code>$?</code> 只保留上一条命令的退出状态</strong>。中途若执行了 <code>ls</code>，读到的就是 <code>ls</code> 的状态。</li></ul></div></div>
+<div class="deck-fragment"><p>程序先打印 <code>Hello, C!</code>，下一条命令再显示 <code>exit status: 0</code>。</p>
+<p><strong><code>$?</code> 只记录上一条命令的退出状态</strong>。如果中途运行了 <code>ls</code>，你读到的就是 <code>ls</code> 的状态。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -413,7 +414,7 @@ int sum(int a, int b) { return a + b; }</code></pre><button class="code-more" ty
       <section class="slide" data-slide="5"
                data-title="让链接器找到函数">
         <div class="slide-inner"><h2>让链接器找到函数</h2>
-<p>新建 <code>main.c</code>，引入 <code>sum.h</code>。编译器据此检查 <code>sum</code> 的参数和返回类型。</p>
+<p>把下面的代码保存为 <code>main.c</code>。引入 <code>sum.h</code> 后，编译器就能检查 <code>sum</code> 的参数和返回类型。</p>
 <div class="code-block" data-lang="c" data-lines="6"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;stdio.h&gt;
 #include &quot;sum.h&quot;
 int main(void) {
@@ -424,7 +425,8 @@ int main(void) {
 cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>c sum.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>sum.o
 cc build<span class="tok-operator">/</span>main.o build<span class="tok-operator">/</span>sum.o <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>sum-demo
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>sum-demo</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>两个目标文件一起链接，运行结果为 <strong>5</strong>。</li><li>试试只链接一个文件，执行 <code>cc build/main.o -o build/missing-sum</code>。</li><li>链接器找不到 <code>sum</code>，因为 <code>main.o</code> 里只有调用，<strong>定义在 <code>sum.o</code> 里</strong>。</li></ul></div></div>
+<div class="deck-fragment"><p>两个目标文件一起链接，运行结果为 <code>5</code>。现在试试只链接一个，执行 <code>cc build/main.o -o build/missing-sum</code>。</p>
+<p>为什么找不到 <code>sum</code>？<code>main.o</code> 里只有对它的调用，<strong>函数的定义在 <code>sum.o</code> 里</strong>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -438,7 +440,7 @@ cc build<span class="tok-operator">/</span>main.o build<span class="tok-operator
 <tr><td>加载</td><td>找不到共享库</td><td>库的安装位置与运行时搜索路径</td></tr>
 <tr><td>运行</td><td>崩溃、错误输出</td><td>输入、状态、边界与生命周期</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p><strong>先修第一条错误，再重新构建</strong>。后面的几十条诊断可能都由它引起。</p></div>
+<div class="deck-fragment"><p>一处错误可能引出几十条诊断。试着<strong>先修第一处，再重新构建</strong>，看看还剩哪些问题。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="418" height="418" loading="lazy" src="/assets/docs/memes/dev-semicolon.webp" alt="程序员被成卷的报错淹没" decoding="async"><figcaption>漏了一个分号，编译器给我回了篇论文。</figcaption></figure></div></div>
       </section>
       
@@ -446,14 +448,15 @@ cc build<span class="tok-operator">/</span>main.o build<span class="tok-operator
                data-title="用断点观察程序">
         <div class="slide-inner"><h2>用断点观察程序</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">gdb .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>hello</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>在 GDB 提示符下逐条输入下面的命令。</p></div>
+<div class="deck-fragment"><p>在 GDB 提示符下逐条输入下面的命令，看看程序会在哪一行停下来。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="6"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">break main
 run
 next
 backtrace
 continue
 quit</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>break main</code> 在入口设断点，<code>run</code> 启动程序。</li><li><code>next</code> 执行一行，<code>backtrace</code> 查看当前调用栈。</li><li>用 <code>-g</code> 保留调试信息。初学可配合 <code>-O0</code>，避免优化改变变量和语句的位置。</li></ul></div></div>
+<div class="deck-fragment"><p><code>break main</code> 在入口设置断点。用 <code>run</code> 启动程序，等它停下后，用 <code>next</code> 执行一行，再用 <code>backtrace</code> 查看调用栈。</p>
+<p>编译时用 <code>-g</code> 保留调试信息。初学时可配合 <code>-O0</code>，减少优化对变量和语句位置的影响。</p></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -463,13 +466,13 @@ quit</code></pre><button class="code-more" type="button" data-fold aria-label="�
   <span class="tok-operator">-</span>fsanitize<span class="tok-operator">=</span>address<span class="tok-punct">,</span>undefined hello.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>hello-check
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>hello-check</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><ul><li>AddressSanitizer 可发现越界访问、释放后继续使用内存等错误。</li><li>UBSan 可发现部分未定义行为。</li></ul></div>
-<div class="deck-fragment"><p><strong>没报错也要换输入再试</strong>。工具只检查执行过的路径，支持范围也因平台而异。</p></div></div>
+<div class="deck-fragment"><p>工具只能检查程序实际走过的路径，各平台支持的功能也有差异。没报错时，不妨换组输入再试。</p></div></div>
       </section>
       
       <section class="slide" data-slide="9"
                data-title="换成一组数，测试空输入">
         <div class="slide-inner"><h2>换成一组数，测试空输入</h2>
-<div class="deck-fragment"><p>新建 <code>test_values.c</code>。<code>n</code> 表示可读元素个数，<strong>只有 <code>n</code> 为 0 时才允许传空指针</strong>。</p>
+<div class="deck-fragment"><p>新建 <code>test_values.c</code>，用 <code>n</code> 表示可读元素个数。约定只有 <code>n</code> 为 0 时才允许传空指针。</p>
 <div class="code-block" data-lang="c" data-lines="13"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;assert.h&gt;
 #include &lt;stddef.h&gt;
 int sum_small(const int *a, size_t n) {
@@ -485,7 +488,8 @@ int main(void) {
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> test_values.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>test_values
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>test_values <span class="tok-operator">&amp;&amp;</span> echo <span class="tok-string">&quot;checks passed&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<ul><li>两条断言分别验证求和结果是 <code>5</code>、空输入返回 <code>0</code>。</li><li>定义 <code>NDEBUG</code> 可禁用 <code>assert</code>。外部输入须另查长度和数值范围，确保每次累加都在 <code>int</code> 范围内。</li></ul></div></div>
+<p>两条断言分别检查数组之和是否为 <code>5</code>、空输入是否返回 <code>0</code>。</p>
+<p>定义 <code>NDEBUG</code> 会禁用 <code>assert</code>。处理外部输入时还要单独检查长度和数值，确保每次累加都在 <code>int</code> 范围内。</p></div></div>
       </section>
       
       <section class="slide" data-slide="10"
@@ -493,7 +497,7 @@ int main(void) {
         <div class="slide-inner"><h2>练习与参考</h2>
 <div class="deck-fragment"><p>保留原来的 <code>sum.c</code> 和 <code>sum.h</code>，单独拆出数组求和函数。</p>
 <ol><li>把 <code>sum_small</code> 的函数体移到 <code>values.c</code>。</li><li>在 <code>values.h</code> 里包含 <code>&lt;stddef.h&gt;</code> 并声明函数。</li><li>在 <code>values.c</code> 和 <code>test_values.c</code> 中都包含 <code>"values.h"</code>。</li></ol></div>
-<div class="deck-fragment"><p><code>test_values.c</code> 只留测试入口和必要的头文件。若提示<strong>重复定义</strong>，检查是否忘了移除原函数体。</p></div>
+<div class="deck-fragment"><p><code>test_values.c</code> 只留下测试入口和必要的头文件。如果链接器提示<strong>重复定义</strong>，看看旧函数体还在不在。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>g <span class="tok-operator">-</span>c values.c <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>values.o
 cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span>g test_values.c build<span class="tok-operator">/</span>values.o <span class="tok-operator">-</span>o build<span class="tok-operator">/</span>test_values
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>test_values <span class="tok-operator">&amp;&amp;</span> echo <span class="tok-string">&quot;checks passed&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>

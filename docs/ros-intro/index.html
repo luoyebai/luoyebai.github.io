@@ -320,8 +320,9 @@
       <section class="slide slide--section" data-slide="0"
                data-title="两个终端，第一条 ROS 2 消息" data-section="1">
         <div class="slide-inner"><h1>两个终端，第一条 ROS 2 消息</h1>
-<div class="deck-fragment"><ul><li>C++ 定时发出问候，Python 在另一个终端接收。</li><li>两个程序怎样找到彼此，又怎样读懂同一条消息？</li></ul></div>
-<div class="deck-fragment"><ul><li>本系列使用 <strong>Ubuntu 24.04 和 ROS 2 Jazzy</strong>，请按官方说明安装。</li><li>ROS 提供通信接口、开发工具和约定。</li><li>进程调度与内存管理仍由操作系统负责。</li></ul></div>
+<div class="deck-fragment"><p>C++ 发出一句问候，另一个终端里的 Python 程序就能收到。它们如何找到彼此，又怎样读懂同一条消息？</p></div>
+<div class="deck-fragment"><p>请按官方说明安装 <strong>Ubuntu 24.04 和 ROS 2 Jazzy</strong>。</p>
+<p>ROS 提供通信接口、开发工具和约定。调度进程、管理内存的工作仍由操作系统负责。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-hello.webp" alt="三花猫用喇叭喊话" decoding="async"><figcaption>C++ 喊了声 hello，Python 在隔壁话题等了一宿。</figcaption></figure></div></div>
       </section>
       
@@ -354,8 +355,8 @@
 </svg>
 <figcaption>ROS 2 的计算图：节点之间靠话题（多对多）、服务（一问一答）、动作（长任务）连接</figcaption>
 </figure></div>
-<div class="deck-fragment"><ul><li>相机驱动发布图像，检测模块从图像中找出目标。</li><li>规划器据此生成轨迹，控制器跟踪轨迹。</li></ul></div>
-<div class="deck-fragment"><ul><li>约定好消息接口后，各模块就能独立开发和替换。</li><li>选用现成的驱动或算法包，也要验证硬件兼容性、控制性能和系统可靠性。</li></ul></div></div>
+<div class="deck-fragment"><p>相机驱动发出图像，检测模块从中找出目标。规划器据此生成轨迹，再交给控制器跟踪。</p></div>
+<div class="deck-fragment"><p>接口统一后，各模块可以独立开发。替换驱动或算法包时，仍要验证硬件兼容性、控制性能和可靠性。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -365,7 +366,8 @@
 <div class="deck-fragment"><ul><li>操作系统管理进程，一个进程可以运行多个节点。</li></ul></div>
 <div class="deck-fragment"><ul><li><strong>话题</strong>按名称和消息类型组织数据流。</li></ul></div>
 <div class="deck-fragment"><ul><li>一个包可以包含源码、接口、配置和可执行程序。</li></ul></div>
-<div class="deck-fragment"><ul><li>分进程运行，单个进程崩溃时更容易隔离故障。</li><li>同一进程内组合节点，可以减少部分通信开销。</li><li>组合节点共用执行资源，进程崩溃时也会一起停下。</li></ul></div></div>
+<div class="deck-fragment"><p>把节点放进同一进程能减少部分通信开销，但它们共用执行资源。进程一旦崩溃，里面的节点都会停下。</p>
+<p>如果更看重故障隔离，可以让节点分进程运行。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -376,7 +378,8 @@
 ros2 run demo_nodes_cpp talker</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-keyword">source</span> <span class="tok-operator">/</span>opt<span class="tok-operator">/</span>ros<span class="tok-operator">/</span>jazzy<span class="tok-operator">/</span>setup.bash
 ros2 run demo_nodes_py listener</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>终端二应连续打印 <code>Hello World</code>，每条消息的编号依次递增。</li><li><strong>两个程序都先别关</strong>，下一页还要查看它们的连接。</li><li>如果找不到包，按 <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy 安装文档</a> 核对环境和示例包。</li></ul></div></div>
+<div class="deck-fragment"><p>终端二应连续打印编号递增的 <code>Hello World</code>。先让两个程序继续运行，下一页会用到它们。</p>
+<p>如果找不到包，按 <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy 安装文档</a> 核对环境和示例包。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -388,15 +391,18 @@ ros2 node list
 ros2 topic list <span class="tok-operator">-</span>t
 ros2 topic info <span class="tok-operator">/</span>chatter <span class="tok-operator">--</span>verbose
 ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-operator">--</span>once</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>在话题列表中找到 <code>/chatter [std_msgs/msg/String]</code>。</li><li>只运行这两个示例时，应有 <strong>1 个发布端和 1 个订阅端</strong>。</li><li>最后一条命令打印一条消息后就会退出。</li></ul></div>
-<div class="deck-fragment"><ul><li>在终端一按 Ctrl+C 停掉 talker，保留 listener。</li><li>等节点发现信息更新，再查 <code>topic info</code>。</li><li>此时话题名仍在，<strong>发布端却已降为 0</strong>。</li></ul></div></div>
+<div class="deck-fragment"><p>在话题列表里找 <code>/chatter [std_msgs/msg/String]</code>。只运行这两个示例时，应有一个发布端和一个订阅端。</p>
+<p>最后一条命令收到一条消息就会退出。</p></div>
+<div class="deck-fragment"><p>在终端一按 Ctrl+C 停掉 talker，保留 listener。等发现信息更新后再查 <code>topic info</code>。</p>
+<p>这时仍能看到话题名，但<strong>发布端计数已降为 0</strong>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
                data-title="时间戳不是所有消息都有">
         <div class="slide-inner"><h2>时间戳不是所有消息都有</h2>
-<div class="deck-fragment"><ul><li><code>std_msgs/msg/String</code> 只含字符串，没有消息头。</li><li>图像和点云通常带有 Header，标明采样时间和坐标系。</li></ul></div>
-<div class="deck-fragment"><ul><li><strong>录包接收时间与传感器采样时间可能不同。</strong></li><li>多台主机要对时，仿真节点要共用同一套 <code>/clock</code>。</li><li>时钟对不上，即使收到数据，也可能查不到采样时刻的 TF。</li></ul></div></div>
+<div class="deck-fragment"><p><code>std_msgs/msg/String</code> 只含字符串。图像和点云通常还带有 Header，记录采样时间和坐标系。</p></div>
+<div class="deck-fragment"><p>录包时收到消息的时刻，可能比传感器采样的时刻晚。</p>
+<p>多台主机要对时，仿真节点也要共用 <code>/clock</code>。否则即使收到数据，也可能查不到采样时刻的 TF。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -427,15 +433,17 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 
 <span class="tok-keyword">if</span> __name__ <span class="tok-operator">==</span> <span class="tok-string">&#x27;__main__&#x27;</span><span class="tok-punct">:</span>
     <span class="tok-function">main</span><span class="tok-punct">(</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>spin</code> 调度定时器回调，listener 约每 0.5 秒收到一次 <code>hello</code>。</li><li>终端三运行 <code>ros2 topic hz /chatter</code>。观察几秒，频率应接近 <strong>2 Hz</strong>。</li></ul></div></div>
+<div class="deck-fragment"><p><code>spin</code> 调度定时器回调，listener 约每 0.5 秒收到一次 <code>hello</code>。</p>
+<p>在终端三运行 <code>ros2 topic hz /chatter</code> 几秒，频率应接近 <strong>2 Hz</strong>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
                data-title="ROS 1 与 ROS 2 的区别">
         <div class="slide-inner"><h2>ROS 1 与 ROS 2 的区别</h2>
-<div class="deck-fragment"><ul><li>ROS 1 Noetic 的官方支持已于 2025 年 5 月 31 日结束。</li><li>新项目先核对驱动和依赖，优先评估仍受支持的 ROS 2 发行版。</li></ul></div>
-<div class="deck-fragment"><ul><li>ROS 2 用 RMW 统一通信接口，常见实现基于 DDS。</li><li>节点如何发现彼此、怎样传输数据，取决于所选的 RMW。</li><li>可配置 QoS、生命周期与安全机制，硬实时性和系统安全还需单独验证。</li></ul></div>
-<div class="deck-fragment"><ul><li>ROS 1 的 master 故障会影响注册与发现，已有连接可能继续通信。</li><li>ROS 1 也能用 nodelet 在同一进程中组合多个组件。</li></ul></div></div>
+<div class="deck-fragment"><p>ROS 1 Noetic 已于 2025 年 5 月 31 日结束官方支持。新项目宜选驱动兼容、依赖齐全且仍受支持的 ROS 2 版本。</p></div>
+<div class="deck-fragment"><p>ROS 2 通过 RMW 统一通信接口。所选实现决定发现和传输方式，常见实现基于 DDS。</p>
+<p>即使配置了 QoS、生命周期与安全机制，硬实时性和系统安全也要单独验证。</p></div>
+<div class="deck-fragment"><ul><li>ROS 1 的 master 故障会影响注册与发现，已有连接仍可能继续通信。</li><li>ROS 1 也能用 nodelet 在同一进程中组合多个组件。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -445,7 +453,8 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 <div class="deck-fragment"><ol start="2"><li>双方的话题名和消息类型是否一致？</li></ol></div>
 <div class="deck-fragment"><ol start="3"><li>发布端的 QoS 能满足订阅端的要求吗？</li></ol></div>
 <div class="deck-fragment"><ol start="4"><li>Executor 何时调度回调，业务代码何时处理消息？</li></ol></div>
-<div class="deck-fragment"><ul><li>reliable 发布者可以匹配 best-effort 订阅者。</li><li>反过来，best-effort 发布者<strong>无法满足 reliable 订阅者的要求</strong>。</li><li>可监听 QoS 不兼容事件，部分实现也会打印警告。</li></ul></div>
+<div class="deck-fragment"><p>只看可靠性，<code>reliable</code> 发布者能匹配 <code>best_effort</code> 订阅者。<strong>调换双方的策略，匹配就会失败。</strong></p>
+<p>要发现这种不匹配，可以监听 QoS 不兼容事件。部分实现也会打印警告。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="318" height="314" loading="lazy" src="/assets/docs/memes/cat-plugs.webp" alt="三花猫用力对接两个插头" decoding="async"><figcaption>话题名对上了，QoS 还没谈拢。</figcaption></figure></div></div>
       </section>
       
@@ -465,16 +474,17 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
   <span class="tok-function">publish</span><span class="tok-punct">(</span>frame<span class="tok-punct">)</span><span class="tok-punct">;</span>
   <span class="tok-keyword">if</span> <span class="tok-punct">(</span>frame <span class="tok-operator">===</span> <span class="tok-number">2</span><span class="tok-punct">)</span> <span class="tok-function">stopDetection</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const listeners = new Set();\nconst subscribe = callback => {\n  listeners.add(callback);\n  return () => listeners.delete(callback);\n};\nconst publish = message => listeners.forEach(fn => fn(message));\nconst stopDetection = subscribe(n => demo.log('检测器收到', n));\nsubscribe(n => demo.log('录制器收到', n));\nfor (let frame = 1; frame \u003c= 4; frame++) {\n  publish(frame);\n  if (frame === 2) stopDetection();\n}"</script></div></div>
-<div class="deck-fragment"><ul><li>第 2 帧发布后，检测器退订，只收到前两帧。</li><li>录制器仍收到全部 4 帧，发布循环无需修改。</li></ul></div></div>
+<div class="deck-fragment"><p>第 2 帧发出后，检测器退订，只收到前两帧。发布循环没有变，录制器仍能收到全部 4 帧。</p></div></div>
       </section>
       
       <section class="slide" data-slide="10"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
-<div class="deck-fragment"><ul><li>把 <code>talker.py</code> 里的 <code>chatter</code> 改为 <code>status</code>，重启发布者。</li><li>原 listener 还能收到 <code>hello</code> 吗？不改它的源码，怎么恢复通信？</li></ul></div>
-<div class="deck-fragment"><ul><li>listener 仍在订阅 <code>/chatter</code>，所以收不到新消息。</li><li>在终端二按 Ctrl+C 停掉它，按下面的命令重启。</li><li>重映射符号 <code>:=</code> 左边写程序里的旧名，右边写新名。</li></ul></div>
+<div class="deck-fragment"><p>把 <code>talker.py</code> 里的 <code>chatter</code> 改成 <code>status</code>，重启发布者。原 listener 还能收到 <code>hello</code> 吗？怎样才能不改源码就恢复通信？</p></div>
+<div class="deck-fragment"><p>listener 还在订阅 <code>/chatter</code>，自然收不到新消息。在终端二按 Ctrl+C 停掉它，再用下面的命令重启。</p>
+<p>这里用到了<strong>话题重映射</strong>。<code>:=</code> 左边写程序里的旧名，右边写新名。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">ros2 run demo_nodes_py listener <span class="tok-operator">--</span>ros-args <span class="tok-operator">-</span>r chatter:<span class="tok-operator">=</span>status</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>listener 应再次打印 <code>hello</code>。</li><li>在终端三运行 <code>ros2 topic info /status --verbose</code>，核对两个端点。</li><li>实验结束后，在各终端按 Ctrl+C 停止程序。</li></ul></div>
+<div class="deck-fragment"><p>listener 应再次打印 <code>hello</code>。在终端三运行 <code>ros2 topic info /status --verbose</code> 核对端点，结束后在各终端按 Ctrl+C 停止程序。</p></div>
 <div class="deck-fragment"><p>接着阅读 <a href="/docs/ros-tools/">节点和工具</a>。</p></div>
 <div class="deck-fragment"><ul><li>示例和概念见 <a href="https://github.com/ros2/demos/blob/jazzy/demo_nodes_py/demo_nodes_py/topics/talker.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Jazzy Python 发布示例</a> 与 <a href="https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 节点概念</a>。</li><li>另可查阅 <a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>QoS</a> 和 <a href="https://www.ros.org/blog/noetic-eol/" target="_blank" rel="noopener" class="site-link" data-site="www.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Noetic 支持结束公告</a>。</li></ul></div></div>
       </section>

@@ -314,8 +314,8 @@
       <section class="slide slide--section" data-slide="0"
                data-title="写一个最小 Shell" data-section="1">
         <div class="slide-inner"><h1>写一个最小 Shell</h1>
-<div class="deck-fragment"><ul><li>依次输入 <code>pwd</code>、<code>cd /tmp</code>、<code>pwd</code>，看看目录是否变化。</li><li>若每条命令都交给新进程，第二次 <code>pwd</code> 为什么还会显示旧目录？</li></ul></div>
-<div class="deck-fragment"><ul><li>准备 Linux 或其他 POSIX 环境，以及支持 C17 的编译器。</li><li>本例按空白分词，只支持 <code>cd</code>、<code>exit</code> 和前台外部命令。</li></ul></div>
+<div class="deck-fragment"><p>依次输入 <code>pwd</code>、<code>cd /tmp</code>、<code>pwd</code>。若每条命令都交给新进程，第二次 <code>pwd</code> 为什么还会显示旧目录？</p></div>
+<div class="deck-fragment"><p>用 C17 编译器在 Linux 等 POSIX 系统上练习。程序按空白分词，只支持 <code>cd</code>、<code>exit</code> 和前台外部命令。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="310" height="313" loading="lazy" src="/assets/docs/memes/bot-fork.webp" alt="机器人和两个小分身" decoding="async"><figcaption>子进程到 /tmp 了，父进程还在原地等它。</figcaption></figure></div></div>
       </section>
       
@@ -364,7 +364,8 @@
 └── 外部命令          fork
     ├── 子进程        execvp 装入程序
     └── 父进程        waitpid 等待结果</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>fork</code> 创建子进程，父子从同一处继续执行。</li><li>子进程用 <code>execvp</code> 载入新程序，成功后不会返回。</li><li>父进程用 <code>waitpid</code> 等待子进程并取回退出状态。</li></ul></div></div>
+<div class="deck-fragment"><p><code>fork</code> 创建子进程后，父子从同一处继续执行，接下来却各有分工。</p>
+<p>子进程用 <code>execvp</code> 载入新程序，成功后就不再返回。父进程用 <code>waitpid</code> 等它退出，取回退出状态。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2"
@@ -373,14 +374,16 @@
 <div class="deck-fragment"><p>下载 <a href="/assets/docs/mini-sh/code/mini_sh.c" download>mini_sh.c</a>，在源码所在目录编译并运行。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cc <span class="tok-operator">-</span>std<span class="tok-operator">=</span>c17 <span class="tok-operator">-</span><span class="tok-type">Wall</span> <span class="tok-operator">-</span><span class="tok-type">Wextra</span> <span class="tok-operator">-</span><span class="tok-type">Wpedantic</span> <span class="tok-operator">-</span>g mini_sh.c <span class="tok-operator">-</span>o mini_sh
 .<span class="tok-operator">/</span>mini_sh</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>看到 <code>mini$</code>，逐行输入 <code>pwd</code>、<code>cd /tmp</code>、<code>pwd</code>、<code>exit</code>。</li><li>第二次 <code>pwd</code> 应显示 <code>/tmp</code>。退出后再敲 <code>pwd</code>，原目录没变。</li></ul></div>
-<div class="deck-fragment"><ul><li>连命令名在内最多 <strong>64 项</strong>。输入 <code>echo "a b"</code> 会因含引号被拒绝。</li><li>后面的浏览器实验只演示分词，不执行系统命令。</li></ul></div></div>
+<div class="deck-fragment"><p>看到 <code>mini$</code> 后，逐行输入 <code>pwd</code>、<code>cd /tmp</code>、<code>pwd</code>、<code>exit</code>。第二次 <code>pwd</code> 应该显示 <code>/tmp</code>。</p>
+<p>回到原来的 Shell 再敲一次 <code>pwd</code>，你会发现它还在原来的目录。</p></div>
+<div class="deck-fragment"><p>这个版本连命令名在内最多接受 <strong>64 项</strong>。试试 <code>echo "a b"</code>，你会看到它拒绝了带引号的输入。</p>
+<p>稍后我们会在浏览器里单独试一试引号怎么分词，那里不会执行系统命令。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
                data-title="父子进程分别负责什么">
         <div class="slide-inner"><h2>父子进程分别负责什么</h2>
-<div class="deck-fragment"><p>先对照 <code>fork</code> 的返回值看谁走哪条分支。完整的错误处理见下载源码。</p></div>
+<div class="deck-fragment"><p>看看 <code>fork</code> 返回后，父子进程各走哪条分支。完整的错误处理见下载源码。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="12"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">pid_t child = fork();
 if (child &lt; 0) { perror(&quot;fork&quot;); continue; }
 if (child == 0) {
@@ -393,15 +396,17 @@ pid_t waited;
 do {
     waited = waitpid(child, &amp;status, 0);
 } while (waited &lt; 0 &amp;&amp; errno == EINTR);</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>ls -l</code> 拆成 <code>{"ls", "-l", NULL}</code>，空指针表示参数结束。</li><li>子进程加载失败时才会执行 <code>_exit(127)</code>。</li><li>父进程先检查 <code>waited</code>，再用 <code>WIFEXITED</code> 判断退出方式。</li><li><strong>确认正常退出后</strong>，才能用 <code>WEXITSTATUS</code> 读退出码。</li></ul></div></div>
+<div class="deck-fragment"><p>比如运行 <code>ls -l</code>，参数数组就是 <code>{"ls", "-l", NULL}</code>，末尾的空指针表示参数结束。</p>
+<ul><li>子进程只有在加载程序失败时才会执行 <code>_exit(127)</code>。</li><li>父进程先检查 <code>waited</code>，再用 <code>WIFEXITED</code> 确认正常退出，最后用 <code>WEXITSTATUS</code> 读退出码。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="4"
                data-title="为什么 cd 在父 Shell 中执行">
         <div class="slide-inner"><h2>为什么 cd 在父 Shell 中执行</h2>
-<div class="deck-fragment"><p>每个进程都有自己的工作目录。子进程调用 <code>chdir</code>，只会改变自己的目录。</p></div>
-<div class="deck-fragment"><ul><li><code>cd</code> 在<strong>父 Shell</strong> 中调用 <code>chdir</code>，后续命令才能用新目录。</li><li>调用前检查参数数量，调用后检查返回值。</li><li><code>exit</code> 让主循环结束，读到文件末尾 EOF 也正常退出。</li></ul></div>
-<div class="deck-fragment"><ul><li><code>getline</code> 一次读完一行，长命令不会被拆成两次执行。</li><li>读完再分词，参数太多就拒绝整条命令。</li></ul></div></div>
+<div class="deck-fragment"><p>每个进程都有自己的工作目录。让子进程调用 <code>chdir</code>，变的也只有它自己的目录。</p></div>
+<div class="deck-fragment"><p>要让后续命令用上新目录，<code>cd</code> 就得在<strong>父 Shell</strong> 中检查参数、调用 <code>chdir</code> 并核对返回值。</p>
+<p>同样，<code>exit</code> 得让父 Shell 跳出主循环。读到文件末尾 EOF 时，循环也会正常结束。</p></div>
+<div class="deck-fragment"><p><code>getline</code> 先读完一整行，避免把长命令拆成两次执行。如果分词后参数太多，就拒绝整行。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -410,8 +415,9 @@ do {
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">echo a | cat       → 管道连接两个命令
 echo &#x27;a | cat&#x27;     → 一个字符串参数
 echo a\|cat        → 竖线是参数中的普通字符</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>先看竖线有没有被引用或转义。上面只有第一行需要管道。</li><li>分词和解析时要保留引号信息，按规则展开变量，最后再去掉引号。</li></ul></div>
-<div class="deck-fragment"><p>浏览器实验只处理<strong>空白、单双引号和反斜杠</strong>。竖线即使没有引号也当普通字符。</p></div></div>
+<div class="deck-fragment"><p>三条命令里都有竖线，为什么只有第一条用到了管道？后两条里的竖线被引号包住或被转义了。</p>
+<p>分词和解析时得先保留引号信息，按规则展开变量等内容后，才能去掉引号。</p></div>
+<div class="deck-fragment"><p>浏览器里的实验只处理<strong>空白、单双引号和反斜杠</strong>。随手输入一条竖线，它也只会当作普通字符。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6"
@@ -461,7 +467,9 @@ root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span
 <span class="tok-punct">}</span>
 input<span class="tok-punct">.</span>oninput <span class="tok-operator">=</span> show<span class="tok-punct">;</span>
 root<span class="tok-punct">.</span><span class="tok-function">querySelector</span><span class="tok-punct">(</span><span class="tok-string">&#x27;button&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span><span class="tok-function">click</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"function tokenize(line) {\n  const tokens = [];\n  let buf = '', quote = '', started = false;\n  for (let i = 0; i \u003c line.length; i++) {\n    const c = line[i];\n    if (quote === \"'\") {\n      if (c === \"'\") quote = ''; else buf += c;\n    } else if (c === '\\\\') {\n      if (i + 1 === line.length) return {tokens, error: '末尾转义未完成'};\n      const next = line[i + 1];\n      if (!quote || ['$', '`', '\"', '\\\\', '\\n'].includes(next)) {\n        i++;\n        if (next !== '\\n') { buf += next; started = true; }\n      } else { buf += c; started = true; }\n    } else if (quote) {\n      if (c === quote) quote = ''; else buf += c;\n    } else if (c === '\"' || c === \"'\") {\n      quote = c; started = true;\n    } else if (/\\s/.test(c)) {\n      if (started) { tokens.push(buf); buf = ''; started = false; }\n    } else { buf += c; started = true; }\n  }\n  if (quote) return {tokens, error: '引号未闭合'};\n  if (started) tokens.push(buf);\n  return {tokens};\n}\nconst root = demo.root;\nroot.innerHTML = '\u003clabel style=\"display:grid\">输入命令文本\u003cinput maxlength=\"120\">\u003c/label>' +\n  '\u003cdiv class=\"demo-controls\">\u003c/div>\u003coutput aria-live=\"polite\">\u003c/output>';\nconst input = root.querySelector('input');\nconst out = root.querySelector('output');\nfunction show() {\n  const result = tokenize(input.value);\n  out.textContent = result.error ? '无法解析，' + result.error\n    : '共 ' + result.tokens.length + ' 项 · ' + JSON.stringify(result.tokens);\n}\nfor (const sample of ['echo \"a b\" \"\"', 'echo a\\\\ b', \"echo 'a|b'\", 'echo \"未闭合']) {\n  const button = document.createElement('button');\n  button.textContent = sample;\n  button.onclick = () => { input.value = sample; show(); };\n  root.querySelector('div').append(button);\n}\ninput.oninput = show;\nroot.querySelector('button').click();"</script></div></div>
-<div class="deck-fragment"><ul><li>默认有三项。除了 <code>echo</code>、<code>a b</code>，还有一个<strong>空字符串</strong>。</li><li>删掉末尾的引号就只剩两项。<code>started</code> 用来区分空参数和未开始的参数。</li><li>选最后一个示例，补上双引号，看看报错是否消失。</li></ul></div></div>
+<div class="deck-fragment"><p>默认示例除了 <code>echo</code> 和 <code>a b</code>，还有一个<strong>空字符串</strong>。删掉末尾那对引号，输出就从三项变成两项。</p>
+<p>读到左引号，<code>started</code> 就会记下参数已经开始，哪怕里面一个字也没有。</p>
+<p>再选最后一个示例，补上右边的双引号，看看报错会不会消失。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -492,14 +500,17 @@ root<span class="tok-punct">.</span><span class="tok-function">querySelector</sp
 <div class="deck-fragment"><ol start="2"><li>启动两个子进程，左边的 stdout 接写端，右边的 stdin 接读端。</li></ol></div>
 <div class="deck-fragment"><ol start="3"><li>子进程关掉多余的原始描述符，父进程关闭两端。</li></ol></div>
 <div class="deck-fragment"><ol start="4"><li><strong>两端都启动后</strong>，父进程再等待两个子进程退出。</li></ol></div>
-<div class="deck-fragment"><ul><li>先等左边退出，管道写满后没人读，左边就会卡住。</li><li>所有写端都关闭、剩余数据也读完后，读端才会收到 EOF。</li></ul></div></div>
+<div class="deck-fragment"><p>如果等左边退出才启动右边，管道写满后就没人读了，左边也会卡住。</p>
+<p>右边什么时候能读到 EOF？所有写端都得关掉，管道里剩下的数据也得读完。</p></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="重定向与作业控制">
         <div class="slide-inner"><h2>重定向与作业控制</h2>
-<div class="deck-fragment"><ul><li>用 <code>open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666)</code> 打开输出文件。</li><li>已有文件会被清空，新文件的权限还受 umask 限制。</li><li>检查 <code>open</code> 的返回值。若 <code>fd</code> 就是 <code>STDOUT_FILENO</code>，直接保留。</li><li>否则等 <code>dup2(fd, STDOUT_FILENO)</code> 成功后，再关闭原描述符。</li></ul></div>
-<div class="deck-fragment"><ul><li>后台作业也要回收，可用 <code>waitpid(..., WNOHANG)</code> 查询。</li><li>Shell 还要管理进程组、控制终端和信号。</li><li>按 Ctrl+C 时，终端通常会给<strong>前台进程组</strong>发中断信号。</li></ul></div>
+<div class="deck-fragment"><p>用 <code>open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666)</code> 打开输出文件。已有文件会被清空，新文件权限还受 umask 限制。</p>
+<ul><li>先检查 <code>open</code> 的返回值。若 <code>fd</code> 已是 <code>STDOUT_FILENO</code>，直接保留。</li><li>否则先确认 <code>dup2(fd, STDOUT_FILENO)</code> 成功，再关闭原描述符。</li></ul></div>
+<div class="deck-fragment"><p>让作业在后台运行，Shell 仍要回收子进程。用 <code>waitpid(..., WNOHANG)</code> 就能查询状态，不必停下来等。</p>
+<p>Shell 还管理进程组、控制终端和信号。按 Ctrl+C 时，终端通常给<strong>前台进程组</strong>发中断信号。</p></div>
 <div class="deck-fragment"><p>下载的示例未实现作业控制，只适合练习。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="447" height="418" loading="lazy" src="/assets/docs/memes/dev-wait.webp" alt="程序员趴在键盘上睡着了" decoding="async"><figcaption>子进程都下班了，父进程还没来收退出状态。</figcaption></figure></div></div>
       </section>
@@ -508,7 +519,7 @@ root<span class="tok-punct">.</span><span class="tok-function">querySelector</sp
                data-title="练习与答案">
         <div class="slide-inner"><h2>练习与答案</h2>
 <div class="deck-fragment"><p>给 Shell 加上内建 <code>pwd</code>，再验证外部命令失败后还能继续输入。</p></div>
-<div class="deck-fragment"><ul><li>在 <code>pid_t child = fork();</code> 之前插入下面的分支。</li><li>这里只接受不带参数的 <code>pwd</code>。路径长到缓冲区装不下时，要报错。</li></ul>
+<div class="deck-fragment"><p>在 <code>pid_t child = fork();</code> 前插入下面的分支。这里只支持不带参数的 <code>pwd</code>，路径长到缓冲区装不下时会报错。</p>
 <div class="code-block" data-lang="c" data-lines="7"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">if (strcmp(args[0], &quot;pwd&quot;) == 0) {
     char cwd[4096];
     if (count != 1) fputs(&quot;usage: pwd\n&quot;, stderr);
@@ -516,7 +527,8 @@ root<span class="tok-punct">.</span><span class="tok-function">querySelector</sp
     else perror(&quot;pwd&quot;);
     continue;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ol><li>重新编译运行，试试 <code>pwd extra</code>，应看到 <code>usage: pwd</code>。</li><li>输入 <code>cd /tmp</code>，再输入 <code>command_that_does_not_exist</code>。</li><li>报错并显示退出码 127 后，再输 <code>pwd</code>，应看到 <code>/tmp</code>。</li><li>这说明<strong>父进程仍在接收命令</strong>。最后用 <code>exit</code> 退出。</li></ol></div>
+<div class="deck-fragment"><ol><li>重新编译运行，输入 <code>pwd extra</code>，应看到 <code>usage: pwd</code>。</li><li>输入 <code>cd /tmp</code>，再输入 <code>command_that_does_not_exist</code>。</li><li>看到报错和退出码 127 后，再输 <code>pwd</code>，应看到 <code>/tmp</code>。</li></ol>
+<p>外部命令失败了，<strong>父进程仍在接收命令</strong>。现在可以用 <code>exit</code> 退出了。</p></div>
 <div class="deck-fragment"><p>延伸阅读 · <a href="https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" target="_blank" rel="noopener">POSIX Shell 命令语言</a>、<a href="https://pubs.opengroup.org/onlinepubs/9799919799/functions/exec.html" target="_blank" rel="noopener">POSIX exec</a></p></div></div>
       </section>
       

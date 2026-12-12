@@ -332,8 +332,8 @@
       <section class="slide slide--section" data-slide="0"
                data-title="路径中有空格，脚本还能跑吗？" data-section="1">
         <div class="slide-inner"><h1>路径中有空格，脚本还能跑吗？</h1>
-<div class="deck-fragment"><ul><li>怎样让 Bash 把 <code>a file.txt</code> 当作<strong>一个文件名</strong>来统计行数？</li><li>文件不存在时，脚本该怎样报告失败？</li></ul></div>
-<div class="deck-fragment"><p>在单独的练习目录里用 <code>bash</code> 运行示例。<code>sh</code>、Zsh 和 Fish 的语法与 Bash 有差别。</p></div>
+<div class="deck-fragment"><p>用 Bash 统计 <code>a file.txt</code> 的行数，怎样传入完整的文件名？要是找不到文件，脚本又该怎样报告失败？</p></div>
+<div class="deck-fragment"><p>请在单独的练习目录里用 <code>bash</code> 运行示例，避免 <code>sh</code>、Zsh 和 Fish 的语法差异影响结果。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="305" height="313" loading="lazy" src="/assets/docs/memes/bot-split.webp" alt="机器人一剪刀把线剪成两段" decoding="async"><figcaption>文件名里一个空格，忘了引号就分家。</figcaption></figure></div></div>
       </section>
       
@@ -344,7 +344,8 @@
 type printf
 command <span class="tok-operator">-</span>v python3
 printf <span class="tok-string">&#x27;%s\n&#x27;</span> <span class="tok-string">&quot;$PATH&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>输入命令名，Shell 可能找到别名、函数、内建命令或 <code>PATH</code> 中的可执行文件。</li><li>路径里有 <code>/</code> 时直接指定文件。<code>./program</code> 从当前目录找，<code>/usr/bin/env</code> 从根目录找。</li></ul></div>
+<div class="deck-fragment"><p>输入命令名时，Shell 可能找到别名、函数、内建命令，或是 <code>PATH</code> 中的可执行文件。</p>
+<p>名字里带 <code>/</code>，就直接按路径找。比如 <code>./program</code> 从当前目录找，<code>/usr/bin/env</code> 从根目录找。</p></div>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="shell-loop">
 <svg class="docfig" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="shell 的主循环：读一行 → 分词 → fork → 子进程 exec → 父进程 wait">
   <defs><marker id="f5a87b87-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
@@ -390,8 +391,9 @@ printf <span class="tok-string">&#x27;%s\n&#x27;</span> <span class="tok-string"
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">name<span class="tok-operator">=</span><span class="tok-string">&#x27;a file.txt&#x27;</span>
 printf <span class="tok-string">&#x27;%s\n&#x27;</span> <span class="tok-string">&quot;$name&quot;</span>   <span class="tok-comment"># 一个参数</span>
 printf <span class="tok-string">&#x27;%s\n&#x27;</span> <span class="tok-string">&#x27;$name&#x27;</span>   <span class="tok-comment"># 原样输出 $name</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>"$name"</code> 展开变量，保留空格，避免分词和路径名展开。</li><li><code>'$name'</code> 原样输出 <code>$name</code>，不读取变量的值。</li><li><code>"$@"</code> 逐个转发参数，<strong>保留每个参数的边界</strong>。</li></ul></div>
-<div class="deck-fragment"><p>下一步用函数数一数参数。文件名是数据，别用 <code>eval</code> 把它当命令再解释一遍。</p></div></div>
+<div class="deck-fragment"><ul><li><code>"$name"</code> 展开变量，双引号保留空格，避免分词和路径名展开。</li><li><code>'$name'</code> 使用单引号，只输出字面上的 <code>$name</code>。</li></ul>
+<p>要转发多个参数，可以用 <code>"$@"</code> <strong>保留每个参数的边界</strong>。</p></div>
+<div class="deck-fragment"><p>怎样知道函数究竟收到了几个参数？下一页来数一数。文件名是数据，别交给 <code>eval</code> 当命令解释。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -405,8 +407,8 @@ show_args <span class="tok-string">&#x27;a file.txt&#x27;</span> <span class="to
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">收到 2 个参数
 &lt;a file.txt&gt;
 &lt;b.txt&gt;</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>把函数里的 <code>"$@"</code> 换成 <code>"$*"</code>，比较两行输出。</p>
-<ul><li><code>$#</code> 仍是 <code>2</code>，因为调用函数时传了两个参数。</li><li>默认分隔符下，<code>"$*"</code> 把两个值拼成一个字符串。</li><li>第二条 <code>printf</code> 只打印一组尖括号，得到 <code>&lt;a file.txt b.txt&gt;</code>。</li></ul></div></div>
+<div class="deck-fragment"><p>试着把 <code>"$@"</code> 换成 <code>"$*"</code>。调用函数时仍然传了两个参数，所以 <code>$#</code> 还是 <code>2</code>。</p>
+<p>但在默认分隔符下，<code>"$*"</code> 把两个值拼成了<strong>一个字符串</strong>，第二条 <code>printf</code> 只会打印 <code>&lt;a file.txt b.txt&gt;</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4"
@@ -420,8 +422,8 @@ file<span class="tok-operator">=</span><span class="tok-variable">${1:-notes.txt
     printf <span class="tok-string">&#x27;missing file: %s\n&#x27;</span> <span class="tok-string">&quot;$file&quot;</span> <span class="tok-operator">&gt;&amp;</span><span class="tok-number">2</span>
     exit <span class="tok-number">1</span>
 <span class="tok-keyword">fi</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>把脚本保存为 <code>count.sh</code>。</p>
-<ul><li><code>${1:-notes.txt}</code> 在首个参数缺失或为空时选用 <code>notes.txt</code>。</li><li><code>-f</code> 检查路径是否指向普通文件。</li><li>检查失败时，<code>&gt;&amp;2</code> 把提示写入标准错误，<code>exit 1</code> 报告失败。</li></ul></div></div>
+<div class="deck-fragment"><p>把脚本保存为 <code>count.sh</code>。如果首个参数缺失或为空，<code>${1:-notes.txt}</code> 会选用默认文件名 <code>notes.txt</code>。</p>
+<p><code>-f</code> 检查路径是否指向普通文件。检查失败时，<code>&gt;&amp;2</code> 把提示写入标准错误，<code>exit 1</code> 向调用者报告失败。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5"
@@ -433,7 +435,8 @@ bash count.sh <span class="tok-string">&#x27;a file.txt&#x27;</span>
 printf <span class="tok-string">&#x27;状态码 %d\n&#x27;</span> <span class="tok-string">&quot;$?&quot;</span>
 bash count.sh missing.txt
 printf <span class="tok-string">&#x27;状态码 %d\n&#x27;</span> <span class="tok-string">&quot;$?&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>第一轮读到两行，显示行数 <code>2</code> 和状态码 <code>0</code>。</li><li>第二轮找不到 <code>missing.txt</code>，显示文件名和状态码 <code>1</code>。</li><li><strong>立刻读取 <code>$?</code></strong>，后续命令会覆盖它。</li></ul></div>
+<div class="deck-fragment"><ul><li>第一轮读到两行，显示行数 <code>2</code> 和状态码 <code>0</code>。</li><li>第二轮找不到 <code>missing.txt</code>，显示文件名和状态码 <code>1</code>。</li></ul>
+<p>为什么紧接着就要读 <code>$?</code>？再执行一条命令，刚才的退出状态就会被覆盖。</p></div>
 <div class="deck-fragment"><p>删掉 <code>second</code> 后的 <code>\n</code> 再运行。<code>wc -l</code> 只数换行符，所以结果变成 <code>1</code>。</p></div></div>
       </section>
       
@@ -446,7 +449,9 @@ printf <span class="tok-string">&#x27;状态码 %d\n&#x27;</span> <span class="t
 <span class="tok-keyword">for</span> name <span class="tok-keyword">in</span> <span class="tok-type">Alice</span> <span class="tok-string">&#x27;Bob Lee&#x27;</span><span class="tok-punct">;</span> <span class="tok-keyword">do</span>
     say_hello <span class="tok-string">&quot;$name&quot;</span>
 <span class="tok-keyword">done</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><code>for</code> 依次传入两个名字，<code>Bob Lee</code> 会完整传给 <code>$1</code>。</li><li>Bash 还有 <code>while</code> 和 <code>until</code>，没有内建的 C 风格 <code>do ... while</code>。</li><li>函数在当前 Shell 运行。用 <code>( ... )</code> 创建子 Shell 后，变量修改不会传回父 Shell。</li></ul></div></div>
+<div class="deck-fragment"><p><code>for</code> 依次把两个名字交给函数。第二次调用时，<code>$1</code> 收到的是完整的 <code>Bob Lee</code>。</p>
+<p>Bash 还支持 <code>while</code> 和 <code>until</code>，没有内建的 C 风格 <code>do ... while</code>。</p>
+<p>这里的函数在当前 Shell 中运行。若用 <code>( ... )</code> 创建子 Shell，里面的变量修改就不会传回父 Shell。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7"
@@ -481,15 +486,16 @@ printf <span class="tok-string">&#x27;状态码 %d\n&#x27;</span> <span class="t
 <tr><td>2</td><td>stderr</td><td>诊断信息</td></tr>
 </tbody></table></div></div>
 <div class="deck-fragment"><p><strong>重定向从左到右生效</strong>。</p>
-<ul><li><code>cmd &gt; out.txt 2&gt;&amp;1</code> 先改 stdout，再让 stderr 跟随它，两者都写入文件。</li><li><code>cmd 2&gt;&amp;1 &gt; out.txt</code> 先让 stderr 指向原 stdout，只有 stdout 改写到文件。</li><li><code>&gt;</code> 清空原内容，<code>&gt;&gt;</code> 在文件末尾追加。执行前先确认目标。</li></ul></div></div>
+<ul><li><code>cmd &gt; out.txt 2&gt;&amp;1</code> 先改 stdout，再让 stderr 跟随它，两者都写入文件。</li><li><code>cmd 2&gt;&amp;1 &gt; out.txt</code> 先让 stderr 指向原 stdout，只有 stdout 改写到文件。</li></ul>
+<p>写入前确认目标文件。<code>&gt;</code> 会清空原内容，<code>&gt;&gt;</code> 则在末尾追加。</p></div></div>
       </section>
       
       <section class="slide" data-slide="8"
                data-title="管道传递数据，状态需要单独检查">
         <div class="slide-inner"><h2>管道传递数据，状态需要单独检查</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">printf <span class="tok-string">&#x27;red\nblue\nred\n&#x27;</span> <span class="tok-operator">|</span> sort <span class="tok-operator">|</span> uniq <span class="tok-operator">-</span>c</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>管道把上一个命令的标准输出交给下一个命令作标准输入。</p>
-<ul><li><code>sort</code> 把两行 <code>red</code> 排到一起，<code>uniq -c</code> 才能数出 <code>2</code>。</li><li>去掉 <code>sort</code>，三行计数都是 <code>1</code>。<strong><code>uniq</code> 只合并相邻的相同行</strong>。</li></ul></div>
+<div class="deck-fragment"><p>管道把上一条命令的标准输出交给下一条命令作标准输入。这里 <code>sort</code> 先把两行 <code>red</code> 排到一起。</p>
+<p>为什么 <code>uniq -c</code> 能数出两个 <code>red</code>？因为它<strong>只合并相邻的相同行</strong>。去掉 <code>sort</code>，三行计数就都变成 <code>1</code>。</p></div>
 <div class="deck-fragment"><p>试用 <code>find . -type f -name '*.cpp'</code> 查找源码。单引号让 <code>find</code> 收到完整的匹配模式。</p></div></div>
       </section>
       
@@ -506,7 +512,8 @@ printf <span class="tok-string">&#x27;状态码 %d\n&#x27;</span> <span class="t
     false <span class="tok-operator">|</span> true
     printf <span class="tok-string">&#x27;开启时 %d\n&#x27;</span> <span class="tok-string">&quot;$?&quot;</span>
 <span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>关闭 <code>pipefail</code> 时，只看末条命令 <code>true</code>，结果为 <strong>0</strong>。</li><li>开启后，取最右侧失败命令的状态。本例中 <code>false</code> 返回 <strong>1</strong>。</li><li>若所有命令都成功，两种设置下的结果都是 <code>0</code>。</li></ul></div>
+<div class="deck-fragment"><ul><li>关闭 <code>pipefail</code> 时，只看末条命令 <code>true</code>，结果为 <strong>0</strong>。</li><li>开启后，取最右侧失败命令的状态。本例中 <code>false</code> 返回 <strong>1</strong>。</li></ul>
+<p>如果每条命令都成功，开不开 <code>pipefail</code>，结果都是 <code>0</code>。</p></div>
 <div class="deck-fragment"><figure class="deck-meme"><img width="313" height="313" loading="lazy" src="/assets/docs/memes/cat-confetti.webp" alt="三花猫拉响礼花" decoding="async"><figcaption>上游挂了，最后的 true 还在开庆功宴。</figcaption></figure></div></div>
       </section>
       
@@ -530,7 +537,8 @@ printf <span class="tok-string">&#x27;状态码 %d\n&#x27;</span> <span class="t
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="3"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">python3 <span class="tok-operator">-</span>m venv .venv
 <span class="tok-keyword">source</span> .venv<span class="tok-operator">/</span>bin<span class="tok-operator">/</span>activate
 python <span class="tok-operator">-</span>m pip <span class="tok-operator">--</span>version</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>用项目配置或锁定文件记录依赖。</li><li>用 <code>python -m pip</code>，让当前 Python 解释器运行对应的 pip。</li><li>Windows PowerShell 可直接运行 <code>.\.venv\Scripts\python.exe -m pip --version</code>。</li></ul>
+<div class="deck-fragment"><p>把依赖记在项目配置或锁定文件中。使用 <code>python -m pip</code> 时，运行 pip 的就是当前 Python 解释器。</p>
+<p>在 Windows PowerShell 中也可以直接运行 <code>.\.venv\Scripts\python.exe -m pip --version</code>。</p>
 <p>接下来用 <a href="/docs/python-first/">温度换算练习</a> 熟悉 Python 函数。</p></div></div>
       </section>
       
@@ -540,7 +548,8 @@ python <span class="tok-operator">-</span>m pip <span class="tok-operator">--</s
 <div class="deck-fragment"><p>为什么 <code>cp $source $target</code> 在路径含空格时出错？</p></div>
 <div class="deck-fragment"><p>没加引号，<strong>一个路径可能被拆成多个参数</strong>，其中的通配符还可能被展开。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cp <span class="tok-operator">--</span> <span class="tok-string">&quot;$source&quot;</span> <span class="tok-string">&quot;$target&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>双引号让每个路径都作为一个完整参数传入。</li><li><code>--</code> 结束选项解析，让 <code>-</code> 开头的文件名也能按路径处理。</li><li>复制前确认源文件、目标位置和是否允许覆盖。</li></ul></div>
+<div class="deck-fragment"><p>双引号让每个路径都作为一个完整参数传入。<code>--</code> 结束选项解析，连 <code>-</code> 开头的文件名也能正确处理。</p>
+<p>执行复制前，别忘了核对源文件、目标位置和是否允许覆盖。</p></div>
 <div class="deck-fragment"><p>更多示例见 <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener" class="site-link" data-site="www.gnu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-gnu"/></svg>Bash 手册</a> 和 <a href="https://docs.python.org/3/library/venv.html" target="_blank" rel="noopener" class="site-link" data-site="docs.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>Python venv</a>。</p></div></div>
       </section>
       
