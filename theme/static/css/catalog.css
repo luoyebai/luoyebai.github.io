@@ -1,0 +1,130 @@
+/* 列表、实验、图谱共用的页头、操作栏、输入控件和内容面板。 */
+.catalog-head, .catalog-tools {
+  font-family: var(--font-sans); display: flex; flex-wrap: wrap; justify-content: space-between;
+}
+.catalog-head {
+  gap: 12px 24px; align-items: end; padding-top: clamp(28px, 3.1vw, 46px);
+  padding-bottom: 20px;
+}
+.catalog-head > div { min-width: 0; }
+.catalog-head h1 { margin: 0 0 8px; font-size: clamp(1.9rem, 3vw, 2.55rem); line-height: 1.28; overflow-wrap: anywhere; }
+.catalog-head p { max-width: 60ch; line-height: 1.8; text-wrap: pretty; }
+.catalog-head p, .catalog-links { color: var(--text-2); font-size: .9rem; }
+.catalog-head + .section { padding-top: 0; }
+.catalog-links, .catalog-links a, .catalog-actions, .catalog-feedback, .ui-tabs, .ui-field,
+.ui-segment, .ui-action, .ui-segment button { display: flex; align-items: center; }
+.catalog-links { gap: 20px; }
+.catalog-links a { gap: 7px; min-height: 36px; }
+.catalog-links a:hover, .catalog-feedback button { color: var(--accent); }
+.ui-icon, .catalog-actions svg {
+  flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.ui-panel {
+  min-width: 0; background: var(--surface-glass-strong); border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.catalog-tools { gap: 0 16px; align-items: center; margin-bottom: 22px; border-bottom: 1px solid var(--border-2); }
+.catalog-tools[hidden], .catalog-tools [hidden] { display: none !important; }
+.catalog-actions { flex-wrap: wrap; gap: 10px; }
+.catalog-tools :is(button, input, select) { font-size: .88rem; }
+.ui-tabs { flex-wrap: wrap; gap: 0 clamp(12px, 2vw, 30px); }
+.ui-tabs button {
+  position: relative; min-height: 64px; padding: 0; white-space: nowrap;
+  color: var(--text-2); font-weight: 550;
+}
+.ui-tabs button:hover, .ui-segment button:hover, .ui-action:hover { color: var(--accent); }
+.ui-tabs button[aria-pressed=true] { color: color-mix(in oklab, var(--accent) 78%, var(--text)); }
+.ui-tabs button[aria-pressed=true]::after {
+  position: absolute; content: ""; inset: auto 0 -1px; height: 3px;
+  border-radius: 4px; background: var(--accent);
+}
+.ui-field, .ui-action, .ui-segment {
+  min-width: 0; height: 40px; border-radius: var(--radius-control); color: var(--text-2);
+  background: var(--surface-glass-strong); border: 1px solid var(--border-2); gap: 8px;
+  transition: box-shadow .2s, border-color .2s, background .2s;
+}
+.ui-action:hover,.ui-field:hover { border-color: var(--ring); }
+.ui-field:focus-within {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.ui-field :is(input, select) {
+  min-width: 0; height: 100%; border: 0; outline: none; padding: 0; background: transparent; color: var(--text);
+}
+.ui-search { padding: 0 12px; }
+.ui-search input { width: clamp(160px, 16vw, 218px); }
+.ui-search input::placeholder { color: var(--text-3); }
+.catalog-sort { position: relative; cursor: pointer; }
+.catalog-sort > svg { position: absolute; left: 12px; pointer-events: none; }
+.catalog-sort select { padding: 0 12px 0 36px; border-radius: inherit; }
+.catalog-sort:focus-within > svg { color: var(--accent); }
+.catalog-sort:has(select:open) {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.ui-segment { display: inline-flex; padding: 3px; gap: 2px; }
+.ui-segment button, .ui-action {
+  justify-content: center; gap: 6px; padding-inline: 12px; white-space: nowrap;
+  font-family: var(--font-sans); cursor: pointer; color: var(--text-2);
+}
+.ui-segment button { height: 100%; border-radius: 7px; }
+.ui-action { display: inline-flex; }
+.ui-action:is(:disabled,[aria-disabled=true]) { cursor: default; opacity: .45; }
+.ui-action:enabled:hover { border-color: var(--accent); }
+.ui-segment button[aria-pressed=true], .ui-action[aria-pressed=true] {
+  background: var(--accent-soft); color: var(--accent);
+}
+.catalog-view button { padding: 0; width: 34px; }
+.catalog-feedback { width: 100%; flex-wrap: wrap; gap: 16px; color: var(--text-2); font-size: .84rem; }
+.catalog-feedback:has([data-clear]:not([hidden])) { padding-block: 10px; border-top: 1px solid var(--border); }
+.catalog-feedback button { padding: 0; }
+.catalog-entries { gap: 14px; }
+.catalog-entries.is-list { grid-template-columns: minmax(0,1fr); gap: 0; }
+.catalog-entry {
+  display: flex; align-items: center; gap: 18px; padding: 20px 22px;
+  transition: background .2s, border-color .2s;
+}
+.catalog-entry div { min-width: 0; overflow-wrap: anywhere; }
+.catalog-entry h3 { margin: 0; font-size: 1.02rem; line-height: 1.6; }
+.catalog-entry p { margin: 4px 0 0; color: var(--text-2); font-size: .85rem; line-height: 1.7; }
+.catalog-index { color: var(--accent); font: 500 .84rem/1 var(--font-mono); }
+.catalog-entry .ui-icon { margin-left: auto; color: var(--text-3); }
+.is-list .catalog-entry { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; }
+.catalog-entry:is(:hover, :focus-visible) { color: var(--accent); background: var(--surface); border-color: var(--accent); }
+@media (min-width: 760px) {
+  .is-list .catalog-entry div { display: flex; align-items: center; gap: 12px; }
+  .is-list .catalog-entry h3 { min-width: 9em; }
+  .is-list .catalog-entry p { margin: 0; }
+}
+@media (max-width: 940px) {
+  .catalog-tools { row-gap: 10px; border: none; }
+  .catalog-tools .ui-tabs { width: 100%; border-bottom: 1px solid var(--border-2); }
+  .ui-tabs button { min-height: 48px; }
+  .catalog-actions { width: 100%; }
+  .ui-search, .ui-search input { flex: 1; }
+  .catalog-feedback:not(:has([data-clear]:not([hidden]))) { display: none; }
+}
+@media (max-width: 760px) {
+  .catalog-entries { grid-template-columns: minmax(0, 1fr); }
+  .catalog-entry { gap: 12px; padding: 15px; }
+  .is-list .catalog-entry p { display: none; }
+  .catalog-head { gap: 8px; padding-bottom: 16px; }
+  .catalog-head h1 { margin-bottom: 5px; }
+  .catalog-head p, .catalog-links { font-size: .83rem; }
+  .catalog-actions { gap: 8px; }
+  .ui-field, .ui-action, .ui-segment { height: 42px; }
+  .catalog-actions :is(input, select) { font-size: 16px; }
+  .ui-tabs { justify-content: space-between; gap: 6px; }
+  .catalog-tools .ui-tabs button { font-size: .82rem; }
+  .catalog-sort select { padding-left: 10px; }
+  .catalog-sort svg { display: none; }
+}
+@media (max-width: 510px) {
+  .catalog-actions:has(.catalog-sort) .ui-search { flex: 1 0 100%; }
+  .catalog-sort, .catalog-sort select { flex: 1; }
+  .catalog-sort svg { display: block; }
+  .catalog-sort select { padding-left: 36px; }
+  .catalog-view button { width: 40px; }
+}
+@media print {
+  .catalog-tools, .catalog-links { display: none; }
+}

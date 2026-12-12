@@ -37,10 +37,11 @@ class CoverBuildTests(unittest.TestCase):
                 with self.subTest(stripBackgrounds=stripped):
                     cfg = build.load_config()
                     cfg['build']['stripBackgrounds'] = stripped
-                    cfg['themes'] = [dict(bg='./assets/custom/theme.webp'), dict(bg='assets/uploads/theme.webp')]
+                    default = next(t for t in cfg['themes'] if t['id'] == cfg['appearance']['defaultTheme'])
+                    cfg['themes'] = [dict(default, bg='./assets/custom/theme.webp'),
+                                     dict(default, id='uploaded-theme', bg='assets/uploads/theme.webp')]
                     with patch.object(build, 'CONTENT', str(content)), \
-                            patch.object(build, 'load_docs', return_value=([], [], [])), \
-                            patch.object(build, 'build_themes_css', return_value=('', {})):
+                            patch.object(build, 'load_docs', return_value=([], [], [])):
                         builder = build.Builder(cfg)
                     builder.out = str(Path(root, 'output-' + str(stripped)))
                     for kind, key, template in (('posts', 'post', 'post.html'),

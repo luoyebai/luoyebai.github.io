@@ -41,7 +41,6 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
   max-width: none;
   margin: 0;
   padding: 36px 24px 44px 56px;
-  scroll-margin-top: 92px;
 }
 .page-home .home-flow [data-scroll-chapter][hidden] { display: none !important; }
 .page-home .home-flow [data-scroll-chapter]::before,
@@ -66,11 +65,7 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
    这里保留一条说明，免得以后有人再往 CSS 里加一颗重复的点。 */
 .page-home .home-flow [data-scroll-chapter]:first-child { padding-top: 28px; }
 .page-home .home-flow [data-scroll-chapter]:first-child::before,
-.page-home .home-flow [data-scroll-chapter]:first-child::after,
-.page-home .home-flow [data-scroll-chapter]:first-child::before,
 .page-home .home-flow [data-scroll-chapter]:first-child::after { top: 35px; }
-.page-home .home-flow [data-scroll-chapter]:last-child::before,
-.page-home .home-flow [data-scroll-chapter]:last-child::after,
 .page-home .home-flow [data-scroll-chapter]:last-child::before,
 .page-home .home-flow [data-scroll-chapter]:last-child::after { bottom: 44px; }
 .page-home .home-flow .section-head { position: relative; margin-bottom: 27px; gap: 20px; }
@@ -116,7 +111,7 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
    四层效果全部从**同一个** --rv 派生（相位在 CSS 里用 clamp(calc()) 算，
    不再加第二个 JS 时钟），顺序是刻意的：
 
-     B 3D 翻入   带透视从侧下方转正（桌面；景深来自 translateZ）
+     B 景深      封面卡从远处推进（桌面）
      A 描边      1px 强调色沿「上→右→下→左」依次画完，再淡出交给真实边框
      C 遮罩      封面从顶部一条缝向下展开（像被扫描线扫出来）
      D 分层落位  封面 / 标题 / 摘要 / meta 依次到位，不是整块一起淡入
@@ -143,18 +138,13 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
 }
 
 /* ---- 容器：快速成形（边框先立起来），而不是整体慢慢淡入 ---- */
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .card).reveal {
+html.reveal-driven .page-home .home-flow .card.reveal {
   opacity: var(--p-box);
   transform: translate3d(0, calc((1 - var(--p-box)) * 10px), 0);
   backface-visibility: hidden;
 }
 
-/* ---- B：桌面上的 3D 景深 + 翻入 ----
-   注意分工：**.card 只做景深（translateZ），不做 rotateY**。
-   带 rotateY 的元素，`getBoundingClientRect()` 给的是旋转后的**外接矩形**，
-   比真正画出来的四边形大一圈 —— 探针在"卡片四角"取样时会落到画面外面，
-   于是「卡片能点中」那条会假红（真实用户点在卡片上，几何永远是对的）。
-   所以翻转留给方向卡/实验室入口（它们整块就是链接），图片卡从景深里推近。 */
+/* 封面卡在桌面上从远处推进。 */
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   html.reveal-driven .page-home .home-flow .card.reveal {
     transform:
@@ -162,23 +152,10 @@ html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .
       translate3d(0, calc(var(--p-tilt) * 26px), calc(var(--p-tilt) * -120px));
     transform-origin: 50% 60%;
   }
-  html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation).reveal {
-    transform:
-      perspective(1500px)
-      translate3d(0, calc(var(--p-tilt) * 26px), calc(var(--p-tilt) * -90px))
-      rotateY(calc(var(--p-tilt) * -14deg))
-      rotateX(calc(var(--p-tilt) * 3deg));
-    transform-origin: 18% 62%;
-  }
-  /* 静止之后把悬停的 3px 上浮还给它们（上面那条规则的优先级压过了 :hover） */
-  html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation).reveal.is-in:hover,
-  html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation).reveal.is-in:focus-visible {
-    transform: translate3d(0, -3px, 0);
-  }
 }
 
 /* ---- A：沿四条边依次描出来（单伪元素 + 四层渐变，不用 canvas） ---- */
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .card)::before {
+html.reveal-driven .page-home .home-flow .card::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -202,14 +179,14 @@ html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .
      hover 时边框变满强调色，是同一件事的第三个亮度。 */
   opacity: calc(var(--p-trace) * (1 - var(--p-trace-out) * .8));
 }
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .card):focus-within::before,
-html[data-motion="off"] .page-home .home-flow :is(.direction-card, .lab-invitation, .card)::before {
+html.reveal-driven .page-home .home-flow .card:focus-within::before,
+html[data-motion="off"] .page-home .home-flow .card::before {
   /* 键盘聚焦 / 关掉动效：不跑线，但保留余温那一档（和落定后的样子一致） */
   opacity: .2;
 }
 /* 指针压上去：场把那块边再点亮一档（第三档亮度，不是另一件东西） */
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .card).is-in:hover::before,
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .card).is-in:focus-within::before {
+html.reveal-driven .page-home .home-flow .card.is-in:hover::before,
+html.reveal-driven .page-home .home-flow .card.is-in:focus-within::before {
   opacity: .46;
 }
 
@@ -221,8 +198,7 @@ html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .
 html.reveal-driven .page-home .home-flow .card .card-cover img {
   opacity: var(--p-cover);
   transform: translate3d(0, calc((1 - var(--p-cover)) * 10px), 0)
-             scale(calc(1.04 - var(--p-cover) * .02));
-  transition: none;
+             scale(calc(1.025 - var(--p-cover) * .025));
 }
 
 /* ---- D：卡内元素依次到位（封面 → 标题 → 摘要 → meta） ---- */
@@ -235,25 +211,6 @@ html.reveal-driven .page-home .home-flow .card .card-summary {
   transform: translate3d(0, calc((1 - var(--p-sum)) * 9px), 0);
 }
 html.reveal-driven .page-home .home-flow .card :is(.card-meta, .card-tags) {
-  opacity: var(--p-meta);
-  transform: translate3d(0, calc((1 - var(--p-meta)) * 7px), 0);
-}
-
-/* 三张方向卡 / 实验室入口：同一套分层，只是没有封面 */
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation) .direction-number {
-  opacity: var(--p-title);
-  transform: translate3d(0, calc((1 - var(--p-title)) * 8px), 0);
-}
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation) :is(h3, strong) {
-  opacity: var(--p-title);
-  transform: translate3d(0, calc((1 - var(--p-title)) * 10px), 0);
-}
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation) p,
-html.reveal-driven .page-home .home-flow .lab-invitation > span:first-child > span:last-child {
-  opacity: var(--p-sum);
-  transform: translate3d(0, calc((1 - var(--p-sum)) * 9px), 0);
-}
-html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation) :is(.direction-go, .btn) {
   opacity: var(--p-meta);
   transform: translate3d(0, calc((1 - var(--p-meta)) * 7px), 0);
 }
@@ -280,61 +237,41 @@ html.reveal-driven .page-home .home-flow .tag-cloud .tag-pill {
   opacity: var(--pd);
 }
 
-/* ---- 章节抬头也走同一套分层 ----
-   抬头原本是整块一起到位，而它下面的卡片是四层依次落位 —— 同一屏里两种节奏，
-   看起来就像两套组件各走各的。现在抬头也走 caption → 标题 → 描述 → 「更多」，
-   相位和卡片那四层同一组 --p-*；容器本身用更陡的 --p-box 先立住，
-   否则父子相乘，孩子的分层永远看不见。 */
+/* 标题一进入视口即能阅读，避免滚动停下后只有章节号亮着。 */
 html.reveal-driven .page-home .home-flow .section-head.reveal {
-  opacity: var(--p-box);
-  transform: none;
-}
-html.reveal-driven .page-home .home-flow .section-head .flow-caption {
-  opacity: var(--p-title);
-  transform: translate3d(0, calc((1 - var(--p-title)) * 8px), 0);
-}
-html.reveal-driven .page-home .home-flow .section-head h2 {
-  opacity: var(--p-sum);
-  transform: translate3d(0, calc((1 - var(--p-sum)) * 9px), 0);
-}
-html.reveal-driven .page-home .home-flow .section-head p:not(.flow-caption) {
-  opacity: var(--p-meta);
-  transform: translate3d(0, calc((1 - var(--p-meta)) * 8px), 0);
-}
-html.reveal-driven .page-home .home-flow .section-head .more {
-  opacity: var(--p-meta);
-  transform: translate3d(0, calc((1 - var(--p-meta)) * 6px), 0);
+  opacity: 1;
+  transform: translateY(calc((1 - var(--p-box)) * 6px));
 }
 
 /* 键盘聚焦进来、或者关掉动效：所有分层一次到位（可读性优先） */
 html.reveal-driven .page-home .home-flow .reveal:focus-within :is(
   .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-  .direction-number, .direction-go, h3, h2, strong, p, time, .latest-summary, .latest-time, .tag-pill, .more) {
+  strong, time, .latest-summary, .latest-time, .tag-pill) {
   opacity: 1 !important;
   transform: none !important;
   clip-path: none !important;
 }
 html[data-motion="off"] .page-home .home-flow .reveal :is(
   .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-  .direction-number, .direction-go, h3, h2, strong, p, time, .latest-summary, .latest-time, .tag-pill, .more) {
+  strong, time, .latest-summary, .latest-time, .tag-pill) {
   opacity: 1 !important;
   transform: none !important;
   clip-path: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .card).reveal {
+  html.reveal-driven .page-home .home-flow .card.reveal {
     transform: none;
   }
   html.reveal-driven .page-home .home-flow .reveal :is(
     .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-    .direction-number, .direction-go, h3, h2, strong, p, time, .latest-summary, .latest-time, .tag-pill, .more) {
+    strong, time, .latest-summary, .latest-time, .tag-pill) {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
   }
 }
 @media print {
-  html.reveal-driven .page-home .home-flow :is(.direction-card, .lab-invitation, .card)::before { display: none !important; }
+  html.reveal-driven .page-home .home-flow .card::before { display: none !important; }
   html.reveal-driven .page-home .home-flow .card .card-cover img { opacity: 1 !important; transform: none !important; }
 }
 
@@ -363,7 +300,7 @@ html[data-motion="off"] .page-home .home-flow [data-scroll-chapter]::after { tra
   .page-home .flow-bridge { padding: 0 20px 4px; }
   .page-home .flow-bridge a { gap: 10px; font-size: .68rem; }
   .page-home .home-flow { --flow-rise: 14px; }
-  .page-home .home-flow [data-scroll-chapter] { padding: 30px 20px 34px; scroll-margin-top: 80px; }
+  .page-home .home-flow [data-scroll-chapter] { padding: 30px 20px 34px; }
   .page-home .home-flow [data-scroll-chapter]:first-child { padding-top: 24px; }
   .page-home .home-flow [data-scroll-chapter]::before,
   .page-home .home-flow [data-scroll-chapter]::after,
@@ -371,6 +308,8 @@ html[data-motion="off"] .page-home .home-flow [data-scroll-chapter]::after { tra
   .page-home .home-flow .section-head { flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
   .page-home .home-flow .section-head .flow-caption { margin-bottom: 8px; font-size: .58rem; }
   .page-home .home-flow .section-head .more { font-size: .78rem; }
+  .page-home .discovery-section .section-head { align-items: end; gap: 6px; }
+  .page-home .discovery-section .section-head .more { padding-inline: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.reveal-driven .page-home .home-flow .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }

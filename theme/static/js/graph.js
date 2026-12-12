@@ -1,7 +1,7 @@
 /* =========================================================================
    graph.js — 「知识图谱」三维书库
    卡片走真 CSS 3D（translate3d + rotateY），canvas 用同一套相机做投影，
-   负责重雾、地面网格、浮尘和关系弧线。两边共用 project()，所以完全对齐。
+   负责书架、地面、粒子和关系弧线。两边共用 project()，所以完全对齐。
    零依赖，只在这一页加载。
 
    相机约定（必须与 graph.css 的 perspective 一致）：
@@ -47,7 +47,13 @@
   var world = document.getElementById('graph-world');
   var canvas = document.getElementById('graph-canvas');
   var linkCanvas = document.getElementById('graph-links');
-  var labelBox = document.getElementById('graph-labels');
+  var spaceCanvas = document.getElementById('graph-space');
+  var domainsBox = document.getElementById('graph-domains');
+  var flybar = document.getElementById('graph-flybar');
+  var flyTitle = document.getElementById('graph-target');
+  var flyOpen = document.getElementById('graph-open');
+  var flyBack = document.getElementById('graph-leave');
+  var inspect = document.getElementById('graph-inspect');
   var statusEl = document.getElementById('graph-status');
   var hintEl = document.getElementById('graph-hint');
   var qEl = document.getElementById('graph-q');
@@ -57,9 +63,12 @@
   var legendBox = document.getElementById('graph-legend');
   var kindBox = document.getElementById('graph-kind');
   var clearBtn = document.getElementById('graph-clear');
+  var matchesEl = document.getElementById('graph-matches');
   var zoomIn = document.getElementById('graph-zoom-in');
   var zoomOut = document.getElementById('graph-zoom-out');
   var zoomLabel = document.getElementById('graph-zoom-label');
+  var expandBtn = document.getElementById('graph-expand');
+  var viewer = document.getElementById('graph-viewer');
   var resultsBox = document.getElementById('graph-results');
   var resultCount = document.getElementById('graph-result-count');
   var emptyEl = document.getElementById('graph-empty');
@@ -79,28 +88,77 @@
     return;
   }
 
-  var BASE_F = 1500;          /* 与 graph.css 的 perspective 初值一致 */
-  var R = 900;                /* 书架半径 */
+  var BASE_F = 2200;
+  var R = 1450;
   /* 书是**竖版**的切向面板（250x330，接近真实书封比例）。
      宽度 + 间隙 决定一层最多放几本，高度决定层间距。
      这三个值会按真实 DOM 尺寸覆盖（移动端书会小一号）。 */
   var CARD_W = 250, CARD_H = 330, CARD_GAP = 34;
   var ROW_GAP = CARD_H + 28;
-  /* 半径越大，同样角度对应的弧越长，书架在屏幕上就越宽。
-     470 的时候整面墙只占舞台宽度的 45%，显得缩在中间；900 能铺到七成以上。 */
-  /* 星云：同样靠 dist 推远 */
-  var NEB_R = 560, NEB_DIST = -780, NEB_SQUASH = 0.66;
+  var NEB_R = 500, nebDistance = 1500, nebHeight = 260;
+  var SHELF_PITCH = -.095;
   var FLOOR_Y = 620, FLOOR_HALF = 1700, FLOOR_STEP = 150;
-  var PITCH_MAX = 0.72;
+  var PITCH_MAX = 0.31, YAW_MAX = 0.46, cruiseDirection = 1;
   var compact = root.getAttribute('data-performance') === 'compact';
   var DUST = 85;
   var TAU = Math.PI * 2;
   var HINT = '拖空白处转动 · 拖书本抽出 · Shift + 滚轮缩放';
 
   var state = { layout: 'shelf' };
+  var engine = null, engineLoading = false, sceneVersion = 0;
+  var domain = null, pinned = null, savedView = null, completed = 0;
+  // 按第一个可识别的技术标签归类。一个节点只有一个主星团，连线保留跨领域关联。
+  var domains = [
+    {name:'运动控制', tags:/^(MPC|运动控制|运控|运动学|力控|四足|步态|control)$/i, dark:'#73bcff', light:'#1474bf'},
+    {name:'仿真学习', tags:/^(MuJoCo|仿真|强化学习|Sim2Real|RL)$/i, dark:'#be9aff', light:'#814ccd'},
+    {name:'机器人', tags:/^(人形|机器视觉|机械臂|机器人|robotics)$/i, dark:'#ff99ae', light:'#bf466d'},
+    {name:'通信系统', tags:/^(ROS\s*2|DDS|中间件|实时性|实时系统|middleware)$/i, dark:'#53dcbf', light:'#007a69'},
+    {name:'工程工具', tags:/^(工具|工具链|C\+\+|Python|系统工程|架构|git)$/i, dark:'#ffc27c', light:'#a15b0a'}
+  ];
+  function classify(tags) {
+    for (var t = 0; t < tags.length; t++) {
+      for (var j = 0; j < domains.length; j++) if (domains[j].tags.test(tags[t])) return j;
+    }
+    return domains.length - 1;
+  }
+
+  function readProgress() {
+    completed = 0;
+    cards.forEach(function (card) {
+      var read = card.el.getAttribute('data-reading-state') === 'complete';
+      if (read) completed++;
+      if (!!card.read !== read) {
+        card.el.setAttribute('aria-label', card.label + (read ? ' · 已读' : ''));
+        card.read = read;
+      }
+    });
+    sceneVersion++;
+    wake();
+  }
+
+  function buildDomains() {
+    if (!domainsBox) return;
+    domains.forEach(function (group, i) {
+      var count = cards.filter(function (c) { return c.domain === i; }).length;
+      if (!count) return;
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'ui-action graph-domain';
+      button.setAttribute('aria-pressed', 'false');
+      button.textContent = group.name;
+      var total = document.createElement('span'); total.textContent = count;
+      button.appendChild(total);
+      button.addEventListener('click', function () {
+        leaveCard(false);
+        domain = domain === i ? null : i;
+        focusTag = null; resetView(); applyFilters();
+      });
+      group.button = button;
+      domainsBox.appendChild(button);
+    });
+  }
   var shelfRows = [];         /* [{items[], y}] —— 一层书架一行 */
   var shelfHeight = 900;      /* 整面书架墙的世界高度，用来算相机距离 */
-  var cards = [], links = [], tagList = [], dust = [];
+  var cards = [], links = [], visibleLinks = [], visibleCount = 0, dust = [];
   var hover = null, selected = null, focusTag = null, query = '', kind = 'all';
   var autoPref = false, dragging = false, dragDist = 0, lastX = 0, lastY = 0, idle = 0;
   var dragId = null, captured = false;
@@ -120,8 +178,9 @@
   var worldDY = 0;            /* 书架整体的竖直补偿（世界单位） */
   var CX = 0, CY = 0;         /* 投影中心（canvas 内坐标，带小数） */
   var C = null;
-  var view = { yaw: 0.0, pitch: -0.04, zoom: 1 };
-  var goal = { yaw: 0.0, pitch: -0.04, zoom: 1 };
+  var view = { yaw: 0.0, pitch: SHELF_PITCH, zoom: 1 };
+  var goal = { yaw: 0.0, pitch: SHELF_PITCH, zoom: 1 };
+  var spin = { yaw: 0, pitch: 0, last: 0, running: false };
   var pal = {};
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -135,6 +194,43 @@
   function follow(value, target, rate, dt, epsilon) {
     var next = motionAllowed() ? value + (target - value) * (1 - Math.exp(-rate * dt)) : target;
     return Math.abs(next - target) < epsilon ? target : next;
+  }
+
+  function stopSpin() {
+    spin.yaw = spin.pitch = 0;
+    spin.running = false;
+    spin.last = performance.now();
+  }
+
+  // 以弧度/秒记录实际转角，避免高采样率指针或偶发长帧带来一次猛甩。
+  function sampleSpin(yaw, pitch) {
+    var now = performance.now(), dt = Math.max(.001, (now - spin.last) / 1000);
+    spin.last = now;
+    var weight = 1 - Math.exp(-dt / .045);
+    spin.yaw += (yaw / dt - spin.yaw) * weight;
+    spin.pitch += (pitch / dt - spin.pitch) * weight;
+  }
+
+  function releaseSpin() {
+    var delay = performance.now() - spin.last;
+    var speed = Math.hypot(spin.yaw, spin.pitch);
+    if (!motionAllowed() || delay > 100 || speed < .1) return;
+    var k = Math.min(.56, 2.6 / speed) * Math.exp(-delay / 55);
+    spin.yaw *= k; spin.pitch *= k;
+    spin.running = true;
+  }
+
+  function advanceSpin(dt) {
+    // 对指数衰减速度积分，当前值和目标值移动同样的角度，保留拖动末尾的跟随误差。
+    var decay = Math.exp(-7 * dt), distance = (1 - decay) / 7;
+    var dx = spin.yaw * distance, dy = spin.pitch * distance;
+    var pitch = clampPitch(goal.pitch + dy);
+    if (pitch !== goal.pitch + dy) spin.pitch = 0;
+    view.yaw += dx; goal.yaw += dx;
+    view.pitch = clampPitch(view.pitch + pitch - goal.pitch); goal.pitch = pitch;
+    cameraDirty = true;
+    spin.yaw *= decay; spin.pitch *= decay;
+    if (Math.hypot(spin.yaw, spin.pitch) < .015) stopSpin();
   }
 
   /* ---------------- 颜色 ---------------- */
@@ -173,6 +269,17 @@
     /* 阴影色：暗色下用底色（比黑更贴环境），亮色下必须换成文字色 ——
        亮色底上再压一层浅色等于没压，接触阴影会整条消失。 */
     var bright = (pal.bg[0] * 0.299 + pal.bg[1] * 0.587 + pal.bg[2] * 0.114) > 128;
+    pal.bright = bright;
+    domains.forEach(function (group) {
+      var tint = bright ? group.light : group.dark;
+      group.rgb = toRgb(tint);
+      if (group.button) group.button.style.setProperty('--cluster', tint);
+    });
+    cards.forEach(function (card) {
+      var group = domains[card.domain];
+      card.el.style.setProperty('--cluster', bright ? group.light : group.dark);
+    });
+    sceneVersion++;
     pal.shadow = bright ? pal.text : pal.bg;
     skyGradient = null;
   }
@@ -182,34 +289,34 @@
 
   /* ---------------- 相机 ---------------- */
 
+  // 固定观察距离，用每个节点绕 Y 轴转一周的投影包络定焦。
+  // 因此水平环绕时镜头不会随着最外侧标签来回推拉。
+  function nebulaLens(cp, sp) {
+    var halfW = CARD_W * .535, halfH = CARD_H * .535;
+    var lens = nebDistance * 1.25;
+    for (var i = 0; i < cards.length; i++) {
+      var p = cards[i].pos, radius = Math.hypot(p.x, p.z);
+      var d = nebDistance - p.y * sp, front = d - radius * cp, back = d + radius * cp;
+      // 横向包含半个标签，求解边缘切线斜率 x：
+      // x·d = halfW + radius·√(1 + (x·cp)²)，避免把两个不同位置的极值相加。
+      var x = (halfW * d + radius * Math.sqrt(halfW * halfW * cp * cp + front * back)) / (front * back);
+      var y = Math.max((Math.abs(p.y * cp - radius * sp) + halfH) / front,
+                       (Math.abs(p.y * cp + radius * sp) + halfH) / back);
+      lens = Math.min(lens, CX * .95 / x, CY * .89 / y);
+    }
+    return Math.max(1, lens);
+  }
+
   function makeCam() {
     var neb = state.layout === 'nebula';
-    var f = BASE_F;
-    var dist;
     var cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    var f, dist;
     if (neb) {
-      /* Billboard corners are camera-facing: each corner shares its centre's
-         depth, so fit both axes analytically. Include hover scale, then leave
-         a little stage margin. A fixed distance clips books on short screens.
-         Explicit zoom still moves closer and may intentionally crop the view. */
-      var cyw = Math.cos(view.yaw), syw = Math.sin(view.yaw);
-      var halfWidth = Math.max(1, Math.min(CX, W - CX) * .92);
-      var halfHeight = Math.max(1, Math.min(CY, H - CY) * .88);
-      var halfBookWidth = CARD_W * 1.07 / 2, halfBookHeight = CARD_H * 1.07 / 2;
-      var fitted = NEB_DIST;
-      for (var ni = 0; ni < cards.length; ni++) {
-        var np = cards[ni].pos;
-        var nx = np.x * cyw + np.z * syw;
-        var nz = -np.x * syw + np.z * cyw;
-        var ny = np.y * cp - nz * sp;
-        var depth = np.y * sp + nz * cp;
-        var extentRatio = Math.max((Math.abs(nx) + halfBookWidth) / halfWidth,
-          (Math.abs(ny) + halfBookHeight) / halfHeight);
-        fitted = Math.min(fitted, f - depth - f * extentRatio);
-      }
-      dist = fitted / view.zoom;
+      f = nebulaLens(cp, sp) * view.zoom;
+      dist = f - nebDistance;
       worldDY = 0;
     } else {
+      f = W > 850 ? 1360 : BASE_F;
       /* 书架：二分拟合整墙的真实投影边界，预留舞台边距。
          为什么不用解析式：书是绕竖直轴转过的矩形，透视之后投影是个梯形，
          它的外接高度比 `书高 × k` 大，而且上下不对称 —— 拿中心 ± 半高去估，
@@ -217,8 +324,8 @@
          所以直接取每本书的四个角投影，按真实外接框来拟合。
 
          仅在镜头或布局变化时重新拟合；静止时复用缓存。 */
-      var target = H * 0.84;
-      var lo = -3600, hi = -80;
+      var target = H * (W > 850 ? .864 : .84);
+      var lo = -3600, hi = Math.min(-80, f - R - f * .75);
       // Small screens and large libraries can need a farther distance than
       // the old -3600 bound. Expand only when the camera fit is invalidated.
       for (var expand = 0; expand < 12; expand++) {
@@ -234,7 +341,7 @@
            太大说明 mid 太近，答案在左半边 */
         if (e0.bot - e0.top > target || Math.max(Math.abs(e0.left), Math.abs(e0.right)) * 2 > W * 0.92) hi = mid; else lo = mid;
       }
-      dist = ((lo + hi) / 2) / view.zoom;
+      dist = f - R - (f - R - (lo + hi) / 2) / view.zoom;
 
       /* 竖直居中：俯仰角会把整墙整体推下去，给书架加一个竖直补偿 dy。
          **不能**靠挪 perspective-origin 来抵消 —— 透视原点是投影的**不动点**，
@@ -258,8 +365,8 @@
       cp: cp, sp: sp,
       f: f, dist: dist, neb: neb,
       /* 雾的起止距离：两种布局的景深差一个量级，必须各算各的 */
-      near: mid - (neb ? NEB_R * 1.25 : R * 0.55),
-      far: mid + (neb ? NEB_R * 1.05 : R * 1.15),
+      near: mid - (neb ? NEB_R : R * .94),
+      far: mid + (neb ? NEB_R : R * .22),
       cx: CX, cyy: CY, dy: neb ? 0 : worldDY,
       /* 相机的右/上/前基向量（世界坐标）。
          把「指针在屏幕上移动了多少像素」换算成「卡片在世界里该移动多少」时要用：
@@ -331,17 +438,6 @@
     return t < 0 ? 0 : t > 1 ? 1 : t;
   }
 
-  /* 相机在世界坐标里的位置（书架是相机在柱体外面） */
-  function camLocal(c) {
-    var h = c.f - c.dist;
-    var cp = Math.cos(view.pitch);
-    return {
-      x: -Math.sin(view.yaw) * cp * h,
-      y: Math.sin(view.pitch) * h,
-      z: Math.cos(view.yaw) * cp * h
-    };
-  }
-
   /* ---------------- 布局 ---------------- */
 
   /* 一排最多放几本？
@@ -352,7 +448,7 @@
   function colsMax() {
     var d = (CARD_W + CARD_GAP) / R;
     var arcLimit = Math.max(1, Math.floor(Math.PI / d) + 1);
-    return Math.min(arcLimit, W <= 700 ? 4 : W <= 1000 ? 6 : arcLimit);
+    return Math.min(arcLimit, W <= 540 ? 4 : W <= 900 ? 6 : 8);
   }
 
   function layoutShelf() {
@@ -417,42 +513,124 @@
     }
   }
 
-  /* 以主标签为引力中心聚成几团，散在球面上 */
-  function layoutNebula() {
-    var clusters = [], map = {}, i;
-    for (i = 0; i < cards.length; i++) {
-      var key = cards[i].node.tags[0] || '其他';
-      if (!map[key]) { map[key] = { key: key, items: [] }; clusters.push(map[key]); }
-      map[key].items.push(cards[i]);
+  // 黄金角沿椭球面布点。只在布局改变时校正一次初始视角的碰撞，
+  // 此后坐标固定，转到背面时远处的节点会真实地绕到眼前。
+  function nebulaSlots() {
+    var slots = [];
+    for (var i = 0; i < cards.length; i++) {
+      var y = (i + .5) * 2 / cards.length - 1;
+      var a = i * Math.PI * (3 - Math.sqrt(5)) + .45;
+      var r = NEB_R * Math.sqrt(1 - y * y);
+      var z = r * Math.cos(a), k = nebDistance / (nebDistance - z);
+      slots.push({x:Math.sin(a) * r * k, y:y * nebHeight * k, z:z, k:k});
     }
-    clusters.sort(function (a, b) { return b.items.length - a.items.length; });
-    var golden = Math.PI * (3 - Math.sqrt(5));
-    for (var ci = 0; ci < clusters.length; ci++) {
-      var cy0 = 1 - (ci + 0.5) * 2 / clusters.length;
-      var rad = Math.sqrt(Math.max(0.0001, 1 - cy0 * cy0));
-      var th = golden * ci + 0.6;
-      var dir = { x: Math.cos(th) * rad, y: cy0, z: Math.sin(th) * rad };
-      var items = clusters[ci].items;
-      for (var j = 0; j < items.length; j++) {
-        var a = (j / Math.max(1, items.length)) * TAU + ci * 1.7;
-        var spread = 0.26 + 0.07 * (j % 3);
-        var off = {
-          x: dir.x * Math.cos(spread) + Math.sin(spread) * Math.cos(a) * dir.z,
-          y: dir.y + Math.sin(spread) * Math.sin(a) * 0.8,
-          z: dir.z * Math.cos(spread) - Math.sin(spread) * Math.cos(a) * dir.x
-        };
-        var L = Math.hypot(off.x, off.y, off.z) || 1;
-        items[j].pos = {
-          x: off.x / L * NEB_R,
-          y: off.y / L * NEB_R * NEB_SQUASH,   /* 压扁一点，适配宽屏舞台 */
-          z: off.z / L * NEB_R
-        };
-        items[j].rotY = 0;
-        items[j].normal = { x: 0, y: 0, z: 1 };
-        items[j].billboard = true;
-        items[j].hs = 1;          /* 星云里书是悬浮的，没有「站在板上」这回事，高度统一 */
+    // 在默认视角的成像平面上，沿重叠较小的轴把标题轻轻分开。
+    for (var pass = 0; pass < 36; pass++) {
+      var moved = false;
+      for (var m = 0; m < slots.length; m++) {
+        for (var n = 0; n < m; n++) {
+          var u = slots[m], v = slots[n], scale = (u.k + v.k) * .5;
+          var dx = u.x - v.x, dy = u.y - v.y;
+          var ox = CARD_W * 1.11 * scale - Math.abs(dx);
+          var oy = CARD_H * 1.22 * scale - Math.abs(dy);
+          if (ox < .01 || oy < .01) continue;
+          if (ox < oy) {
+            var sx = (dx < 0 ? -1 : 1) * ox * .5;
+            u.x += sx; v.x -= sx;
+          } else {
+            var sy = (dy < 0 ? -1 : 1) * oy * .5;
+            u.y += sy; v.y -= sy;
+          }
+          moved = true;
+        }
       }
+      if (!moved) break;
     }
+    slots.forEach(function (slot) {
+      slot.x /= slot.k; slot.y /= slot.k;
+    });
+    return slots;
+  }
+
+  function layoutNebula() {
+    if (!cards.length) return;
+    var aspect = Math.max(.48, Math.min(2.5, W / H));
+    var portrait = aspect < 1;
+    NEB_R = Math.max(CARD_W, Math.sqrt(cards.length * CARD_W * CARD_H * aspect) * (portrait ? .51 : .65));
+    nebHeight = NEB_R / aspect * (portrait ? .92 : .87);
+    nebDistance = Math.max(NEB_R * 2.52, nebHeight * 1.65);
+    // 竖屏上分离相邻标题后，最远一点可能超出原来的球面包络。
+    // 拉远镜头后必须按新距离重算成像平面，否则后排标题会再次重叠。
+    var slots;
+    for (var pass = 0; pass < 4; pass++) {
+      slots = nebulaSlots();
+      var required = slots.reduce(function (d, p) {
+        return Math.max(d, 1.6 * Math.hypot(p.x, p.y, p.z));
+      }, 0);
+      if (required <= nebDistance) break;
+      nebDistance = required * 1.025;
+    }
+    // 星团中心在椭球上呈环形错落分布。按成员与各自中心的相对距离交换槽位，
+    // 固定所有标签的投影包络，避免不同领域文章数量不均造成遮挡。
+    var groups = [];
+    domains.forEach(function (_, index) {
+      var members = cards.filter(function (card) { return card.domain === index; });
+      if (members.length) groups.push({members:members, slots:[]});
+    });
+    groups.forEach(function (group, index) {
+      var angle = TAU * index / groups.length - 2.35;
+      group.x = Math.cos(angle); group.y = Math.sin(angle);
+      group.z = index % 2 ? -.36 : .36;
+    });
+    slots.forEach(function (p, i) {
+      var g = groups.filter(function (group) { return group.slots.length < group.members.length; })[0];
+      g.slots.push(p);
+      p.score = groups.map(function (group) {
+        return (p.x * group.x / NEB_R + p.y * group.y / nebHeight + p.z * group.z / NEB_R);
+      });
+    });
+    for (var round = 0; round < 8; round++) {
+      var swapped = false;
+      groups.forEach(function (a, i) {
+        groups.slice(i + 1).forEach(function (b, j) {
+          var k = i + j + 1;
+          for (var u = 0; u < a.slots.length; u++) {
+            for (var v = 0; v < b.slots.length; v++) {
+              var p = a.slots[u], q = b.slots[v];
+              if (p.score[k] + q.score[i] <= p.score[i] + q.score[k] + .001) continue;
+              a.slots[u] = q; b.slots[v] = p; swapped = true;
+            }
+          }
+        });
+      });
+      if (!swapped) break;
+    }
+    groups.forEach(placeGroup);
+    if (pinned) aimAt(pinned.pos);
+    sceneVersion++;
+  }
+
+  function placeGroup(group) {
+    var slots = group.slots;
+    var placed = new Set();
+    group.members.sort(function (a, b) { return b.links.length - a.links.length; }).forEach(function (card) {
+      var adjacent = card.links.filter(function (L) { return placed.has(L.a) || placed.has(L.b); });
+      var choice = 0, best = Infinity;
+      slots.forEach(function (slot, index) {
+        var score = Math.hypot(slot.x, slot.y) - slot.z * .65;
+        adjacent.forEach(function (L) {
+          var other = (L.a === card ? L.b : L.a).pos;
+          score += 2 * L.w * Math.hypot(slot.x - other.x, slot.y - other.y, slot.z - other.z);
+        });
+        if (score < best) { best = score; choice = index; }
+      });
+      card.pos = slots.splice(choice, 1)[0];
+      card.rotY = 0;
+      card.normal = { x:0, y:0, z:1 };
+      card.billboard = true;
+      card.hs = 1;
+      placed.add(card);
+    });
   }
 
   function relayout() {
@@ -461,63 +639,10 @@
       CARD_W = cards[0].el.offsetWidth;
       CARD_H = cards[0].el.offsetHeight;
     }
-    ROW_GAP = CARD_H + 28;
+    R = W <= 700 ? 850 : W > 850 ? 1360 : 1450;
+    ROW_GAP = CARD_H + 46;
     if (state.layout === 'nebula') layoutNebula(); else layoutShelf();
-    buildTagAnchors();
     cameraDirty = true; layoutDirty = false;
-  }
-
-  function buildTagAnchors() {
-    var acc = {}, i, j;
-    for (i = 0; i < cards.length; i++) {
-      var c = cards[i];
-      for (j = 0; j < c.node.tags.length; j++) {
-        var t = c.node.tags[j];
-        if (!acc[t]) acc[t] = { name: t, n: 0, x: 0, y: 0, z: 0, minY: Infinity };
-        acc[t].n++;
-        acc[t].x += c.pos.x; acc[t].y += c.pos.y; acc[t].z += c.pos.z;
-        if (c.pos.y < acc[t].minY) acc[t].minY = c.pos.y;
-      }
-    }
-    var out = [];
-    for (var k in acc) {
-      var a = acc[k];
-      a.x /= a.n; a.y /= a.n; a.z /= a.n;
-      if (state.layout === 'nebula') {
-        /* 星云：往球外推，当星座名用 */
-        var L = Math.hypot(a.x, a.y, a.z) || 1;
-        var push = (NEB_R * 1.34) / L;
-        a.x *= push; a.y *= push; a.z *= push;
-      } else {
-        /* 书架：浮在自己那一簇正前方一点点的位置，像挂在书架外侧的牌子 */
-        var ang = Math.atan2(a.x, a.z);
-        var rr = R * 1.2;
-        a.x = rr * Math.sin(ang);
-        a.z = rr * Math.cos(ang);
-      }
-      out.push(a);
-    }
-    out.sort(function (p, q) { return q.n - p.n; });
-    tagList = out;
-    syncTagLabels();
-  }
-
-  function syncTagLabels() {
-    labelBox.textContent = '';
-    for (var i = 0; i < tagList.length; i++) {
-      if (tagList[i].n < 2) { tagList[i].el = null; continue; }
-      var el = document.createElement('span');
-      el.className = 'graph-label';
-      el.textContent = tagList[i].name;
-      var num = document.createElement('i');
-      num.textContent = tagList[i].n;
-      el.appendChild(num);
-      el.style.display = 'none';
-      el.style.pointerEvents = 'auto';
-      el.style.cursor = 'pointer';
-      labelBox.appendChild(el);
-      tagList[i].el = el;
-    }
   }
 
   /* ---------------- 关系 ---------------- */
@@ -550,8 +675,12 @@
 
   /* ---------------- 状态判定 ---------------- */
 
-  function isHot(c) { return hover === c || c.el === document.activeElement; }
-  function isRel(c) { return !!(hover && hover.rel[c.node.id]); }
+  function isHot(c) {
+    if (state.layout === 'nebula' && dragging) return false;
+    if (pinned) return c === pinned;
+    return hover ? hover === c : c.el === document.activeElement;
+  }
+  function isRel(c) { return !!(hover && hover.rel[c.node.id] && !(state.layout === 'nebula' && dragging)); }
   function isMatch(c) {
     if (!query) return true;
     var q = query.toLowerCase();
@@ -563,12 +692,64 @@
     return false;
   }
   function inTag(c) { return !focusTag || c.node.tags.indexOf(focusTag) >= 0; }
-  function matches(c) { return isMatch(c) && inTag(c) && (kind === 'all' || c.node.kind === kind); }
+  function matches(c) { return isMatch(c) && inTag(c) && (kind === 'all' || c.node.kind === kind) && (domain === null || c.domain === domain); }
   function cruises() {
-    return autoPref && !focusTag && !query && kind === 'all' && !hover && !dragging && !grabbing && motionAllowed();
+    return autoPref && !pinned && domain === null && !focusTag && !query && kind === 'all' && !hover && !dragging && !grabbing && !spin.running && motionAllowed();
   }
 
   /* ---------------- 主循环 ---------------- */
+
+  function stopSpace() {
+    stage.classList.remove('is-webgl');
+    if (engine) engine.pause();
+  }
+
+  function loadSpace() {
+    if (engine || engineLoading || !spaceCanvas || !window.WebGL2RenderingContext) return;
+    engineLoading = true;
+    var gl;
+    try { gl = spaceCanvas.getContext('webgl2', {alpha:true, antialias:!compact, powerPreference:'low-power'}); }
+    catch (error) { return; }
+    if (!gl) return;
+    // 只在首次进入星云时请求本地 Three 模块。导入和编译期间原有画布可正常交互。
+    import(spaceCanvas.getAttribute('data-engine')).then(function (module) {
+      engine = module.createNebula(spaceCanvas, gl, fallback);
+      spaceCanvas.addEventListener('webglcontextlost', function (event) {
+        event.preventDefault(); stopSpace();
+        if (engine) engine.dispose();
+        engine = null; wake();
+      });
+      spaceCanvas.addEventListener('webglcontextrestored', function () {
+        // 恢复时在新的显卡上下文中重建所有缓冲区，不沿用失效的几何资源。
+        try { engine = module.createNebula(spaceCanvas, gl, fallback); }
+        catch (error) { fallback(); }
+        wake();
+      });
+      wake();
+    }).catch(fallback);
+
+    function fallback() {
+      stopSpace(); engine = null; wake();
+    }
+  }
+
+  function renderSpace() {
+    if (!engine || !C.neb || engine.lost()) return false;
+    try {
+      engine.render({
+        version:sceneVersion, cards:cards, edges:visibleLinks, domains:domains, palette:pal,
+        radius:NEB_R, height:nebHeight, cardWidth:CARD_W,
+        cam:C, yaw:view.yaw, pitch:view.pitch, width:W, screenHeight:H, dpr:DPR,
+        active:dragging ? null : hover, compact:compact,
+        animate:motionAllowed() && inViewport && !document.hidden
+      });
+      stage.classList.add('is-webgl');
+      return true;
+    } catch (error) {
+      stopSpace(); engine = null;
+      return false;
+    }
+  }
 
   function resize() {
     /* 投影中心必须取 canvas 自己 rect 的一半：
@@ -615,13 +796,25 @@
     var dt = lastT === null ? 0 : Math.max(0, Math.min(0.05, (t - lastT) / 1000));
     lastT = t;
 
+    var orbit = state.layout === 'nebula';
+    if (spin.running) advanceSpin(dt);
+    if (pinned) hover = pinned;
     if (cruises()) {
       idle += dt;
-      if (idle > 1.2) goal.yaw += dt * 0.07;
+      if (idle > 1.2) {
+        if (!orbit && Math.abs(goal.yaw) >= .24) cruiseDirection = goal.yaw > 0 ? -1 : 1;
+        goal.yaw += dt * (orbit ? .14 : .07 * cruiseDirection);
+      }
     }
-
-    var yaw = follow(view.yaw, goal.yaw, 8, dt, .00001);
-    var pitch = follow(view.pitch, goal.pitch, 8, dt, .00001);
+    if (!orbit) goal.yaw = Math.min(YAW_MAX, Math.max(-YAW_MAX, goal.yaw));
+    // 同时归一化起点和目标，整圈接缝没有倒转，也不会积累角度误差。
+    if (orbit && Math.abs(view.yaw) > Math.PI) {
+      var turn = Math.round(view.yaw / TAU) * TAU;
+      view.yaw -= turn; goal.yaw -= turn;
+    }
+    var rate = orbit && (dragging || spin.running) ? 17 : 8;
+    var yaw = follow(view.yaw, goal.yaw, rate, dt, .00001);
+    var pitch = follow(view.pitch, goal.pitch, rate, dt, .00001);
     var zoom = follow(view.zoom, goal.zoom, 8, dt, .00001);
     if (yaw !== view.yaw || pitch !== view.pitch || zoom !== view.zoom) cameraDirty = true;
     view.yaw = yaw; view.pitch = pitch; view.zoom = zoom;
@@ -635,18 +828,19 @@
       'px) rotateX(' + view.pitch.toFixed(5) + 'rad) rotateY(' + view.yaw.toFixed(5) + 'rad)';
     if (wt !== cachedWorldT) { world.style.transform = wt; cachedWorldT = wt; }
 
-    drawSky();
-    drawFloor();
-    drawShelves();
-    drawDust(cruises() ? dt : 0);
     if (motionAllowed()) linkPhase += dt;
     stepSprings(dt);        /* 松手后的回位要在算位置之前推进 */
-    drawLinks();
     var cardsMoving = placeCards(dt);
-    placeLabels();
+    if (!renderSpace()) {
+      drawSky();
+      if (C.neb) drawOrbits();
+      else { drawFloor(); drawShelves(); }
+      drawDust(cruises() ? dt : 0);
+      drawLinks();
+    }
     paintHud();
     draws++;
-    if (cruises() || cardsMoving || cards.some(function (c) { return !!c.pull && c !== grabbing; }) ||
+    if (spin.running || cruises() || cardsMoving || cards.some(function (c) { return !!c.pull && c !== grabbing; }) ||
         goal.yaw !== view.yaw || goal.pitch !== view.pitch || goal.zoom !== view.zoom) {
       raf = requestAnimationFrame(frame);
     } else { lastT = null; }
@@ -654,9 +848,34 @@
 
   /* ---------------- 卡片 ---------------- */
 
+  // 标签重叠时只减淡被挡住的后景。保留三维坐标与链接命中位置，
+  // 视线移开后即可读，键盘聚焦或悬停时始终显示完整的当前节点。
+  function markOcclusion() {
+    cards.forEach(function (card) {
+      var p = card.pos;
+      card.screen = project(p.x, p.y, p.z, C);
+      card.obscured = 0;
+      card.visibleMatch = matches(card);
+    });
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i], p = card.screen;
+      if (!card.visibleMatch || isHot(card)) continue;
+      for (var j = 0; j < cards.length; j++) {
+        var q = cards[j].screen;
+        if (q.z <= p.z || !cards[j].visibleMatch) continue;
+        var half = (q.k + p.k) / 2;
+        var dx = half - Math.abs(q.x - p.x) / CARD_W;
+        var dy = half - Math.abs(q.y - p.y) / CARD_H;
+        if (dx <= 0 || dy <= 0) continue;
+        var coverage = Math.min(dx, p.k) * Math.min(dy, p.k) / (p.k * p.k);
+        card.obscured = Math.max(card.obscured, Math.min(1, coverage * 3));
+      }
+    }
+  }
+
   function placeCards(dt) {
-    var cam = camLocal(C);
     var moving = false;
+    if (C.neb) markOcclusion();
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i], p = c.pos;
 
@@ -673,13 +892,11 @@
       var hs = c.hs || 1;
       if (hs !== 1) fy -= (hs - 1) * CARD_H / 2;
 
-      var pr = project(fx, fy, fz, C, C.dy);
+      var pr = C.neb ? c.screen : project(fx, fy, fz, C, C.dy);
 
       var vis;
       if (c.billboard) {
-        var L = Math.hypot(p.x, p.y, p.z) || 1;
-        var CL = Math.hypot(cam.x, cam.y, cam.z) || 1;
-        vis = (p.x * cam.x + p.y * cam.y + p.z * cam.z) / (L * CL);
+        vis = 1;
       } else {
         var X = p.x * C.cy + p.z * C.sy;
         var Z = -p.x * C.sy + p.z * C.cy;
@@ -701,22 +918,56 @@
       /* 抽出来的书必须清楚：雾和「背对镜头」的淡出都不能作用在它身上，
          否则一抽出来就糊了。 */
       if (pulled > 0) { f *= (1 - pulled); face = Math.max(face, pulled); }
-      var op = (1 - f * 0.86) * face;
+      var op = (1 - f * (c.billboard ? .18 : .78)) * face;
+      if (c.billboard) {
+        var layer = Math.round((1 - f) * 24);
+        if (c.layer !== layer) {
+          c.el.style.setProperty('--proximity', (layer / 24).toFixed(3));
+          c.layer = layer;
+        }
+      }
 
-      var hot = isHot(c), rel = isRel(c), match = isMatch(c), inside = inTag(c);
-      var deemph = !matches(c);
+      var hot = isHot(c), rel = isRel(c);
+      var deemph = C.neb ? !c.visibleMatch : !matches(c);
       if (deemph) op *= 0.16;
-      else if (query || focusTag || kind !== 'all') op = Math.min(1, op * 1.45);
-      if (hover && !hot && !rel && !pulled) op *= 0.34;
+      else if (query || focusTag || domain !== null || kind !== 'all') op = Math.min(1, op * 1.45);
+      var blurred = hover && !dragging && !hot && !rel && !pulled;
+      if (C.neb) {
+        // 先恢复前景清晰度，再把关联节点以外的星群渐隐，快速扫过时不会明暗闪烁。
+        var focus = hot && !deemph ? 1 : 0, opacity = blurred ? .36 : 1, flight = pinned === c ? 1 : 0;
+        c.focus = follow(c.focus, focus, 15, dt, .001);
+        c.flight = follow(c.flight, flight, 8, dt, .001);
+        c.opacity = follow(c.opacity, opacity, 13, dt, .001);
+        moving = moving || c.focus !== focus || c.opacity !== opacity || c.flight !== flight;
+        op = (op + (1 - op) * c.focus) * c.opacity * (1 - c.obscured * .76);
+      } else if (blurred) op *= .34;
 
-      var targetScale = hot ? 1.07 : rel ? 1.025 : 1;
+      var targetScale = hot && !C.neb ? 1.07 : rel ? 1.025 : 1;
       c.sc = follow(c.sc, targetScale, 10, dt, .0001);
       moving = moving || c.sc !== targetScale;
       var sc = c.sc * (1 + 0.07 * pulled);
+      c.labelScale = sc;
 
       var t = 'translate3d(' + fx.toFixed(2) + 'px,' + fy.toFixed(2) + 'px,' + fz.toFixed(2) + 'px)';
       if (c.billboard) {
         t += ' rotateY(' + (-view.yaw).toFixed(5) + 'rad) rotateX(' + (-view.pitch).toFixed(5) + 'rad)';
+        if (c.focus > 0) {
+          // 在相机坐标中沿视线拉近节点。抵消透视放大，保持中心在原连线端点，
+          // 让受遮挡的远景标题也能在前景完整展开，鼠标和键盘聚焦共享同一路径。
+          var depth = C.f - pr.z;
+          var lift = c.focus * (1 - .34 * nebDistance / depth);
+          var tx = (CX - pr.x) * lift / pr.k, ty = (CY - pr.y) * lift / pr.k;
+          t += ' translate3d(' + tx.toFixed(3) + 'px,' + ty.toFixed(3) + 'px,' + (depth * lift).toFixed(3) + 'px)';
+          var limitX = 2 * Math.min(pr.x, W - pr.x) / (CARD_W * pr.k);
+          var limitY = 2 * Math.min(pr.y, H - pr.y) / (CARD_H * pr.k);
+          // 极点视角会自动拉远镜头。聚焦条目单独补偿，使标题始终有足够的阅读宽度。
+          var extra = .09 + .4 * f;
+          var desired = Math.min(W * .68, W > 700 ? 278 : 218) / (CARD_W * pr.k);
+          extra += c.flight * Math.max(0, desired - 1 - extra);
+          extra = Math.max(0, Math.min(extra, limitX - 1, limitY - 1));
+          c.labelScale *= 1 + c.focus * extra;
+          sc = (1 - lift) * c.labelScale;
+        }
       } else if (pulled > 0.001) {
         /* 抽出来的过程中把书**转正对着你**：切向角 c.rotY 线性过渡到 -yaw
            （正对镜头时 rotY + yaw = 0），顺带补上俯仰，读起来才正面。 */
@@ -737,12 +988,22 @@
         c.o = o;
       }
       var cls = 'gcard gcl-' + c.cloth + (c.node.archived ? ' is-archived' : '') +
+        (C.neb && c.layer < 10 && !query && !focusTag && domain === null && kind === 'all' ? ' is-distant' : '') +
         (hot ? ' is-hot' : '') + (rel ? ' is-rel' : '') + (deemph ? ' is-dim' : '') +
+        (selected === c && !hover ? ' is-selected' : '') +
         /* 阈值别用 0：弹簧收尾那半秒位移已经小于 1 世界单位、肉眼等于归位了，
            再挂着 is-pulled 的辉光就成了「书回去了、光圈还在」。 */
         (pulled > 0.02 ? ' is-pulled' : '');
       if (c.cls !== cls) { c.el.className = cls; c.cls = cls; }
       c.screen = pr;          /* 下一帧换算指针位移时要用它的透视缩放 */
+    }
+    if (inspect) {
+      var current = pinned ? null : hover || (W <= 700 ? selected : null);
+      var message = !visibleCount ? (cards.length ? '没有匹配的条目' : '暂时没有收录条目') :
+        current && !dragging && !grabbing && view.zoom <= 1.02 ? current.node.title : '';
+      inspect.hidden = !message;
+      inspect.classList.toggle('is-empty', !visibleCount);
+      if (message && inspect.textContent !== message) inspect.textContent = message;
     }
     return moving;
   }
@@ -803,27 +1064,6 @@
   }
 
   /* ---------------- 标签浮标 ---------------- */
-
-  function placeLabels() {
-    for (var i = 0; i < tagList.length; i++) {
-      var t = tagList[i];
-      if (!t.el) continue;
-      var pr = project(t.x, t.y, t.z, C, C.dy);
-      var op = (1 - fog(pr.z, C) * 0.9) * (focusTag === t.name ? 1 : 0.8);
-      if (pr.z < -60) op *= 0.42;
-      if (op < 0.06) {
-        if (t.el.style.display !== 'none') t.el.style.display = 'none';
-        continue;
-      }
-      if (t.el.style.display === 'none') t.el.style.display = '';
-      var s = Math.max(0.74, Math.min(1.1, pr.k));
-      t.el.style.transform = 'translate3d(' + pr.x.toFixed(1) + 'px,' + pr.y.toFixed(1) +
-        'px,0) translate(-50%,-50%) scale(' + s.toFixed(3) + ')';
-      t.el.style.opacity = op.toFixed(3);
-      var on = focusTag === t.name;
-      if (on !== t.on) { t.el.classList.toggle('is-on', on); t.on = on; }
-    }
-  }
 
   /* ---------------- canvas ---------------- */
 
@@ -928,6 +1168,7 @@
     }
     ctx.fillStyle = skyGradient;
     ctx.fillRect(0, 0, W, H);
+    if (C.neb) return;
 
     /* 书架脚下的一摊光：给空荡的下半场一点着落 */
     var pool = project(0, FLOOR_Y, 0, C);
@@ -947,6 +1188,49 @@
       ctx.fill();
       ctx.restore();
     }
+  }
+
+  // 轨道上的光点直接投影在环上，旋转到近处时变大、变亮。
+  function beacon(pt, tint, near) {
+    var size = (1 + 1.8 * near) * Math.min(1.45, pt.k * nebDistance / C.f);
+    var radius = size * 6;
+    var glow = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, radius);
+    glow.addColorStop(0, rgba(tint, .2 + .32 * near));
+    glow.addColorStop(.25, rgba(tint, .18 * near));
+    glow.addColorStop(1, rgba(tint, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(pt.x - radius, pt.y - radius, radius * 2, radius * 2);
+    ctx.fillStyle = rgba(tint, .4 + .6 * near);
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, size, 0, TAU); ctx.fill();
+    ctx.fillStyle = rgba([255, 255, 255], .85 * near);
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, size * .5, 0, TAU); ctx.fill();
+  }
+
+  // 轨道宽度、亮度随视深变化，极点视角也使用同一套相机投影。
+  function drawOrbits() {
+    var count = compact ? 64 : 128;
+    ctx.lineCap = 'round';
+    for (var band = 0; band < 2; band++) {
+      var r = NEB_R * (band ? 1.08 : 1.22);
+      var tint = band ? pal.accent2 : pal.accent;
+      var last = null;
+      for (var i = 0; i <= count; i++) {
+        var a = TAU * i / count;
+        var y = Math.sin(a + (band ? 2.46 : -.95)) * nebHeight * (band ? .58 : .76);
+        var pt = project(Math.cos(a) * r, y, Math.sin(a) * r, C);
+        if (last) {
+          var near = 1 - fog(pt.z, C);
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y); ctx.lineTo(pt.x, pt.y);
+          ctx.lineWidth = .68 + 1.05 * near * near;
+          ctx.strokeStyle = rgba(tint, .095 + .31 * near * near);
+          ctx.stroke();
+          if ((i + band * count / 16) % (count / 8) === 0) beacon(pt, tint, near);
+        }
+        last = pt;
+      }
+    }
+    ctx.lineCap = 'butt';
   }
 
   function drawFloor() {
@@ -984,8 +1268,18 @@
         d.a += dt * 0.16;
         if (d.y < -FLOOR_Y) d.y = FLOOR_Y;
       }
-      var pr = project(d.r * Math.cos(d.a), d.y, d.r * Math.sin(d.a), C);
+      var r = C.neb ? d.r * NEB_R / 680 : d.r;
+      var h = C.neb ? d.y * nebHeight / 360 : d.y;
+      var pr = project(r * Math.cos(d.a), h, r * Math.sin(d.a), C);
       if (pr.z > C.f - 130) continue;
+      if (C.neb) {
+        if (pr.x < -10 || pr.x > W + 10 || pr.y < -10 || pr.y > H + 10) continue;
+        var near = 1 - fog(pr.z, C);
+        var size = Math.min(3.4, .86 * d.s * pr.k * nebDistance / C.f);
+        ctx.fillStyle = rgba(i % 3 === 0 ? pal.accent2 : pal.text, .15 + .52 * near);
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, Math.max(.6, size), 0, TAU); ctx.fill();
+        continue;
+      }
       var op = (1 - fog(pr.z, C)) * d.s * 0.5;
       if (op < 0.03) continue;
       ctx.fillStyle = rgba(pal.text, op);
@@ -996,13 +1290,13 @@
   }
 
   function drawLinks() {
-    var active = hover;
+    var active = dragging ? null : hover;
     lctx.clearRect(0, 0, W, H);
     var dashOff = motionAllowed() ? -(linkPhase * 1000 / 42) % 10 : 0;
-    for (var i = 0; i < links.length; i++) {
-      var L = links[i];
+    for (var i = 0; i < visibleLinks.length; i++) {
+      var L = visibleLinks[i];
       var on = active && (L.a === active || L.b === active);
-      var base = active ? (on ? 0.62 + L.w * 0.14 : 0.018) : 0.055 + L.w * 0.016;
+      var base = active ? (on ? 0.72 + L.w * 0.12 : 0.036) : C.neb ? 0.38 + L.w * .08 : .12;
       if (base < 0.012) continue;
 
       var a0 = L.a.pos, b0 = L.b.pos, ap = L.a.pull, bp = L.b.pull;
@@ -1012,8 +1306,10 @@
          镜头现在在柱体外面，收进去的弧线会被书架墙挡住、在屏幕上缩成一小段。 */
       var ax = (a.x + b.x) * 0.5, az = (a.z + b.z) * 0.5;
       var rad = Math.hypot(ax, az);
-      var bulge = 1 + 0.42 * Math.min(1, rad / R);
-      var mx = ax * bulge, my = (a.y + b.y) * 0.5 + 34, mz = az * bulge;
+      var bulge = C.neb ? 1.12 : 1 + 0.42 * Math.min(1, rad / R);
+      var distance = C.neb ? fog(project(ax, (a.y + b.y) / 2, az, C).z, C) : 0;
+      if (C.neb && !on) base *= 1 - .74 * distance;
+      var mx = ax * bulge, my = (a.y + b.y) * .5 + (C.neb ? 0 : 34), mz = az * bulge;
       var steps = 14, prev = null;
       lctx.beginPath();
       for (var s = 0; s <= steps; s++) {
@@ -1023,11 +1319,12 @@
         var z = u * u * a.z + 2 * u * t * mz + t * t * b.z;
         var pr = project(x, y, z, C, C.dy);
         if (pr.z > C.f - 90) { prev = null; continue; }
-        if (prev) { lctx.moveTo(prev.x, prev.y); lctx.lineTo(pr.x, pr.y); }
+        if (prev) lctx.lineTo(pr.x, pr.y); else lctx.moveTo(pr.x, pr.y);
         prev = pr;
       }
-      lctx.strokeStyle = rgba(on ? pal.accent2 : pal.accent, base);
-      lctx.lineWidth = on ? 1.4 + L.w * 0.22 : 1;
+      var tint = C.neb ? domains[(on ? active : L.b).domain].rgb : on ? pal.accent2 : pal.accent;
+      lctx.strokeStyle = rgba(tint, base);
+      lctx.lineWidth = on ? 1.4 + L.w * 0.22 : C.neb ? 1.45 - distance * .72 : 1;
       if (on) {
         lctx.setLineDash([5, 5]);
         lctx.lineDashOffset = dashOff;
@@ -1036,6 +1333,18 @@
       }
       lctx.stroke();
       if (on) { lctx.setLineDash([]); lctx.shadowBlur = 0; }
+      if (C.neb && (on || !active)) {
+        var phase = (linkPhase * .21 + i * .618) % 1;
+        if (on ? L.b === active : L.a.node.date > L.b.node.date) phase = 1 - phase;
+        var rev = 1 - phase;
+        var dot = project(
+          rev * rev * a.x + 2 * rev * phase * mx + phase * phase * b.x,
+          rev * rev * a.y + 2 * rev * phase * my + phase * phase * b.y,
+          rev * rev * a.z + 2 * rev * phase * mz + phase * phase * b.z, C
+        );
+        lctx.fillStyle = rgba(tint, on ? 1 : .62);
+        lctx.beginPath(); lctx.arc(dot.x, dot.y, on ? 3 : 1.8, 0, TAU); lctx.fill();
+      }
     }
   }
 
@@ -1043,13 +1352,12 @@
 
   function paintHud() {
     if (!statusEl) return;
-    var shown = 0;
-    for (var i = 0; i < cards.length; i++) if (matches(cards[i])) shown++;
-    var deg = Math.round(((view.yaw * 180 / Math.PI) % 360 + 360) % 360);
-    var txt = (state.layout === 'nebula' ? '星云' : '书架') + ' · ' + shown + '/' +
-      cards.length + ' 个节点 · 关系 ' + links.length + ' 条 · 视角 ' + deg + '°';
+    var count = visibleCount === cards.length ? cards.length : visibleCount + '/' + cards.length;
+    var txt = (state.layout === 'nebula' ? '星云' : '书架') + ' · ' + count +
+      ' 个节点 · ' + visibleLinks.length + ' 条关联';
     if (focusTag) txt += ' · 标签 ' + focusTag;
-    else if (query) txt += ' · 搜索 “' + query + '”';
+    if (domain !== null) txt += ' · ' + domains[domain].name;
+    if (completed) txt += ' · 已读 ' + completed;
     if (statusEl.textContent !== txt) statusEl.textContent = txt;
     if (zoomLabel) zoomLabel.textContent = Math.round(view.zoom * 100) + '%';
   }
@@ -1057,14 +1365,22 @@
   function setHint(s) { if (hintEl && hintEl.textContent !== s) hintEl.textContent = s; }
 
   function defaultHint() {
+    var neb = state.layout === 'nebula';
+    if (pinned) return '再次点击节点打开阅读 · 关联光点从这里向外流动';
+    if (neb && window.matchMedia('(pointer: coarse)').matches) return '横向拖动环绕 · 轻点聚焦 · 亮起的勾表示已读';
     if (window.matchMedia('(pointer: coarse)').matches) return '竖向滑动页面 · 横向拖动书库 · 用 + / − 缩放';
     if (document.activeElement === stage) return '方向键转动 · + / − 缩放 · R 复位 · Tab 进入书本';
+    if (neb) return '拖动环绕 360° · 单击聚焦 · 光点从旧文流向新文 · Shift + 滚轮缩放';
     return HINT;
   }
 
   function selectCard(card) {
     if (selected === card && card) return;
     selected = card;
+    resultEls.forEach(function (el) {
+      el.classList.toggle('is-selected', !!card && el.getAttribute('data-idx') === card.idx);
+    });
+    wake();
     if (!detail) return;
     if (detailKind) detailKind.textContent = card ? (card.node.kind === 'project' ? '项目' : '文章') : '';
     if (detailTitle) detailTitle.textContent = card ? card.node.title : '没有匹配的书目';
@@ -1096,7 +1412,13 @@
   }
 
   function applyFilters() {
-    var count = 0, first = null, filtered = !!query || !!focusTag || kind !== 'all';
+    stopSpin();
+    if (pinned && !matches(pinned)) leaveCard(true);
+    var count = 0, first = null, filtered = !!query || !!focusTag || domain !== null || kind !== 'all';
+    domains.forEach(function (group, index) {
+      if (group.button) group.button.setAttribute('aria-pressed', String(index === domain));
+    });
+    sceneVersion++;
     cards.forEach(function (card) {
       var match = matches(card); card.el.tabIndex = match ? 0 : -1;
       card.el.style.pointerEvents = match ? '' : 'none';
@@ -1107,8 +1429,12 @@
       var card = cards.find(function (item) { return item.idx === el.getAttribute('data-idx'); });
       el.hidden = !card || !matches(card);
     });
+    visibleCount = count;
+    visibleLinks = filtered ? links.filter(function (edge) { return matches(edge.a) && matches(edge.b); }) : links;
     if (resultCount) resultCount.textContent = filtered ? count + ' / ' + cards.length + ' 本匹配' : cards.length + ' 本，可直接阅读';
     if (emptyEl) emptyEl.hidden = count !== 0;
+    if (matchesEl) matchesEl.textContent = filtered ?
+      ((focusTag ? '#' + focusTag + ' · ' : '') + (count ? '匹配 ' + count + ' 个条目' : '没有匹配的条目')) : '';
     if (clearBtn) clearBtn.hidden = !filtered;
     if (resultsBox && filtered) resultsBox.open = true;
     if (hover && !matches(hover)) hover = null;
@@ -1125,12 +1451,14 @@
   }
 
   function clearFilters() {
-    focusTag = null; query = ''; kind = 'all';
+    if (focusTag) resetView();
+    focusTag = null; domain = null; query = ''; kind = 'all';
     if (qEl) qEl.value = '';
     applyFilters();
   }
 
   function zoomBy(factor) {
+    stopSpin();
     goal.zoom = Math.max(.55, Math.min(1.75, goal.zoom * factor));
     idle = 0; wake();
   }
@@ -1153,6 +1481,8 @@
   stage.addEventListener('pointerdown', function (e) {
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (dragId !== null) return;
+    if (spin.running) { goal.yaw = view.yaw; goal.pitch = view.pitch; }
+    stopSpin();
     dragDist = 0; dragId = e.pointerId; captured = false; suppressClickUntil = 0;
     touchPending = e.pointerType === 'touch'; touchDrag = false;
     pointerOriginX = e.clientX; pointerOriginY = e.clientY;
@@ -1163,7 +1493,7 @@
        星云布局没有「书」，一律走转视角。 */
     var el = findCard(e.target);
     var c = el ? cardOf(el) : null;
-    if (c && matches(c)) selectCard(c);
+    if (!pinned && c && matches(c)) selectCard(c);
     if (touchPending) { setHint(defaultHint()); return; }
     if (c && state.layout === 'shelf' && matches(c)) {
       grabbing = c;
@@ -1225,6 +1555,7 @@
 
     if (!dragging) return;
     if (!captured && dragDist > DRAG_MIN) {
+      if (pinned) leaveCard(false);
       captured = true;
       stage.classList.add('is-dragging');
       if (stage.setPointerCapture) { try { stage.setPointerCapture(dragId); } catch (err) {} }
@@ -1235,8 +1566,12 @@
        方向推导：卡片在世界里位于角度 θ，投影后 X = R·sin(θ + yaw)，
        所以 yaw 变大 = 卡片向右移；而 Y2 = -R·sin(pitch)，
        所以 pitch 变小 = 卡片向下移。 */
-    goal.yaw += dx * 0.0042 * view.zoom;
-    if (!touchDrag) goal.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, goal.pitch - dy * 0.0031));
+    var orbit = state.layout === 'nebula';
+    var yawStep = dx * (orbit ? Math.max(.0052, Math.PI / W) : .0042) * view.zoom;
+    var oldPitch = goal.pitch;
+    goal.yaw += yawStep;
+    if (!touchDrag || orbit) goal.pitch = clampPitch(goal.pitch - dy * (orbit ? .005 : .0031));
+    if (orbit && captured) sampleSpin(yawStep, goal.pitch - oldPitch);
     idle = 0;
     wake();
   });
@@ -1266,7 +1601,7 @@
     } else { c.pull = null; c.pv = null; }
     grabbing = null;
     if (stage.setAttribute) stage.setAttribute('data-cursor-label', '按住抽书');
-    setHint(HINT);
+    setHint(defaultHint());
     if (captured) {
       captured = false;
       try { stage.releasePointerCapture(dragId); } catch (err) {}
@@ -1278,6 +1613,7 @@
   }
 
   function cancelInteraction() {
+    stopSpin();
     if (grabbing) { grabT = 0; grabVX = grabVY = 0; endGrab(); }
     endDrag();
     setHint(defaultHint());
@@ -1287,6 +1623,7 @@
   window.addEventListener('pointerup', function (e) {
     if (e.pointerId !== dragId) return;
     if (captured && dragDist > DRAG_MIN) suppressClickUntil = performance.now() + 450;
+    if (captured && dragging && state.layout === 'nebula') releaseSpin();
     if (grabbing) endGrab(); else endDrag();
     wake();
   });
@@ -1295,7 +1632,9 @@
     cancelInteraction(); wake();
   });
   stage.addEventListener('lostpointercapture', function (e) {
-    if (captured && e.pointerId === dragId) { cancelInteraction(); wake(); }
+    /* 手指按下时子元素会隐式捕获指针。转交给舞台时，它的失捕事件
+       也会冒泡到这里，不能把正在进行的横向拖动当成中断。 */
+    if (e.target === stage && captured && e.pointerId === dragId) { cancelInteraction(); wake(); }
   });
   window.addEventListener('blur', function () {
     cancelInteraction(); hover = null; wake();
@@ -1305,7 +1644,7 @@
   stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
   stage.addEventListener('pointerover', function (e) {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || pinned) return;
     var el = findCard(e.target);
     var c = el ? cardOf(el) : null;
     if (c && !matches(c)) c = null;
@@ -1313,17 +1652,62 @@
       hover = c;
       if (c) selectCard(c);
       if (!grabbing) {
-        setHint(c ? (state.layout === 'shelf' ? '按住把书抽出来 · 点击进入' : '点击进入') : HINT);
+        setHint(c ? (state.layout === 'shelf' ? '按住把书抽出来 · 点击进入' : '点击飞近节点 · 光点沿标签连向相关条目') : defaultHint());
       }
       idle = 0;
       wake();
     }
   });
-  stage.addEventListener('pointerleave', function () { if (hover) { hover = null; wake(); } setHint(defaultHint()); });
+  stage.addEventListener('pointerleave', function () { if (hover && !pinned) { hover = null; wake(); } setHint(defaultHint()); });
 
-  /* 拖动之后不要误触发链接 */
+  function aimAt(point) {
+    var delta = -Math.atan2(point.x, point.z) - view.yaw;
+    goal.yaw = view.yaw + Math.atan2(Math.sin(delta), Math.cos(delta));
+    goal.pitch = clampPitch(Math.atan2(point.y, Math.hypot(point.x, point.z)));
+    wake();
+  }
+
+  function flyTo(card) {
+    stopSpin();
+    if (!pinned) savedView = {yaw:view.yaw, pitch:view.pitch, zoom:view.zoom};
+    pinned = hover = card;
+    selectCard(card);
+    goal.zoom = Math.max(1.5, view.zoom);
+    aimAt(card.pos);
+    if (flybar) {
+      flybar.hidden = false;
+      flyOpen.setAttribute('href', card.el.getAttribute('href'));
+      flyTitle.textContent = card.node.title;
+      flybar.style.setProperty('--cluster', card.el.style.getPropertyValue('--cluster'));
+    }
+    setHint(defaultHint());
+  }
+
+  function leaveCard(restore) {
+    if (!pinned) return;
+    pinned = hover = null;
+    if (flybar) flybar.hidden = true;
+    if (restore) {
+      var delta = savedView.yaw - view.yaw;
+      goal.yaw = view.yaw + Math.atan2(Math.sin(delta), Math.cos(delta));
+      goal.pitch = savedView.pitch; goal.zoom = savedView.zoom;
+    }
+    savedView = null;
+    setHint(defaultHint()); wake();
+  }
+  if (flyBack) flyBack.addEventListener('click', function () {
+    leaveCard(true);
+    stage.focus({preventScroll:true});
+  });
+
+  // 星云首次点按飞近，第二次沿原链接阅读。保留中键、组合键、键盘及书架的原生导航。
   stage.addEventListener('click', function (e) {
-    if (e.detail > 0 && performance.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+    if (e.detail > 0 && performance.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); return; }
+    if (state.layout !== 'nebula' || !e.detail || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var el = findCard(e.target);
+    if (!el) { leaveCard(true); return; }
+    var card = cardOf(el);
+    if (card && card !== pinned && matches(card)) { e.preventDefault(); flyTo(card); }
   }, true);
 
   stage.addEventListener('wheel', function (e) {
@@ -1334,25 +1718,36 @@
   }, { passive: false });
 
   window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pinned && !document.fullscreenElement && (stage.contains(e.target) || (flybar && flybar.contains(e.target)))) {
+      e.preventDefault(); leaveCard(true); stage.focus({preventScroll:true}); return;
+    }
     if (!e.target || !stage.contains(e.target) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key, hit = true;
+    if (k === 'Escape' && document.fullscreenElement) return;
+    if (pinned && /^Arrow/.test(k)) leaveCard(false);
     if (k === 'ArrowLeft') goal.yaw += 0.17;
     else if (k === 'ArrowRight') goal.yaw -= 0.17;
-    else if (k === 'ArrowUp') goal.pitch = Math.max(-PITCH_MAX, goal.pitch - 0.09);
-    else if (k === 'ArrowDown') goal.pitch = Math.min(PITCH_MAX, goal.pitch + 0.09);
+    else if (k === 'ArrowUp') goal.pitch = clampPitch(goal.pitch - .09);
+    else if (k === 'ArrowDown') goal.pitch = clampPitch(goal.pitch + .09);
     else if (k === '+' || k === '=') goal.zoom = Math.min(1.75, goal.zoom * 1.1);
     else if (k === '-' || k === '_') goal.zoom = Math.max(0.55, goal.zoom * 0.9);
     else if (k === 'Escape') { cancelInteraction(); clearFilters(); }
     else if (k === 'r' || k === 'R') resetView();
     else hit = false;
-    if (hit) { idle = 0; e.preventDefault(); wake(); }
+    if (hit) { stopSpin(); idle = 0; e.preventDefault(); wake(); }
   });
   stage.addEventListener('focus', function () { setHint(defaultHint()); });
   stage.addEventListener('blur', function () { setHint(defaultHint()); });
 
+  function clampPitch(angle) {
+    var limit = state.layout === 'nebula' ? Math.PI / 2 : PITCH_MAX;
+    return Math.max(-limit, Math.min(limit, angle));
+  }
+
   function resetView() {
-    goal.yaw = 0.0; goal.pitch = -0.04; goal.zoom = 1;
+    leaveCard(false);
+    goal.yaw = 0; goal.pitch = state.layout === 'nebula' ? 0 : SHELF_PITCH; goal.zoom = 1;
     idle = 0; cancelInteraction(); wake();
   }
 
@@ -1366,7 +1761,7 @@
 
   function syncLegend() {
     if (!legendBox) return;
-    var chips = legendBox.querySelectorAll('.graph-tag-chip');
+    var chips = legendBox.querySelectorAll('[data-tag]');
     for (var i = 0; i < chips.length; i++) {
       var on = chips[i].getAttribute('data-tag') === focusTag;
       chips[i].classList.toggle('is-on', on);
@@ -1376,9 +1771,11 @@
 
   /* 把某一簇转到正前方 */
   function focusOn(name) {
+    leaveCard(false);
+    domain = null;
     focusTag = (focusTag === name) ? null : name;
     applyFilters();
-    if (!focusTag) return;
+    if (!focusTag) { resetView(); return; }
     var sx = 0, sy = 0, sz = 0, n = 0;
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
@@ -1387,11 +1784,7 @@
     }
     if (!n) return;
     sx /= n; sy /= n; sz /= n;
-    var targetYaw = -Math.atan2(sx, sz);
-    // Take the nearest equivalent turn, including clusters behind the nebula.
-    goal.yaw = view.yaw + Math.atan2(Math.sin(targetYaw - view.yaw), Math.cos(targetYaw - view.yaw));
-    goal.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, Math.atan2(sy, Math.hypot(sx, sz))));
-    wake();
+    aimAt({x:sx, y:sy, z:sz});
   }
 
   if (qEl) {
@@ -1403,6 +1796,14 @@
     qEl.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
+      if (viewer && document.fullscreenElement === viewer) {
+        var match = cards.find(matches);
+        if (match) {
+          resetView();
+          match.el.focus({preventScroll:true});
+        }
+        return;
+      }
       if (resultsBox) resultsBox.open = true;
       var first = resultEls.find(function (el) { return !el.hidden; });
       var link = first && (first.tagName === 'A' ? first : first.querySelector('a'));
@@ -1412,23 +1813,15 @@
 
   if (legendBox) {
     legendBox.addEventListener('click', function (e) {
-      var chip = e.target.closest ? e.target.closest('.graph-tag-chip') : null;
+      var chip = e.target.closest ? e.target.closest('[data-tag]') : null;
       if (chip) focusOn(chip.getAttribute('data-tag'));
-    });
-  }
-
-  if (labelBox) {
-    labelBox.addEventListener('click', function (e) {
-      var el = e.target.closest ? e.target.closest('.graph-label') : null;
-      if (!el) return;
-      var name = (el.firstChild && el.firstChild.nodeValue ? el.firstChild.nodeValue : '').trim();
-      if (name) focusOn(name);
     });
   }
 
   if (autoBtn) {
     autoBtn.addEventListener('click', function () {
       if (!motionAllowed()) return;
+      if (pinned) leaveCard(true);
       autoPref = !autoPref;
       idle = autoPref ? 1.2 : 0;
       syncAuto(); wake();
@@ -1438,6 +1831,21 @@
   if (clearBtn) clearBtn.addEventListener('click', clearFilters);
   if (zoomIn) zoomIn.addEventListener('click', function () { zoomBy(1.12); });
   if (zoomOut) zoomOut.addEventListener('click', function () { zoomBy(1 / 1.12); });
+  if (viewer && expandBtn && document.fullscreenEnabled && viewer.requestFullscreen) {
+    expandBtn.hidden = false;
+    expandBtn.addEventListener('click', function () {
+      var request = document.fullscreenElement === viewer ? document.exitFullscreen() : viewer.requestFullscreen();
+      if (request) request.catch(function () { setHint('浏览器未允许全屏，可以用加减按钮缩放。'); });
+    });
+    document.addEventListener('fullscreenchange', function () {
+      var full = document.fullscreenElement === viewer;
+      expandBtn.title = full ? '退出全屏' : '全屏查看';
+      expandBtn.setAttribute('aria-label', expandBtn.title);
+      expandBtn.setAttribute('aria-pressed', String(full));
+      if (full) stage.focus({preventScroll:true});
+      onResize();
+    });
+  }
   if (kindBox) kindBox.addEventListener('click', function (event) {
     var button = event.target.closest && event.target.closest('button[data-kind]');
     if (!button) return;
@@ -1460,9 +1868,30 @@
       if (!b) return;
       var v = b.getAttribute('data-val');
       if (v === state.layout) return;
+      if (window.history && window.history.replaceState) {
+        var url = new URL(window.location.href);
+        if (v === 'nebula') url.searchParams.set('layout', v);
+        else url.searchParams.delete('layout');
+        try { window.history.replaceState(window.history.state, '', url); } catch (_) {}
+      }
+      // 两种布局没有共同的背面。切换时不让书架经过星云的背视角。
       state.layout = v;
-      cancelInteraction();
-      cards.forEach(function (card) { card.pull = null; card.pv = null; });
+      view.yaw = v === 'nebula' && motionAllowed() ? -.52 : 0;
+      view.pitch = v === 'nebula' ? 0 : SHELF_PITCH;
+      view.zoom = 1;
+      hover = null;
+      stage.classList.toggle('is-nebula', v === 'nebula');
+      if (domainsBox) domainsBox.hidden = v !== 'nebula';
+      if (v === 'nebula') loadSpace();
+      else {
+        stopSpace();
+        if (domain !== null) { domain = null; applyFilters(); }
+      }
+      resetView();
+      cards.forEach(function (card) {
+        card.pull = null; card.pv = null;
+        card.focus = 0; card.flight = 0; card.opacity = 1;
+      });
       var kids = layoutBox.querySelectorAll('button');
       for (var i = 0; i < kids.length; i++) {
         var on = kids[i] === b;
@@ -1470,9 +1899,6 @@
         kids[i].setAttribute('aria-pressed', on ? 'true' : 'false');
       }
       relayout();
-      goal.pitch = v === 'nebula' ? 0.02 : -0.04;
-      goal.zoom = 1;
-      wake();
     });
   }
 
@@ -1509,6 +1935,8 @@
           el: el,
           idx: el.getAttribute('data-idx') || String(idx),
           cloth: Math.max(1, Math.min(6, parseInt(el.getAttribute('data-cloth'), 10) || 1)),
+          label: el.getAttribute('aria-label') || (titleEl && titleEl.textContent),
+          read: false, domain: classify(tags),
           node: {
             id: el.getAttribute('data-kind') + ':' + idx,
             kind: el.getAttribute('data-kind'),
@@ -1525,7 +1953,7 @@
           hs: 1 + ((parseInt(el.getAttribute('data-cloth'), 10) || 1) - 1) * 0.013,
           pos: { x: 0, y: 0, z: 0 }, rotY: 0,
           normal: { x: 0, y: 0, z: 1 }, billboard: false,
-          sc: 1, t: '', o: '', cls: '', links: [], rel: {}
+          sc: 1, focus: 0, flight: 0, opacity: 1, t: '', o: '', cls: '', links: [], rel: {}
         };
         cards.push(card);
         /* <a> 天生是可拖拽的：按住书往旁边一挪，浏览器就起**原生链接拖放**，
@@ -1533,8 +1961,12 @@
            关掉元素级拖拽，再在 stage 上兜一层 dragstart（见下）。 */
         el.draggable = false;
         el.setAttribute('draggable', 'false');
-        el.addEventListener('focus', function () { if (matches(card)) { hover = card; selectCard(card); idle = 0; wake(); } });
-        el.addEventListener('blur', function () { if (hover === card) { hover = null; wake(); } });
+        el.addEventListener('focus', function () {
+          if (!matches(card)) return;
+          if (pinned && pinned !== card && dragId === null) leaveCard(true);
+          if (!pinned) { stopSpin(); hover = card; selectCard(card); idle = 0; wake(); }
+        });
+        el.addEventListener('blur', function () { if (hover === card && !pinned) { hover = null; wake(); } });
       }(els[i], i));
     }
     for (i = 0; i < DUST; i++) {
@@ -1547,6 +1979,11 @@
       });
     }
     buildLinks();
+    buildDomains();
+    readProgress();
+    if (window.MutationObserver) {
+      new MutationObserver(readProgress).observe(world, {subtree:true, attributes:true, attributeFilter:['data-reading-state']});
+    }
     applyFilters();
     boot0('正在连线');
     bootP(52);
@@ -1558,6 +1995,9 @@
     bootP(78);
     stage.classList.add('is-live', 'is-ready');
     stage.classList.remove('is-initializing');
+    if (layoutBox && window.location.search && new URLSearchParams(window.location.search).get('layout') === 'nebula') {
+      layoutBox.querySelector('[data-val="nebula"]').click();
+    }
     live = true;
     syncAuto();
     setHint(defaultHint());
@@ -1600,7 +2040,8 @@
   window.__graph = {
     debug: function () {
       return {
-        live: live,
+        live: live, webgl: stage.classList.contains('is-webgl'),
+        completed: completed, domain: domain, pinned: pinned ? pinned.idx : null,
         running: !!raf, draws: draws, kind: kind,
         selected: selected ? selected.idx : null,
         visible: cards.filter(matches).length,
@@ -1619,7 +2060,7 @@
         rows: shelfRows.length,
         ox: canvas.getBoundingClientRect().left,
         oy: canvas.getBoundingClientRect().top,
-        auto: autoPref, dragging: dragging,
+        auto: autoPref, dragging: dragging, coasting: spin.running,
         grabbing: grabbing ? grabbing.node.id : null,
         captured: captured, dragId: dragId, dragDist: dragDist,
         focusTag: focusTag, query: query,
@@ -1632,16 +2073,17 @@
             pv: c.pv ? { x: c.pv.x, y: c.pv.y, z: c.pv.z } : null,
             normal: { x: c.normal.x, y: c.normal.y, z: c.normal.z },
             k: c.screen ? c.screen.k : null,
-            billboard: c.billboard, tags: c.node.tags,
+            billboard: c.billboard, tags: c.node.tags, domain: domains[c.domain].name, read: c.read,
             opacity: c.el.style.opacity, cls: c.el.className,
             href: c.el.getAttribute('href')
           };
         }),
         links: links.length,
-        labels: tagList.filter(function (t) { return !!t.el; }).length
+        labels: legendBox ? legendBox.querySelectorAll('[data-tag]').length : 0
       };
     },
     set: function (o) {
+      stopSpin();
       if (o.yaw !== undefined) goal.yaw = view.yaw = o.yaw;
       if (o.pitch !== undefined) goal.pitch = view.pitch = o.pitch;
       if (o.zoom !== undefined) goal.zoom = view.zoom = o.zoom;
@@ -1654,6 +2096,8 @@
         view.pitch.toFixed(5) + 'rad) rotateY(' + view.yaw.toFixed(5) + 'rad)';
       cachedPersp = '';
       cachedWorldT = '';
+      if (C.neb) placeCards(0);
+      wake();
     }
   };
 
@@ -1672,11 +2116,13 @@
     window.addEventListener('resize', onResize);
   }
   document.addEventListener('visibilitychange', function () {
+    if (document.hidden && engine) engine.pause();
     if (document.hidden) { cancelInteraction(); hover = null; if (raf) cancelAnimationFrame(raf); raf = 0; lastT = null; lastPaint = null; }
     else wake();
   });
   if (window.IntersectionObserver) new IntersectionObserver(function (entries) {
     inViewport = entries[0].isIntersecting;
+    if (!inViewport && engine) engine.pause();
     if (!inViewport) { cancelInteraction(); hover = null; if (raf) cancelAnimationFrame(raf); raf = 0; lastT = null; lastPaint = null; }
     else wake();
   }, {rootMargin:'80px'}).observe(stage);

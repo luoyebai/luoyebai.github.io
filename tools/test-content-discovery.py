@@ -103,6 +103,7 @@ class DiscoveryTests(unittest.TestCase):
         item = dict(title='A', url='/posts/a/', tags=[], summary='intro', date_text='', plain='开头' * 700 + '深处的搜索词')
         builder.posts = [item]
         builder.projects = []
+        builder.pages = []
         builder.docs = [dict(item, url='/docs/a/', collection_title='课程')]
         captured = {}
         builder.emit = lambda path, text: captured.update({path: text})
@@ -111,6 +112,19 @@ class DiscoveryTests(unittest.TestCase):
         self.assertTrue(all('深处的搜索词' in entry['text'] for entry in index))
         self.assertEqual(index[1]['t'], 'doc')
         self.assertEqual(index[1]['url'], '/blog/docs/a/')
+
+    def test_index_positions_use_real_headings_and_javascript_offsets(self):
+        raw = ('开场🚀\n\n## 相位\n\n第一段\n\n```js run\n## 假标题\n```\n\n'
+               '## 相位\n\n第二段\n\n### 中文 **标题**\n\n收尾')
+        _, toc, _, text, jumps = build.render_article(raw)
+        self.assertNotIn('假标题', text)
+        self.assertEqual([row[1] for row in jumps], ['相位', '相位-1', '中文-标题'])
+        self.assertEqual([row[1] for row in jumps], [item['id'] for item in toc])
+        for i, (offset, _, label) in enumerate(jumps):
+            segment = text.encode('utf-16-le')[offset * 2:].decode('utf-16-le')
+            self.assertTrue(segment.startswith(label))
+            if i == 1:
+                self.assertNotIn('第一段', segment)
 
     def test_home_latest_excludes_featured_and_orders_by_update(self):
         builder = object.__new__(build.Builder)

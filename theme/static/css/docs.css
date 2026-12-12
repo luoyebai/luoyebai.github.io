@@ -3,33 +3,15 @@
    只在这一区加载。视觉目标是**保留源课件（reveal.js + jyy 主题）的观感**：
      · 一页一个要点，左对齐，标题下有粗下划线
      · 幻灯片本身是一张带细边的「卡片」，四周留白
-     · 正文比站内文章大一号，图片可以 float-right
+   · 正文、代码和配图按原文顺序自上而下排列
    但配色、字体、圆角、玻璃质感全部接站内主题变量 —— 不然深色主题下会出现
    一块块刺眼的白底幻灯片，反而读不下去。
    尺寸用容器查询单位（cqw）而不是照抄原来写死的 32px：
    原站是 960x700 的画布整体缩放，cqw 是同一件事的现代写法，还能自适应。
    ========================================================================= */
 
-.docs-page { max-width: var(--content-max); margin: 0 auto; padding: 0 24px; }
-
-/* ---------- 页头 ---------- */
-.docs-head { max-width: 72ch; margin-bottom: clamp(24px, 4vh, 40px); }
-.docs-kicker {
-  display: inline-flex; align-items: center; gap: 9px; margin: 0 0 14px;
-  padding: 5px 13px; border: 1px solid var(--border); border-radius: 999px;
-  background: var(--accent-softer);
-  font-family: var(--font-mono); font-size: .7rem; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--text-2);
-}
-.docs-kicker .dot {
-  width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2);
-  animation: graph-ping 2.6s var(--ease) infinite;
-}
-.docs-head h1 { margin: 0 0 14px; font-size: clamp(1.9rem, 4.6vw, 3rem); letter-spacing: -.03em; }
-.docs-lede { margin: 0 0 16px; color: var(--text-2); line-height: 1.95; font-size: .96rem; }
-.docs-lede a { color: var(--accent); }
 .docs-stats {
-  display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0;
+  display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 28px;
   font-size: .82rem; color: var(--text-3);
 }
 .docs-stats b { color: var(--text); font-weight: 640; }
@@ -129,7 +111,7 @@
 .doc-head { max-width: 78ch; margin-bottom: clamp(18px, 3vh, 28px); }
 .doc-title { margin: 14px 0 12px; font-size: clamp(1.7rem, 3.8vw, 2.5rem); letter-spacing: -.03em; }
 .doc-lede { margin: 0 0 16px; color: var(--text-2); line-height: 1.9; font-size: .95rem; }
-.doc-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; font-size: .82rem; color: var(--text-3); }
+.doc-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 28px; font-size: .82rem; color: var(--text-3); }
 .doc-meta b { color: var(--text); font-weight: 640; }
 .doc-meta a { color: var(--accent); }
 
@@ -298,24 +280,41 @@
   background: var(--accent-softer); color: var(--text);
 }
 .slide .code-block { margin: .9em 0; }
-/* 幻灯片里的代码块**不再统一压到 46vh**，交给「收起 / 展开」控制高度。
-   原来那条 `.slide .code-block .code-pre { max-height: 46vh }` 跟
-   `components.css` 的 `.code-block.is-folded .code-pre { max-height: 16.5em }`
-   权重完全相同，谁后加载谁生效 —— 结果两条都压不住对方：
-   点「收起」只让 `overflow-y` 变成 hidden（多出来的代码既看不全、也滚不到），
-   点「展开」又回到 46vh 的滚动盒，**高度一直不变**，看着就是「按钮没反应」。
-   现在折叠态在这里显式盖一次，展开态不设上限：整块变高，由幻灯片自己滚
-   （`.deck.is-paged .slide` 本来就是 overflow:auto，右下角还有滚动提示）。 */
+/* 通读模式保留代码折叠。 */
 .slide .code-block.is-folded .code-pre {
   max-height: 16.5em;
   overflow-y: hidden;
 }
 .slide img { max-width: 100%; height: auto; border-radius: 8px; }
-/* 源文档用 <img class="float-right"> / <img class="center"> 排版 */
-.slide img.float-right, .slide img.float {
-  float: right; max-width: 46%; margin: 0 0 1em 1.4em;
+/* 给图片预留方形空间，翻页时不必等解码完成再计算字号。 */
+.slide .deck-meme {
+  display: grid;
+  justify-items: center;
+  gap: .25em;
+  margin: .7em auto;
+  text-align: center;
+  break-inside: avoid;
 }
-.slide img.center { display: block; margin: 1em auto; }
+.slide .deck-meme img {
+  width: min(4.8em, 166px);
+  height: min(4.8em, 166px);
+  object-fit: contain;
+}
+.slide:has(h1) .deck-meme img {
+  width: min(6.3em, 210px);
+  height: min(6.3em, 210px);
+}
+.slide .deck-meme figcaption {
+  max-width: 35em;
+  font-size: .93em;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--accent);
+  text-wrap: balance;
+}
+/* 沿用旧课件的图片标记，图文始终按源码顺序排列。 */
+.slide img:is(.float-right,.float,.center) { display: block; margin: 1em auto; }
+.deck .slide-inner :is(.article-columns,.media-row) { grid-template-columns: minmax(0,1fr); }
 .slide::after { content: ""; display: block; clear: both; }
 /* 行内强调色（<red> / <blue> …） */
 .slide .ink-red { color: var(--ink-red); }
@@ -447,12 +446,11 @@ body.deck-locked { overflow: hidden; }
 a.doc-nav-item:hover .t { color: var(--accent); }
 
 @media (max-width: 860px) {
-  .docs-page, .doc { padding: 0 18px; }
+  .doc { padding: 0 18px; }
   .deck-outline ol { columns: 1; }
   .deck-section { display: none; }
   /* 触屏上是左右滑翻页，两侧热区只会挡住正文里的链接 */
   .deck-zone { display: none; }
-  .slide img.float-right, .slide img.float { float: none; max-width: 100%; margin: 1em auto; }
   .doc-nav { grid-template-columns: 1fr; }
   .doc-nav-item.next { text-align: left; }
 }
@@ -463,40 +461,140 @@ a.doc-nav-item:hover .t { color: var(--accent); }
   .deck.is-paged .slide { display: block !important; }
   .slide { break-inside: avoid; page-break-inside: avoid; }
 }
-/* Presentation sheet */
-.deck-stage { padding: clamp(12px, 2.5vw, 32px); perspective: 1400px; }
-.deck.is-paged .slide { position: relative; min-height: clamp(340px, 48vw, 590px); padding: clamp(28px, 4vw, 58px); background: color-mix(in oklab, var(--surface) 94%, transparent); box-shadow: 0 18px 50px -28px #0008; }
-.deck.is-paged .slide.is-current { display: flex; flex-direction: column; justify-content: center; animation: deck-forward .42s cubic-bezier(.2,.7,.2,1) both; }
-.deck[data-direction="prev"].is-paged .slide.is-current { animation-name: deck-backward; }
-.slide::after { content: attr(data-page-label); display: block; text-align: right; margin-top: 24px; color: var(--text-3); font: 12px var(--font-mono); letter-spacing: .12em; }
+/* 逐页和分步共享一个画框。页码在下边距内，不占正文的排版空间。 */
+.deck-stage { padding: clamp(10px, 1.65vw, 22px); perspective: 1400px; }
 .slide-inner { width: 100%; margin-inline: auto; }
 .slide--section .slide-inner { border-left: 3px solid var(--accent); padding-left: clamp(16px,3vw,36px); }
+.slide::after { content: attr(data-page-label); display: block; text-align: right; margin-top: 24px; color: var(--text-3); font: 12px var(--font-mono); letter-spacing: .12em; }
 .deck-outline button.is-current { background: var(--accent-soft); color: var(--text); }
 .deck-jump { width: 3.6em; padding: 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; text-align: center; }
-.deck.is-full .deck-stage { overflow: auto; align-items: flex-start; }
-.deck.is-full.is-paged .slide { min-height: 100%; flex-shrink: 0; }
-@keyframes deck-forward { from { opacity: 0; transform: translateX(26px) rotateY(-2deg); } to { opacity: 1; transform: none; } }
-@keyframes deck-backward { from { opacity: 0; transform: translateX(-26px) rotateY(2deg); } to { opacity: 1; transform: none; } }
-@media(max-width:600px) { .deck.is-paged .slide { min-height: 390px; padding: 24px 18px; } .deck-bar { gap: 8px; } .deck-tools { gap: 5px; } .deck-btn { width: 30px; } .deck-btn--text { width: auto; } }
+.deck-step-info { color: var(--accent); font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.deck-step-info:empty { display: none; }
+.deck-inspect-code { display: none; }
+.deck-code-view {
+  width: min(1050px, calc(100vw - 24px)); padding: 0; margin: auto; color: var(--text);
+}
+.deck-code-view[open] { display: flex; flex-direction: column; }
+.deck-code-view .code-head { flex: none; }
+.deck-code-view .code-pre {
+  min-height: 0; overflow: auto; max-height: none; font: .96rem/1.65 var(--font-mono);
+  background: var(--code-bg); overscroll-behavior: contain;
+}
+.deck-code-view .code-pre code { font-size: inherit; }
+.deck-code-view .code-pre:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.deck.is-full .deck-stage { display: block; overflow: auto; }
+.deck.is-full :is(.deck-bar,.deck-progress,.deck-hint) { flex: none; }
+
+@media screen {
+  .deck.is-paged .deck-stage { min-height: 0; }
+  .deck.is-paged .slide {
+    position: relative; height: clamp(300px, min(58vw, 100dvh - 218px), 690px);
+    padding: clamp(17px, 2.7cqw, 42px) clamp(18px, 3.6cqw, 64px) clamp(32px, 3.5cqw, 54px);
+    background: color-mix(in oklab, var(--surface) 94%, transparent);
+    box-shadow: 0 18px 50px -28px #0006; color: var(--text); font-weight: 400;
+  }
+  .deck.is-paged .slide.is-current {
+    display: flex; flex-direction: column; justify-content: safe center;
+    animation: deck-forward .32s var(--ease-out) both;
+  }
+  .deck.is-full.is-paged .slide { height: 100%; }
+  .deck.is-paged .slide::after {
+    position: absolute; bottom: clamp(8px, 1.1cqw, 18px); right: clamp(16px, 3.6cqw, 64px);
+    margin: 0; font-size: clamp(10px, 1cqw, 13px);
+  }
+  .deck.is-paged .slide-inner {
+    flex: none; max-width: none; display: flow-root; line-height: 1.52; overflow-wrap: anywhere;
+    font-size: var(--fit-size, 1em); zoom: var(--fit-zoom, 1);
+  }
+  .deck.is-paged .slide-inner > :first-child, .deck.is-paged .deck-fragment > :first-child { margin-top: 0; }
+  .deck.is-paged .slide-inner > :last-child, .deck.is-paged .deck-fragment > :last-child { margin-bottom: 0; }
+  .deck.is-paged .deck-fragment { display: flow-root; }
+  .deck.is-paged .deck-fragment + .deck-fragment { margin-top: .56em; }
+  .deck.is-paged .slide-inner :is(h1,h2) { text-wrap: balance; }
+  .deck.is-paged .slide-inner :is(.code-block,.demo,.docfig-wrap,.table-wrap) { margin: .55em 0; }
+  .deck.is-paged .slide-inner .table-wrap table { margin: 0; }
+  .deck.is-paged .slide-inner .math-block { font-size: .93em; margin: .55em 0; padding: .5em; }
+  .deck.is-paged .slide-inner .katex-display { margin: .35em 0; }
+  .deck.is-paged .slide-inner :is(th,td) { padding: .32em .52em; }
+  .deck.is-paged .slide-inner .docfig { max-height: 13em; }
+  .deck.is-paged .slide-inner :is(img,video) { max-height: 13em; object-fit: contain; }
+  .deck.is-paged .slide-inner .code-head { padding: .18em .55em; }
+  .deck.is-paged .slide-inner .code-lang { font-size: clamp(10px,.6em,17px); }
+  .deck.is-paged .slide-inner .code-pre {
+    font-size: .8em; padding: .65em .85em; line-height: 1.4; white-space: pre-wrap;
+    overflow-wrap: anywhere; max-height: none; transition: none;
+  }
+  .deck.is-paged .slide-inner .code-pre code {
+    padding: 0; font-size: inherit; background: none; white-space: inherit; overflow-wrap: inherit;
+  }
+  /* 代码独占一步时，块间距只由步骤本身提供，避免重复空白。 */
+  .deck.is-paged .deck-fragment > .code-block:only-child { margin-block: 0; }
+  .deck.is-paged .slide:where(.has-long-code) {
+    padding-top: clamp(12px,1.45cqw,22px);
+    padding-bottom: clamp(27px,2.6cqw,40px);
+  }
+  .deck.is-paged .has-long-code .slide-inner { line-height: 1.4; }
+  .deck.is-paged .has-long-code :is(h1,h2,h3) { margin-bottom: .32em; }
+  .deck.is-paged .has-long-code .deck-fragment + .deck-fragment { margin-top: .36em; }
+  .deck.is-paged .has-long-code .docfig { max-height: 9em; }
+  .deck.is-paged .has-long-code .code-head { padding-block: 1px; }
+  .deck.is-paged .has-long-code .code-copy { line-height: 1.35; padding-block: .14em; }
+  .deck.is-paged .has-long-code .code-pre { font-size: .84em; line-height: 1.25; padding-block: .42em; }
+  .deck.is-paged .slide-inner .code-block :is(.code-fold,.code-more),
+  .deck.is-paged .slide-inner .code-block.is-folded::after { display: none; }
+  .deck.is-paged .deck-inspect-code { display: inline-flex; }
+  .deck.is-paged .demo:has(.deck-inspect-code) :is([data-demo-toggle],[data-demo-code]) { display: none; }
+  .deck.is-paged .slide-inner .demo { font-size: min(1em,1rem); }
+  .deck.is-paged .slide-inner .demo-head { gap: 5px; padding: 6px 10px; }
+  .deck.is-paged .slide-inner .demo-actions { gap: 4px; flex-wrap: wrap; }
+  .deck.is-paged .slide-inner .demo-actions button { padding: .28em .5em; }
+  .deck.is-paged .slide-inner .demo .code-pre { font-size: .8em; }
+  .deck.is-paged .slide-inner .demo-frame { transition: none; }
+  .deck[data-direction="prev"].is-paged .slide.is-current { animation-name: deck-backward; }
+}
+@keyframes deck-forward { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes deck-backward { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@media screen and (max-width: 760px) {
+  .doc { padding-inline: 10px; }
+  .deck.is-paged:not(.is-full) .slide { height: clamp(340px, 100dvh - 230px, 790px); }
+  .deck.is-paged .slide { padding-inline: clamp(12px, 3.5cqw, 20px); }
+  .deck-bar { gap: 7px; padding: 8px; }
+  .deck-tools, .deck-nav { gap: 4px; }
+  .deck-btn { width: 30px; }
+  .deck-btn--text { width: auto; padding: 0 8px; }
+  .deck-seg button { padding-inline: 7px; }
+  .deck-tools { margin-left: auto; }
+  .deck.is-paged .slide-inner .code-head { padding-block: 2px; }
+  .deck.is-paged .slide-inner .code-copy { padding-block: .08em; }
+}
+@media screen and (max-width: 360px) {
+  .deck-stage { padding-inline: 6px; }
+  .deck.is-paged .slide { padding: 12px 10px 26px; }
+  .deck.is-paged .slide-inner { line-height: 1.42; }
+  .deck.is-paged .slide-inner .code-pre { line-height: 1.3; }
+}
+@media screen and (max-height: 520px) {
+  .deck.is-paged:not(.is-full) .slide { height: max(210px, 100dvh - 132px); }
+  .deck.is-paged .deck-bar { padding-block: 4px; }
+  .deck.is-paged .slide { padding-block: 9px 22px; }
+  .deck.is-paged .slide::after { bottom: 6px; }
+  .deck.is-paged .slide-inner { line-height: 1.36; }
+  .deck.is-paged .slide-inner .code-head { padding-block: 0; }
+  .deck.is-paged .slide-inner .code-copy { padding-block: .08em; }
+  .deck.is-paged .slide-inner .code-pre { line-height: 1.27; padding-block: .45em; }
+  .deck.is-paged .has-long-code .code-pre { line-height: 1.22; padding-block: .3em; }
+  .deck-hint { display: none; }
+  .deck-stage { padding-block: 4px; }
+}
 @media(prefers-reduced-motion: reduce) { .deck.is-paged .slide.is-current { animation: none; } }
 html[data-motion="off"] .deck.is-paged .slide.is-current { animation: none; }
-@media print { .deck.is-paged .slide { min-height: 0; } }
-.deck.is-paged .slide { height: clamp(390px, 52vw, 660px); overflow: auto; justify-content: flex-start; }
-.deck.is-paged .slide--section.is-current { justify-content: safe center; }
-.deck.is-full.is-paged .slide { height: 100%; }
-@media print { .deck.is-paged .slide { height: auto; overflow: visible; } }
-.deck.is-paged .slide.is-current { justify-content: flex-start; }
-.deck.is-paged .slide--section.is-current { justify-content: safe center; }
 .deck-outline { position: absolute; inset: 54px 16px auto; z-index: 8; padding: 16px; border: 1px solid var(--border-2); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-2); }
 .deck-outline ol { columns: auto; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .deck-outline button { display: flex; flex-wrap: wrap; align-content: flex-start; min-height: 108px; padding: 14px; border: 1px solid var(--border); border-radius: 9px; height: 100%; }
 .deck-outline-preview { display: block; flex-basis: 100%; font-size: .7rem; line-height: 1.6; color: var(--text-3); font-weight: 400; }
-.deck-overflow-hint { position: absolute; right: 46px; bottom: 38px; padding: 6px 12px; border-radius: 30px; background: var(--surface); border: 1px solid var(--border-2); color: var(--text-2); font-size: 11px; pointer-events: none; box-shadow: var(--shadow-2); }
-.deck-overflow-hint[hidden] { display: none; }
-.slide-inner { flex: 0 0 auto; }
-.slide { scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; scroll-margin-top: 90px; }
-@media(max-width:700px) { .deck-outline ol { grid-template-columns: repeat(2,minmax(0,1fr)); } .deck-outline { inset-inline: 8px; top: 95px; } .deck-overflow-hint { right: 25px; bottom: 22px; } }
-@media print { .deck-overflow-hint, .deck-outline { display: none !important; } }
+.slide { scroll-margin-top: 90px; }
+@media(max-width:700px) { .deck-outline ol { grid-template-columns: repeat(2,minmax(0,1fr)); } .deck-outline { inset-inline: 8px; top: 95px; } }
+@media print { .deck-outline { display: none !important; } }
 .deck-fragment { transition: opacity .2s ease; }
 .deck.is-paged .deck-fragment.is-pending { visibility: hidden; opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .deck-fragment { transition: none; } }

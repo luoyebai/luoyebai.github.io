@@ -1,10 +1,13 @@
 ---
-title: 从 C 语言到 C++ 的转变
+title: 从 C 到 C++，让类型说明资源归谁
 slug: c-to-cpp
-collection: cpp
-order: 1
 tags: [C, C++, RAII, 编程范式, 视觉组教程]
-summary: 用 RAII、值语义、容器和模板改进 C 风格代码，理解引用、移动与所有权的实际边界。
+summary: 用两种语言读取同一文件的首字节，区分空文件、读取失败与正常数据。再练习借用、移动和按值返回。
+featured: false
+draft: false
+archived: false
+order: 1
+collection: cpp
 ---
 
 # 从 C 语言到 C++
@@ -12,12 +15,16 @@ summary: 用 RAII、值语义、容器和模板改进 C 风格代码，理解引
 
 --
 
-本课以 C++17 为基线。目标：用类型表达资源责任，减少分散在各个出口的清理代码。
+读取一个文件的第一个字节。若文件为空、打开失败，或者成功读到字节 `0`，调用方该怎样区分这三种结果？谁来关闭文件？
 
 
 --
 
-C 和 C++ 都要求理解内存与接口；采用新特性前先说清楚它解决的具体问题。
+前两个例子在常见的 8 位字节平台上完成同一个任务。先读 C17，再看 C++17 如何把文件的使用范围和关闭时机放在一起。
+
+--
+
+![我先 return 了，关文件的事交给析构函数。](assets/docs/memes/dev-return.webp "程序员拎包下班")
 
 ----
 ## 从资源清理开始
@@ -27,21 +34,24 @@ C 和 C++ 都要求理解内存与接口；采用新特性前先说清楚它解�
 
 ```c
 #include <stdio.h>
-int read_first(const char *path) {
-    FILE *file = fopen(path, "r");
+/* 成功返回 1，空文件返回 0，失败返回 -1 */
+int read_first(const char *path, unsigned char *out) {
+    FILE *file = fopen(path, "rb");
     if (!file) return -1;
     int value = fgetc(file);
     int failed = ferror(file);
     if (fclose(file) == EOF) failed = 1;
-    return failed ? -1 : value;
+    if (failed) return -1;
+    if (value == EOF) return 0;
+    *out = (unsigned char)value;
+    return 1;
 }
 ```
 
 
 --
 
-这是“读取首字节”的简化接口，空文件与读取错误都返回负值；需要区分时应设计独立状态码。
-C 可以通过统一清理出口管理资源，但新增分支仍需要检查清理路径。
+调用者传入有效路径和可写的 `out`，仅返回 1 时读取结果。用 `int` 接收 `fgetc` 的返回值，可以先区分 `EOF`，再把有效字节转为 `unsigned char`。这里也检查了关闭文件是否成功。
 
 ----
 ## RAII：对象负责资源生命周期
@@ -56,23 +66,45 @@ C 可以通过统一清理出口管理资源，但新增分支仍需要检查清
 
 ```cpp
 #include <fstream>
+#include <optional>
 #include <stdexcept>
 #include <string>
-std::string first_line(const std::string& path) {
-    std::ifstream file(path);
+std::optional<unsigned char> read_first(const std::string& path) {
+    std::ifstream file(path, std::ios::binary);
     if (!file) throw std::runtime_error("open failed");
-    std::string line;
-    if (!std::getline(file, line))
-        throw std::runtime_error("no readable first line");
-    return line;
+    char c;
+    if (file.get(c)) return static_cast<unsigned char>(c);
+    if (file.eof() && !file.bad()) return std::nullopt;
+    throw std::runtime_error("read failed");
 }
 ```
 
 
 --
 
-普通返回和异常展开时，局部流对象析构并关闭文件。RAII 同样适用于锁与内存。
-进程强制终止不保证析构；对写文件，仍需显式检查写入或关闭错误。
+普通返回和异常展开时，局部流对象析构并关闭文件。这里依靠析构完成清理，不报告关闭时的错误。若调用者必须知道写入或关闭结果，应显式检查。
+
+----
+## 同一份输入，比较两种接口
+
+| 输入 | C 的状态码和输出参数 | C++ 的返回值或异常 |
+|---|---|---|
+| 首字节为零 | 1，`*out` 为 0 | 有值，所含字节为 0 |
+| 空文件 | 0，不写 `*out` | `std::nullopt` |
+| 路径不存在 | −1，不写 `*out` | 抛出异常 |
+
+--
+
+```cpp
+const auto value = read_first("sample.bin");
+if (value.has_value()) {
+    // 此处可以用 *value，字节为 0 也会进入这个分支。
+}
+```
+
+--
+
+`value.has_value()` 检查有没有数据，`*value == 0` 检查数据的内容。需要先确认前者，再判断后者。
 
 ----
 ## 参数类型表达不同责任
@@ -90,7 +122,11 @@ std::string first_line(const std::string& path) {
 
 --
 
-引用在有效程序中绑定对象，但不会自动延长任意被引用对象的生命周期。
+例如 `void inspect(const Sensor& sensor)` 适合在调用期间读取数据。若要在函数返回后继续使用，先约定谁持有对象以及它要活多久。
+
+--
+
+![借你一把钥匙，没说把房子过户给你。](assets/docs/memes/cat-key.webp "三花猫举着钥匙和锁")
 
 ----
 ## 优先让容器管理存储
@@ -112,7 +148,7 @@ int main() {
 --
 
 `std::sort` 要求随机访问迭代器；`std::list` 使用自身的 `sort`。
-`vector` 扩容可能使原来的指针、引用和迭代器失效，容器不消除生命周期问题。
+当 `vector` 重新分配存储时，原有指针、引用和迭代器都会失效。需要再次访问时，先确认元素还在，再从容器重新取得它。
 
 ----
 ## 模板代替有副作用的宏
@@ -135,8 +171,11 @@ T max_value(T a, T b) {
 
 --
 
-宏 `MAX(i++, j++)` 会先比较两个表达式，再重复求值被选中的表达式，产生额外副作用。
-C 也有 `qsort` 等通用接口；模板提供另一种类型化复用方式，并非“C 只能复制粘贴”。
+若宏定义为 `#define MAX(a,b) ((a) > (b) ? (a) : (b))`，初值 `i = 2, j = 1` 时，`MAX(i++, j++)` 先把 i、j 增为 3、2，再执行一次 `i++`。最终 i 变为 4，表达式返回 3。
+
+--
+
+换回相同初值，`max_value(i++, j++)` 对每个参数只求值一次，返回 2，最终 i 和 j 分别为 3 和 2。
 
 ----
 ## 所有权优先保持简单
@@ -163,12 +202,12 @@ int main() {
 智能指针的大小和成本受删除器等因素影响，不能统称“零开销”。
 
 ----
-## std::move 不负责搬运
+## std::move 与资源转移发生在何时
 
 
 --
 
-`std::move` 是转换为适合移动重载选择的表达式；真正转移资源的是随后调用的构造或赋值操作。
+回到上一页，`std::move(sensor)` 允许编译器选择接受右值的重载。真正转移所有权的是 `owner` 的移动构造。
 
 
 --
@@ -186,6 +225,10 @@ int main() {
 --
 
 - 移动后的 `unique_ptr` 明确为空，因此上一页可以检查它。
+
+--
+
+![std::move 只盖了个「可搬」章，搬家还得看移动构造。](assets/docs/memes/dev-move.webp "程序员给一摞文件盖章")
 
 ----
 ## constexpr 与泛型的边界
@@ -215,19 +258,24 @@ static_assert(square(4) == 16);
 
 --
 
-为什么这个接口危险：`const T& maximum(const T& a, const T& b)`？
+假设 `maximum` 返回两个参数中较大的那个的常量引用。下面两种接收方式，哪一种能在下一行继续使用？
+
+```cpp
+int copy = maximum(2, 3);
+const int& alias = maximum(2, 3);
+```
 
 
 --
 
-**答案**：若调用传入临时对象，返回的引用可能在完整表达式结束后悬垂。对小值使用按值返回，或明确限制调用方生命周期。
+`copy` 在临时对象销毁前已复制数值 3。`alias` 引用的临时对象在声明语句结束时销毁，下一行不能再读取它。对于这种小值，按值返回即可。
 
 
 --
 
-构建示例：`c++ -std=c++17 -Wall -Wextra example.cpp -o example`。
+完整示例各自有一个 `main`，请分别保存和编译。用 `c++ -std=c++17 -Wall -Wextra example.cpp -o example` 构建，用 `./example` 运行，退出状态 0 表示检查通过。
 
 
 --
 
-参考：[C++ 核心准则：资源管理](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource)、[C++ 工作草案：move](https://eel.is/c++draft/forward)。
+延伸阅读见 [C++ 核心准则：资源管理](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-resource)、[C++ 工作草案：move](https://eel.is/c++draft/forward)。

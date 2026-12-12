@@ -1,0 +1,15 @@
+{{#if cover}}
+<div class="card-cover media-shim{{#unless cover_wide}} is-fit{{/unless}}">
+  {{#unless cover_wide}}
+  {{! 方图/竖图硬裁成 16:9 会只剩中间一条，看不清原图。
+      这类封面改成「完整显示 + 背后一层模糊同图填充」。 }}
+  <span class="card-cover-blur" style="background-image:url('{{build.basePath}}/{{cover}}')" aria-hidden="true"></span>
+  {{/unless}}
+  <img src="{{build.basePath}}/{{cover}}"
+       {{#if cover_alt}}alt="{{cover_alt}}"{{else}}alt=""{{/if}}
+       {{#if cover_w}}width="{{cover_w}}" height="{{cover_h}}"{{/if}}
+       style="object-position: {{cover_pos}}"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+{{/if}}

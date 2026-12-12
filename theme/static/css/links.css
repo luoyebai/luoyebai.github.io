@@ -33,7 +33,6 @@ html[data-motion="off"] .page-links .prose li a { transition: none; }
 .page-links .post-head-inner { max-width: 900px; }
 .resource-kicker { font: .68rem var(--font-mono); color: var(--accent); letter-spacing: .12em; margin: 0 0 16px; }
 .page-links .post-title { font-family: var(--font-sans); font-weight: 750; letter-spacing: -.045em; font-size: clamp(2.3rem,5vw,4rem); margin-bottom: 16px; }
-.resource-intro { font-size: clamp(1.1rem,2vw,1.45rem); color: var(--text); margin: 0 0 12px; }
 .page-links .post-lede { font-size: .88rem; max-width: 66ch; }
 .resource-toolbar { position: relative; margin-bottom: 38px; }
 .resource-count { padding-right: 95px; }

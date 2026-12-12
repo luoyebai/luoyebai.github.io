@@ -1,0 +1,76 @@
+{{> partials/head.html}}
+<script>
+if (new URLSearchParams(location.search).get('embed') === '1') {
+  document.documentElement.classList.add('kine-embed');
+  document.querySelector('.bg-layer')?.remove();
+}
+</script>
+<script type="importmap">{"imports":{
+  "{{build.basePath}}/assets/tools/workbench/model.js":"{{build.basePath}}/assets/tools/workbench/model.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/workbench/draw.js":"{{build.basePath}}/assets/tools/workbench/draw.js?v={{asset_version}}"
+}}</script>
+{{> partials/catalog-head.html}}
+<section class="section kine workbench" id="workbench" aria-label="控制与规划实验">
+  <div class="kv-toolbar">
+    <div class="ui-tabs" role="group" aria-label="选择实验">
+      <button type="button" data-scene="pid">PID 调参</button>
+      <button type="button" data-scene="pendulum">倒立摆</button>
+      <button type="button" data-scene="kalman">卡尔曼滤波</button>
+      <button type="button" data-scene="astar">A* 路径规划</button>
+    </div>
+    <div class="kv-actions">
+      <button class="ui-action" id="wb-reset" type="button">重置实验</button>
+      <button class="ui-action" id="wb-share" type="button">复制链接</button>
+    </div>
+  </div>
+  <label class="kv-share-field" hidden>分享当前设置<input type="text" readonly></label>
+  <div class="kv-alert" role="status"></div>
+  <div class="ui-panel kv-body">
+    <div class="kv-visual">
+      <div id="wb-caption"><span id="kv-status"></span><span id="wb-legend"></span></div>
+      <div class="wb-stage"><canvas id="wb-plot" role="img"></canvas></div>
+      <div class="kv-player">
+        <button class="btn primary small" type="button" id="wb-play">播放</button>
+        <button class="ui-action" type="button" id="wb-step">单步</button>
+        <input type="range" min="0" step="1" id="wb-time" aria-label="回放位置">
+        <output for="wb-time" id="wb-now"></output>
+      </div>
+      <div id="kv-readings" aria-label="实验结果"></div>
+    </div>
+    <section class="kv-controls" aria-label="调整参数">
+      <h2 id="wb-prompt"></h2>
+      <div id="wb-controls"></div>
+      <div id="kv-presets"></div>
+      <p id="kv-note"></p>
+    </section>
+  </div>
+  <noscript>请开启 JavaScript 以运行本地实验。</noscript>
+  <section class="kv-guide" data-guide="pid">
+    <div><h2>怎样减小超调和静差？</h2>
+      <p>把位移目标设为 1 m。先只开比例项，稳定后观察误差。再加入积分，看看弹簧的持续拉力是否还能把滑块拉回去。微分项直接取速度的负值，帮助滑块减速。</p>
+      <p>把负载调到 4 N，第 4 秒向反方向加载。观察恢复过程。试着让驱动力饱和，切换「抑制积分饱和」比较超调。</p>
+      <a class="more" href="{{build.basePath}}/posts/mujoco-dynamics-viewer/">用 MuJoCo 核对滑块受力 →</a>
+    </div>
+    <div class="kv-math ui-panel"><h3>单位质量的弹簧滑块</h3><p>x″ = u − 1.6 x′ − 2 x − 负载</p>
+      <p>u = Kp e + Ki ∫e dt − Kd x′，e = 1 − x。推力限制在 ±12 N，步长为 2 ms。限幅时，若误差会继续推高饱和程度，积分暂停。超调和末端误差均对 10 秒实验计算。</p></div>
+  </section>
+  <section class="kv-guide" data-guide="pendulum" hidden>
+    <div><h2>小车为什么要朝倾倒方向跑？</h2><p>右倾时让小车向右加速，支点就能追上摆端。先关闭反馈，再打开反馈，各给一次相同扰动。角度回到零附近后，继续看小车是否回到轨道中央。</p>
+    <p>每次轻推会给摆杆增加一次角速度增量。暂停时可单步前进，撞到轨道边界或摆到水平时本轮结束。</p></div>
+    <div class="kv-math ui-panel"><h3>理想加速度驱动</h3><p>θ″ = (9.81 sin θ − a cos θ) / 0.7</p>
+    <p>摆长 0.7 m，质量集中在摆端。a = Kθ θ + Kω θ′ + 0.8 x + 1.45 x′，角度用弧度，限幅 ±10 m/s²。忽略电机和传动动态，仅用于演示反馈。</p></div>
+  </section>
+  <section class="kv-guide" data-guide="kalman" hidden>
+    <div><h2>更平滑的曲线一定更准吗？</h2><p>同一轮使用固定随机种子，拖动 Q 和 R 时保持观测不变。第 5 秒真实位置发生跳变。试试把 R 调大，比较跳变前的平滑程度和跳变后的跟随速度。</p>
+    <p>σ 是实际测量噪声的标准差。滤波器里的 R 是假设的测量方差。点击「匹配 R」将它设为 σ²。</p></div>
+    <div class="kv-math ui-panel"><h3>一维随机游走模型</h3><p>P⁻ = P + Q，K = P⁻ / (P⁻ + R)</p>
+      <p>x ← x + K(z − x)，P ← (1 − K) P</p><p>采样率 40 Hz。两项均方根误差都按完整 401 个样本计算，越小表示越贴近这组合成信号。</p></div>
+  </section>
+  <section class="kv-guide" data-guide="astar" hidden>
+    <div><h2>哪一个格子值得先检查？</h2><p>拖动绘制墙体，点选起点和终点。单步观察搜索如何绕开障碍，再封住最后一个通道。键盘也能操作，聚焦网格后用方向键移动，空格使用当前画笔。</p></div>
+    <div class="kv-math ui-panel"><h3>四邻域最短路</h3><p>f = g + h</p><p>每步花费为 1，g 是从起点走到当前格的已知代价，h 是到终点的曼哈顿距离。总成本相同时先选 h 较小的格子。终点出队后得到最短路径。</p></div>
+  </section>
+</section>
+<script defer src="{{build.basePath}}/assets/tools/embed.js?v={{asset_version}}"></script>
+<script type="module" src="{{build.basePath}}/assets/tools/workbench/app.js?v={{asset_version}}"></script>
+{{> partials/foot.html}}

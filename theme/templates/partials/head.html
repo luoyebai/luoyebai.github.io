@@ -18,10 +18,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{#if page.title}}{{page.title}} · {{site.title}}{{else}}{{site.title}} · {{site.tagline}}{{/if}}</title>
 <meta name="description" content="{{page.description}}">
-<meta name="author" content="{{site.author}}">
+<meta name="author" content="{{#if post.author}}{{post.author}}{{else}}{{site.author}}{{/if}}">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{theme_color}}">
 <meta property="og:type" content="{{page.og_type}}">
 <meta property="og:site_name" content="{{site.title}}">
 <meta property="og:title" content="{{#if page.title}}{{page.title}}{{else}}{{site.title}} · {{site.tagline}}{{/if}}">
@@ -29,6 +28,11 @@
 <meta property="og:url" content="{{page.abs_url}}">
 {{#if page.og_image}}<meta property="og:image" content="{{page.og_image}}">{{/if}}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{#if page.title}}{{page.title}}{{else}}{{site.title}}{{/if}}">
+<meta name="twitter:description" content="{{page.description}}">
+<meta name="twitter:image" content="{{page.og_image}}">
+{{#if page.schema}}<script type="application/ld+json">{{{page.schema}}}</script>{{/if}}
+{{#unless build.includeDrafts}}<link rel="manifest" href="{{build.basePath}}/manifest.webmanifest">{{/unless}}
 <link rel="canonical" href="{{page.abs_url}}">
 <link rel="icon" href="{{build.basePath}}/assets/images/favicon.svg" type="image/svg+xml">
 {{#if build.enableRss}}<link rel="alternate" type="application/rss+xml" title="{{site.title}}" href="{{build.basePath}}/feed.xml">
@@ -51,6 +55,10 @@
 (function () {
   var el = document.documentElement;
   el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
   var compact = matchMedia('(pointer: coarse)').matches ||
     (navigator.connection && navigator.connection.saveData) ||
     (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
@@ -67,10 +75,16 @@
     if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
     if (v) el.setAttribute('data-' + k, v);
   });
-  var op = pick('bgOpacity');
-  if (op !== undefined && op !== '') el.style.setProperty('--bg-opacity', (Number(op) / 100).toFixed(3));
-  var bl = pick('bgBlur');
-  if (bl !== undefined && bl !== '') el.style.setProperty('--bg-blur', Number(bl) + 'px');
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
   var sc = pick('scale');
   if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
   var ac = pick('accent');
@@ -89,7 +103,6 @@
   <div class="bg-grid"></div>
   <div class="bg-vignette"></div>
 </div>
-<div class="grain" aria-hidden="true"></div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 

@@ -109,14 +109,18 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 async function searchTests() {
   const h = harness(), panel = h.add('div', { id: 'search' }); panel.hidden = true;
   const input = h.add('input', { 'data-search-input': '' }, panel), box = h.add('div', { 'data-search-results': '' }, panel);
+  const clear = h.add('button', { 'data-search-clear': '' }, panel);
+  const status = h.add('span', { 'data-search-status': '' }, panel);
   let requests = 0;
   h.context.fetch = async () => {
     requests++;
     if (requests === 1) return { ok: false };
     return { ok: true, json: async () => [
       { t: 'post', title: 'Linux article', url: '/posts/linux/', summary: 'short', text: 'prefix '.repeat(70) + 'Linux deep body match' },
-      { t: 'doc', title: 'Linux slides', url: '/docs/linux/', summary: 'intro', text: 'exact Linux document context' },
+      { t: 'doc', title: 'Linux slides', url: '/docs/linux/', summary: 'intro', text: 'exact Linux document context',
+        jumps:[[0,'1','Start'],[12,'2','Document <Part>']] },
       { t: 'project', title: 'Linux project', url: '/projects/linux/', text: 'Linux' },
+      { t: 'lab', title: '阻尼与振荡', url: '/lab/#challenge', tags: ['调参挑战'] },
       { t: 'doc', title: 'Linux evil', url: 'javascript:alert(1)' },
     ] };
   };
@@ -125,11 +129,39 @@ async function searchTests() {
   h.window.__openSearch(); await settle(); assert.equal(requests, 2); assert.match(box.innerHTML, /3 条结果/);
   assert.match(box.innerHTML, /<span class="st">文档/); assert.match(box.innerHTML, /deep body match/);
   assert.doesNotMatch(box.innerHTML, /javascript:|Linux evil/);
+  assert.equal(status.textContent, '3 条结果');
+  assert.equal(input.getAttribute('aria-activedescendant'), 'search-result-0');
+  input.emit('keydown', { key: 'ArrowDown' });
+  assert.equal(input.getAttribute('aria-activedescendant'), 'search-result-1');
+  assert.equal(box.children[1].getAttribute('aria-selected'), 'true');
+  input.emit('keydown', { key: 'Enter', isComposing: true });
+  assert.equal(panel.hidden, false);
+  panel.emit('click', {target: clear});
+  assert.match(box.innerHTML, /调参挑战/);
+  assert.equal(clear.hidden, true);
+  assert.equal(input.getAttribute('aria-activedescendant'), null);
+  input.value = 'Linux'; input.emit('input'); h.tick();
   const docFilter = panel.querySelector('[data-search-type="doc"]'); panel.emit('click', { target: docFilter });
   assert.match(box.innerHTML, /1 条结果/); assert.doesNotMatch(box.innerHTML, /Linux article/);
   input.emit('keydown', { key: 'ArrowDown' }); input.emit('keydown', { key: 'Enter' });
   assert.equal(h.location.pathname, '/docs/linux/');
+  assert.equal(panel.hidden, true);
+  h.window.__openSearch();
+  input.value = 'CONTEXT   Linux'; input.emit('input'); h.tick();
+  assert.match(box.innerHTML, /href="\/docs\/linux\/#2"/);
+  assert.match(box.innerHTML, /Document &lt;Part&gt;/);
+  assert.match(box.innerHTML, /<mark>context<\/mark>/);
+  input.emit('keydown', {key:'Enter'});
+  assert.equal(h.location.hash, '#2');
+  h.window.__openSearch();
   input.value = 'no-match'; input.emit('input'); h.tick(); assert.match(box.innerHTML, /没有匹配的文档/);
+  panel.emit('click', {target: panel.querySelector('[data-search-type="lab"]')});
+  input.value = '调参'; input.emit('input'); h.tick();
+  assert.match(box.innerHTML, /阻尼与振荡/);
+  assert.match(box.innerHTML, /href="\/lab\/#challenge"/);
+  input.value = 'no-match'; input.emit('input');
+  input.emit('keydown', {key:'Enter'});
+  assert.equal(panel.hidden, false, 'Enter must not navigate to stale results while typing');
   h.document.emit('keydown', { key: 'Escape' }); assert.equal(panel.hidden, true);
   console.log('✓ search: retry, type filters, body excerpts, safe URLs and keyboard');
 }
@@ -156,6 +188,27 @@ function readingTests() {
   const learning = harness('http://localhost/learning/'); article(learning); learning.body.classList.remove('page-post');
   learning.run('reading'); assert.equal(learning.root.querySelector('.reading-tools'), null, 'ordinary pages are not articles');
   console.log('✓ article resume: explicit opt-in, hash preservation, throttling, completion, preview isolation and corrupt storage');
+  const library = harness('http://localhost/posts/');
+  const card = library.add('article', { 'data-reading-url': '/posts/test/' });
+  const link = library.add('a', { class: 'card-link' }, card);
+  const progress = library.add('span', { 'data-card-progress': '' }, card);
+  library.run('reading');
+  assert.equal(progress.hidden, true);
+  function saved(ratio, complete = false) {
+    Object.assign(record.entries['/posts/test/'], { ratio, complete });
+    library.storage.set('blog.reading.v1', JSON.stringify(record));
+  }
+  saved(.427); library.window.emit('storage', { key: 'blog.reading.v1' });
+  assert.equal(progress.hidden, false); assert.equal(progress.textContent, '读至 43%');
+  assert.equal(link.getAttribute('aria-description'), progress.textContent);
+  saved(.999); library.window.emit('pageshow', { persisted: true });
+  assert.equal(progress.textContent, '读至 99%');
+  saved(1, true); library.window.emit('pageshow', { persisted: true });
+  assert.equal(progress.textContent, '已读完');
+  library.storage.clear(); library.window.emit('storage', { key: null });
+  assert.equal(progress.hidden, true); assert.equal(link.getAttribute('aria-description'), null);
+  assert.equal(library.writes, 0);
+  console.log('✓ article progress on cards: cross-tab changes, page restoration and clearing');
 }
 function appearanceTests() {
   const h = harness(); h.root.setAttribute('data-theme', 'dusk');

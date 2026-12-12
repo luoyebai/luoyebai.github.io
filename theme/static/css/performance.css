@@ -1,10 +1,15 @@
 /* Soft gradients already supply the falloff: avoid three viewport-size blur passes. */
 .bg-aurora span { filter:none; will-change:auto; }
 .spotlight { filter:none; }
+.card[data-tiltable] .card-tilt { will-change: auto; }
+html[data-motion="off"] :is(.settings, .search, .mobile-menu) > * { animation: none; }
+html[data-motion="off"] :is(.btn,.icon-btn,.tag-pill,.theme-thumb) { transform: none; transition: none; }
+html[data-performance="compact"] :is(.settings-backdrop, .search-backdrop, .mobile-menu-backdrop) {
+  backdrop-filter: none;
+}
 html.is-page-hidden *, html.is-page-hidden *::before, html.is-page-hidden *::after { animation-play-state:paused !important; }
 html[data-performance="compact"] .bg-aurora span { animation:none; }
-html[data-performance="compact"] .spotlight,
-html[data-performance="compact"] .grain { display:none; }
+html[data-performance="compact"] .spotlight { display:none; }
 html[data-performance="compact"] { --glass-blur:4px; --glass-blur-lg:6px; }
 html[data-performance="compact"] .gcard { backdrop-filter:none; -webkit-backdrop-filter:none; }
 /* Keep geometry available to the 3D camera; never content-visibility the graph cards. */

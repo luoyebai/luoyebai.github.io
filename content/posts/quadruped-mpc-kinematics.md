@@ -4,176 +4,111 @@ slug: quadruped-mpc-kinematics
 date: 2026-03-08
 updated: 2026-09-30
 tags: [四足, 运动控制, MPC, 运动学]
-summary: 把 MPC 从状态转移方程推到有限时域 QP 的代价函数，并解释为什么直接对输入加权会留下稳态误差、改用输入增量就能修掉；再从单腿三个关节的变换矩阵推出足端正运动学、从足端位置反解关节角。文末是三块工程细节：电机的力位速混合控制、状态观测器与拓展卡尔曼滤波，以及 MuJoCo + OCS2 的仿真链路和三种地形上的实测结果与边界。
+summary: 拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。
 cover: assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp
 featured: true
 draft: false
 archived: false
 ---
 
-::: note 迁移说明
-原文档引用的《宇树机器狗课程》PDF 是付费课程资料，不随本文转载；「WBC 控制简介」与「MPC-WBC 控制原理」两节在原文档里是空壳，这里补上了正文。文末的电机混合控制、观测器、仿真链路与地形测试几节，整理自学位论文《基于 MPC 算法的机器狗运动控制及在仿真平台中的应用研究》（2025），只保留了工程上能复用的推导、参数和结论。
-:::
-
 ## 概述
 
-宇树Go2Pro机器狗逆向报告输出
+给机器狗一个期望速度，最后发给 12 个关节的力矩是怎么算出来的？这篇笔记从宇树 Go2 Pro 的逆向分析出发，沿着运动规划、全身控制和电机驱动往下看。
 
 ### 任务清单
 
-- [x] MPC 控制简介
+- 想先看曲线？打开 [MPC 交互实验](#一个可以自己拖的-mpc-例子)，把输入权重 R 拉大，再切换到增量加权，比较第 60 步的跟踪误差。
+- 想自己推一遍？从 [代价函数](#公式含义) 到 [单腿正逆运动学](#机器狗运动学建模)，再看 [WBC 怎样把任务写成约束](#把任务写成约束优化)。
+- 要接入控制器？核对 [MPC 和 WBC 的接口](#完整接口清单)、[电机指令](#从关节力矩到五个电机指令) 和 [状态观测器](#观测器mpc-的状态是估出来的)。
+- 想看失败的地方？对照 [仿真参数](#仿真平台mujoco-ocs2-ros-2)，看 [粗糙地面的高边缘为什么跨不过去](#三种地形上的仿真结果)。
 
-- [x] 机器狗运动学建模
-
-- [x] WBC 控制简介
-
-- [x] 机器狗MPC-WBC控制原理
-
-- [x] 电机力位速混合控制
-
-- [x] 观测器与拓展卡尔曼滤波
-
-- [x] MuJoCo + OCS2 仿真链路与地形测试
+::: note 资料来源
+电机混合控制、观测器、仿真链路和地形测试整理自学位论文《基于 MPC 算法的机器狗运动控制及在仿真平台中的应用研究》（2025）。原文引用的《宇树机器狗课程》PDF 是付费资料，不随文转载。
+:::
 
 ---
 
 ## MPC 控制简介
 
-## 原理概述
+### 原理概述
 
-MPC通过滚动优化（即预测接下来$N$个离散时间点被控制后的状态）实现控制，实际控制器只输出影响下一个时间点状态的输出结果$u(k)$,其代价方程通常为二次型形式，实际上MPC控制是一个优化求解问题。
+每个控制周期，MPC 从当前状态出发，预测接下来 $N$ 步的状态，求出一串使代价尽量小的控制量。控制器只执行第一步 $u(k)$。下一个周期拿到新状态，再把预测窗口向前移一步，重新求解。这就是滚动优化。下面用二次型代价函数推一遍。
 
 ### MPC 相关公式、代码
 
 #### 代码实现及参考视频
 
-- sympy实现数学公式计算以及代码（登陆谷歌账号后可在线运行）：
-
-    https://colab.research.google.com/github/luoyebai/mpc_study/blob/main/notebook/sympy_mpc.ipynb
-
-- 参考视频
-
-https://www.bilibili.com/video/BV1Y44y1b7ke/
+- [SymPy 推导与计算代码](https://colab.research.google.com/github/luoyebai/mpc_study/blob/main/notebook/sympy_mpc.ipynb)（登录 Google 账号后可在 Colab 运行）
+- [MPC 参考视频](https://www.bilibili.com/video/BV1Y44y1b7ke/)
 
 #### 公式含义
 
-- 状态转移方程：
+先在一个只有两步的预测窗里算清楚每个量的位置，后面的矩阵就有了读法。用 $x_0=x(k)$ 表示刚刚观测到的状态，$u_0$ 是即将发出的第一条指令。设状态有 $n$ 个分量，输入有 $p$ 个分量。在这段预测窗内采用固定的离散线性模型，暂时忽略扰动。
 
 $$
-x(k+1)=\underbrace{A}_{n \times n}\underbrace{x(k)}_{n \times 1}+\underbrace{B}_{n \times p}\underbrace{u(k)}_{p \times 1}
+x_{i+1}=Ax_i+Bu_i,\qquad A\in\mathbb R^{n\times n},\quad B\in\mathbb R^{n\times p}
 $$
 
-    - 其中$x(k+1)$为下一个时间（离散）点的状态、$x(k)$为当前状态（$n$维向量）。
-
-    - $u(k)$为控制器输出的结果，如力矩、力、位置、角度或是电流大小等（$p$维向量）。
-
-    - 假设环境不存在扰动（即未知外因、外力干扰的情况），$A,B$则是确定的状态转移矩阵（与物理世界对应），控制器输出及当前状态来决定下一个时间的状态。
-
-- 预测空间方程（预测接下来$N$个离散时间点的状态）：
-
-    - $X(k)=Mx(k) + CU(k)$
-
-    - 其中
+把第一步的结果代回第二步，可以看到 $u_0$ 连续影响两步，而 $u_1$ 只影响第二步。
 
 $$
-X(k) =
-\underbrace{
-\begin{bmatrix}
-x(k|k) \\
-x(k+1|k) \\
-\vdots \\
-x(k+i|k) \\
-\vdots \\
-x(k+N|k) \\
-\end{bmatrix}
-}_{n(N+1) \times 1}
-\\
-U(k)=
-\underbrace{
-\begin{bmatrix}
-u(k|k) \\
-u(k+1|k) \\
-\vdots \\
-u(k+i|k) \\
-\vdots \\
-u(k+N-1|k) \\
-\end{bmatrix}
-}_{Np \times 1}
-\\
-M =
-\underbrace{
-\begin{bmatrix}
-I_{n \times n} \\
-A_{n \times n} \\
-A_2 \\
-\vdots \\
-A_N \\
-\end{bmatrix}
-}_{n(N+1) \times n}
-\\
-C =
-\underbrace{
-\begin{bmatrix}
-0 & 0 & \cdots & 0 \\
-\vdots & \vdots & \cdots & \vdots \\
-0 & 0 & & 0 \\
-B & 0 & \cdots & 0 \\
-AB & B & \cdots & 0 \\
-\vdots & \vdots & \ddots & 0 \\
-A^{N-1}B & A^{N-2}B & \cdots & B \\
-\end{bmatrix}
-}_{n(N+1) \times Np}
+\begin{aligned}
+x_1&=Ax_0+Bu_0\\
+x_2&=A^2x_0+ABu_0+Bu_1
+\end{aligned}
 $$
 
-- 代价函数可定义为:
+把当前状态也排在最上面，得到 $X=Mx_0+CU$。
 
 $$
-J = (MX_k+CU_k-x^*)^T\overline{Q}(MX_k+CU_k-x^*) + U_k^T\overline{R}U_k
+\begin{bmatrix}x_0\\x_1\\x_2\end{bmatrix}
+=\underbrace{\begin{bmatrix}I\\A\\A^2\end{bmatrix}}_M x_0+
+\underbrace{\begin{bmatrix}0&0\\B&0\\AB&B\end{bmatrix}}_C
+\begin{bmatrix}u_0\\u_1\end{bmatrix}
 $$
 
-    - 上述公式中
+**为什么第一排全是零？** 现在才发出的指令无法改变已经量到的 $x_0$。写程序时可以用这一排检查索引，再检查第二排是否恰好从 $B$ 开始。
 
-        - $Q,F$为$n$维对角矩阵，$R$为$p$维对角矩阵，它们中每一项都表示权重。
-
-        - $Q$表示这个过程中控制器距离目标状态误差的代价权重，$F$则是$N$次输入之后距离目标状态的误差代价权重，$R$表示过程中输入代价的权重。
-
-        - $R$过大可能导致无法达到目标结果。
-
-        - 对接下来$N$个时间形成权重矩阵（理论上我们可以为接下来的时间设置不同的权重矩阵，然而这些权重都只反映了达到目标过程中的代价，这与时间无关，所以权重是时不变的）
+推广到 $N$ 步，$X$ 包含 $N+1$ 个状态，$U$ 包含 $N$ 个输入。$M$ 的第 $i$ 个块为 $A^i$。$C$ 有 $n(N+1)$ 行、$pN$ 列，按零起始的块索引填入
 
 $$
-\overline{Q} =
-\begin{bmatrix}
-Q & \cdots & 0  \\
-\vdots & Q & \vdots \\
-0  & \cdots & F \\
-\end{bmatrix}
-\quad \\
-\overline{R} =
-\begin{bmatrix}
-R & \cdots & 0 \\
-\vdots & \ddots & \vdots \\
-0 & \cdots & R \\
-\end{bmatrix}
+C_{ij}=\begin{cases}
+A^{i-1-j}B & j<i\\
+0 & j\ge i
+\end{cases}
 $$
 
-    - 公式中$x(k)$为当前状态，$x^*$为目标状态，使$J$最小的结果$U(k)$则为MPC控制器的输出结果。
+把每一步的目标叠成 $X^*$，记 $E=Mx_0+CU-X^*$。例如，这一节的目标固定不变，$X^*$ 就是把同一个目标向量重复 $N+1$ 次。直接惩罚输入大小时，代价写成
 
-> MPC 缺点：在不使用增量控制的情况下，稳态误差较大，在R过大的情况下会导致状态发散
+$$
+J=E^\top\bar Q E+U^\top\bar R U
+$$
+
+| 权重 | 维度 | 这一项在比较什么 |
+| --- | --- | --- |
+| $Q$ | $n\times n$ | 当前到倒数第二个状态与各自目标的偏差 |
+| $F$ | $n\times n$ | 预测终点与目标的偏差 |
+| $R$ | $p\times p$ | 每一步输入与零的偏差 |
+
+$\bar Q$ 是由 $N$ 个 $Q$ 和末尾一个 $F$ 组成的块对角矩阵，$\bar R$ 包含 $N$ 个 $R$。这里只用正的标量乘单位阵。给定初态时，当前这一项是常数，保留它会改变显示的总代价，但不影响最优输入。
+
+求出整段 $U$ 后，只把第一条 $u_0$ 发给系统。下一拍重新测量状态，预测窗随之向前移动。可以对照 [OSQP 的 MPC 示例](https://osqp.org/docs/examples/mpc.html) 看带约束时怎样重复这个过程。
 
 #### 修正稳态误差
 
-为了修正稳态误差，将输入增量权重矩阵作为代价函数的参考，而非直接使用输入权重矩阵。
+想象一台需要持续用力才能抵消负载的执行器。即便位置已经对准，保持它的输入仍可能不为零。此时惩罚输入大小，就会在跟踪目标和减少输入之间折中。**调大 $R$ 并不必然导致发散**，也可能只让响应变慢或让最终偏差变大。
 
-- 代价函数修改为：
+如果希望保持不变的输入不再产生这部分代价，可以改为惩罚相邻两拍的输入差。设上一拍实际执行了 $u_{-1}$，第一项必须以它为起点。
 
 $$
-J = (MX_k+CU_k-x^*)^T\overline{Q}(MX_k+CU_k-x^*) + {\Delta U_k}^T \overline{R} {\Delta U_k}
+\Delta U=
+\begin{bmatrix}u_0-u_{-1}\\u_1-u_0\\\vdots\\u_{N-1}-u_{N-2}\end{bmatrix},
+\quad J=E^\top\bar Q E+\Delta U^\top\bar R\Delta U
 $$
 
-- 其中
+举个单通道的例子，上一拍实际输入为 3，这次计划依次施加 4、4、2。三次增量是 1、0、−2。若 $R=1$，输入项的代价从 $4^2+4^2+2^2=36$ 变为 $1^2+0^2+(-2)^2=5$。两次用的是不同的评分规则，不能靠比较这两个数来判定控制效果。
 
-    ${\Delta U_k} = U_k - U_{k-1}$
+换成增量加权能消除维持恒定输入的代价，但目标是否可达、闭环是否稳定、是否存在模型偏差仍要分别检查。可参考 [线性 MPC 的输入与输入变化率代价](https://www.mathworks.com/help/mpc/ug/optimization-problem.html)。
 
 #### 一个具体的例子
 
@@ -193,6 +128,7 @@ x_2(k+1) \\
 x_1(k) \\
 x_2(k) \\
 \end{bmatrix}
++
 \begin{bmatrix}
 0.2 & 1 \\
 0.5 & 2 \\
@@ -232,24 +168,24 @@ $$
 
 - 不使用增量控制：
 
-![input-noinc.png](/assets/feishu/quadruped-mpc-kinematics/fig-01.webp)![mpc-noinc.png](/assets/feishu/quadruped-mpc-kinematics/fig-02.webp)
+![直接加权时两路输入及其上下限](/assets/feishu/quadruped-mpc-kinematics/fig-01.webp)![直接加权时两个状态与目标虚线之间仍有间距](/assets/feishu/quadruped-mpc-kinematics/fig-02.webp)
 
 - 使用增量控制：
 
-![input-inc.png](/assets/feishu/quadruped-mpc-kinematics/fig-03.webp)![mpc-inc.png](/assets/feishu/quadruped-mpc-kinematics/fig-04.webp)
+![增量加权时输入的过渡过程](/assets/feishu/quadruped-mpc-kinematics/fig-03.webp)![增量加权后两个状态逐渐接近各自的目标](/assets/feishu/quadruped-mpc-kinematics/fig-04.webp)
 
 ---
 
 ## 机器狗运动学建模
 
-![图片.png](/assets/feishu/quadruped-mpc-kinematics/fig-05.webp)
+![四足机器人模型的站立姿态](/assets/feishu/quadruped-mpc-kinematics/fig-05.webp)
 
 ### 参考来源与约定
 
 下面的推导沿用 [robotsfan 的四足运动学笔记](https://www.robotsfan.com/posts/311d50f4.html)
 的坐标系约定：从机身往外依次编号 $\{0\}$ 到 $\{3\}$，$\{0\}$ 固定在机身上，
 $\{3\}$ 随小腿转动，足端 $P$ 在 $\{3\}$ 下的坐标恒为 $[0,0,l_3]^\top$。
-角度按**右手定则**为正、逆时针为正，所以小腿的限位是负的（$\theta_3 < 0$）——
+旋转方向按**右手定则**确定。下文选择膝关节弯曲时角度为负的装配分支（$\theta_3 < 0$）——
 这一点在写代码时最容易搞反，反了之后正运动学看着还挺正常，逆运动学就会解到机械限位外面去。
 
 左右腿的连杆符号是**镜像**的，$l_1$ 在右腿取负、左腿取正（见下文式 (1)）。
@@ -257,190 +193,91 @@ $\{3\}$ 随小腿转动，足端 $P$ 在 $\{3\}$ 下的坐标恒为 $[0,0,l_3]^\
 
 ### 正运动学
 
-![图片.png](/assets/feishu/quadruped-mpc-kinematics/fig-06.webp)
+![单腿三个关节轴、髋部偏置与足端坐标](/assets/feishu/quadruped-mpc-kinematics/fig-06.webp)
 
-![图片.png](/assets/feishu/quadruped-mpc-kinematics/fig-07.webp)
+![从机身坐标系到小腿坐标系的变换顺序](/assets/feishu/quadruped-mpc-kinematics/fig-07.webp)
 
-- 对于单条腿，从上往下，已知三个关节的角度 $\theta_1,\theta_2,\theta_3$（对应$roll,pitch,pitch$）
+已知侧摆角 $\theta_1$、髋俯仰角 $\theta_2$ 和膝角 $\theta_3$，求足端在机身坐标系中的位置。用 $a,b$ 分别表示大腿和小腿的正长度。沿用图中的有符号偏移，两个向下的长度取负。
 
-    - 希望求出足端在坐标系$\{0\}$中的坐标 $x_p,y_p,z_p$
+$$
+l_1=\begin{cases}
++l_{\mathrm{abad}} & \text{左腿}\\
+-l_{\mathrm{abad}} & \text{右腿}
+\end{cases},
+\quad l_2=-a,\quad l_3=-b \tag{1}
+$$
 
-- 对应的变换矩阵为：
+用 $T(R,t)$ 表示先旋转再平移的齐次变换。这里的平移向量在父坐标系表达，末行始终是 $[0,0,0,1]$。
 
 $$
 \begin{aligned}
-
-\boldsymbol{T}_{01}&=
-\begin{bmatrix}
-\mathrm{rot}_x(\theta_1) & \boldsymbol{0}_{3\times1} \\
-\boldsymbol{0}_{3\times3} & 1
-\end{bmatrix}=
-\begin{bmatrix}
-1 & 0 & 0 & 0 \\
-0 & \cos(\theta_1) & -\sin(\theta_1) & 0 \\
-0 & \sin(\theta_1) & \cos(\theta_1) & 0 \\
-0 & 0 & 0 & 1
-\end{bmatrix}\\
-
-\boldsymbol{T}_{12}&=
-\begin{bmatrix}
-\mathrm{rot}_y(\theta_2) & \boldsymbol{0}_{3\times1} \\
-\boldsymbol{0}_{3\times3} & 1
-\end{bmatrix}=
-\begin{bmatrix}
-\cos(\theta_2) & 0 & \sin(\theta_2) & 0 \\
-0 & 1 & 0 & 0 \\
--\sin(\theta_2) & 0 & \cos(\theta_2) & 0 \\
-0 & 0 & 0 & 1
-\end{bmatrix}\\
-
-\boldsymbol{T}_{23}&=
-\begin{bmatrix}
-\mathrm{rot}_y(\theta_3) & \left[\begin{matrix}0\\l_1\\l_2\end{matrix}\right] \\
-\boldsymbol{0}_{3\times3} & 1
-\end{bmatrix}=
-\begin{bmatrix}
-\cos(\theta_3) & 0 & \sin(\theta_3) & 0 \\
-0 & 1 & 0 & l_1 \\
--\sin(\theta_3) & 0 & \cos(\theta_3) & l_2 \\
-0 & 0 & 0 & 1
-\end{bmatrix} \\
-
-\boldsymbol{p}_3 &= \begin{bmatrix}0\\0\\l_3\end{bmatrix}
-
+T_{01}&=T(R_x(\theta_1),0)\\
+T_{12}&=T(R_y(\theta_2),0)\\
+T_{23}&=T(R_y(\theta_3),[0,l_1,l_2]^\top)\\
+[p_0^\top,1]^\top &=T_{01}T_{12}T_{23}[0,0,l_3,1]^\top
 \end{aligned}
 $$
 
-- $p_3$表示为在图片2-2的坐标系$\{3\}$中的坐标
-
-- 其中（左右腿的连接方式是反过来的）
+先忽略侧摆。小腿相对机身的俯仰角是两个俯仰角之和 $\theta_2+\theta_3$。令向下的投影 $L=a\cos\theta_2+b\cos(\theta_2+\theta_3)$，再绕 $x$ 轴旋转，得到
 
 $$
-\begin{bmatrix}
-l_1 \\
-l_2 \\
-l_3
-\end{bmatrix}
-=
-\begin{bmatrix}
-\left\{ \begin{aligned}-l_{abad}&,\text{right}\\l_{abad}&,\text{left}\end{aligned}\right. \\
--l_{hip} \\
--l_{knee}
-\end{bmatrix} \tag{1}
+\begin{aligned}
+x_p&=-a\sin\theta_2-b\sin(\theta_2+\theta_3)\\
+y_p&=l_1\cos\theta_1+L\sin\theta_1\\
+z_p&=l_1\sin\theta_1-L\cos\theta_1
+\end{aligned}\tag{2}
 $$
 
-- 结果为：
-
-$$
-\begin{bmatrix}
-p_0 \\
-1
-\end{bmatrix}
-=
-\begin{bmatrix}
-x_p\\y_p\\z_p\\1
-\end{bmatrix}
-=
-T_{01}T_{12}T_{23}
-\begin{bmatrix}
-p_3 \\
-1
-\end{bmatrix}
-=
-\begin{bmatrix}
-l_3\sin(\theta_1+\theta_2)+l_2\sin(\theta_2)\\
--l_3\sin(\theta_1)\cos(\theta_2+\theta_3)+l_1\cos(\theta_1)-l_2\cos(\theta_2)\sin(\theta_1)\\
-l_3\cos(\theta_1)\cos(\theta_2+\theta_3)+l_1\sin(\theta_1)+l_2\cos(\theta_1)\cos(\theta_2)\\
-1
-\end{bmatrix}
-\tag{2}
-$$
+有个简单的自检方法。只改变侧摆角时，足端绕 $x$ 轴转，$x_p$ 必须不变。三个角都取零时应得到 $(0,l_1,-a-b)$。这是几何检查点，不要求真实关节能到达该位置。
 
 ### 逆运动学
 
-- 同样地，对于单条腿，已知足端空间位置$x,y,z$
+![从正面观察单腿侧摆时足端的偏移](/assets/feishu/quadruped-mpc-kinematics/fig-08.webp)![在 yz 平面分离髋部偏置与腿长投影](/assets/feishu/quadruped-mpc-kinematics/fig-09.webp)
 
-    - 希望求出相应关节角度 $\theta_1,\theta_2,\theta_3$（$roll,pitch,pitch$）
-
-![图片.png](/assets/feishu/quadruped-mpc-kinematics/fig-08.webp)![图片.png](/assets/feishu/quadruped-mpc-kinematics/fig-09.webp)
-
-- 足端在该平面坐标系下的投影为
+**第一步，解侧摆角。** 绕 $x$ 轴旋转保持 $yz$ 平面内的长度，所以 $y_p^2+z_p^2=l_1^2+L^2$。以下取足端在髋部下方、$L\ge 0$ 的分支。将旋转前的 $(l_1,-L)$ 与旋转后的 $(y_p,z_p)$ 做二维叉积和点积，就能用两个参数保留角度所在的象限。
 
 $$
-\begin{bmatrix}
-y_p \\
-z_p \\
-\end{bmatrix}
-=
-\begin{bmatrix}
-cos\theta_1 & -sin\theta_1 \\
-sin\theta_1 & cos\theta_1 \\
-\end{bmatrix}
-\begin{bmatrix}
-l_1 \\
--L
-\end{bmatrix}
+\begin{aligned}
+L&=\sqrt{y_p^2+z_p^2-l_1^2}\\
+\theta_1&=\operatorname{atan2}(l_1z_p+Ly_p,\ l_1y_p-Lz_p)
+\end{aligned}
 $$
 
-- 简单计算可得
+若根号内明显为负，目标点不属于这个机构的工作空间。若两个平面向量长度都是零，位置本身无法确定侧摆角。
 
-$\theta_1 = arctan(\frac{z_pl_1+y_pL}{y_pl_1-z_pL})$
+![从侧面观察弯膝时的大腿与小腿](/assets/feishu/quadruped-mpc-kinematics/fig-10.webp)![俯仰平面内髋、膝与足端构成的三角形](/assets/feishu/quadruped-mpc-kinematics/fig-11.webp)
 
-- 其中$L$是机器人大腿和小腿连杆在$yz$平面上的投影长度
-
-$L = \sqrt{y_p^2+z_p^2+l_1}$
-
-- 那么
+**第二步，解膝角。** 去掉侧摆与横向偏置，髋到足端的距离平方为 $d^2=x_p^2+L^2$。先检查 $|a-b|\le d\le a+b$。余弦定理中三条边都要用平方，膝角则取本例的负分支。
 
 $$
-\theta_1 = arctan(\frac{z_pl_1+y_p\sqrt{y_p^2+z_p^2+l_1}}{y_pl_1-z_p\sqrt{y_p^2+z_p^2+l_1}})
+c_3=\frac{d^2-a^2-b^2}{2ab},\qquad
+\theta_3=-\arccos(c_3)
 $$
 
-![图片.png](/assets/feishu/quadruped-mpc-kinematics/fig-10.webp)![图片.png](/assets/feishu/quadruped-mpc-kinematics/fig-11.webp)
+浮点舍入可能让 $c_3$ 在边界略微超出 $[-1,1]$。只有确认误差来自舍入时才截断。把所有越界值都截回去，会把不可达点误判为完全伸直或折叠。
 
-- 顺时针转动为负值，根据限位，那么$\theta_3 <0$
-
-- 显然
+**第三步，解髋俯仰角。** 足端在平面内的方向角，减去小腿弯折造成的角度偏移，就是髋角。
 
 $$
-cos(\pi + \theta_3) =
-\frac
-{|{O_3A}|^2 + |{O_3P}|^2 - |AP|}
-{2|{O_3A}||{O_3P}|}
+\theta_2=\operatorname{atan2}(-x_p,L)-
+\operatorname{atan2}(b\sin\theta_3,\ a+b\cos\theta_3)
 $$
 
-- 又有 图2-6所示，AOP显然为直角，根据勾股定理
+当 $a=b$ 且完全折叠时，足端与髋重合，髋角无法唯一确定。实际选解还需核对关节范围、与上一帧的连续性，并用正运动学回代检查位置误差。
 
-$|AP| = \sqrt{x_p^2+y_p^2+z_p^2-l_1^2}$
-
-- 其中|O3A|、|O3P | 为大腿、小腿的长度
-
-$$
-|O_3A| = -l_2 \\
-|O_3P| = -l_3 \\
-$$
-
-- 计算得到
-
-$$
-\theta_3 =
-\pi - arccos(\frac
-{l_2^2 + l_3^2 - \sqrt{x_p^2+y_p^2+z_p^2-l_1^2}}
-{2l_2l_3})
-$$
+**用一组数做往返检查。** 取左腿 $l_1=0.05$ m、$a=b=0.20$ m，三个角依次为 $0^\circ、30^\circ、-60^\circ$。两个俯仰段的水平投影恰好抵消，足端位置约为 $(0,0.05,-0.34641)$ m。代回逆解得到 $c_3=0.5$，于是膝角为 $-60^\circ$，髋角为 $30^\circ$。计算时用弧度，表格和界面显示时再换成度。
 
 ---
 
 ## 一个可以自己拖的 MPC 例子
 
-前面那个例子的数据躺在论文里，光看曲线不如自己拖一遍。下面这个面板把整套推导实现了一遍：
-按「直接对输入加权」和「按输入增量加权」两种代价函数各解一次有限时域问题，
-再把第一个控制量喂回去闭环滚 60 步，画出状态与控制量的曲线。改 $N$、$Q$、$F$、$R$ 和目标
-$x^*$ 都会立刻重算 —— 尤其是把 $R$ 拉大看稳态误差怎么回来，再勾上增量加权看它怎么被修掉。
+这个实验用前面同一组 $A$ 和 $B$，连续执行 60 个控制周期。先固定预测步数 $N=8$，让输入权重 $R$ 从 0.1 增至 1。记下第 60 步的跟踪误差，再勾选“用输入增量加权”。注意观察哪一条输入还在变化，以及状态离目标有多远。
 
-代价函数是无约束的二次型，所以不用 QP 求解器，直接写出解析解再解一个线性方程组就行：
-$\Delta U = (C^\top \bar Q C + \bar R)^{-1} C^\top \bar Q\, r$。
-代码长了一点，点上面的「收起」可以折起来。
+代码把两类代价都写成加权最小二乘问题。直接加权时，输入行取每拍的绝对输入。增量加权时，第一拍减去上一拍实际执行的输入，后面各拍做相邻差分。对增广矩阵做平面旋转再回代，就能求得整段绝对输入。面板只演示无约束情况，历史图中的输入上下限没有加入求解器。
+
+运行后先点「设为基准」，再切换加权方式。对照图可以分别查看两个状态和两路输入。「历史」会保留最近 12 组参数，复制链接能把两次计算的参数一起分享给读者。
+
+两组结果的代价值不能直接比较。第 60 步的误差也只能说明这一刻偏离多少，曲线还在变化时，不能把它当作稳态误差。
 
 ```js run
 // ===== 第一部分：模型与求解器 =====
@@ -451,7 +288,7 @@ var TARGET = [400, -400];
 var STEPS = 60;                 // 闭环仿真步数
 var N = 8, Q = 100, F = 100, R = 0.1, incremental = false;
 
-// —— 矩阵小工具（顺带手写高斯消元：N 最大 25，方程组也就 52×52）——
+// —— 矩阵运算——
 function zeros(r, c) { var m = []; for (var i = 0; i < r; i++) { var w = []; for (var j = 0; j < c; j++) w.push(0); m.push(w); } return m; }
 function mul(X, Y) {
   var n = X.length, k = Y.length, p = Y[0].length, o = zeros(n, p);
@@ -461,30 +298,7 @@ function mul(X, Y) {
   }
   return o;
 }
-function T(X) { var o = zeros(X[0].length, X.length); for (var i = 0; i < X.length; i++) for (var j = 0; j < X[0].length; j++) o[j][i] = X[i][j]; return o; }
 function add(X, Y) { return X.map(function (r, i) { return r.map(function (v, j) { return v + Y[i][j]; }); }); }
-function sub(X, Y) { return X.map(function (r, i) { return r.map(function (v, j) { return v - Y[i][j]; }); }); }
-function solve(M, b) {                       // 带部分主元的高斯消元
-  var n = M.length, a = M.map(function (r, i) { return r.concat([b[i]]); });
-  for (var c = 0; c < n; c++) {
-    var p = c;
-    for (var r = c + 1; r < n; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r;
-    var t = a[c]; a[c] = a[p]; a[p] = t;
-    if (Math.abs(a[c][c]) < 1e-12) continue;
-    for (r = c + 1; r < n; r++) {
-      var f = a[r][c] / a[c][c];
-      if (!f) continue;
-      for (var j = c; j <= n; j++) a[r][j] -= f * a[c][j];
-    }
-  }
-  var x = [];
-  for (var i = n - 1; i >= 0; i--) {
-    var s = a[i][n];
-    for (var j = i + 1; j < n; j++) s -= a[i][j] * x[j];
-    x[i] = Math.abs(a[i][i]) < 1e-12 ? 0 : s / a[i][i];
-  }
-  return x;
-}
 
 // —— 预测矩阵：X = M x(k) + C U(k)，X 有 n(N+1) 行、U 有 Np 行 ——
 // x(i|k) = A^i x(k) + Σ_{j<i} A^(i-1-j) B u(j)
@@ -508,64 +322,83 @@ function buildMC(N) {
   return { M: M, C: C, rows: rows };
 }
 
-// —— 权重：过程中用 Q，末端用 F，输入用 R ——
-function weights(N) {
-  var rows = 2 * (N + 1), cols = 2 * N;
-  var Qb = zeros(rows, rows), Rb = zeros(cols, cols);
-  for (var i = 0; i <= N; i++) {
-    var w = (i === N) ? F : Q;
-    Qb[i * 2][i * 2] = w; Qb[i * 2 + 1][i * 2 + 1] = w;
+// 把权重的平方根乘进各行，得到 min ||H U - b||²。
+// 直接求每个时刻的绝对输入。差分只改变代价里的输入行。
+function solveMPC(x, previous) {
+  const mc = buildMC(N);
+  const H = mc.C.map((row, i) => {
+    const scale = Math.sqrt(i < 2*N ? Q : F);
+    const rhs = TARGET[i % 2] - mc.M[i][0]*x[0] - mc.M[i][1]*x[1];
+    return [...row, rhs].map(v => scale*v);
+  });
+  for (let i = 0; i < 2*N; i++) {
+    const row = Array(2*N + 1).fill(0);
+    row[i] = Math.sqrt(R);
+    if (incremental) {
+      if (i >= 2) row[i-2] = -row[i]; // 同一通道的前一拍
+      else row[2*N] = row[i] * (previous ? previous[i] : 0);
+    }
+    H.push(row);
   }
-  for (i = 0; i < cols; i++) Rb[i][i] = R;
-  return { Qb: Qb, Rb: Rb };
-}
-
-// —— 解一次，返回整段控制量序列 ——
-function solveMPC(x, uPrev) {
-  var mc = buildMC(N), W = weights(N);
-  var star = zeros(mc.rows, 1);
-  for (var i = 0; i <= N; i++) { star[i * 2][0] = TARGET[0]; star[i * 2 + 1][0] = TARGET[1]; }
-  var dr = sub(star, mul(mc.M, [[x[0]], [x[1]]]));
-  var Ceff = mc.C, rEff = dr;
-
-  if (incremental) {
-    // 增量控制：U = U_prev + L·ΔU，L 是逐段累加的下三角（每块 2×2 单位阵）
-    var cols = 2 * N, L = zeros(cols, cols);
-    for (i = 0; i < N; i++) for (var j = 0; j <= i; j++) { L[i * 2][j * 2] = 1; L[i * 2 + 1][j * 2 + 1] = 1; }
-    Ceff = mul(mc.C, L);
-    if (uPrev) rEff = sub(dr, mul(mc.C, uPrev.map(function (v) { return [v]; })));
+  // Givens 旋转消掉对角线以下的元素，最后一列是右端项。
+  // 对增广矩阵一起操作，避免显式构造逆矩阵。
+  const n = 2*N;
+  for (let col = 0; col < n; col++) {
+    const pivot = H[col];
+    for (let j = col+1; j < H.length; j++) {
+      const row = H[j];
+      if (row[col] === 0) continue;
+      const norm = Math.hypot(pivot[col], row[col]);
+      const c = pivot[col]/norm, s = row[col]/norm;
+      for (let i = col; i <= n; i++) {
+        const a = pivot[i], b = row[i];
+        pivot[i] = c*a + s*b;
+        row[i] = c*b - s*a;
+      }
+    }
   }
-  var Ct = T(Ceff);
-  var H = add(mul(mul(Ct, W.Qb), Ceff), W.Rb);            // CᵀQ̄C + R̄
-  var g = mul(mul(Ct, W.Qb), rEff).map(function (r) { return r[0]; });
-  var U = solve(H, g);
-  if (incremental && uPrev) for (i = 0; i < U.length; i++) U[i] += uPrev[i];
+  const U = Array(n);
+  for (let i = n-1; i >= 0; i--) {
+    let rhs = H[i][n];
+    for (let j = i+1; j < n; j++) rhs -= H[i][j]*U[j];
+    U[i] = rhs/H[i][i];
+  }
   return U;
 }
 
-// —— 闭环：每步只施加第一个控制量，剩下的丢掉重算 ——
-function simulate() {
-  var x = [0, 0], uPrev = null;
-  var h = { x1: [], x2: [], u1: [], u2: [], J: [] };
-  for (var k = 0; k < STEPS; k++) {
-    var U = solveMPC(x, uPrev);
-    var u = [U[0], U[1]], cost = 0;
-    for (var i = 0; i < N; i++) {
-      cost += Q * (Math.pow(x[0] - TARGET[0], 2) + Math.pow(x[1] - TARGET[1], 2)) +
-              R * (U[i * 2] * U[i * 2] + U[i * 2 + 1] * U[i * 2 + 1]);
-    }
-    h.J.push(cost);
-    var nx = [
-      A[0][0] * x[0] + A[0][1] * x[1] + B[0][0] * u[0] + B[0][1] * u[1],
-      A[1][0] * x[0] + A[1][1] * x[1] + B[1][0] * u[0] + B[1][1] * u[1]
-    ];
-    h.x1.push(x[0]); h.x2.push(x[1]); h.u1.push(u[0]); h.u2.push(u[1]);
-    x = nx; uPrev = U;
+function advance(x, u) {
+  return A.map((a,i) => a[0]*x[0] + a[1]*x[1] + B[i][0]*u[0] + B[i][1]*u[1]);
+}
+
+// 逐拍代入预测状态。状态项包含当前拍，最后一拍单独使用 F。
+function horizonCost(x, previous, U) {
+  const error = state => (state[0]-TARGET[0])**2 + (state[1]-TARGET[1])**2;
+  let cost = 0;
+  for (let i = 0; i < N; i++) {
+    const u = U.slice(2*i, 2*i+2);
+    const d = incremental ? u.map((v,j) => v-previous[j]) : u;
+    cost += Q*error(x) + R*(d[0]**2 + d[1]**2);
+    x = advance(x, u);
+    previous = u;
   }
-  h.x1.push(x[0]); h.x2.push(x[1]);
+  return cost + F*error(x);
+}
+
+function simulate() {
+  let x = [0,0], previous = [0,0];
+  const h = { x1:[0], x2:[0], u1:[], u2:[], initialCost:0 };
+  for (let k = 0; k < STEPS; k++) {
+    const U = solveMPC(x, previous);
+    if (k === 0) h.initialCost = horizonCost(x, previous, U);
+    previous = U.slice(0,2); // 只有这两个量实际施加到了系统
+    x = advance(x, previous);
+    h.x1.push(x[0]); h.x2.push(x[1]);
+    h.u1.push(previous[0]); h.u2.push(previous[1]);
+  }
   return h;
 }
 
+// @notebook mpc
 // ===== 第二部分：接到界面上 =====
 // 这段跑在沙箱 iframe 里（allow-scripts、不给 same-origin），
 // 所以整块代码必须是自包含的：变量、样式、画布、面板都在这里建。
@@ -574,7 +407,7 @@ function simulate() {
 var style = document.createElement('style');
 style.textContent =
   '.mpc{display:flex;flex-direction:column;gap:10px}' +
-  '.mpc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px}' +
+  '.mpc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:6px 14px}' +
   '.mpc-grid label{display:flex;align-items:center;gap:8px;font-size:12px;' +
     'color:var(--text-3,#9aa3b2);white-space:nowrap}' +
   '.mpc-grid output{min-width:3.2em;text-align:right;font-family:ui-monospace,monospace;' +
@@ -582,7 +415,7 @@ style.textContent =
   '.mpc-grid input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--accent,#ff9d5c)}' +
   '.mpc-check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3,#9aa3b2)}' +
   '.mpc-check input{accent-color:var(--accent,#ff9d5c)}' +
-  '.mpc-canvas{width:100%;height:auto;max-width:100%;border-radius:8px;' +
+  '.mpc-canvas{width:100%;height:clamp(330px,54vw,410px);max-width:100%;border-radius:8px;' +
     'border:1px solid var(--border,rgba(255,255,255,.12))}' +
   '.mpc-readout{font-family:ui-monospace,monospace;font-size:12px;line-height:1.7;' +
     'color:var(--text-2,#c6c1be)}' +
@@ -602,7 +435,7 @@ panel.innerHTML =
     '<label>目标 x₂*<output data-out="t2">-400</output><input type="range" min="-500" max="500" step="10" value="-400" data-p="t2"></label>' +
   '</div>' +
   '<label class="mpc-check"><input type="checkbox" data-p="inc"> 用输入增量加权（ΔU 而非 U）</label>' +
-  '<canvas class="mpc-canvas" width="1040" height="500"></canvas>' +
+  '<canvas class="mpc-canvas" role="img" aria-label="上图是两个状态和虚线目标，下图是每个时刻实际施加的两路控制输入。图后列出第 60 步的误差。"></canvas>' +
   '<div class="mpc-readout"></div>';
 demo.root.appendChild(panel);
 
@@ -618,10 +451,15 @@ var C3 = cssv('--tok-string', '#98c379'), C4 = cssv('--tok-number', '#d19a66');
 var GRID = cssv('--border', 'rgba(255,255,255,.12)'), TXT = cssv('--text-3', '#8b93a7');
 
 function plot(h) {
-  var W = cv.width, H = cv.height, pad = 62, gap = 40;
-  var topH = (H - pad * 2 - gap) / 2, botY = pad + topH + gap;
-  cx.clearRect(0, 0, W, H);
-  cx.font = '13px ui-monospace, monospace';
+  var W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  var ratio = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * ratio);
+  cv.height = Math.round(H * ratio);
+  cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  var pad = 46, top = 36, gap = 57;
+  var topH = (H - top - 30 - gap) / 2, botY = top + topH + gap;
+  cx.font = '12px system-ui, sans-serif';
 
   function range(lists) {
     var lo = Infinity, hi = -Infinity;
@@ -640,10 +478,17 @@ function plot(h) {
       cx.fillStyle = TXT; cx.textAlign = 'right';
       cx.fillText((rg.hi - (rg.hi - rg.lo) * i / 4).toFixed(0), pad - 8, yy + 4);
     }
-    cx.textAlign = 'left'; cx.fillStyle = TXT; cx.fillText(title, pad, y - 14);
-    cx.fillText('0', pad - 4, y + hgt + 20);
-    cx.textAlign = 'right'; cx.fillText(STEPS + ' 步', W - 18, y + hgt + 20);
-    return function (k) { return pad + (W - pad - 18) * (k / n); };
+    function X(k) { return pad + (W - pad - 18) * (k / n); }
+    cx.textAlign = 'left';
+    title.forEach(function (item, i) {
+      var x = 12 + 56*i;
+      cx.fillStyle = item[1]; cx.fillRect(x, y - 19, 13, 3);
+      cx.fillStyle = TXT; cx.fillText(item[0], x + 18, y - 13);
+    });
+    cx.textAlign = 'center';
+    for (var k = 0; k < n; k += 15) cx.fillText(String(k), X(k), y + hgt + 19);
+    cx.textAlign = 'right'; cx.fillText(n + ' 步', W - 10, y + hgt + 19);
+    return X;
   }
   function line(X, data, rg, y, hgt, colour) {
     cx.strokeStyle = colour; cx.lineWidth = 2; cx.beginPath();
@@ -654,42 +499,46 @@ function plot(h) {
     cx.stroke();
   }
 
-  var rs = range([h.x1, h.x2]);
-  var X1 = axes(pad, topH, rs, '状态  x₁ / x₂');
-  cx.strokeStyle = cssv('--ring', 'rgba(255,255,255,.4)'); cx.setLineDash([5, 5]); cx.lineWidth = 1.5;
-  TARGET.forEach(function (tv) {                    // 目标值：稳态误差一眼可见
-    var yy = pad + topH * (1 - (tv - rs.lo) / (rs.hi - rs.lo));
+  var rs = range([h.x1, h.x2, TARGET]);
+  var X1 = axes(top, topH, rs, [['x₁', C1], ['x₂', C2]]);
+  cx.fillStyle = TXT; cx.textAlign = 'right'; cx.fillText('虚线为目标值', W - 12, top - 13);
+  cx.strokeStyle = TXT; cx.setLineDash([4, 4]); cx.lineWidth = 1;
+  TARGET.forEach(function (tv) {
+    var yy = top + topH * (1 - (tv - rs.lo) / (rs.hi - rs.lo));
     cx.beginPath(); cx.moveTo(pad, yy); cx.lineTo(W - 18, yy); cx.stroke();
   });
   cx.setLineDash([]);
-  line(X1, h.x1, rs, pad, topH, C1);
-  line(X1, h.x2, rs, pad, topH, C2);
+  line(X1, h.x1, rs, top, topH, C1);
+  line(X1, h.x2, rs, top, topH, C2);
 
   var ru = range([h.u1, h.u2]);
-  var X2 = axes(botY, topH, ru, '控制量  u₁ / u₂');
-  line(X2, h.u1, ru, botY, topH, C3);
-  line(X2, h.u2, ru, botY, topH, C4);
-
-  var items = [['x₁', C1], ['x₂', C2], ['u₁', C3], ['u₂', C4]];
-  var lx = pad + 6;
-  items.forEach(function (it) {
-    cx.fillStyle = it[1]; cx.fillRect(lx, 18, 14, 3);
-    cx.fillStyle = TXT; cx.fillText(it[0], lx + 20, 23); lx += 66;
+  var X2 = axes(botY, topH, ru, [['u₁', C3], ['u₂', C4]]);
+  // 第 k 次施加的输入保持到第 k+1 个时刻，最后一段是 [59,60)。
+  [h.u1, h.u2].forEach(function (values, i) {
+    cx.strokeStyle = i ? C4 : C3; cx.lineWidth = 2; cx.beginPath();
+    values.forEach(function (v, k) {
+      var y = botY + topH * (1 - (v - ru.lo) / (ru.hi - ru.lo));
+      if (k) cx.lineTo(X2(k), y); else cx.moveTo(X2(k), y);
+      cx.lineTo(X2(k + 1), y);
+    });
+    cx.stroke();
   });
-  cx.fillStyle = TXT; cx.textAlign = 'right'; cx.fillText('虚线 = 目标值', W - 18, 23);
 }
 
+var historyForPlot;
 function run() {
   var h = simulate();
+  historyForPlot = h;
   plot(h);
   var e1 = Math.abs(h.x1[h.x1.length - 1] - TARGET[0]);
   var e2 = Math.abs(h.x2[h.x2.length - 1] - TARGET[1]);
+  recordMPC(h, false);
   readout.innerHTML =
-    '代价 J(k=0) = <b>' + h.J[0].toFixed(0) + '</b>　·　稳态误差 |x₁−x₁*| = <b>' +
+    '代价 J(k=0) = <b>' + h.initialCost.toFixed(0) + '</b>　·　第 60 步误差 |x₁−x₁*| = <b>' +
     e1.toFixed(1) + '</b>，|x₂−x₂*| = <b>' + e2.toFixed(1) + '</b>　·　' +
     (incremental ? '增量加权 ΔU' : '直接加权 U') +
     (e1 > 1 || e2 > 1
-      ? '<br><span class="mpc-warn">还有残差 —— R 偏大时直接加权会留下稳态误差，勾上「增量加权」看差别。</span>'
+      ? '<br><span class="mpc-warn">在相同权重下切换加权方式，比较第 60 步的偏差和输入变化。</span>'
       : '');
 }
 
@@ -713,7 +562,33 @@ panel.querySelectorAll('[data-p]').forEach(function (el) {
   });
 });
 
-if (window.Theme && window.Theme.onChange) window.Theme.onChange(run);
+function recordMPC(h, reference) {
+  if (!demo.record) return;
+  // 60 个实际控制输入产生 61 个状态，末行没有下一拍指令。
+  const rows = h.x1.map((x,i) => [i,x,h.x2[i],h.u1[i] ?? null,h.u2[i] ?? null]);
+  demo.record({params:[N,Q,F,R,TARGET[0],TARGET[1],Number(incremental)], reference, rows,
+    metrics:[Math.abs(h.x1.at(-1)-TARGET[0]),Math.abs(h.x2.at(-1)-TARGET[1]),h.initialCost]});
+}
+function restoreMPC(values) {
+  [N,Q,F,R,TARGET[0],TARGET[1]] = values;
+  incremental = Boolean(values[6]);
+  ['N','Q','F','R','t1','t2'].forEach((name,i) => {
+    panel.querySelector('[data-p="'+name+'"]').value = values[i];
+    panel.querySelector('[data-out="'+name+'"]').textContent = name === 'R' ? R.toFixed(2) : values[i];
+  });
+  panel.querySelector('[data-p="inc"]').checked = incremental;
+}
+if (demo.notebook?.reference) {
+  restoreMPC(demo.notebook.reference);
+  recordMPC(simulate(), true);
+}
+if (demo.notebook?.params) restoreMPC(demo.notebook.params);
+// 只重绘，不在每次屏幕尺寸变化时重复求解 60 轮 MPC。
+if (window.ResizeObserver) {
+  new ResizeObserver(() => requestAnimationFrame(() => plot(historyForPlot))).observe(cv);
+} else if (window.addEventListener) {
+  window.addEventListener('resize', () => plot(historyForPlot));
+}
 run();
 
 // ===== 第三部分：自检 =====
@@ -743,10 +618,10 @@ run();
               (eta < 1e-9 ? ' ✓' : ' ✗ 建模有问题'));
 })();
 
-demo.log('面板就绪：拖滑块改参数，曲线会立刻重算');
-console.log('N=' + N + '，代价函数=' + (incremental ? 'ΔU 加权' : 'U 加权') +
-            '，N 步预测矩阵尺寸=' + (2 * (N + 1)) + '×' + (2 * N));
+
 ```
+
+默认参数下可以用这组数核对实现。预测步数 8，状态和末端权重都为 100，输入权重 0.1，目标为 (400, −400)。直接加权时，第 60 步的状态约为 (442.21, −264.85)。只切换到增量加权，同一步的状态约为 (400.00, −400.00)。这些数字属于上面的无约束算例。
 
 ## WBC 控制简介
 
@@ -784,26 +659,13 @@ WBC 的通用形式是：找到一个 $\ddot{\mathbf{q}}$、$\boldsymbol{\tau}$�
 | 力矩上限 | $\lvert\tau_j\rvert \le \tau_j^{\max}$ | 电机能力边界 |
 | 关节限位 | $\mathbf{q}_j^{\min} \le \mathbf{q}_j \le \mathbf{q}_j^{\max}$ | 机械行程 |
 
-摩擦锥是二阶锥约束，为了塞进 QP 通常线性化成内接的多棱锥；棱锥内接会**偏保守**，
-所以正常行走看不出差别，一到大加速度、大侧向力就会表现为「明明还有余量却先打滑」。
+圆形摩擦锥可写成二阶锥约束。为了用线性不等式描述它，可以取内接的多棱锥。这样会排除一部分本来可行的切向力。观察到跟踪误差时，先看哪一条近似约束被触发。仅凭求解结果达到上限，无法断定足端已在滑动。
 
-任务侧一般这么分层：
-
-1. **主要任务**：质心轨迹跟踪、机身姿态、摆动腿足端轨迹 —— MPC 给的就是这些参考；
-2. **次要任务**：躯干姿态正则、关节阻尼、避免奇异 —— 只在前者留出的零空间里做。
-
-**加权 QP 与严格层级不是一回事。** 给主要任务一个大权重、次要任务一个小权重，
-求解器在冲突时**可以**牺牲主要任务；只有零空间投影才是真正的优先级。
-工程上常见做法是两层：先解主要任务，再把它的零空间作为等式约束去解次要任务。
-代价是要解两次 QP，而且零空间维度低的时候数值条件会变差。
+**怎样处理任务冲突？** 可以把质心、机身姿态和摆动足跟踪放在主要任务里，把关节姿态正则化放在次要任务里。加权求和允许两者互相补偿。若需要严格的优先级，可分层求解，在后续层中保留上一层已经达到的最优任务值。对于线性等式任务，也可以在主要任务的零空间内寻找次要任务的解。
 
 ### 一个容易踩的坑：接触计划与求解频率不匹配
 
-WBC 通常跑在 500 Hz ~ 1 kHz，而 MPC 只有 30 ~ 100 Hz。两次 MPC 之间，
-WBC 一直拿着上一帧的接触力参考在追。一旦实际触地时刻比计划早或晚，
-即使 MPC 的解没过期，接触计划也已经错了 —— 此时正确做法是**立刻按新接触状态重解**，
-而不是继续跟踪旧参考。落地检测的迟滞不能设得太大，否则会出现「脚已经踩实了，
-WBC 还以为它在空中」这种把机身往下压的发散。
+举例来说，若 WBC 运行在 1 kHz，MPC 每秒更新 100 次，一份计划就要供约 10 次全身控制计算使用。假设摆动足在第 4 拍提前触地，后面 6 拍即便时间戳仍有效，接触假设也可能已经失效。先核对力传感器、估计器与接触标志的时序，再检查接触切换、重新规划与求解失败时的处理逻辑。
 
 ---
 
@@ -838,11 +700,9 @@ $$\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u},\qquad
 
 ### 为什么力与加速度要分开求解
 
-一种朴素的想法是把 $\mathbf{u} = \mathbf{f}$ 直接代进 WBC 的动力学里解一个联合优化。
-问题在于：MPC 的时间步长是 20 ~ 30 ms，WBC 是 1 ~ 2 ms，
-两者对模型精度的要求差了一个量级。硬凑成一个优化问题，求解规模会随预测步数 $N$ 线性增长，
-算不完；而分开之后，只有**力**这一个接口需要在两层之间传递，
-MPC 的预测步数可以随便加，WBC 里也不必重复建模摩擦锥。
+联合优化可以同时考虑接触力和全身加速度，但也要在多个预测步上处理更多变量和约束。分层实现允许规划器使用较长的预测窗，全身控制器则用最新状态在当前拍检查动力学与关节约束。
+
+两层之间要传递接触力、轨迹、接触计划和时效信息。即使上层已经施加摩擦约束，下层若重新分配力，仍需检查实际求解结果。预测步数还受可用计算时间约束。
 
 ### 完整接口清单
 
@@ -868,24 +728,21 @@ Plan
 
 ### 怎么调
 
-1. **先单独调 WBC**。给一组固定的质心高度和姿态参考，看四个支撑脚能不能稳住；
-   这一步不涉及步态，出问题一定是模型或约束写错了。
-2. **再调 MPC 的权重**。$Q$ 管跟踪、$R$ 管省力；
-   $R$ 太大 MPC 会「舍不得用力」而达不到目标，太小则输出剧烈抖动、把 WBC 的解带偏。
-   注意 $R$ 作用于**增量** $\Delta U_k$ 而不是 $U_k$，这是前面修正稳态误差那一节的结果。
-3. **最后合起来看步态**。Trot 的支撑相重叠时间、抬脚高度、机身高度三者互相牵制，
-   一次只改一个，并记录足端跟踪误差、关节饱和与机身姿态。
+1. **先核对站立任务。** 固定质心和姿态参考，检查支撑脚、时钟、状态估计、模型与约束残差。
+2. **再调 MPC 权重。** 先明确输入代价惩罚的是绝对值还是相邻拍差值，再比较误差、输入变化和求解时间。
+3. **最后加入步态。** 每次只改变支撑重叠时间、抬脚高度或机身高度中的一项，记录足端跟踪误差、关节饱和与机身姿态。
 
 继续阅读：[早期步态调参笔记](/posts/legacy-gait-tuning/) 里那些「调参数之前先做什么」的检查，
 放在这里同样成立；[运控回路的实时性](/posts/realtime-control-loop/) 讨论上面那张频率表
-为什么必须以「数据年龄」而不是「周期」来衡量。
+为什么需要同时记录周期与数据年龄。
 
 ---
 
-## 电机不是只能力矩一个接口
+<div id="电机不是只能力矩一个接口"></div>
 
-上面那张频率表最后一行是「电机驱动 1 ~ 5 kHz → 电流环」，但 WBC 的力矩和电流环之间还有一层：
-Go2 这类关节电机的接口是**力位速混合控制**，一次下发 5 个量 ——
+## 从关节力矩到五个电机指令
+
+WBC 求得了关节力矩，驱动器内部的电流环怎样接到这条指令？以这里使用的 Go2 关节接口为例，控制器一次下发五个量。前馈力矩直接给出期望出力，另外四项决定关节偏离目标角度和角速度时，驱动器要补多少力矩。
 
 | 指令 | 含义 |
 |---|---|
@@ -895,12 +752,12 @@ Go2 这类关节电机的接口是**力位速混合控制**，一次下发 5 个
 | $K_p$ | 位置刚度 |
 | $K_d$ | 阻尼系数 |
 
-电机内部把它们合成成力矩，底层再交给永磁同步电机的 FOC 电流环：
+在这个接口中，控制器把它们合成为力矩，底层再交给永磁同步电机的 FOC 电流环：
 
 $$\tau = \tau_{ff} + K_p\,(q_{des} - q) + K_d\,(\dot{q}_{des} - \dot{q})$$
 
 这个形式的价值在于**一套接口能覆盖好几种控制**：把 $K_p,K_d$ 置零就退化成纯力矩控制，
-把 $\tau_{ff}$ 置零就是纯位置控制，只给 $K_p$ 就是刚度控制（阻抗控制的雏形）。
+把 $\tau_{ff}$ 置零会留下位置和速度反馈，只给 $K_p$ 就是刚度控制（阻抗控制的雏形）。
 换控制方式不用换接口，这也是为什么上层可以随时在「MPC/WBC 出力矩」和
 「直接把姿态参考下给电机的刚度」之间做取舍。
 
@@ -930,19 +787,14 @@ $$\tau = \tau_{ff} + K_p\,(q_{des} - q) + K_d\,(\dot{q}_{des} - \dot{q})$$
 所以观测模型和真实的状态转移并不是同一个东西，这里只按最基础的形式建，
 把和传感器数据怎么融合留给下一层（EKF）。
 
-**IMU 观测器。** IMU 的状态包括欧拉角、线速度、角加速度和角速度零偏，
-其中**零偏按随机游走过程建模**（过程衰减系数典型值取 0.1）。IMU 只观测、不控制，
-所以状态方程里没有控制项；机体的运动会耦合进 IMU 读数，但这一项只在高速运动时才显著，
-为了不把模型搞复杂，这里没有把它写进去。
+**IMU 提供什么？** 陀螺仪给出角速度测量，加速度计给出比力。即使机身静止也要处理重力和零偏。举例来说，若某一轴的角速度测量多出 0.1°/s，单独积分 60 秒就会积累约 6° 的角度误差。
 
-> 零偏为什么必须当成状态：不加的话，姿态角会**匀速漂移**，看起来像"越走越歪"的机械问题，
-> 实际上是估计问题。把它放进状态里，EKF 才能把漂移和真实转动分开。
+**扩展卡尔曼滤波（EKF）。** 先用过程模型预测，再用测量与预测之差修正状态。接触可靠、足端近似静止时，可以利用关节运动学提供额外的速度约束。若脚在打滑，仍把零速度假设当成精确观测，估计就会被拉偏。把零偏加入状态只是第一步，还要有能区分零偏和真实运动的独立信息。
 
-**拓展卡尔曼滤波。** 离散卡尔曼滤波把各传感器的噪声都当零均值白噪声，
-于是只需要每个传感器的噪声协方差。已知两个协方差矩阵和测量值，就能按条件概率
-把先验估计和测量融合成后验估计 —— 一组递推公式，代入具体数据即可。
-四足上这么用的意义是：编码器准但只覆盖关节、IMU 覆盖姿态但噪声大且会漂，
-两者单独都不足以喂 MPC，融合之后才可用。
+先在一维位置测量上看清增益的作用。保持噪声样本不变，逐渐增大测量方差 R，观察第 5 秒的位置突变要经过多久才能反映到估计值上。这里用标量卡尔曼滤波，方便单独观察这一步。
+
+```lab kalman
+```
 
 ## 仿真平台：MuJoCo + OCS2 + ROS 2
 
@@ -1015,37 +867,59 @@ MuJoCo 是 Multi-Joint dynamics with Contact 的缩写，一个面向接触动�
 另外这一版用的是 OCS2 的 `FullCentroidalDynamics`（完整质心动力学），
 而不是前一节推的单刚体模型：腿的惯量与动量也算进去了，模型更准，但更重、对参数更敏感。
 
-## 三种地形上的实测结果
+<div id="三种地形上的实测结果"></div>
 
-![碎石地面](/assets/paper/quadruped-mpc/terrain-rubble.webp) ![粗糙地面](/assets/paper/quadruped-mpc/terrain-rough.webp) ![图片生成的凹凸地面](/assets/paper/quadruped-mpc/terrain-heightmap.webp)
+## 三种地形上的仿真结果
 
-在三种地面上跑同一套 MPC：
+![碎石地面](/assets/paper/quadruped-mpc/terrain-rubble.webp) ![粗糙地面](/assets/paper/quadruped-mpc/terrain-rough.webp) ![高度图生成的凹凸地面](/assets/paper/quadruped-mpc/terrain-heightmap.webp)
 
-- **碎石地面**（堆积的碎块，上图左）：能稳定行走与旋转；
-- **粗糙地面**（大块不规则起伏，上图中）：能站、能走，但**跨不上较高的边缘**；
-- **图片生成的凹凸地面**（把一张高度图贴成地形，上图右）：稳定。
+论文在 **MuJoCo** 中给同一套控制器换了三种地面。对照下表，区分仿真里已经观察到的现象与复现时还需要记录的量。
 
-粗糙地面这个失败不是调参能解决的：MPC 不感知边缘高度，抬腿高度是配置里给定的固定值
-（0.08 m），边缘一高就踩不上去。单纯把抬腿高度调大，换来的是稳定性下降和能耗上升 ——
-这也说明**无感知的 MPC 进不了楼梯一类的环境**。
-
-还有一类失败更值得记：**受到外力时可能不收敛**。缺少外部干扰观测器时，被推歪之后
-MPC 会把旧的接触状态继续当成真的，解出来的动作序列就开始错。仿真里只是走歪，
-实机上可能是关节堵转、电机受损或者撞坏周围设备。要补就得给系统加维（把干扰当状态估），
-这也是 MPC 相比 RL 扩展性差的地方 —— 加一项能力就要动一次模型。
-
-和强化学习对照着看，两种方案的取舍是这样的（论文里的结论，这里的表述保持中立）：
-
-| | 强化学习 | MPC |
+| 地面 | 观察结果 | 复现时最值得记录的量 |
 |---|---|---|
-| 粗糙地形 | 能过，但**可能出现足端一直不着地地"滑"过去** | 无感知时上不去有高差的地形 |
-| 能耗 | 上述行为在实机上费电、电机容易过热 | 相对可控，但抬腿高度调大同样费电 |
-| 抗扰 | 从训练分布里见过就能扛 | 需要干扰观测器，否则可能不收敛 |
-| 可解释性 | 出了事很难说清为什么 | 力从哪来、违反哪条约束，都能从解里读出来 |
-| 扩展成本 | 重新训练 | 改模型维度、重推一遍 |
+| 堆积碎石 | 可以行走与旋转 | 预计接触与实际接触的时刻、支撑脚滑移 |
+| 大块不规则起伏 | 能站能走，较高的边缘跨不过去 | 摆动足轨迹、边缘高度、碰撞时刻 |
+| 高度图生成的凹凸地面 | 在所示场景中行走稳定 | 高度图的比例、速度指令、机身姿态误差 |
 
-一句话结论：**这套 MPC 在仿真里是能用的**（三种地面都能走、能转、能保持平衡），
-但它对模型和观测的依赖是真的 —— 想迁移到另一台 12 自由度的四足上，
-需要的是导出一份准确的 URDF、把电机与 MPC 的参数按新机器重调一遍，
-再按前面那个接口清单把底层控制与传感器读进 `hardware_interface`；
-上实机之前，先在 MuJoCo 里把同一套参数跑通。
+**跨不上边缘时先看脚碰到了哪里。** 这套配置把抬脚高度固定为 0.08 m，规划器没有接收前方边缘的高度。把期望轨迹、实际轨迹与地形放在同一坐标系里画出来。如果期望轨迹本身穿过边缘，首先要检查落脚点与净空。若期望轨迹留有余量，实际足端却碰到边缘，再检查跟踪误差、接触判断和关节饱和。单靠一段视频无法断定是哪一项占主导。
+
+**受到外力后也可能出现求解不收敛或轨迹偏离。** 两者要分开查。先看求解状态、约束残差和时间戳，再看接触计划与实际触地是否一致。引入外力估计是一种可验证的改进方案，效果需要在相同的施力点、方向、幅值和持续时间下复测。
+
+### 怎样和强化学习策略对照
+
+若要比较两类控制器，先统一机器人模型、观测输入、关节限制、初始状态和地形。下面是对照试验的记录方法，不能据此给两类方案排出胜负。
+
+| 问题 | 两边都要记录 | 进一步排查 |
+|---|---|---|
+| 足端有没有滑动 | 支撑期足端相对地面的速度和接触时间 | 检查策略的接触行为或规划器的摩擦约束 |
+| 完成任务的代价 | 相同路线与速度下的完成率、耗时和能量 | 区分机械功估计与实测电能 |
+| 受扰后怎样恢复 | 恢复时间、峰值偏差、失败次数 | 对照训练覆盖范围或估计器与模型误差 |
+| 更换平台后要做什么 | 重新标定、验证所需的数据和工作量 | 核对观测与动作映射、参数及接口假设 |
+
+这次仿真能支持的结论是，这套参数在所示地形上实现了基本行走，高边缘暴露了当前方案的局限。换另一台四足时，可以先复做本文三个小检查——关节角与足端位置能否往返，预测矩阵是否与逐拍递推一致，过期的接触计划是否被识别。然后再用新模型重做地形对照。
+
+<div hidden data-study>
+<!-- 前置：先复习矩阵乘法、离散状态方程和参考坐标系。可先用第 4 节的滑块验证直觉。 -->
+<!-- 路线：ros-sim / legacy-gait-tuning / arm-impedance-ctrl / MPC 跟踪 -->
+<!-- 摘要@概述：从机身速度目标追踪到十二个关节的指令，明确各层交换哪些量。 -->
+<!-- 摘要@mpc-控制简介：把预测窗内的状态堆叠起来，比较惩罚输入和惩罚输入变化的两种代价。 -->
+<!-- 摘要@机器狗运动学建模：先统一单腿坐标系与装配方向，再把逆解代回正解验证足端位置。 -->
+<!-- 摘要@一个可以自己拖的-mpc-例子：固定预测步数，改变输入权重，看第 60 步的误差和两路实际输入。 -->
+<!-- 摘要@wbc-控制简介：让关节加速度、力矩和接触力共同满足动力学与接触约束。 -->
+<!-- 摘要@机器狗mpc-wbc控制原理：上层规划有时效的参考，下层按最新状态核对接触计划与可行性。 -->
+<!-- 摘要@从关节力矩到五个电机指令：将前馈力矩和位置、速度反馈分开，检查五项指令分别怎样影响出力。 -->
+<!-- 摘要@观测器mpc-的状态是估出来的：用 IMU 与关节数据修正状态，特别留意零偏和支撑脚打滑。 -->
+<!-- 摘要@仿真平台mujoco-ocs2-ros-2：核对模型、控制频率与各模块接口，区分单刚体推导与完整质心模型。 -->
+<!-- 摘要@三种地形上的仿真结果：对照碎石、粗糙表面和高度图的仿真结果，记录机器人卡在何处。 -->
+<!-- 符号：N=每轮向前预测的步数；τ=关节力矩；μ=接触摩擦系数 -->
+<!-- 符号@mpc-控制简介：x=单步状态向量；u=单步控制输入；X=堆叠后的预测状态，含起始状态；U=预测窗内的整段输入；A=离散状态转移矩阵；B=离散输入矩阵；C=各步输入对预测状态的贡献矩阵；M=把初始状态传播到各预测步的矩阵；Q=中间状态的跟踪误差权重；R=输入或输入增量的权重；F=预测窗末端的误差权重；E=预测状态与参考的差；J=待最小化的总代价；n=单步状态维度；p=单步输入维度；Δ=相邻两次输入之差 -->
+<!-- 符号@机器狗运动学建模：P=足端位置；θ=关节角，下标标出第几个关节；l=连杆长度或带方向的偏移量 -->
+<!-- 符号@一个可以自己拖的-mpc-例子：R=输入或输入增量权重；Q=状态跟踪权重；F=终端状态权重；U=预测窗内的整段输入；x=系统状态；u=当前一步的输入 -->
+<!-- 符号@wbc-控制简介：q=包含机身位姿和关节角的广义坐标；M=广义质量矩阵；h=科氏力、离心力与重力项；S=从广义坐标中选择受驱动关节的矩阵；J=接触点雅可比；f=足端接触力 -->
+<!-- 符号@机器狗mpc-wbc控制原理：x=单刚体模型的状态向量；A=连续系统状态矩阵；B=连续系统输入矩阵；u=四条腿的接触力组成的输入；Θ=机身欧拉角；ω=机身角速度；p=质心位置；f=单只脚的接触力 -->
+<!-- 符号@从关节力矩到五个电机指令：q=关节角；K=反馈增益，下标 p 与 d 分别对应位置和速度 -->
+<!-- 符号@观测器mpc-的状态是估出来的：q=关节角；x=由观测器估计的机身状态 -->
+<!-- 讲解@function simulate()：93=两个状态相对目标的偏差分别平方，再相加。；95-96=每个预测步取出两路输入。；97=选择增量加权时，每个分量减去同一通道上一拍实际施加的值。；98-100=累加本步代价，推进状态，并更新下一步用到的基准。；102=预测窗末端的误差单独乘以 F。；105-107=闭环从零状态和零输入开始，准备记录状态与输入历史。；108=在 60 个控制周期里重复求解。；109=新一轮必须把上次真正施加的两路输入带入求解器。；110=面板里显示的是起始时刻整段计划的代价。；111=只执行本轮计划的前两个数，余下部分将在下一轮重算。；112=这一次状态更新也只使用实际输入。；113-114=把状态与本步实际施加的输入记进各自的历史。；115-117=把曲线数据交回界面，不改变控制算法。 -->
+<!-- 对比@function simulate()：R = 0.1, incremental = false⇒R = 0.1, incremental = true -->
+<!-- 讲解@contact_mask：1=这是一份规划器与全身控制器交换的参考。；2-3=先确认计划何时生成、何时失效。；4=位置和力都依赖坐标系。；5=用接触标志核对支撑假设。；6-8=把轨迹、参考姿态和接触力作为同一份计划处理。；9-10=把求解状态与残差一起记录，区分不可行、超时和跟踪不准。 -->
+</div>

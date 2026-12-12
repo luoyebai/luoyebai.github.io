@@ -161,7 +161,8 @@ def parse(body: str, *, source_map: bool = False, expand_figures: bool = False) 
         has_media = ("<img" in html) or ("<video" in html)
         # Plain-text extraction intentionally omits source code. A code-only
         # slide (including an interactive demo) still has visible content.
-        has_code = 'class="code-block"' in html or 'class="demo"' in html or 'data-mujoco-tool="ankle"' in html
+        has_code = any(marker in html for marker in
+                       ('class="code-block"', 'class="demo"', 'data-mujoco-tool="ankle"', 'data-lab-tool="'))
         if not plain.strip() and not has_media and not has_code:
             continue                        # 空页（源文档的「待更新」占位）
         title, level = "", 0

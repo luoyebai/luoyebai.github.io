@@ -4,7 +4,7 @@ slug: dds-qos-tuning
 date: 2026-04-12
 updated: 2026-10-02
 tags: [DDS, 中间件, 系统工程]
-summary: 从消息语义出发选择 QoS，区分进程内通信、共享内存和零拷贝，并用可复现的测量定位 DDS 延迟与抖动。
+summary: 消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。
 cover: assets/uploads/o5g367-o5g367-7c1a3f136a.webp
 featured: true
 draft: false
@@ -13,7 +13,9 @@ archived: false
 
 机器人通信首先要回答三个问题：这条消息过期后还有没有价值，丢失后是否需要补发，接收端多久收不到数据就必须改变行为。QoS 的选择应当从这些问题出发。
 
-本文以 ROS 2 中的 DDS 通信为背景。实现、RMW、消息类型和版本会影响实际路径；同一组配置不能保证在所有平台上得到相同延迟。
+可以先跑一轮 [接收队列实验](#小实验消息到了为什么还是旧的)，比较队列容量为 1 和 8 时，哪一组丢得少，哪一组收到的数据更新鲜。如果已经在测系统，直接看 [压测记录和统计代码](#一份能复现的压测记录)。
+
+本文以 ROS 2 中的 DDS 通信为背景。实现、RMW、消息类型和版本会影响实际路径，同一组配置不能保证在所有平台上得到相同延迟。
 
 ## 先画出消息经过的路径
 
@@ -43,6 +45,17 @@ ros2 topic info /joint_states --verbose
 
 如果话题存在却没有数据，先核对类型、Domain ID、发现范围与 QoS，不要立即归因于丢包。
 
+还有一种更隐蔽的故障。配置节点启动时发布一次参数，五秒后控制器才上线。即使两端都选了可靠传输，控制器也可能一直等到下一次发布。
+
+| 发布者的持久性 | 订阅者的持久性 | 晚加入的订阅者能拿到什么 |
+| --- | --- | --- |
+| VOLATILE | VOLATILE | 匹配后的新样本 |
+| VOLATILE | TRANSIENT_LOCAL | 两端不兼容 |
+| TRANSIENT_LOCAL | VOLATILE | 能匹配，只收新样本 |
+| TRANSIENT_LOCAL | TRANSIENT_LOCAL | 发布者仍保留的历史样本，以及新样本 |
+
+表格假定其他策略兼容。可以先让发布者保持运行，晚开订阅者，再只改订阅者的持久性做一次对照。若发布者已经退出，不能指望 `TRANSIENT_LOCAL` 把旧进程里的快照带回来。详见 [ROS 2 Humble 的持久性兼容表](https://github.com/ros2/ros2_documentation/blob/humble/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst)。
+
 ## 不同消息，需要不同的交付语义
 
 | 消息 | 可评估的起点 | 应用层仍需处理 |
@@ -71,17 +84,24 @@ auto config_qos = rclcpp::QoS(rclcpp::KeepLast(1))
 
 把发送频率固定为 **20 Hz**、处理频率固定为 **8 Hz**，观察 **数据年龄 = 处理时刻 − 采样时刻**。下面只模拟一个应用接收队列：满时丢弃最旧消息，消费时取队首；容量 1 与容量 8 的区别，可以帮助理解缓存深度的取舍。
 
-它不是 DDS 实现仿真，不模拟发现、重传或真实线程调度，也不把队列淘汰等同于网络丢包。先比较两种容量，再增加传输时间，看看数据年龄与队列淘汰数如何变化。
+这里只模拟缓存，不含发现、重传或真实线程调度。**队列淘汰不代表网络丢包。** 点击「开始」可以看数据如何积压。只想比较结果，展开「两种容量对照」，拖动传输时间，表格会重新计算同一段 8 秒内的两组结果。
 
 ```js run
 demo.root.innerHTML = `
-<style>.queue-demo{font:13px/1.5 system-ui}.queue-demo canvas{width:100%;height:auto;background:#0c1624;border-radius:12px}.queue-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.queue-fields label{flex:1;min-width:145px;display:grid;gap:4px}.queue-fields input,.queue-fields select{width:100%}.queue-actions{display:flex;gap:7px;flex-wrap:wrap}.queue-stats{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:12px}.queue-status{min-height:36px;font-size:12px;margin:6px 0}</style>
+<style>.queue-demo{font:13px/1.5 system-ui}.queue-demo canvas{width:100%;height:auto;background:#0c1624;border-radius:12px}.queue-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.queue-fields label{flex:1;min-width:145px;display:grid;gap:4px}.queue-fields input,.queue-fields select{width:100%}.queue-actions{display:flex;gap:7px;flex-wrap:wrap}.queue-stats{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:12px}.queue-status{min-height:36px;font-size:12px;margin:6px 0}.queue-pair{font-size:12px;line-height:1.7;font-variant-numeric:tabular-nums}.queue-pair summary{cursor:pointer;font-weight:600;padding-block:6px}.queue-pair table{width:100%;font:inherit;border-collapse:collapse}.queue-pair th,.queue-pair td{padding:4px 2px;text-align:right}.queue-pair th:first-child{text-align:left}.queue-pair thead{border-bottom:1px solid #8997aa66}</style>
 <section class="queue-demo" aria-label="消息队列与数据年龄实验">
  <canvas id="queue-canvas" width="640" height="190" role="img" aria-label="消息从发送到队列再到处理端的动画，下方曲线为已处理消息的数据年龄"></canvas>
  <div class="queue-fields"><label>接收队列容量<select id="queue-depth" aria-label="接收队列容量"><option value="1">1 条 · 只留最新</option><option value="8">8 条 · 缓冲更多</option></select></label><label>固定传输时间 <output id="queue-delay-value"></output><input id="queue-delay" aria-label="固定传输时间，毫秒" type="range" min="0" max="250" step="10" value="40"></label></div>
  <div class="queue-actions"><button id="queue-start" type="button">开始</button><button id="queue-pause" type="button" disabled>暂停</button><button id="queue-reset" type="button">重置参数</button></div>
  <div class="queue-stats"><span>已处理 <output id="queue-consumed">0</output></span><span>队列淘汰 <output id="queue-dropped">0</output></span><span>平均数据年龄 <output id="queue-age">—</output></span></div>
  <p id="queue-status" class="queue-status" role="status" aria-live="polite">修改容量或传输时间后重新开始，比较相同 8 秒内的数据。滑块支持方向键与触屏。</p>
+ <details class="queue-pair"><summary>两种容量对照 · 同一传输时间，模拟 8 秒</summary>
+  <table aria-label="两种容量在 8 秒内的模拟结果">
+   <thead><tr><th scope="col">容量</th><th scope="col">处理</th><th scope="col">淘汰</th><th scope="col">待处理</th><th scope="col">平均年龄</th></tr></thead>
+   <tbody id="queue-pair"></tbody>
+  </table>
+  <p id="queue-balance"></p>
+ </details>
 </section>`;
 const queueNode=id=>demo.root.querySelector('#queue-'+id);
 const queueCanvas=queueNode('canvas'), queuePaint=queueCanvas.getContext('2d');
@@ -107,6 +127,23 @@ function stepQueue(s,p){
  }
  if(s.steps>=1600)s.mode='done';
 }
+// 独立运行同一个模型。改变参数才重算，不干扰动画时钟。
+function compareQueues(){
+ const {delay}=queueParameters();
+ const results=[1,8].map(depth=>{
+  const state=newQueue();
+  state.mode='running';
+  while(state.mode==='running')stepQueue(state,{depth,delay});
+  return {depth,...state};
+ });
+ queueNode('pair').innerHTML=results.map(s=>{
+  const ms=(s.ageTotal*1000/s.consumed).toFixed(0);
+  return '<tr><th scope="row">'+s.depth+' 条</th><td>'+s.consumed+'</td><td>'+s.dropped+'</td><td>'+s.buffer.length+'</td><td>'+ms+' ms</td></tr>';
+ }).join('');
+ const s=results[0];
+ queueNode('balance').textContent='共发送 '+s.created+' 条，另有 '+s.inflight.length+' 条仍在传输。每行的处理、淘汰、待处理加上在途数，正好等于发送数。';
+}
+
 let queue=newQueue();
 function drawQueue(){
  const g=queuePaint,p=queueParameters(),px=t=>45+t/8*569,py=age=>162-age/0.7*72;
@@ -127,11 +164,18 @@ const queueLoop=demo.animate(({delta})=>{
  queue.pending+=delta;const p=queueParameters();while(queue.pending+1e-12>=0.005&&queue.mode==='running'){queue.pending-=0.005;stepQueue(queue,p);}drawQueue();
  if(queue.mode==='done'){queueNode('status').textContent='8 秒完成。较大缓存可能保留更多旧消息；容量 1 优先新鲜度，但会淘汰尚未消费的消息。';return false;}
 });
-function resetQueue(defaults){queueLoop.reset();if(defaults){queueNode('depth').value='1';queueNode('delay').value='40';}queue=newQueue();drawQueue();queueNode('status').textContent='已准备新实验。传输时间只影响到达时刻，处理端仍每 125 ms 取一条。';}
+function resetQueue(defaults){queueLoop.reset();if(defaults){queueNode('depth').value='1';queueNode('delay').value='40';}queue=newQueue();compareQueues();drawQueue();queueNode('status').textContent='已准备新实验。传输时间只影响到达时刻，处理端仍每 125 ms 取一条。';}
 queueNode('start').onclick=()=>{if(queue.mode==='done')resetQueue(false);queue.mode='running';drawQueue();queueNode('status').textContent='观察黄点的传输、接收缓存与下方的数据年龄曲线。';queueLoop.start();};
 queueNode('pause').onclick=()=>{if(queue.mode!=='running')return;queueLoop.pause();queue.mode='paused';drawQueue();queueNode('status').textContent='已暂停；再次开始会保留队列，从当前时刻继续。';};
-queueNode('reset').onclick=()=>resetQueue(true);queueNode('depth').onchange=queueNode('delay').oninput=()=>resetQueue(false);drawQueue();
+queueNode('reset').onclick=()=>resetQueue(true);queueNode('depth').onchange=queueNode('delay').oninput=()=>resetQueue(false);compareQueues();drawQueue();
 ```
+
+**跟着时钟算第一条。** 传输时间为 40 ms 时，0、50、100 ms 采样的三条消息分别在 40、90、140 ms 到达。处理端在 0 ms 扑了个空，到 125 ms 再取时，第三条还在路上。
+
+- 容量为 1，第一条已被第二条替换。取到 50 ms 的样本，年龄为 125 − 50 = **75 ms**。
+- 容量为 8，最早的样本还在队首。取到 0 ms 的样本，年龄为 **125 ms**。
+
+8 秒后，两组都处理了 64 条。大队列少淘汰 7 条，末尾也恰好多积压了 7 条，处理能力并没有提高。这里计入了 0 秒和第 8 秒整的两次发布，所以发送总数是 161 条。
 
 如果把这个数据年龄带进控制回路，还会改变什么？[机器人实验室的延迟关](/lab/#把控制环调稳) 可以接着观察反馈落后时的响应。
 
@@ -142,6 +186,8 @@ queueNode('reset').onclick=()=>resetQueue(true);queueNode('depth').onchange=queu
 **共享内存传输**处理同机进程间的数据通路。传输绕过 socket，并不等于应用到订阅回调的每一层都不复制。
 
 **借用消息与零拷贝**要求中间件、类型和调用路径共同支持，还需要管理样本归还与生命周期。启用一个开关后，应通过跟踪、性能数据或实现提供的诊断确认路径，不能只看“配置加载成功”。
+
+以 Fast DDS 为例，先分清 [Data-sharing 与共享内存传输](https://fast-dds.docs.eprosima.com/en/stable/fastdds/transport/datasharing.html)，再核对 [零拷贝示例](https://fast-dds.docs.eprosima.com/en/stable/fastdds/use_cases/zero_copy/zero_copy.html) 中的三段路径。发布端是否借到了写入缓冲区？读写双方是否能共享历史样本？订阅端是否直接读取借用的样本并按时归还？如果回调把图像复制进另一个工作队列，这次复制也要单独计入总成本。
 
 因此，先把普通传输测稳定，再逐项切换。不要用同进程结果与跨机结果作直接的“优化前后”对照。
 
@@ -177,7 +223,7 @@ def summarize_us(samples, deadline_us):
 print(summarize_us([80, 90, 100, 110, 1400], 1000))
 ```
 
-五个样本的 p99 实际上就是最大值，不能支撑稳定的尾延迟结论。正式比较需要更长时间和多轮重复测试。
+这段代码采用向上取整的秩。五个样本里，第 5 个就是 p99，因此 p99 和最大值都是 1400 μs。严格超过 1000 μs 的有 1 个，超期率为 20%。没收到的消息没有延迟样本，要另外按序号统计缺口。正式比较需要更长时间和多轮重复测试。
 
 ## 发现与启动也要单独测试
 
@@ -190,3 +236,19 @@ print(summarize_us([80, 90, 100, 110, 1400], 1000))
 先确认两端匹配，再检查数据过期与回调积压，然后评估队列、可靠性和传输路径，最后结合 CPU 与执行器调度优化。每一步都保留能够回退的配置和相同条件下的测量。
 
 继续阅读：[控制回路的实时性](/posts/realtime-control-loop/) · [中间件项目记录](/projects/joysonrobot_comm/)。
+
+<div hidden data-study>
+<!-- 前置：知道话题、发布者和订阅者怎样配对。看队列实验不需要安装 ROS 2。 -->
+<!-- 路线：ros-intro / realtime-control-loop / joysonrobot_comm / 接收队列 -->
+<!-- 摘要@先画出消息经过的路径：记录采样、排队、传输和回调时刻，找出数据真正在哪一步等得最久。 -->
+<!-- 摘要@qos-先保证匹配再讨论取舍：两端的可靠性与持久性要能匹配，否则调大缓存也收不到消息。 -->
+<!-- 摘要@不同消息需要不同的交付语义：队列加深能少丢消息，却可能让控制器处理更旧的采样。 -->
+<!-- 摘要@三种优化别混为一谈：进程内通信、共享内存和零拷贝解决的问题不同，需要分别测量。 -->
+<!-- 摘要@一份能复现的压测记录：同时报告样本数、分位数、最大值和超期比例，保留可复测的负载条件。 -->
+<!-- 摘要@发现与启动也要单独测试：区分节点发现、首次收包和稳定运行，单独测量掉线重连。 -->
+<!-- 摘要@调整顺序：先确认能通信，再查消息是否过期，最后优化传输和线程调度。 -->
+<!-- 讲解@auto sensor_qos：1=最新的一条历史消息足以表示这类传感器的当前值。；2=允许少量消息丢失，避免把补发当成首要目标。；3=晚加入的订阅者从加入后的消息开始接收。；5=配置也只保留最近一条，但后两行改变了它的交付方式。；6=请求可靠传输，并不承诺到达时间。；7=发布端存活时保留历史，匹配的后来订阅者可以读取。 -->
+<!-- 对比@auto sensor_qos：.best_effort()⇒.reliable() -->
+<!-- 讲解@def summarize_us：1=分位数用到向上取整，输入校验还要排除非有限值。；3=所有时间都用微秒，包括超期阈值。；4=排序后才能按名次取出分位数。；5-6=空数组没有分位数，非正或无穷大的截止时间也不接受。；7-8=逐项排除负延迟、无穷大和非数。；9=按最近秩法向上取整，再减去 1 转成下标。；10-12=样本量和 p99 一起报告，避免把五个点误作大规模压测。；13=最后一个元素就是最大值。；14-15=每个严格超期的样本贡献一次计数，再除以样本量。；17=五次观测里一次超过 1000 微秒，超期比例为 20%。 -->
+<!-- 对比@def summarize_us：1400⇒1000 -->
+</div>

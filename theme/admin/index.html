@@ -6,7 +6,15 @@
 <title>写作后台 · 洛叶白</title>
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="/admin/admin.css?v=recovery1">
+<link rel="stylesheet" href="/admin/admin.css?v=studio9">
+<link rel="stylesheet" href="/admin/rich-editor.css?v=blocks1">
+<link rel="stylesheet" href="/admin/code-block.css?v=rich2">
+<link rel="stylesheet" href="/admin/image-node.css?v=rich2">
+<link rel="stylesheet" href="/admin/block-controls.css?v=blocks1">
+<link rel="stylesheet" href="/admin/studio.css?v=studio12">
+<link rel="stylesheet" href="/admin/preflight.css?v=1">
+<link rel="stylesheet" href="/assets/ui/select.css?v=blocks1">
+<link rel="stylesheet" href="/admin/composer.css?v=1">
 <script>
 /* 首屏前恢复后台主题，避免闪一下；?atheme=xxx 可临时覆盖 */
 try {
@@ -19,7 +27,10 @@ try {
 <body>
 
 <header class="topbar">
-  <div class="brand">
+  <button class="icon library-toggle" type="button" id="libraryToggle" aria-expanded="false" aria-controls="library" aria-label="内容库" title="内容库">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+  </button>
+  <button class="brand" type="button" data-act="overview" title="返回创作首页" aria-label="返回创作首页">
     <span class="glyph" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3.5" y="7" width="17" height="12" rx="4"/>
@@ -28,17 +39,15 @@ try {
         <path d="M12 7V3.6"/><circle cx="12" cy="2.9" r="1.2"/>
       </svg>
     </span>
-    <div class="brand-text">
+    <span class="brand-text">
       <b>写作后台</b>
       <i id="siteName">…</i>
-    </div>
-  </div>
+    </span>
+  </button>
 
   <div class="actions">
-    <span class="dirty" id="dirty" hidden>未保存</span>
-
     <div class="theme-pick">
-      <button class="icon" type="button" data-act="theme-menu" aria-label="后台主题" title="后台主题">
+      <button class="icon" type="button" data-act="theme-menu" aria-label="后台主题" title="后台主题" aria-expanded="false" aria-controls="themeMenu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2s-.5-.7-.5-1.2c0-1 .8-1.8 1.8-1.8H16a5 5 0 0 0 5-5c0-3.9-4-7-9-7Z"/>
           <circle cx="7.6" cy="12.4" r="1.2" fill="currentColor" stroke="none"/>
@@ -48,6 +57,7 @@ try {
       </button>
       <div class="theme-menu" id="themeMenu" hidden>
         <p>后台主题</p>
+        <button type="button" data-admin-theme="ink"><i class="sw" style="background:linear-gradient(135deg,#73a7ff,#89d9ff)"></i>蓝墨<b>ink</b></button>
         <button type="button" data-admin-theme="midnight"><i class="sw" style="background:linear-gradient(135deg,#ff9d5c,#7aa2ff)"></i>暮色<b>midnight</b></button>
         <button type="button" data-admin-theme="violet"><i class="sw" style="background:linear-gradient(135deg,#c07bff,#46d5e8)"></i>紫罗兰<b>violet</b></button>
         <button type="button" data-admin-theme="ocean"><i class="sw" style="background:linear-gradient(135deg,#3fc6d8,#6ea8ff)"></i>深海<b>ocean</b></button>
@@ -57,21 +67,50 @@ try {
       </div>
     </div>
 
-    <button class="btn" data-act="new-post">＋ 新文章</button>
-    <button class="btn primary" data-act="new-doc">＋ 新建 PPT 文档</button>
-    <button class="btn ghost" data-act="site">站点设置</button>
-    <button class="btn ghost" data-act="themes">主题</button>
-    <button class="btn ghost" data-act="recovery">恢复中心<span id="draftCount"></span></button>
-    <button class="btn ghost" data-act="build">构建站点</button>
-    <button class="btn ghost" data-act="deploy" title="构建 → 自检 → 提交 → 推送到 GitHub Pages">发布到线上</button>
-    <a class="btn ghost" id="viewSite" href="http://127.0.0.1:4201/" target="_blank" rel="noopener">打开站点 ↗</a>
+    <button class="btn ghost" data-act="recovery" aria-label="恢复中心" title="恢复中心">
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>
+      <span class="action-label">恢复中心</span><span id="draftCount"></span>
+    </button>
+    <a class="btn ghost" id="viewSite" href="http://127.0.0.1:4201/" target="_blank" rel="noopener" aria-label="打开站点" title="打开站点">
+      <span class="action-label">打开站点</span>
+      <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M13 3h8v8M21 3 10 14"/></svg>
+    </a>
+    <details class="studio-menu">
+      <summary class="btn ghost" aria-label="站点操作">
+        <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+        <span class="action-label">站点操作</span>
+      </summary>
+      <div>
+        <button data-act="site">站点设置</button>
+        <button data-act="themes">前台主题</button>
+        <button data-act="check-site">全站体检</button>
+        <button data-act="build">构建站点</button>
+        <button data-act="deploy" title="构建 → 自检 → 提交 → 推送到 GitHub Pages">发布到线上</button>
+      </div>
+    </details>
+    <details class="studio-menu">
+      <summary class="btn primary">
+        <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>新建
+      </summary>
+      <div>
+        <button data-act="new-post">新建文章</button>
+        <button data-act="new-post-template">从文章模板新建</button>
+        <button data-act="new-project">新建项目</button>
+        <button data-act="new-doc">新建 PPT 文档</button>
+        <button data-act="new-page">新建页面</button>
+      </div>
+    </details>
   </div>
 </header>
 
 <main class="layout">
-  <aside class="sidebar">
+  <aside class="sidebar" id="library" aria-label="内容库">
     <div class="side-head">
-      <input type="search" id="q" placeholder="搜索标题、标签…" autocomplete="off">
+      <div class="side-title">内容库 <span id="libraryCount"></span></div>
+      <label class="library-search">
+        <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input type="search" id="q" placeholder="搜索标题、标签、摘要…" autocomplete="off" aria-label="搜索内容库">
+      </label>
       <div class="tabs" id="tabs"></div>
     </div>
     <div class="doclist" id="list"></div>
@@ -80,35 +119,123 @@ try {
 
   <section class="editor">
     <div class="empty" id="empty">
-      <div class="empty-inner">
-        <p class="empty-icon">✎</p>
-        <p>从左侧选一篇开始编辑</p>
-        <p class="hint">或者</p>
-        <div class="empty-btns">
-          <button class="btn" data-act="new-post">新建文章</button>
-          <button class="btn ghost" data-act="new-project">新建项目</button>
-          <button class="btn ghost" data-act="new-page">新建页面</button>
-          <button class="btn ghost" data-act="new-doc">新建文档</button>
+      <div class="studio-home">
+        <span class="workspace-kicker">CONTENT STUDIO</span>
+        <h1>开始创作</h1>
+        <div class="create-grid">
+          <button data-act="new-post">
+            <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M10 11l9-9 3 3-9 9-4 1z"/></svg>
+            新建文章
+          </button>
+          <button data-act="new-project">
+            <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/></svg>
+            新建项目
+          </button>
+          <button data-act="new-doc">
+            <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20m-2 0v12H4V4m8 12v5m-4 0h8M8 12l3-3 2 2 3-3"/></svg>
+            新建 PPT 文档
+          </button>
+          <button data-act="new-page">
+            <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18m-11 0v11"/></svg>
+            新建页面
+          </button>
         </div>
+        <section id="recent" hidden>
+          <h2>最近修改</h2>
+          <div id="recentList"></div>
+        </section>
       </div>
     </div>
 
     <div class="editor-body" id="editorBody" hidden>
-      <div class="workspace-head"><div><span class="workspace-kicker">CONTENT STUDIO</span><h1 id="editingTitle">内容编辑</h1></div><button class="btn ghost tiny" data-act="toggle-meta" aria-expanded="true">收起文档信息</button></div>
-      <div class="meta" id="meta"></div>
       <div class="slide-workbench" id="slideWorkbench" hidden>
-        <div class="slide-actions"><strong>PPT 页面</strong><span class="hint">选择一页编辑 · 拖动 ⠿ 排序</span><span class="spacer"></span>
-          <select id="slideTemplate" aria-label="新页面模板"><option value="content">要点页</option><option value="cover">章节页</option><option value="code">代码页</option><option value="image">图文页</option></select>
-          <button class="btn tiny" data-act="slide-add">＋ 添加页</button><button class="btn ghost tiny" data-act="slide-copy">复制页</button><button class="btn ghost tiny" data-act="doc-image">插入图片</button>
-          <button class="btn ghost tiny" data-act="slide-up" aria-label="当前页前移">前移</button><button class="btn ghost tiny" data-act="slide-down" aria-label="当前页后移">后移</button>
-          <button class="btn ghost tiny" data-act="slide-remove">移除页</button><button class="btn ghost tiny" data-act="slide-undo" disabled>撤销操作</button>
-          <button class="btn ghost tiny" data-act="insert-step" title="插入 --，后面的内容在下一步显示">＋ 展示步骤</button>
-          <button class="btn ghost tiny" data-act="slide-source" aria-pressed="false">全文源码</button>
+        <div class="slide-actions">
+          <strong>课件</strong>
+          <span class="mono" id="slidePosition" aria-label="当前页"></span>
+          <span class="hint">拖动 ⠿ 排序</span><span class="spacer"></span>
+          <select id="slideTemplate" aria-label="新页面模板"><option value="content">要点页</option><option value="cover">章节页</option><option value="code">代码页</option><option value="image">图文页</option><option value="experiment">交互实验</option></select>
+          <button class="btn tiny" data-act="slide-add">＋ 添加页</button>
+          <select id="figPick" aria-label="在光标处插入课件插图"><option value="">＋ 插图…</option></select>
+          <details class="studio-menu slide-more">
+            <summary class="icon" aria-label="页面操作" title="页面操作">
+              <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+            </summary>
+            <div>
+              <button data-act="slide-copy">复制当前页</button>
+              <button data-act="slide-up">当前页前移</button>
+              <button data-act="slide-down">当前页后移</button>
+              <button data-act="insert-step" title="分步显示，留在本页">本页分步显示 · --</button>
+              <button data-act="doc-image">插入图片</button>
+              <button data-act="slide-source" aria-pressed="false">全文源码</button>
+              <button data-act="slide-undo" disabled>撤销页面操作</button>
+              <button data-act="slide-remove">移除当前页</button>
+            </div>
+          </details>
         </div><div class="slide-rail" id="slideRail" role="group" aria-label="PPT 页面导航"></div>
       </div>
 
-      <div class="split">
-        <div class="pane">
+      <div class="writing-bar">
+        <div class="writing-modes" role="group" aria-label="正文工作模式">
+          <button type="button" data-editor-mode="edit" aria-pressed="true">编辑</button>
+          <button type="button" data-editor-mode="source" aria-pressed="false">源码</button>
+          <button type="button" data-editor-mode="preview" aria-pressed="false">页面效果</button>
+        </div>
+        <span class="writing-hint" id="writingHint"></span>
+        <details class="studio-menu" id="composeMenu">
+          <summary class="btn ghost tiny" aria-label="可视化插入与编辑" title="插入公式、交互实验、双栏和图片，源码中可将光标放入已有块再编辑">
+            <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg>创作
+          </summary>
+          <div>
+            <button type="button" data-compose="math">公式与符号</button>
+            <button type="button" data-compose="plot">交互实验</button>
+            <button type="button" data-compose="lab">嵌入实验室</button>
+            <button type="button" data-compose="template">模板库与内容块</button>
+            <button type="button" data-compose="columns">图文双栏</button>
+            <button type="button" data-compose="album">图片裁剪与排版</button>
+          </div>
+        </details>
+        <button class="btn ghost tiny" type="button" id="outlineToggle" aria-haspopup="dialog" aria-controls="outline" title="跳转到标题、代码或交互实验">
+          <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12M3 5h.5M3 12h.5M3 19h.5"/></svg>大纲
+        </button>
+        <button class="btn ghost tiny" type="button" id="focusToggle" aria-pressed="false" title="切换专注模式，按 Esc 退出">
+          <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg><span>专注</span>
+        </button>
+        <button class="btn ghost tiny" type="button" data-act="toggle-meta" aria-controls="meta" aria-expanded="false" title="文档信息、封面和发布设置">
+          <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M6.5 9h5M6.5 13h3"/></svg><span>文档信息</span>
+        </button>
+        <details class="studio-menu doc-options">
+          <summary class="icon" aria-label="更多文档操作" title="更多文档操作">
+            <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+          </summary>
+          <div>
+            <button data-act="checkup" title="检查文字、链接、图片、公式和交互实验">文档体检</button>
+            <button data-act="history">版本历史</button>
+            <button data-act="reload">放弃改动</button>
+            <button data-act="delete">删除文档</button>
+          </div>
+        </details>
+      </div>
+      <p id="editorError" class="preview-error" role="status" hidden></p>
+      <div class="document-main">
+       <div class="split single-workspace">
+        <div class="pane rich-pane" id="richPane">
+          <p id="editorLoading" class="editor-loading" role="status" hidden>正在载入编辑器…</p>
+          <header id="documentHeading">
+            <textarea id="editingTitle" aria-label="文档标题" rows="1" placeholder="输入标题" enterkeyhint="next"></textarea>
+            <div class="editing-meta">
+              <span id="editingKind"></span>
+              <span class="badge draft" id="draftFlag" hidden>草稿</span>
+              <span class="badge arch" id="archivedFlag" hidden>归档</span>
+              <span id="editingDate"></span>
+              <button type="button" id="titleCover" data-act="pick-cover">
+                <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="9" r="1.5"/></svg>
+                <span>添加封面</span>
+              </button>
+            </div>
+          </header>
+          <div id="richEditor" aria-label="正文编辑器"></div>
+        </div>
+        <div class="pane" id="sourcePane" hidden>
           <div class="pane-head">
             <span>Markdown</span>
             <!-- 插入工具条：只做纯文本插入，跟手写 Markdown 完全等价。
@@ -122,56 +249,109 @@ try {
               <button type="button" class="md-btn" data-md="list" title="无序列表">列表</button>
               <button type="button" class="md-btn" data-md="quote" title="引用">引用</button>
               <button type="button" class="md-btn" data-md="codeblock" title="代码块">代码</button>
+              <button type="button" class="md-btn" data-md="experiment" title="插入可运行的 JavaScript 代码，配置滑块和曲线请用「创作 → 交互实验」">脚本</button>
               <button type="button" class="md-btn" data-md="table" title="表格">表格</button>
               <button type="button" class="md-btn" data-md="callout" title="提示框">提示</button>
-              <button type="button" class="md-btn" data-md="gallery" title="并排图组">图组</button>
-              <button type="button" class="md-btn" data-md="math" title="公式">公式</button>
+              <button type="button" class="md-btn" data-md="gallery" data-compose="album" title="插入或编辑光标处的图片与图组">图组</button>
+              <button type="button" class="md-btn" data-md="math" data-compose="math" title="插入或编辑光标处的公式">公式</button>
               <button type="button" class="md-btn" data-md="hr" title="分隔线">线</button>
+              <button type="button" class="md-btn deck-marker" data-md="step" title="在当前页分步显示（--）">分步</button>
+              <button type="button" class="md-btn deck-marker" data-md="slide" title="在当前节插入下一页（----）">分页</button>
+              <button type="button" class="md-btn deck-marker" data-md="section" title="开启新一节（---）">新节</button>
+              <button type="button" class="md-btn" id="findToggle" aria-controls="sourceFind" aria-expanded="false" title="查找和替换正文 (Ctrl / ⌘ + F)">查找替换</button>
             </span>
-            <span class="mono" id="counter">—</span>
+          </div>
+          <div class="source-find" id="sourceFind" role="search" aria-label="查找和替换 Markdown 正文" hidden>
+            <div>
+              <input id="findText" aria-label="查找文本" placeholder="查找全文" autocomplete="off">
+              <output id="findStatus" for="findText" aria-live="polite"></output>
+              <button class="md-btn" id="findPrev" type="button" aria-label="上一处" title="上一处 (Shift + Enter)">↑</button>
+              <button class="md-btn" id="findNext" type="button" aria-label="下一处" title="下一处 (Enter)">↓</button>
+              <button class="md-btn" id="findClose" type="button" aria-label="关闭查找" title="关闭 (Esc)">×</button>
+            </div>
+            <div>
+              <input id="replaceText" aria-label="替换文本" placeholder="替换为…" autocomplete="off">
+              <button class="md-btn" id="replaceOne" type="button">替换</button>
+              <button class="md-btn" id="replaceAll" type="button">全部替换</button>
+              <button class="md-btn" id="replaceUndo" type="button" disabled>撤销</button>
+            </div>
+            <div>
+              <label><input type="checkbox" id="findCase">区分大小写</label>
+              <label><input type="checkbox" id="findSkipCode" checked>跳过围栏代码块</label>
+              <span id="findHint" role="status"></span>
+            </div>
           </div>
           <textarea id="body" spellcheck="false" aria-label="Markdown 正文" placeholder="开始写……"></textarea>
           <textarea id="slideBody" spellcheck="false" aria-label="当前页 Markdown" placeholder="写下这一页的标题和内容…" hidden></textarea>
         </div>
-        <div class="pane">
+        <div class="pane" id="previewPane" hidden>
           <div class="pane-head preview-head">
-            <span>实时预览</span>
+            <div class="preview-sizes" role="group" aria-label="选择预览宽度">
+              <button type="button" data-device="0" aria-pressed="true">自适应</button>
+              <button type="button" data-device="390" aria-pressed="false">手机</button>
+              <button type="button" data-device="820" aria-pressed="false">平板</button>
+              <button type="button" data-device="1440" aria-pressed="false">桌面</button>
+              <output id="previewSize" aria-live="polite"></output>
+            </div>
             <span class="pane-tools">
-              <label class="preview-sync" title="滚动右侧预览，左侧会跟随到对应的 Markdown 段落"><input id="previewSync" type="checkbox" checked>滚动同步</label>
+              <input id="previewSync" type="checkbox" hidden>
               <!-- 文档是幻灯片，预览也要能一页页翻；这一排只在 doc 类型下露出来。
                    注意：admin/*.html 是**原样发给浏览器**的静态文件，不走模板引擎，
                    所以这里只能用 HTML 注释，写模板注释语法会连花括号一起显示出来。 -->
               <span class="deck-tools" id="deckTools" hidden>
-                <button class="icon" type="button" data-act="deck-prev" title="上一页">‹</button>
+                <button class="icon" type="button" data-act="deck-prev" title="上一步或上一页">‹</button>
                 <span class="mono" id="deckNo">1 / 1</span>
-                <button class="icon" type="button" data-act="deck-next" title="下一页">›</button>
+                <button class="icon" type="button" data-act="deck-next" title="下一步或下一页">›</button>
+                <button class="btn ghost tiny" type="button" data-act="deck-expand" hidden>展开本页</button>
                 <button class="btn ghost tiny" type="button" data-act="deck-all">通读</button>
-                <select id="figPick" title="在光标处插入一张插图">
-                  <option value="">＋ 插图…</option>
-                </select>
               </span>
-              <button class="btn ghost tiny" type="button" data-act="checkup"
-                      title="检查标题长度、摘要、图片说明和外链域名">体检</button>
               <span class="mono" id="previewInfo">—</span>
             </span>
           </div>
           <p class="preview-error" id="previewError" role="status" hidden></p>
           <div class="preview" id="preview" aria-label="博客实时预览"></div>
         </div>
+       </div>
+       <aside class="meta" id="meta" aria-labelledby="metaLabel" hidden>
+         <div class="meta-head">
+           <h2 id="metaLabel">文档信息</h2>
+           <button type="button" data-act="close-meta" class="icon" aria-label="关闭文档信息">
+             <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
+           </button>
+         </div>
+         <div id="metaFields"></div>
+       </aside>
+       <div class="meta-overlay" aria-hidden="true"></div>
       </div>
 
       <div class="statusbar">
         <span id="statusText" role="status" aria-live="polite">—</span>
+        <span class="dirty" id="dirty" role="status" hidden>未保存</span>
+        <button type="button" class="btn ghost tiny" id="draftRetry" data-act="draft-retry" hidden>重试暂存</button>
+        <button type="button" class="btn ghost tiny" id="draftExport" data-act="draft-export" hidden>下载备份</button>
         <span class="spacer"></span>
-        <button class="btn ghost danger" data-act="delete">删除</button>
-        <button class="btn ghost" data-act="history">版本历史</button>
-        <button class="btn ghost" data-act="reload">放弃改动</button>
-        <button class="btn" data-act="save">保存</button>
+        <span class="mono" id="counter" title="Markdown 源码长度，包含代码和排版标记">—</span>
+        <button class="btn" data-act="save" title="保存（Ctrl / ⌘ + S）">保存</button>
         <button class="btn primary" data-act="save-build">保存并构建</button>
       </div>
     </div>
   </section>
 </main>
+
+<dialog id="outline" aria-labelledby="outlineTitle">
+  <header class="modal-head">
+    <h2 id="outlineTitle">正文大纲</h2>
+    <form method="dialog"><button class="icon" aria-label="关闭大纲">✕</button></form>
+  </header>
+  <div class="outline-filters" role="group" aria-label="大纲类型">
+    <button type="button" class="btn ghost tiny" data-outline="heading" aria-pressed="true">标题</button>
+    <button type="button" class="btn ghost tiny" data-outline="code" aria-pressed="false">代码</button>
+    <button type="button" class="btn ghost tiny" data-outline="demo" aria-pressed="false">实验</button>
+  </div>
+  <input type="search" id="outlineQuery" autocomplete="off" placeholder="输入关键词，按 Enter 跳转" aria-label="搜索大纲" autofocus>
+  <p class="hint" role="status" id="outlineStatus"></p>
+  <div id="outlineList"></div>
+</dialog>
 
 <!-- 站点设置 -->
 <div class="modal" id="siteModal" hidden>
@@ -224,12 +404,14 @@ try {
     </div>
     <div class="modal-body">
       <p class="hint" id="recoveryContext"></p>
-      <p class="hint">暂存在当前浏览器；历史版本与回收站保存在本机工作区，不会发布到博客。不会自动清理历史内容。</p>
+      <p class="hint">自动暂存保存在当前浏览器。历史版本与回收站保存在本机工作区，均不会发布到博客。</p>
+      <button type="button" class="btn ghost tiny" data-act="draft-import" id="draftImport">导入 JSON 备份</button>
       <div id="recoveryList" aria-live="polite"></div>
       <div class="recovery-paging" id="recoveryPaging" hidden><button class="btn ghost tiny" id="recoveryPrev" data-act="recovery-prev">上一页</button><span id="recoveryPage"></span><button class="btn ghost tiny" id="recoveryNext" data-act="recovery-next">下一页</button></div>
       <section id="recoveryDetail" hidden>
-        <details id="recoveryDiffWrap" open><summary>与当前已保存内容的差异（− 当前，＋ 历史）</summary><pre id="recoveryDiff" class="recovery-code"></pre></details>
-        <details open><summary>原始内容</summary><pre id="recoverySource" class="recovery-code"></pre></details>
+        <div class="revision-heading"><strong id="recoveryVersion"></strong><button type="button" class="btn primary tiny" id="recoveryApply"></button></div>
+        <details id="recoveryDiffWrap" open><summary>与当前已保存内容的差异</summary><div id="revisionView"></div><pre id="recoveryDiff" class="recovery-code"></pre></details>
+        <details id="recoverySourceWrap"><summary>原始内容</summary><pre id="recoverySource" class="recovery-code"></pre></details>
       </section>
     </div>
     <footer class="modal-foot"><button class="btn ghost" data-close>关闭</button></footer>
@@ -326,6 +508,17 @@ try {
 <div class="loading" id="loading" role="status" aria-label="正在处理请求" hidden><span></span></div>
 
 <script src="/admin/preview.js?v=studio7"></script>
-<script src="/admin/admin.js?v=recovery1"></script>
+<script src="/assets/vendor/katex/katex.min.js"></script>
+<script src="/admin/block-preview.js?v=rich1"></script>
+<script src="/admin/plot-builder.js?v=1"></script>
+<script src="/admin/album-builder.js?v=1"></script>
+<script src="/admin/composer.js?v=1"></script>
+<script src="/admin/rich-editor.bundle.js?v=blocks2"></script>
+<script src="/admin/studio.js?v=studio12"></script>
+<script src="/admin/source-find.js?v=1"></script>
+<script src="/preview-assets/runtime/demo.js?v=preflight1" data-preflight></script>
+<script src="/admin/preflight.js?v=1"></script>
+<script src="/admin/revision-view.js?v=1"></script>
+<script src="/admin/admin.js?v=studio13"></script>
 </body>
 </html>

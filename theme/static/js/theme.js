@@ -4,6 +4,8 @@
 
   var STORE_KEY = 'blog.appearance';
   var HTML = document.documentElement;
+  var themeColor = document.querySelector('meta[name="theme-color"]');
+  var appliedPalette;
 
   var metaEl = document.getElementById('theme-meta');
   if (metaEl) {
@@ -25,10 +27,14 @@
     focus: 'off',
     bgOpacity: 72,
     bgBlur: 0,
+    bgTone: 'natural',
     glassAlpha: 72,
     scale: 1,
     accent: ''
   };
+
+  // 重置应回到站点设置，不受首屏脚本提前恢复的读者偏好影响。
+  if (HTML.blogDefaults) Object.assign(DEFAULTS, HTML.blogDefaults);
 
   var ATTRS = ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'];
 
@@ -108,12 +114,28 @@
     ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
       if (q[k]) out[k] = q[k];
     });
+    if (q.bgTone) out.bgTone = q.bgTone;
     if (q.bgOpacity) out.bgOpacity = Number(q.bgOpacity);
     if (q.bgBlur) out.bgBlur = Number(q.bgBlur);
     if (q.glassAlpha) out.glassAlpha = Number(q.glassAlpha);
     if (q.scale) out.scale = Number(q.scale);
     if (q.accent) out.accent = q.accent;
     return out;
+  }
+
+  // 同一主题的浅色和深色共用一份壁纸参数。显示开关、视频偏好与专注阅读保持全站一致。
+  var wallpapers = Object.create(null);
+  function wallpaper(source) {
+    source = source || DEFAULTS;
+    function number(key, max) {
+      var value = Number(source[key]);
+      return source[key] == null || source[key] === '' || !Number.isFinite(value) ? DEFAULTS[key] : Math.max(0, Math.min(max, value));
+    }
+    return {
+      bgTone: ['natural','warm','cool','soft'].indexOf(source.bgTone) >= 0 ? source.bgTone : 'natural',
+      bgOpacity: number('bgOpacity', 100),
+      bgBlur: number('bgBlur', 40)
+    };
   }
 
   function read() {
@@ -124,14 +146,22 @@
       state[k] = (raw[k] === undefined || raw[k] === null || raw[k] === '') ? DEFAULTS[k] : raw[k];
     });
     var over = urlOverrides();
-    Object.keys(over).forEach(function (k) { state[k] = over[k]; });
+    var stored = raw.wallpapers || {};
+    Object.keys(window.__THEMES__).forEach(function (name) {
+      if (stored[name]) wallpapers[name] = wallpaper(stored[name]);
+    });
+    // 兼容旧记录，将全局可见度与模糊归入上次使用的主题。
+    if (!wallpapers[state.theme]) wallpapers[state.theme] = wallpaper(state);
+    Object.assign(state, wallpapers[over.theme || state.theme] || wallpaper(), over);
+    Object.assign(state, wallpaper(state));
     if (['glow', 'on', 'off'].indexOf(state.cursor) === -1) state.cursor = DEFAULTS.cursor;
     state.focus = state.focus === 'on' ? 'on' : 'off';
     return state;
   }
 
   function save(state) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    wallpapers[state.theme] = wallpaper(state);
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign({}, state, {wallpapers:wallpapers}))); } catch (e) {}
   }
 
   var Theme = {
@@ -147,9 +177,17 @@
         : this.state;
       HTML.setAttribute('data-focus', this.state.focus);
       ATTRS.forEach(function (k) { HTML.setAttribute('data-' + k, s[k]); });
+      // 手机浏览器的工具栏跟随站内明暗模式，避免亮色页面上出现高饱和色条。
+      var palette = s.theme + '/' + s.mode;
+      if (themeColor && appliedPalette !== palette) {
+        var background = getComputedStyle(HTML).getPropertyValue('--bg').trim();
+        if (background) themeColor.setAttribute('content', background);
+        appliedPalette = palette;
+      }
 
       HTML.style.setProperty('--bg-opacity', (Number(s.bgOpacity) / 100).toFixed(3));
       HTML.style.setProperty('--bg-blur', Number(s.bgBlur) + 'px');
+      HTML.setAttribute('data-bg-tone', s.bgTone);
       HTML.style.setProperty('--font-scale', String(s.scale));
 
       // 玻璃不透明度。注意「玻璃质感 = 关闭」时要**移除**内联值而不是设成 1：
@@ -175,18 +213,17 @@
     },
 
     set: function (patch, persist) {
-      Object.assign(this.state, patch);
-      if (persist !== false) save(this.state);
-      if (patch.theme) {
-        var meta = (window.__THEMES__ || {})[this.state.theme];
-        var color = meta && meta.swatch && meta.swatch[0];
-        var tag = document.querySelector('meta[name="theme-color"]');
-        if (tag && color) tag.setAttribute('content', color);
+      if (patch.theme && patch.theme !== this.state.theme) {
+        Object.assign(this.state, wallpapers[patch.theme] || wallpaper());
       }
+      Object.assign(this.state, patch);
+      Object.assign(this.state, wallpaper(this.state));
+      if (persist !== false) save(this.state);
       this.apply();
     },
 
     reset: function () {
+      wallpapers = Object.create(null);
       this.state = Object.assign({}, DEFAULTS);
       try { localStorage.removeItem(STORE_KEY); } catch (e) {}
       HTML.style.removeProperty('--accent');
@@ -199,13 +236,22 @@
 
     syncPanel: function () {
       var s = this.state;
+      var preview = document.querySelector('[data-wallpaper-name]');
+      if (preview) {
+        var current = window.__THEMES__[s.theme] || {};
+        preview.textContent = current.name || s.theme;
+        preview.parentElement.hidden = !current.bg;
+      }
       document.querySelectorAll('[data-theme-pick]').forEach(function (el) {
-        el.classList.toggle('is-active', el.getAttribute('data-theme-pick') === s.theme);
+        var active = el.getAttribute('data-theme-pick') === s.theme;
+        el.classList.toggle('is-active', active);
+        el.setAttribute('aria-pressed', String(active));
       });
       document.querySelectorAll('.seg[data-seg]').forEach(function (seg) {
         var key = seg.getAttribute('data-seg');
         seg.querySelectorAll('button[data-val]').forEach(function (b) {
-          var on = String(s[key]) === b.getAttribute('data-val');
+          var value = key === 'tilt' && String(s[key]) === '5' ? '6' : String(s[key]);
+          var on = value === b.getAttribute('data-val');
           b.classList.toggle('is-active', on);
           b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
@@ -214,6 +260,8 @@
         var key = input.getAttribute('data-range');
         if (s[key] === undefined) return;
         input.value = s[key];
+        var min = Number(input.min) || 0, max = Number(input.max) || 100;
+        input.style.setProperty('--range-value', ((Number(input.value) - min) * 100 / (max - min)).toFixed(2) + '%');
         var out = document.querySelector('[data-out="' + key + '"]');
         if (!out) return;
         if (key === 'scale') out.textContent = Number(s[key]).toFixed(2) + '×';
@@ -248,7 +296,7 @@
         }
 
         if (ev.target.closest('[data-reset-appearance]')) { self.reset(); return; }
-        if (ev.target.closest('[data-close-settings]')) { self.close(); }
+        if (ev.target.closest('[data-reset-wallpaper]')) { self.set(wallpaper()); return; }
       });
 
       panel.addEventListener('input', function (ev) {
@@ -276,26 +324,18 @@
 
     open: function () {
       var p = document.getElementById('settings');
-      if (!p) return;
-      p.hidden = false;
-      document.body.style.overflow = 'hidden';
-      var first = p.querySelector('.theme-card');
-      if (first) first.focus({ preventScroll: true });
+      if (p && window.BlogPanels) window.BlogPanels.show(p, p.querySelector('[data-close-settings].icon-btn'));
     },
 
     close: function () {
       var p = document.getElementById('settings');
-      if (!p) return;
-      p.hidden = true;
-      document.body.style.overflow = '';
+      if (p && window.BlogPanels) window.BlogPanels.hide(p);
     }
   };
 
   Theme.bind();
   // 初始化时必须跑一次 apply：它会写回属性、同步面板，并触发视频背景的加载判断
   Theme.apply();
-  // ?panel=1 直接展开外观面板（方便截图与分享具体设置）
-  if (/[?&]panel=1\b/.test(location.search)) Theme.open();
   window.Theme = Theme;
   document.addEventListener('click', function (event) {
     if (event.target.closest('[data-toggle-focus]')) Theme.set({ focus: Theme.state.focus === 'on' ? 'off' : 'on' });

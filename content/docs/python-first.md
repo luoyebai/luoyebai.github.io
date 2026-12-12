@@ -1,23 +1,30 @@
 ---
 title: 从 Python 入手
 slug: python-first
-collection: learning
-order: 2
 tags: [Python, 编程入门, 从编程开始的学习]
-summary: 从虚拟环境和第一个脚本开始，理解名字与对象、函数、异常和可执行测试。
+summary: 用温度换算器练习 Python 函数、列表复制和异常处理。用几条断言检查数值和空输入，再把函数导入另一个脚本。
+featured: false
+draft: false
+archived: false
+order: 2
+collection: learning
 ---
 
-# 从 Python 入手
+# 用 Python 写一个温度换算器
 
 
 --
 
-本课使用 Python 3。目标：写一个能运行、能解释、能验证的脚本。
+温度计读到 25 °C，显示屏要显示多少 °F？用 Python 3 写一个换算函数，再让程序自己检查答案。
 
 
 --
 
-Python 适合快速表达逻辑与调用库；实际性能取决于实现、算法、数据与底层库，不能固定宣称比 C 慢多少倍。
+先拿两个容易核对的点做测试。0 °C 对应 32 °F，100 °C 对应 212 °F。输入每变 1 °C，输出就变 1.8 °F。
+
+--
+
+![看到 77 度先别慌，看看后面是不是 °F。](assets/docs/memes/dev-hot.webp "程序员被温度计的读数吓到")
 
 ----
 ## 建立独立环境
@@ -46,13 +53,13 @@ Windows PowerShell（已安装 Python 3）：
 
 ```powershell
 py -3 -m venv .venv
-.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe --version
 ```
 
 
 --
 
-可以直接使用虚拟环境的解释器，无须修改执行策略。安装依赖时使用对应的 `python -m pip`。
+以下命令中的 `python` 指项目解释器。Windows 上可直接用 `.\.venv\Scripts\python.exe`，无需激活。运行 `python -c "import sys; print(sys.executable)"`，确认路径指向项目的 `.venv`。
 
 ----
 ## 第一个可验证的脚本
@@ -79,7 +86,11 @@ if __name__ == '__main__':
 --
 
 运行 `python temperature.py`，预期输出 `77.0`。
-Windows 未激活环境时使用 `.venv\Scripts\python.exe temperature.py`。
+Windows 未激活环境时运行 `.\.venv\Scripts\python.exe temperature.py`。
+
+--
+
+把 `+ 32` 临时改成 `+ 30`，再运行一次。第一条断言会在打印结果前抛出 `AssertionError`。改回去再继续。练习时不要加 `-O`，优化模式会跳过 `assert`。
 
 ----
 ## 类型属于对象
@@ -127,8 +138,33 @@ assert a == [1, 2, 3]
 
 --
 
-修改共享列表会被两个名字观察到；重新绑定 `b` 不会重新绑定 `a`。
-`list(a)` 是浅复制，嵌套的可变对象仍可能共享。
+执行 `append` 时，`a` 和 `b` 指向同一个列表。执行 `b = [9]` 后，只有 `b` 指向新列表。
+
+----
+## 复制了一层，为什么原数据还会变？
+
+--
+
+先猜猜最后两行各会打印什么。
+
+--
+
+```python
+readings = [[18, 19], [23]]
+copy = list(readings)
+copy[0].append(20)
+copy.append([28])
+print(readings)
+print(copy)
+```
+
+--
+
+原列表变成 `[[18, 19, 20], [23]]`，只有副本多出第三组 `[28]`。`list()` 新建外层列表，里面的两组读数依然共享。
+
+--
+
+这里的读数都是数字。要单独修改每组记录，可以改用 `copy = [group.copy() for group in readings]`，再运行同一段代码。
 
 ----
 ## 条件、循环与函数
@@ -176,6 +212,10 @@ assert append_value(2) == [2]
 把默认值写成 `items=[]` 会让多次调用共享一个列表。
 本例传入现有列表时会修改它，应在接口说明中明确这一点。
 
+--
+
+![说好每次给我个空盒子，上次的东西怎么还在？](assets/docs/memes/dev-gift.webp "程序员打开礼物盒")
+
 ----
 ## 从异常追到输入
 
@@ -192,8 +232,7 @@ assert append_value(2) == [2]
 
 --
 
-先看异常类型和消息，再沿 traceback 找到自己的代码。
-拿到 `None` 可能来自遗漏 return、查找失败或明确的空结果，需要回到产生它的地方。
+从异常末行往上读，找出自己写的调用位置。若值意外变成 `None`，检查产生它的函数是否漏写了 `return`。
 
 ----
 ## 模块与入口
@@ -201,7 +240,7 @@ assert append_value(2) == [2]
 
 --
 
-`.py` 文件可作为模块导入；是否使用入口判断，不决定它是不是模块。
+在 `temperature.py` 旁边新建 `report.py`，把下面两行写进去，再运行 `python report.py`。
 
 
 --
@@ -214,8 +253,30 @@ print(celsius_to_fahrenheit(-40))  # -40.0
 
 --
 
-`if __name__ == '__main__':` 让演示代码只在直接执行时运行。
-普通包常用目录加 `__init__.py` 组织，命名空间包是无需该文件的另一种机制。
+只会看到 `-40.0`，没有 `77.0`。导入时，`temperature.py` 里的 `__name__` 是 `temperature`，入口判断后的演示代码会跳过。函数定义仍然可用。
+
+----
+## 处理一行输入中的错误
+
+--
+
+继续在 `report.py` 里调用刚导入的函数。输入来自文本，先把它转为数字。
+
+--
+
+```python
+for raw in ["25", "", "零", "-40"]:
+    try:
+        value = float(raw)
+    except ValueError:
+        print("无法解析", repr(raw))
+        continue
+    print(celsius_to_fahrenheit(value))
+```
+
+--
+
+依次得到 `77.0`、两行错误提示和 `-40.0`。`repr` 让空字符串也能看见。这里仅处理数字格式错误，让换算逻辑中的异常单独暴露出来。
 
 ----
 ## 数值比较要表达容差
@@ -242,13 +303,25 @@ Decimal 也有精度上下文，不等于所有计算无限精确。比较值用
 
 --
 
-写一个函数把一组摄氏温度转为华氏温度，空列表返回空列表。
+给 `temperature.py` 增加批量换算函数。把函数定义放在入口判断前面，测试放在入口判断内。空列表应得到空列表，原数据应保持不变。
 
 
 --
 
-参考答案：`return [celsius_to_fahrenheit(x) for x in values]`。
-验证 `[0, 100, -40] → [32.0, 212.0, -40.0]` 与 `[] → []`。
+```python
+def convert_all(values):
+    return [celsius_to_fahrenheit(x) for x in values]
+
+if __name__ == "__main__":
+    samples = [0, 100, -40]
+    assert convert_all(samples) == [32.0, 212.0, -40.0]
+    assert convert_all([]) == []
+    assert samples == [0, 100, -40]
+```
+
+--
+
+三条断言分别检查换算结果、空输入和原列表。程序不额外打印信息就能通过。
 
 
 --

@@ -39,6 +39,11 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import mdparse                                    # noqa: E402
+import catalog                                    # noqa: E402
+import note_sync                                  # noqa: E402
+import editor_model                               # noqa: E402
+import proofread                                  # noqa: E402
+import link_health                                # noqa: E402
 import siteicons                                  # noqa: E402
 import deck as deckparse                          # noqa: E402
 import docfigs                                    # noqa: E402
@@ -51,7 +56,7 @@ PUBLIC_DIR = os.path.join(ROOT, "public")
 CONFIG_PATH = os.path.join(ROOT, "site.config.json")
 ASSETS = os.path.join(ROOT, "assets")
 UPLOADS = os.path.join(ASSETS, "uploads")
-PREVIEW_RUNTIME = {"site.js", "demo.js", "math.js", "learning.js", "mujoco-embed.js"}
+PREVIEW_RUNTIME = {"site.js", "demo.js", "math.js", "learning.js", "mujoco-embed.js", "lab-embed.js"}
 
 KINDS = {"post": "posts", "project": "projects", "page": "pages", "doc": "docs"}
 KIND_LABEL = {"post": "文章", "project": "项目", "page": "页面", "doc": "文档"}
@@ -85,6 +90,16 @@ def preview_metadata(req: dict, kind: str) -> dict:
         return "/preview-assets/" + ("runtime/" if runtime else "") + name + "?v=" + version
 
     styles = [asset_url("themes.css"), asset_url("site.css")]
+    extras = []
+    body = str(req.get("body") or "")
+    if re.search(r"(?:`{3,}|~{3,})\s*lab\b|data-lab-tool=", body):
+        extras.append(asset_url("lab-embed.js", runtime=True))
+    if '@notebook ' in body or 'data-notebook="' in body:
+        extras.append(asset_url("notebook.js"))
+        styles.append(asset_url("notebook.css"))
+    if 'data-dynamics="slide"' in body:
+        extras.append(asset_url("dynamics.js"))
+        styles.append(asset_url("dynamics.css"))
     if kind == "doc":
         styles.append(asset_url("docs.css"))
     math_enabled = cfg.get("build", {}).get("enableMath", True)
@@ -107,7 +122,7 @@ def preview_metadata(req: dict, kind: str) -> dict:
         previewAssets=dict(styles=styles,
                            scripts=[asset_url(name, runtime=True) for name in
                                     (["site.js", "demo.js", "math.js", "mujoco-embed.js"] +
-                                     (["learning.js"] if preview_body_class == "page-single page-learning" else []))],
+                                     (["learning.js"] if preview_body_class == "page-single page-learning" else []))] + extras,
                            mathStyle=katex_base + "katex.min.css" if math_enabled else "",
                            mathScripts=[katex_base + "katex.min.js"] if math_enabled else [],
                            katexBase=katex_base, assetBase="/", siteBase=site_base),
@@ -348,12 +363,14 @@ def collect_tags() -> list[str]:
     return sorted(tags)
 
 
-def doc_collections() -> list[dict]:
+def doc_collections(cfg: dict | None = None) -> list[dict]:
     """课程分组（写在 site.config.json 的 docs.collections 里）。"""
-    cfg = load_config()
+    if cfg is None:
+        cfg = load_config()
     out = []
     for i, c in enumerate((cfg.get("docs") or {}).get("collections", [])):
         out.append(dict(id=c.get("id", ""), title=c.get("title", c.get("id", "")),
+                        description=c.get("description") or "",
                         order=int(c.get("order", i + 1))))
     out.sort(key=lambda c: c["order"])
     return out
@@ -556,9 +573,13 @@ class Handler(BaseHTTPRequestHandler):
             if k == "Cache-Control":
                 continue
             self.send_header(k, v)
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
+        try:
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            # 浏览器切换预览时会取消资源请求，此时无法再发送错误页。
+            self.close_connection = True
 
     def json_out(self, value, status: int = 200):
         self._send(status, json.dumps(value, ensure_ascii=False).encode("utf-8"),
@@ -752,6 +773,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.api_trash_restore(body)
         if path == "/api/preview":
             return self.api_preview(body)
+        if path == "/api/preflight":
+            current = body.get("current")
+            if current is not None and (not isinstance(current, dict) or current.get("kind") not in KINDS
+                                        or not isinstance(current.get("front"), dict)
+                                        or not isinstance(current.get("body"), str)):
+                return self.fail("文档参数无效")
+            with _preview_lock:
+                mdparse.take_icons()
+                try:
+                    result = proofread.scan(ROOT, load_config(), current)
+                finally:
+                    mdparse.take_icons()
+            return self.json_out(dict(ok=True, **result))
+        if path == "/api/preflight/link":
+            url = body.get("url")
+            if not isinstance(url, str) or len(url) > 2048:
+                return self.fail("链接无效")
+            return self.json_out(dict(ok=True, **link_health.check(url)))
+        if path == "/api/editor/parse":
+            return self.api_editor_parse(body)
         if path == "/api/upload":
             return self.api_upload(body)
         if path == "/api/site":
@@ -825,6 +866,8 @@ class Handler(BaseHTTPRequestHandler):
         return dict(
             ok=True,
             configRevision=revision,
+            supportsPreflight=True,
+            labScenes=[dict(id=key, title=name, path=path) for key, (name, path) in catalog.EMBED_SCENES.items()],
             site=cfg.get("site", {}),
             hero=cfg.get("hero", {}),
             nav=cfg.get("nav", []),
@@ -837,7 +880,7 @@ class Handler(BaseHTTPRequestHandler):
             stats={k: len(v) for k, v in docs.items()},
             labels=KIND_LABEL,
             templates=NEW_TEMPLATES,
-            docCollections=doc_collections(),
+            docCollections=doc_collections(cfg),
             figures=[dict(name=k, caption=(fn.__doc__ or "").strip().splitlines()[0]
                           if fn.__doc__ else "")
                      for k, fn in docfigs.FIGURES.items()],
@@ -1054,6 +1097,17 @@ class Handler(BaseHTTPRequestHandler):
         history.restored(item)
         self.json_out(dict(ok=True, kind=item["kind"], slug=item["slug"]))
 
+    def api_editor_parse(self, req: dict):
+        if not isinstance(req, dict):
+            return self.fail("请求必须是 JSON 对象")
+        kind = req.get("kind", "post")
+        body = req.get("body", "")
+        if not isinstance(kind, str) or kind not in KINDS:
+            return self.fail("kind 非法")
+        if not isinstance(body, str):
+            return self.fail("body 必须是 Markdown 文本")
+        return self.json_out(dict(ok=True, **editor_model.parse(body, kind)))
+
     def api_preview(self, req: dict):
         # mdparse collects page icons in a module-level set. Keep a preview and
         # its sprite together when several rapid editor requests overlap.
@@ -1252,6 +1306,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail("外观设置必须为对象")
             if "defaultCursor" in appearance and appearance["defaultCursor"] not in ("glow", "on", "off"):
                 return self.fail("默认鼠标指针必须为微光、圆环或系统指针")
+        if "collectionDescriptions" in req:
+            descriptions = req["collectionDescriptions"]
+            if not isinstance(descriptions, dict):
+                return self.fail("课件系列简介应按系列 ID 提交")
+            collections = (cfg.get("docs") or {}).get("collections", [])
+            by_id = {c["id"]: c for c in collections if c.get("id")}
+            for cid, description in descriptions.items():
+                if cid not in by_id:
+                    return self.fail("找不到对应的课件系列，请重新加载站点设置")
+                if not isinstance(description, str):
+                    return self.fail("课件系列简介必须是文本")
+                by_id[cid]["description"] = description.strip()
         for key in ("site", "hero", "nav", "social", "appearance"):
             if key in req and isinstance(req[key], (dict, list)):
                 cfg[key] = req[key]
@@ -1309,7 +1375,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.json_out(dict(ok=False, error="已有构建在进行中"), 409)
         try:
             proc = subprocess.run(
-                [sys.executable, os.path.join(HERE, "build.py"), "--clean"],
+                [sys.executable, os.path.join(HERE, "build.py"), "--incremental"],
                 cwd=ROOT, capture_output=True, text=True,
                 encoding="utf-8", errors="replace", timeout=900)
             out = (proc.stdout or "").strip()
@@ -1364,6 +1430,8 @@ class QuietThreadingHTTPServer(ThreadingHTTPServer):
     ConnectionResetError 堆栈。那是噪音不是故障，这里静音掉。"""
 
     daemon_threads = True
+    # 同时打开编辑器和多个预览窗口时，静态资源请求会瞬间超过默认的 5 个排队连接。
+    request_queue_size = 64
 
     def handle_error(self, request, client_address):
         exc = sys.exc_info()[1]
@@ -1400,6 +1468,15 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=PUBLIC_DIR, **kwargs)
 
+    def do_GET(self):
+        path = self.site_relative_path(urlsplit(self.path).path)
+        if path.startswith("/notes-sync/"):
+            return note_sync.handle(self, path)
+        return super().do_GET()
+
+    def do_PUT(self):
+        return note_sync.handle(self, self.site_relative_path(urlsplit(self.path).path))
+
     def log_message(self, *a):
         pass
 
@@ -1421,7 +1498,8 @@ class SiteHandler(http.server.SimpleHTTPRequestHandler):
         # do not weaken the editor sandbox or grant access to admin APIs.
         served = self.translate_path(urllib.parse.urlsplit(self.path).path)
         path = "/" + os.path.relpath(served, PUBLIC_DIR).replace("\\", "/")
-        if path.startswith(("/assets/tools/ankle/", "/assets/vendor/mujoco/", "/assets/vendor/three/")):
+        if path.startswith(("/assets/tools/ankle/", "/assets/tools/kinematics/", "/assets/tools/workbench/",
+                            "/assets/vendor/mujoco/", "/assets/vendor/three/")):
             self.send_header("Access-Control-Allow-Origin", "*")
         super().end_headers()
 

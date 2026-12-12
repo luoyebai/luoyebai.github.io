@@ -1,0 +1,12 @@
+<span class="card-meta-end">
+  {{#if archived}}<span class="pin pin-muted" title="已归档">归档</span>{{/if}}
+  {{#if featured}}<span class="pin" title="精选">精选</span>{{/if}}
+  <button type="button" class="card-options" aria-label="更多操作 · {{title}}" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </button>
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>

@@ -4,7 +4,7 @@
     "titleEn": "luoyebai",
     "role": "机器人软件 / 运动控制工程师",
     "tagline": "中间件 · 运动控制 · 强化学习",
-    "description": "机器人软件与运动控制工程师的个人站点：DDS 中间件、四足与人形机器人运控、机械臂控制、强化学习 sim2real 的工程笔记。",
+    "description": "洛叶白的机器人开发笔记，记录 ROS 2 与 DDS 通信、四足运动控制、机械臂力控和强化学习部署，配有可运行的代码、交互实验和分步课件。",
     "avatar": "assets/uploads/下载.gif",
     "url": "https://luoyebai.github.io",
     "lang": "zh-CN",
@@ -14,9 +14,9 @@
     "nowDoing": "轮式双臂机器人（智元 G2）的工业场景落地与工具链",
     "startYear": 2022,
     "footerNote": "除注明外均为原创，转载请注明出处",
-    "heroEyebrow": "Middleware · Motion Control · RL",
-    "heroTitleLines": "从代码到行动 | 探索机器人技术",
-    "heroSubtitle": "DDS 中间件 · 四足 / 人形 / 机械臂运控 · 强化学习 sim2real。\n当前在均普研究院做轮式双臂机器人（智元 G2）的工业场景落地与工具链开发。"
+    "heroEyebrow": "ROBOTICS ENGINEERING",
+    "heroTitleLines": "从一条消息 | 到机器人迈步",
+    "heroSubtitle": "我是洛叶白，机器人软件与运动控制工程师。\n跟着一条指令，看看通信、控制和仿真如何影响真实的动作。"
   },
   "nav": [
     {
@@ -48,7 +48,7 @@
       "href": "/archive/"
     },
     {
-      "label": "一些网站",
+      "label": "链接",
       "href": "/links/"
     },
     {
@@ -67,12 +67,14 @@
     }
   ],
   "hero": {
-    "eyebrow": "Middleware · Motion Control · RL",
+    "illustration": "assets/bg/bocchi.webp",
+    "illustrationX": 60,
+    "eyebrow": "ROBOTICS ENGINEERING",
     "titleLines": [
-      "从代码到行动",
-      "探索机器人技术"
+      "从一条消息",
+      "到机器人迈步"
     ],
-    "subtitle": "DDS 中间件 · 四足 / 人形 / 机械臂运控 · 强化学习 sim2real。\n当前在均普研究院做轮式双臂机器人（智元 G2）的工业场景落地与工具链开发。",
+    "subtitle": "我是洛叶白，机器人软件与运动控制工程师。\n跟着一条指令，看看通信、控制和仿真如何影响真实的动作。",
     "primaryCta": {
       "label": "阅读文章",
       "href": "/posts/"
@@ -84,18 +86,18 @@
     "stats": [
       {
         "value": "{posts}",
-        "label": "篇技术笔记",
-        "hint": "记录机器人中间件、运动控制与强化学习部署中的工程实践。数量自动统计已发布的非归档文章。"
+        "label": "篇文章",
+        "hint": "从一条消息在队列里等了多久，读到四足机器人如何安排每一步。部分文章可以直接运行实验。"
       },
       {
         "value": "{projects}",
-        "label": "个项目记录",
-        "hint": "整理开发工具、中间件、四足控制、强化学习部署与机械臂力控等项目的设计和实现。数量随项目内容自动更新。"
+        "label": "个项目",
+        "hint": "从机器人通信、机械臂力控到 C++ 插件和 Git 可视化，查看项目结构、使用示例与排查方法。"
       },
       {
         "value": "3+",
         "label": "年工程经验",
-        "hint": "从机器人通信与控制，到仿真训练和实机部署。目前聚焦轮式双臂机器人的工业场景落地与工具链开发。"
+        "hint": "从通信与运动控制到仿真训练和实机部署，目前在做轮式双臂机器人的工业应用和工具链开发。"
       }
     ]
   },
@@ -113,7 +115,7 @@
         "title": "从 Windows 到 Linux",
         "subtitle": "视觉组教程",
         "order": 1,
-        "description": "给刚上手 Linux 的同学的一条线：先会用命令行，再写出第一个 C 程序，然后真正看懂指针，最后把工程搭起来、维护住。每篇都是幻灯片，左右键翻页。",
+        "description": "从 Bash 文件操作和 C 程序编译开始，弄清数组边界、脚本参数和构建依赖，最后做出一个带自动测试的小工程。",
         "refs": [
           {
             "name": "OpenCV",
@@ -138,7 +140,7 @@
         "title": "从 C 语言到 C++",
         "subtitle": "语言进阶",
         "order": 2,
-        "description": "C++ 不是「带类的 C」。先把 C 的边界看清楚，再看它到底补了哪几个洞，最后决定哪些特性值得用、哪些先当它不存在。",
+        "description": "用 C 和 C++ 读取同一份文件，比较两种写法如何处理空文件和读取失败。再看资源由谁释放、引用何时失效、移动构造转移了什么。",
         "refs": [
           {
             "name": "C++ 核心准则",
@@ -153,7 +155,7 @@
         "title": "ROS 与机器视觉",
         "subtitle": "视觉组教程",
         "order": 3,
-        "description": "从 ROS 2 通信、坐标与工具开始，连接仿真、视觉检测与识别、SLAM 和相机手眼标定，逐步建立机器人感知系统。",
+        "description": "从第一条 ROS 2 消息出发，排查 QoS、坐标变换和仿真时钟问题。再通过人脸检测、SLAM 和手眼标定，练习验证感知结果。",
         "refs": [
           {
             "name": "ROS",
@@ -173,7 +175,7 @@
         "title": "从编程开始的学习",
         "subtitle": "编程基础",
         "order": 4,
-        "description": "从「为什么要学」开始：编程到底在做什么、图灵机是什么、操作系统从哪来，以及一些关于学习本身的思考。同样是幻灯片。",
+        "description": "用两道温度题学会循环和测试，再启动最小 Linux 系统、手写 Shell。最后验证缓存的效果，追查空列表报错。",
         "refs": [
           {
             "name": "CS-Self-Learning",
@@ -206,15 +208,15 @@
     "enableSitemap": true
   },
   "appearance": {
-    "defaultTheme": "dusk",
+    "defaultTheme": "void",
     "defaultMode": "dark",
     "defaultBgMode": "image",
-    "defaultTilt": 12,
+    "defaultTilt": 5,
     "enableThemePanel": true,
     "customCursor": true,
     "defaultCursor": "glow",
-    "showBackgroundByDefault": true,
-    "defaultFont": "serif"
+    "showBackgroundByDefault": false,
+    "defaultFont": "sans"
   },
   "themes": [
     {
@@ -295,14 +297,14 @@
       "nameEn": "Void",
       "bg": "assets/bg/void.jpg",
       "swatch": [
-        "#6ea8ff",
-        "#ffd166",
-        "#06080f"
+        "#579eff",
+        "#61d4ff",
+        "#080e1b"
       ],
       "seeds": {
-        "accent": "#6ea8ff",
-        "accent2": "#ffd166",
-        "darkBg": "#06080f",
+        "accent": "#579eff",
+        "accent2": "#61d4ff",
+        "darkBg": "#080e1b",
         "lightBg": "#f2f5fa",
         "tintHue": 216
       }

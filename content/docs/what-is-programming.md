@@ -2,7 +2,10 @@
 title: 编程概述
 slug: what-is-programming
 tags: [编程入门, 图灵机, 从编程开始的学习]
-summary: 从输入、状态与算法认识程序，完成一个可运行的小程序，再用边界测试检验它。
+summary: 从一组全为负数的温度开始，逐项追踪最大值，用 Python 写出算法，再处理空输入和并列第一。
+featured: false
+draft: false
+archived: false
 order: 1
 collection: learning
 origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习/简单又轻松的编程/编程概述/main.md"
@@ -13,12 +16,16 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-把一个问题写成明确的规则，并让计算机重复执行。
+室外温度依次是 −8、−2、−5 ℃。一段程序却报出最高温度 0 ℃。它为什么会选中一个从未测到的值？
 
 
 --
 
-本课目标：解释程序的输入与输出；把需求拆成步骤；用测试判断结果。
+这节课只解决一个问题。先把“最高温度”说清楚，再让计算机逐条执行规则，最后用反例检查每一步。
+
+--
+
+![全场最高温，颁给没参赛的零度。](assets/docs/memes/bot-idea.webp "机器人灵光一闪")
 
 ----
 ## 先把问题说清楚
@@ -26,22 +33,22 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-例子：统计一组温度中的最高值。
+传感器可能只上报一次，也可能一条读数都没有。这两种情况各该显示什么？
 
 
 --
 
 | 约定 | 本例的选择 |
 |---|---|
-| 输入 | 一个有限的数值序列，单位为摄氏度 |
+| 输入 | 有限个可比较的温度值，单位为摄氏度 |
 | 输出 | 最大值，仍使用摄氏度 |
 | 空序列 | 返回 `None`，不假装最大值为 0 |
-| 非数值 / NaN | 本课不接收；实际接口应校验 |
+| 缺测值、NaN、无穷大 | 调用方在计算前识别并处理，函数只接受有限实数 |
 
 
 --
 
-先约定边界，代码才有明确的对错标准。
+0 ℃ 是有效读数。用 `None` 表示没有数据，界面就能区分“零度”和“尚未采样”。
 
 ----
 ## 程序由什么组成
@@ -66,7 +73,7 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-算法描述解决问题的方法；程序还需要处理输入、错误、资源和运行环境。
+这道题里，数据是温度，状态是“目前最高温度”。当下一条读数到达时，程序只须比较这两个值。
 
 ----
 ## 图灵机在讨论什么
@@ -74,12 +81,12 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-图灵机是一种计算模型：读写头读取纸带符号，依据当前状态和转移规则，写入符号、移动并切换状态。
+图灵机把计算简化为读写纸带。每次读一个符号，由当前状态和规则决定写什么、向哪移动、下一步进入什么状态。
 
 
 --
 
-它帮助我们讨论“什么可以计算”，不是现代电脑内部结构的施工图。
+例如把纸带上的 `111` 变成 `1111`。每遇到一个 `1` 就向右移动一格，遇到第一个空格时写入 `1` 并停止。这是用一串符号表示自然数，再加一。
 
 
 --
@@ -97,15 +104,15 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-这三个问题相关，但不能互相替代。
+回到温度问题，找出最大值有明确算法。接下来要问，必须看完每条数据吗？
 
 ----
-## 如何编程：先写步骤
+## 每读一个数，只做一次判断
 
 
 --
 
-对非空序列：
+只要还有一条没读，就无法排除它恰好最高的可能。非空时按下面的顺序处理。
 
 
 --
@@ -132,7 +139,43 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-每个元素比较一次，时间复杂度 O(n)，额外空间 O(1)。
+第一项直接作为初值。读完 n 项共比较 n − 1 次，时间复杂度为 O(n)。除输入外，只需要固定数量的变量，额外空间为 O(1)。
+
+----
+## 逐步看清初值的影响
+
+先预测两列结果，再按“读下一个”。两种算法读取完全相同的温度，区别只在初值。
+
+```js run
+const values = [-8, -2, -5];
+const box = demo.root;
+box.innerHTML = '<div class="demo-controls"><button>读下一个</button><button>从头开始</button></div>' +
+  '<output aria-live="polite"></output><div style="margin-top:10px"></div>';
+const [next, reset] = box.querySelectorAll('button');
+const out = box.querySelector('output');
+const trace = box.lastElementChild;
+let count = 0, seeded = 0, best = null;
+function paint() {
+  const seen = values.slice(0, count);
+  out.textContent = count ? '已经读到 ' + seen.join('、') + ' ℃' : '尚无读数';
+  trace.innerHTML = '<table><tr><th>初值</th><th>当前最高温</th></tr>' +
+    '<tr><td>0 ℃</td><td>' + seeded + ' ℃</td></tr>' +
+    '<tr><td>首条读数</td><td>' + (best === null ? '等待采样' : best + ' ℃') + '</td></tr></table>';
+  next.disabled = count === values.length;
+}
+next.onclick = () => {
+  const value = values[count++];
+  if (value > seeded) seeded = value;
+  if (best === null || value > best) best = value;
+  paint();
+};
+reset.onclick = () => { count = seeded = 0; best = null; paint(); next.focus(); };
+paint();
+```
+
+--
+
+第一种规则让 0 ℃ 也参加了比较。−8、−2、−5 都不能替换 0，只有用真实读数起步的做法得到 −2 ℃。
 
 ----
 ## 一个完整实现
@@ -140,7 +183,7 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-Python 3，保存为 `maximum.py`：
+把下面的 Python 3 程序保存为 `maximum.py`。`next(it, None)` 取走第一个值，空输入会得到 `None`。循环接着从第二个值读起。
 
 
 --
@@ -166,7 +209,7 @@ print('4 cases passed')
 
 --
 
-在终端运行 `python3 maximum.py`。实际项目可直接使用内置 `max`。
+在终端运行 `python3 maximum.py`，预期显示 `4 cases passed`。需要相同空输入约定时，可以直接写 `max(values, default=None)`。
 
 ----
 ## 为什么“跑起来了”还不够
@@ -191,8 +234,11 @@ print('4 cases passed')
 
 --
 
-如果初始化 `best = 0`，正数样例能通过，但全负数样例会失败。
-测试不等于一般性的证明，却能把发现过的错误变成长期检查。
+把初始化改成 `best = next(it, 0)`，预测哪条测试会失败。这次全负数仍能通过，只有空输入会被误报为 0 ℃。这说明测试要针对不同的错误分别设计。
+
+--
+
+![传感器都拔了，怎么还能报出最高温？](assets/docs/memes/dev-offline.webp "程序员发现设备的线没插上")
 
 ----
 ## 练习与参考答案
@@ -200,17 +246,28 @@ print('4 cases passed')
 
 --
 
-**练习**：扩展函数，同时返回最大值出现的第一个位置。空输入仍返回 `None`。
+把返回值改为 `(位置, 最大值)`，位置从 0 开始。并列时取最早的位置，空输入仍返回 `None`。
 
 
 --
 
-**思路**：保存 `(位置, 值)`；仅在 `value > best` 时更新，使用 `>=` 会选择最后一个位置。
+```python
+def first_max(values):
+    answer = None
+    for index, value in enumerate(values):
+        if answer is None or value > answer[1]:
+            answer = (index, value)
+    return answer
+
+assert first_max([3, 8, 8]) == (1, 8)
+assert first_max([-3]) == (0, -3)
+assert first_max([]) is None
+```
 
 
 --
 
-验证：`[3, 8, 8] → (1, 8)`；`[-3] → (0, -3)`；`[] → None`。
+`enumerate` 同时给出位置和值。把 `>` 换成 `>=` 试一次，第二个 8 就会顶替第一个 8，第一条测试会指出这个错误。
 
 
 --
@@ -220,4 +277,4 @@ print('4 cases passed')
 
 --
 
-参考：[Python 教程：控制流程](https://docs.python.org/3/tutorial/controlflow.html)。
+参考资料包括 [Python 控制流程](https://docs.python.org/3/tutorial/controlflow.html) 和 [max 的参数](https://docs.python.org/3/library/functions.html#max)。

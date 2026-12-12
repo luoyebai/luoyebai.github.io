@@ -5,6 +5,23 @@ import mdparse
 import siteicons
 
 
+class LessonAttachments(unittest.TestCase):
+    def test_source_and_archive_links_download_without_replacing_the_lesson(self):
+        for href in ("/assets/docs/mini-sh/code/mini_sh.c", "/assets/docs/mini-linux/code/init",
+                     "/assets/docs/camera-handeye-calibration/calibrate_camera.py",
+                     "assets/docs/cpp-build-packages/starter.zip"):
+            with self.subTest(href=href):
+                markup, _ = mdparse.render(f'[示例]({href} "练习文件")')
+                self.assertIn(f'<a href="{href}" title="练习文件" download>示例</a>', markup)
+
+    def test_other_links_retain_navigation(self):
+        for href in ("/docs/mini-sh/", "/assets/docs/lesson/demo.png", "/assets/uploads/demo.py",
+                     "https://example.com/assets/docs/lesson/demo.c", "/assets/docs/../demo.zip"):
+            with self.subTest(href=href):
+                markup, _ = mdparse.render(f"查看 [示例]({href})")
+                self.assertNotIn(" download", markup)
+
+
 class PythonLinkCards(unittest.TestCase):
     url = "https://peps.pythonlang.cn/pep-0008/"
 

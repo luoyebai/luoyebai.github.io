@@ -3,6 +3,50 @@
    ========================================================================= */
 
 /* ---------- 背景层 ---------- */
+:root { --wall-tone:saturate(1.06) contrast(1.02); --wall-wash:transparent; }
+html[data-bg-tone="warm"] { --wall-tone:sepia(.32) saturate(1.19) brightness(1.04); }
+html[data-bg-tone="cool"] { --wall-tone:hue-rotate(9deg) saturate(.88) brightness(.97); --wall-wash:#5097ed30; }
+html[data-bg-tone="soft"] { --wall-tone:saturate(.63) contrast(.84) brightness(1.06); }
+.wallpaper-sample {
+  display:flex; position:relative; isolation:isolate; overflow:hidden; align-items:flex-end;
+  min-height:112px; padding:10px; margin:14px 0; border-radius:var(--radius-control);
+  background:var(--bg); border:1px solid var(--border);
+}
+.wallpaper-sample::before {
+  content:""; position:absolute; inset:-4%; z-index:-1;
+  background:var(--bg-image) center / cover no-repeat; opacity:var(--bg-opacity);
+  filter:blur(calc(var(--bg-blur) * .23)) var(--wall-tone);
+}
+.wallpaper-sample span { border-radius:6px; padding:3px 8px; font-size:.76rem; color:white; background:#09121ecc; }
+.wallpaper-sample::after, html[data-bg="on"] .bg-scrim::before {
+  content:""; position:absolute; inset:0; background:var(--wall-wash); opacity:var(--bg-opacity); pointer-events:none;
+}
+.wallpaper-sample::after { z-index:-1; }
+.wallpaper-sample[hidden] { display:none; }
+.wallpaper-save { display:flex; gap:12px; justify-content:space-between; align-items:center; margin-top:10px; }
+.wallpaper-save .set-note { margin:0; }
+.wallpaper-save .ui-action { flex-shrink:0; min-height:36px; font-size:.76rem; padding:6px 10px; }
+@media (forced-colors:none) {
+  .settings-panel input[type="range"] {
+    appearance:none; width:100%; min-width:0; height:30px; margin:0; outline-offset:1px;
+    background:transparent; cursor:pointer; accent-color:var(--accent);
+    --range-track:linear-gradient(to right,var(--accent) 0 var(--range-value),var(--border-2) var(--range-value) 100%);
+  }
+  .settings-panel input[type="range"]::-webkit-slider-runnable-track {
+    height:5px; border-radius:5px; background:var(--range-track);
+  }
+  .settings-panel input[type="range"]::-moz-range-track {
+    height:5px; border-radius:5px; background:var(--range-track);
+  }
+  .settings-panel input[type="range"]::-webkit-slider-thumb {
+    appearance:none; width:16px; height:16px; margin-top:-5.5px; border:2px solid var(--surface);
+    border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px var(--accent-softer);
+  }
+  .settings-panel input[type="range"]::-moz-range-thumb {
+    width:12px; height:12px; border:2px solid var(--surface);
+    border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px var(--accent-softer);
+  }
+}
 .bg-layer {
   position: fixed; inset: 0; z-index: -1;
   overflow: hidden; pointer-events: none;
@@ -13,12 +57,12 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  filter: blur(var(--bg-blur)) saturate(1.06) contrast(1.02);
+  filter: blur(var(--bg-blur)) var(--wall-tone);
   transform: scale(1.05);
   opacity: var(--bg-opacity);
   transition: opacity .5s var(--ease), filter .5s var(--ease);
 }
-html[data-bg="off"] .bg-image { opacity: 0; }
+html[data-bg="off"] .bg-image { display: none; }
 
 /* 视频背景：选「动态」时才显示，静态图让位。preload=none，没选动态就不会下载 */
 .bg-video {
@@ -26,21 +70,18 @@ html[data-bg="off"] .bg-image { opacity: 0; }
   width: 106%; height: 106%;
   object-fit: cover; pointer-events: none;
   opacity: 0;
-  filter: blur(var(--bg-blur)) saturate(1.06) contrast(1.02);
-  transition: opacity .6s var(--ease);
+  filter: blur(var(--bg-blur)) var(--wall-tone);
+  transition: opacity .6s var(--ease), filter .5s var(--ease);
 }
-html[data-bgmode="video"] .bg-video { opacity: var(--bg-opacity); }
-html[data-bgmode="video"] .bg-image { opacity: 0; }
+html[data-bgmode="video"][data-bg="on"] .bg-layer.is-video-ready .bg-video { opacity: var(--bg-opacity); }
+html[data-bgmode="video"] .bg-layer.is-video-ready .bg-image { opacity: 0; }
 html[data-bg="off"] .bg-video { opacity: 0; }
 html[data-motion="off"] .bg-video { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .bg-video { display: none; }
 }
 
-/* 图片之上的压暗/提亮纱：顶部留薄一点让壁纸透出来，往下逐渐压实保证正文可读 */
-/* 图片之上的压暗/提亮纱：顶部留薄一点让壁纸透出来，往下逐渐压实保证正文可读。
-   颜色用 --scrim（暗色下就是 --bg，亮色下是一层浅灰）——
-   两种模式的「纱该是什么颜色」不一样，交给主题变量决定。 */
+/* 顶部保留壁纸层次，正文区域逐渐过渡到页面底色。 */
 .bg-scrim {
   position: absolute; inset: 0;
   background:
@@ -50,26 +91,19 @@ html[data-motion="off"] .bg-video { display: none; }
       color-mix(in oklab, var(--scrim) 84%, transparent) 62%,
       var(--bg) 100%);
 }
-html[data-bg="off"] .bg-scrim {
-  background:
-    radial-gradient(120% 90% at 50% -10%, var(--grad-3), transparent 70%),
-    linear-gradient(180deg, var(--bg-soft) 0%, var(--bg) 60%);
-}
-/* 亮色下纱要往**文字色**偏一点，不能直接用 --bg：
-   亮底色的亮度跟亮壁纸差不多（#efebe4 是 239，亮壁纸 246），拿它当纱等于没压，
-   纱越厚画面反而越亮（实测过）。--scrim 在亮色下是一层浅灰，才真的压得住。 */
-html[data-mode="light"] .bg-scrim {
+html[data-mode="light"][data-bg="on"] .bg-scrim {
   background:
     linear-gradient(180deg,
-      color-mix(in oklab, var(--scrim) 46%, transparent) 0%,
-      color-mix(in oklab, var(--scrim) 72%, transparent) 30%,
+      color-mix(in oklab, var(--bg) 70%, transparent) 0%,
+      color-mix(in oklab, var(--scrim) 82%, transparent) 32%,
       color-mix(in oklab, var(--scrim) 90%, transparent) 62%,
       var(--bg) 100%);
 }
-html[data-mode="light"][data-bg="off"] .bg-scrim {
-  background:
-    radial-gradient(120% 90% at 50% -10%, var(--grad-3), transparent 70%),
-    linear-gradient(180deg, var(--bg-soft) 0%, var(--bg) 60%);
+html[data-mode="light"][data-bg="on"] .page-post .bg-scrim {
+  background: linear-gradient(180deg,
+    color-mix(in oklab, var(--bg) 83%, transparent),
+    color-mix(in oklab, var(--bg) 93%, transparent) 62%,
+    var(--bg));
 }
 
 /* 极光光斑 */
@@ -121,14 +155,6 @@ html[data-bg="off"] .bg-grid { opacity: .35; }
   background: radial-gradient(130% 100% at 50% 40%, transparent 40%, color-mix(in oklab, var(--bg) 88%, transparent) 100%);
 }
 
-/* 噪点：消除渐变色带 */
-.grain {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  opacity: .28; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.5'/></svg>");
-}
-html[data-motion="off"] .grain { opacity: .18; }
-
 /* 光标聚光 */
 .spotlight {
   position: fixed; z-index: 0; pointer-events: none;
@@ -163,52 +189,11 @@ html[data-motion="off"] .spotlight { display: none; }
   margin: 0 auto;
   padding: clamp(56px, 9vh, 118px) 24px clamp(40px, 6vh, 76px);
 }
-/* 粒子旋涡星系：hero 的背景层，正文压在它上面 */
-.hero-galaxy {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  display: block; pointer-events: none; z-index: 0;
-  /* 往左淡出，避免和左侧标题抢注意力；右边亮起来当光源 */
-  -webkit-mask-image: linear-gradient(100deg, transparent 0%, #000 26%, #000 100%);
-  mask-image: linear-gradient(100deg, transparent 0%, #000 26%, #000 100%);
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 46px; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }
+  50% { box-shadow: 0 0 0 7px transparent; }
 }
-.hero-inner { position: relative; z-index: 1; max-width: 900px; }
-/* 滚动把首屏「交出去」：标题上移淡出、星系随后追上（`--hero-scroll` 由 galaxy.js
-   按滚动进度写 0..1，带惯性）。这样往下滚的第一屏是「扎进星系 → 标题让位 →
-   正文浮现」一条连续的动线，而不是硬切。 */
-.hero { --hero-scroll: 0; }
-.hero-inner {
-  transform: translate3d(0, calc(var(--hero-scroll) * -56px), 0);
-  opacity: calc(1 - var(--hero-scroll) * 1.08);
-  will-change: transform, opacity;
-}
-.hero .hero-galaxy { opacity: calc((1 - var(--hero-scroll) * 0.5) * (1 - var(--galaxy-handoff, 0))); }
-html[data-motion="off"] .hero-inner,
-html[data-motion="off"] .hero .hero-galaxy {
-  transform: none !important;
-  opacity: 1 !important;
-}
-.hero { max-width: none; padding-inline: max(24px, calc((100% - var(--content-max)) / 2 + 24px)); }
-.hero .hero-title { font-family: var(--font-sans); font-size: clamp(2.35rem, 5.8vw, 5.1rem); line-height: 1.19; letter-spacing: -.045em; }
-.hero .hero-title .line { overflow: visible; }
-.hero .hero-title .grad-text { background-image: linear-gradient(110deg, var(--text) 10%, color-mix(in oklab, var(--text) 75%, var(--accent)) 42%, color-mix(in oklab, var(--text) 70%, var(--accent-2)) 75%, var(--text)); }
-.hero .hero-title .line:first-child .grad-text { background: none; color: var(--text); -webkit-text-fill-color: currentColor; }
-.hero .hero-eyebrow { padding: .55em .9em; letter-spacing: .07em; color: var(--text); }
-.hero .hero-sub { max-width: 55ch; text-wrap: pretty; }
-.hero .hero-galaxy { -webkit-mask-image: linear-gradient(90deg, transparent 8%, #0003 42%, #000 66%), linear-gradient(180deg, #000 52%, transparent 99%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent 8%, #0003 42%, #000 66%), linear-gradient(180deg, #000 52%, transparent 99%);
-  mask-composite: intersect; }
-.hero .hero-stats dt { background: none; color: var(--text); -webkit-text-fill-color: currentColor; }
-@media(max-width: 600px) {
- .hero { padding: 48px 20px 40px; }
- .hero .hero-eyebrow { font-size: .62rem; letter-spacing: .025em; }
- .hero .hero-galaxy { opacity: calc(.55 * (1 - var(--hero-scroll) * .5) * (1 - var(--galaxy-handoff, 0))); }
- .hero .hero-stats { gap: 8px; }
- .hero .hero-stats .stat { min-width: 0; flex: 1; padding: 12px; }
- .hero .hero-stats dd { font-size: .7rem; }
-}
-html[data-motion="off"] .hero .grad-text, html[data-motion="off"] .hero-eyebrow::before { animation: none; }
 
 /* 头像 + 身份 */
 .hero-id { display: flex; align-items: center; gap: 15px; margin-bottom: 24px; }
@@ -227,91 +212,18 @@ html[data-motion="off"] .hero .grad-text, html[data-motion="off"] .hero-eyebrow:
 .hero-id-text { display: flex; flex-direction: column; line-height: 1.38; min-width: 0; }
 .hero-id-text strong { font-size: 1.06rem; font-weight: 690; letter-spacing: -.012em; }
 .hero-id-text span { font-size: .84rem; color: var(--text-3); }
-.hero-eyebrow {
-  display: inline-flex; align-items: center; gap: 9px;
-  margin: 0 0 20px;
-  padding: .34em .86em; border-radius: var(--radius-pill);
-  font-family: var(--font-mono); font-size: .76rem; letter-spacing: .1em;
-  color: var(--text-2);
-  background: var(--surface-glass);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-}
-.hero-eyebrow::before {
-  content: ""; width: 7px; height: 7px; border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-  animation: pulse 2.4s var(--ease) infinite;
-}
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }
-  50% { box-shadow: 0 0 0 7px transparent; }
-}
-
-.hero-title {
-  margin: 0 0 24px;
-  font-size: clamp(2.6rem, 1.6rem + 5.6vw, 5.4rem);
-  line-height: 1.04; letter-spacing: -.035em; font-weight: 760;
-}
-.hero-title .line { display: block; overflow: hidden; }
 .grad-text {
   display: inline-block;
   background-image: var(--grad-1);
-  background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: grad-pan 9s ease-in-out infinite alternate;
-}
-@supports not (-webkit-background-clip: text) {
-  .grad-text { color: var(--accent); -webkit-text-fill-color: currentColor; }
-}
-@keyframes grad-pan {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 100% 50%; }
 }
 
-.hero-sub {
-  max-width: 62ch; margin: 0 0 34px;
-  font-size: clamp(1rem, .95rem + .3vw, 1.14rem);
-  color: var(--text-2); line-height: 1.85;
-}
-.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 46px; }
-
-.hero-stats {
-  display: flex; flex-wrap: wrap; gap: 12px; margin: 0;
-  padding: 0; list-style: none;
-}
-.hero-stats .stat {
-  min-width: 128px; padding: 16px 20px;
-  border-radius: var(--radius);
-  background: var(--surface-glass);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  transition: transform .3s var(--ease), border-color .3s;
-}
-.hero-stats .stat:hover { transform: translateY(-3px); border-color: var(--ring); }
-.hero-stats dt {
-  font-size: 1.65rem; font-weight: 740; letter-spacing: -.02em;
-  background-image: var(--grad-1);
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent; -webkit-text-fill-color: transparent;
-}
-.hero-stats dd { margin: 2px 0 0; font-size: .82rem; color: var(--text-3); }
-
-/* 首屏与正文之间**不要分界线**。
-   这里原来是「90px 渐变到 --bg」的一层遮罩 —— 但 hero 自己根本没有背景色，
-   正文那一段露的是**壁纸**：一层不透明的 `--bg` 盖上去，跟下面的壁纸一比就是
-   一条横线（画布下边缘再被硬切一刀，更明显）。
-   现在这层只保留极淡的一段，用来压住星系最下面的余晖，透出壁纸而不是盖住它。 */
-.hero-fade {
-  position: absolute; inset: auto 0 -1px 0; height: clamp(90px, 16vh, 170px);
-  background: linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--bg) 22%, transparent) 60%, transparent 100%);
-  pointer-events: none;
-}
+html[data-bg="off"] .bg-aurora { display: none; }
+html[data-bg="off"] .bg-scrim { background: var(--bg); }
+html[data-bg="off"] .bg-grid { opacity: .22; }
 
 /* =========================================================================
    滚动显现
@@ -466,9 +378,7 @@ html[data-glass="off"] .search-panel,
 html[data-glass="off"] .footer,
 html[data-glass="off"] .toc,
 html[data-glass="off"] .btn.ghost,
-html[data-glass="off"] .to-top,
-html[data-glass="off"] .hero-stats .stat,
-html[data-glass="off"] .hero-eyebrow {
+html[data-glass="off"] .to-top {
   backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface);
 }
 html[data-glass="high"] .prose .code-block,
@@ -483,8 +393,6 @@ html[data-glass="high"] .toc {
    都有一条明亮的 1px 内缘高光**，而不是只有大卡片有。
    放在文件末尾，靠顺序压过前面同优先级的 box-shadow 声明。
    ========================================================================= */
-.hero-stats .stat,
-.hero-eyebrow,
 .tag-pill,
 .btn.ghost,
 .pill,
@@ -522,7 +430,7 @@ html[data-glass="high"] .toc {
    圆环使用反相；微光保留系统指针，停下后光尾收起。
    JS 只在精确指针设备上启用，阅读 / 原生控件不隐藏系统指针。
    ========================================================================= */
-html.has-custom-cursor[data-cursor="on"]:not(.is-cursor-text):not(.is-cursor-native):not(.is-bar-drag) :not(input):not(textarea):not(select):not([contenteditable]) {
+html.has-custom-cursor[data-cursor="on"]:not(.is-cursor-text):not(.is-cursor-native):not(.is-bar-drag) :not(input):not(textarea):not(select):not([contenteditable]):not(:fullscreen, :fullscreen *) {
   cursor: none;
 }
 html.is-cursor-text :is(.prose, .slide-inner, .phero-title, .phero-lede, .doc-title, .doc-lede) {

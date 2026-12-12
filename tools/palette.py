@@ -68,19 +68,10 @@ def rgb_triplet(color) -> str:
     return f"{r:.0f}, {g:.0f}, {b:.0f}"
 
 
-def _clamp_light(color: str, *, lo: float = None, hi: float = None) -> str:
-    """把颜色按 HLS 亮度夹到区间内（色相、饱和度不动）。
-
-    用来给亮色底色封顶：主题种子里那些接近纯白的 lightBg
-    （paper #fbfcfc 亮度 97.2%、sketch #fbfbf9 96.3%）在屏幕上是眩光，
-    必须统一压下来，否则「浅色刺眼」这件事会随着主题不同时好时坏。
-    """
+def _light_ink(color: str, bg: str, target: float = 4.6) -> str:
+    """限制亮色底上链接和代码的鲜艳度，同时保留每个主题的色相。"""
     h, l, s = rgb_to_hls(hex_to_rgb(color))
-    if hi is not None:
-        l = min(l, hi)
-    if lo is not None:
-        l = max(l, lo)
-    return rgb_to_hex(hls_to_rgb(h, l, s))
+    return ensure_contrast(hls(h, l, min(s * .88, .54)), bg, target, darken=True)
 
 
 def rgba(color, alpha: float) -> str:
@@ -106,6 +97,9 @@ def contrast(a, b) -> float:
 
 # 在保持色相的前提下，把前景色推到与背景达到目标对比度
 def ensure_contrast(fg: str, bg: str, target: float, *, darken: bool) -> str:
+    # 已满足对比度的种子色原样保留，避免主题面板的色卡与页面脱节。
+    if contrast(fg, bg) >= target:
+        return fg
     best = fg
     for step in range(0, 101):
         l = (step / 100.0)
@@ -229,29 +223,23 @@ def derive(seed: dict) -> dict:
     out["dark"].update(_syntax(d_accent, dark=True))
 
     # ---------------- 亮色 ----------------
-    # 亮色最容易犯的错是「纯白底 + 纯黑字」：原来的 --surface 是 0.995（就是 #fefefe），
-    # 正文对比度 15~16:1。数值上「更清楚」，实际是眩光 ——
-    # 笔画在亮底上会晕开（衬线体尤其明显），盯久了反而发花。
-    # 这里按三个可量化的目标重排：
-    #   底色   WCAG 亮度 ≈ 82~86%
-    #   卡片面 WCAG 亮度 ≈ 88~91%，且比底色亮一档（保持「玻璃浮在纸上」的关系）
-    #   正文对比度压到 10~12:1，次要文字 ≥5.5:1，弱文字 ≥4.5:1
-    # 注意 HLS 的 L 和 WCAG 的相对亮度不是一回事，下面的数字是 HLS 口径。
-    l_bg = _clamp_light(light_bg, hi=0.915)
-    lb = rgb_to_hls(hex_to_rgb(l_bg))[1]
-    l_card = min(0.950, lb + 0.038)                 # 卡片：比页面底亮一档
-    l_bg_soft = hls(tint, min(0.930, lb + 0.018), 0.10 * sat_scale)
-    l_s1 = hls(tint, l_card, 0.030 * sat_scale)
-    l_s2 = hls(tint, max(0.850, l_card - 0.030), 0.07 * sat_scale)
-    l_s3 = hls(tint, max(0.800, l_card - 0.062), 0.10 * sat_scale)
-    l_accent = ensure_contrast(accent, l_s1, 4.5, darken=True)
-    l_accent2 = ensure_contrast(accent2, l_s1, 3.5, darken=True)
-    # 文字用 ensure_contrast 兜底而不是写死亮度：它会从白色往下找**第一个**达标的亮度，
-    # 也就是「刚好够、不会过分黑」。这样无论主题的 tintHue / saturation 怎么变，
-    # 对比度都锁在目标值上（手调全局亮度时，paper / moonlit / lumen 总是差一点）。
-    l_text = ensure_contrast(hls(tint, 0.195, 0.22 * sat_scale), l_s1, 10.5, darken=True)
-    l_text2 = ensure_contrast(hls(tint, 0.360, 0.16 * sat_scale), l_s1, 5.6, darken=True)
-    l_text3 = ensure_contrast(hls(tint, 0.415, 0.12 * sat_scale), l_s1, 4.6, darken=True)
+    # 大块底色按相对亮度统一，避免直接调暗种子色时粉色、蓝色变得更浓。
+    # 让卡片略亮于页面，正文、目录和代码分别按实际底色计算对比度。
+    bg_hue, _, bg_sat = rgb_to_hls(hex_to_rgb(light_bg))
+    bg_sat = min(bg_sat, .16 * sat_scale)
+    bg_lum = clamp(luminance(light_bg), .67, .72)
+    l_bg = hls(bg_hue, _hls_l_for_lum(bg_hue, bg_sat, bg_lum), bg_sat)
+    l_bg_soft = hls(tint, .887, .10 * sat_scale)
+    l_s1 = hls(tint, .910, .055 * sat_scale)
+    l_s2 = hls(tint, .881, .075 * sat_scale)
+    l_s3 = hls(tint, .845, .085 * sat_scale)
+    l_accent = _light_ink(accent, l_bg)
+    l_accent2 = _light_ink(accent2, l_bg)
+    text_sat = .135 * sat_scale
+    text_lum = (luminance(l_s1) + .05) / 10.7 - .05
+    l_text = hls(tint, _hls_l_for_lum(tint, text_sat, text_lum), text_sat)
+    l_text2 = ensure_contrast(hls(tint, .35, .11 * sat_scale), l_bg, 5.5, darken=True)
+    l_text3 = ensure_contrast(hls(tint, .405, .08 * sat_scale), l_bg, 4.5, darken=True)
     out["light"] = {
         "--bg": l_bg,
         "--bg-soft": l_bg_soft,
@@ -276,9 +264,8 @@ def derive(seed: dict) -> dict:
         "--ring": rgba(l_accent, 0.45),
         "--shadow-1": f"0 1px 2px {rgba(l_text, 0.08)}",
         "--shadow-2": f"0 18px 40px -20px {rgba(l_text, 0.28)}",
-        # 亮色下顶边高光要接近纯白才看得出来，底边则用一点点暗色表示厚度
-        "--glass-spec-top": "rgba(255, 255, 255, 0.95)",
-        "--glass-spec-side": "rgba(255, 255, 255, 0.60)",
+        "--glass-spec-top": "rgba(255, 255, 255, 0.46)",
+        "--glass-spec-side": "rgba(255, 255, 255, 0.22)",
         "--glass-spec-bottom": rgba(l_text, 0.05),
         "--glass-rim": rgba(l_text, 0.10),
         "--glow-1": rgba(l_accent, 0.28),
@@ -286,12 +273,8 @@ def derive(seed: dict) -> dict:
         "--grad-1": f"linear-gradient(120deg, {l_accent} 0%, {l_accent2} 100%)",
         "--grad-2": f"linear-gradient(135deg, {rgba(l_accent, 0.16)} 0%, {rgba(l_accent2, 0.10)} 55%, transparent 100%)",
         "--grad-3": f"radial-gradient(60% 60% at 30% 20%, {rgba(l_accent, 0.20)} 0%, transparent 70%)",
-        "--code-bg": rgba(hls(tint, 0.905, 0.30 * sat_scale), 0.9),
-        # 壁纸之上那层纱的颜色。亮色下纱**不能**用 --bg：
-        # 亮底色的亮度跟亮壁纸差不多（#efebe4 是 239，亮壁纸 246），
-        # 拿它当纱等于没压 —— 纱越厚画面反而越亮。
-        # 所以要往文字色偏一点点，做成一层浅灰纱，才真的能把壁纸压下去。
-        "--scrim": rgb_to_hex(mix(l_s1, l_text, 0.22)),
+        "--code-bg": l_s2,
+        "--scrim": rgb_to_hex(mix(l_bg, l_text, .12)),
         # 亮色下纸色要**比布面亮**才分得出「纸」与「布」
         "--paper": hls(tint, 0.930, 0.10 * sat_scale),
         "--paper-2": hls(tint, 0.800, 0.12 * sat_scale),
@@ -301,7 +284,8 @@ def derive(seed: dict) -> dict:
         "--ink-amber": ensure_contrast(hls(38, 0.470, 0.48), l_s1, 4.5, darken=True),
     }
     out["light"].update(_books(l_accent, l_text, dark=False, sat_scale=sat_scale))
-    out["light"].update(_syntax(l_accent, dark=False))
+    out["light"].update({key: _light_ink(value, l_s2) if value != "inherit" else value
+                         for key, value in _syntax(l_accent, dark=False).items()})
     return out
 
 

@@ -110,6 +110,36 @@ class SavingTests(unittest.TestCase):
         self.assertEqual(Request().api_state()["configRevision"], saved["revision"])
         self.assertEqual(json.loads(Path(str(self.config) + ".bak").read_text())["site"]["title"], "Original")
 
+    def test_collection_descriptions_are_versioned_and_updated_by_id(self):
+        data = json.loads(self.config.read_text(encoding="utf-8"))
+        data["docs"] = {"source": "src", "collections": [
+            {"id": "cpp", "title": "C++", "order": 2, "description": "旧文", "refs": [{"name": "A"}]},
+            {"id": "linux", "title": "Linux", "order": 1, "pending": [{"title": "test"}]},
+        ]}
+        self.config.write_text(json.dumps(data), encoding="utf-8")
+        state = Request().api_state()
+        self.assertEqual([(item["id"], item["description"]) for item in state["docCollections"]],
+                         [("linux", ""), ("cpp", "旧文")])
+        payload = {"revision": state["configRevision"], "collectionDescriptions": {"cpp": "  新简介  "}}
+        status, saved = self.call("api_site", payload)
+        self.assertEqual(status, 200)
+        data["docs"]["collections"][0]["description"] = "新简介"
+        self.assertEqual(json.loads(self.config.read_text(encoding="utf-8")), data)
+        self.assertEqual(self.call("api_site", payload)[0], 409)
+        self.assertEqual(Request().api_state()["configRevision"], saved["revision"])
+        self.assertEqual(Request().api_state()["docCollections"][1]["description"], "新简介")
+
+    def test_invalid_collection_edits_leave_every_config_group_intact(self):
+        cfg = {"docs": {"collections": [{"id": "cpp", "description": "保留原文"}]}}
+        self.config.write_text(json.dumps(cfg), encoding="utf-8")
+        before = self.config.read_bytes()
+        for invalid in ([], {"cpp": None}, {"cpp": "新文字", "unknown": "无此系列"}):
+            with self.subTest(invalid=invalid):
+                payload = {"revision": admin.file_revision(str(self.config)), "collectionDescriptions": invalid,
+                           "hero": {"title": "不得写入"}}
+                self.assertEqual(self.call("api_site", payload)[0], 400)
+                self.assertEqual(self.config.read_bytes(), before)
+
     def test_failed_atomic_replace_keeps_original_and_removes_temp_file(self):
         before = self.config.read_bytes()
         with patch.object(admin.os, "replace", side_effect=OSError("Disk unavailable")):

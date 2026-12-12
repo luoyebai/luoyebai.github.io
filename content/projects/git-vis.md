@@ -1,9 +1,11 @@
 ---
 title: git-vis
 slug: git-vis
-tagline: 一个给 git 做可视化的工具
+tagline: 回放 Git 分支历史，预演下一条命令
 date: 2026-09-15
+updated: 2026-09-24
 tags: [工具, git, 可视化]
+summary: 用演示仓库区分工作区、暂存区和上次提交。读懂分支合并后，再预览一条命令会改变哪些文件与引用。
 cover: assets/bg/sketch.jpg
 featured: true
 draft: false
@@ -12,11 +14,9 @@ order: 1
 status: 开发中
 links:
   - { label: GitHub, href: "https://github.com/luoyebai/git-vis" }
-updated: 2026-09-24
-summary: 在本地浏览 Git 历史、回放分支演进，并在执行命令前预览文件与引用变化。
 ---
 
-GitVis 把仓库历史、分支关系和工作区改动放在同一个本地界面中。它适合回答三个问题：改动从哪里来，分支如何合并，下一条 Git 命令会改变什么。
+同一个文件怎么会同时出现在「已暂存」和「未暂存」里？GitVis 把提交历史、暂存区和工作区放在同一页，方便从一处改动追到它所属的提交，再预演下一条命令。
 
 ## 历史与工作区
 
@@ -37,9 +37,21 @@ npm run build
 npm start
 ```
 
-启动后访问 `http://127.0.0.1:3210`，输入仓库的绝对路径。项目也提供 `scripts/setup.sh`、`scripts/start.sh` 和对应的 PowerShell 脚本。普通仓库与 linked worktree 均在支持范围内。
+启动后访问 `http://127.0.0.1:3210`，选择「打开本地仓库」，输入仓库的绝对路径。项目也提供 `scripts/setup.sh`、`scripts/start.sh` 和对应的 PowerShell 脚本。普通仓库与 linked worktree 均在支持范围内。
 
 想先体验历史图和冲突场景，可以运行 `npm run demo`。它建立独立的临时演示仓库，包含分支、合并、标签、未提交改动和本地远端。
+
+## 在演示仓库里做一次对照
+
+选一个已跟踪、暂时没有改动的文本文件。添上一行 `first`，保存后只暂存这个文件。再追加一行 `second`，这次只保存。现在点开两处差异视图，会看到不同的内容。
+
+| 想知道什么 | 比较哪两个版本 | 预期看到的新增行 |
+|---|---|---|
+| 现在提交会带上什么 | 上次提交与暂存区 | `first` |
+| 还有什么没暂存 | 暂存区与工作区 | `second` |
+| 文件一共改了什么 | 上次提交与工作区 | `first` 和 `second` |
+
+在演示仓库的终端里也可以用 `git diff --cached`、`git diff`、`git diff HEAD` 依次核对。三个命令只读取差异，比较对象见 [Git diff 手册](https://git-scm.com/docs/git-diff)。
 
 ## 预览如何连接到执行
 

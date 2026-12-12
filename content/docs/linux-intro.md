@@ -2,7 +2,10 @@
 title: 初识 Linux
 slug: linux-intro
 tags: [Linux, 命令行, 视觉组教程]
-summary: 认识 Linux 的组成，在虚拟机或 WSL 中建立练习环境，掌握路径、权限、软件包与求助方法。
+summary: 在 Windows 上选择 WSL 或虚拟机，进入 Bash 后创建第一份日志，读懂路径、文件权限和常见错误。
+featured: false
+draft: false
+archived: false
 order: 1
 collection: windows-to-linux
 origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windows到Linux/初识linux/main.md"
@@ -13,12 +16,16 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-目标：能解释发行版是什么，建立练习环境，并在命令行中完成基本文件操作。
+你拿到一份机器人运行日志。想在不改原件的情况下查看它、复制一份，再核对行数。这节课从打开终端开始，带你走完这几步。
 
 
 --
 
 示例以 Ubuntu 24.04 LTS 的 Bash 终端为教学环境；其他发行版的软件包命令可能不同。
+
+--
+
+![说好看最后十行，怎么整晚的日志都来了？](assets/docs/memes/cat-logs.webp "三花猫埋在纸堆里")
 
 ----
 ## Linux、发行版与桌面
@@ -43,7 +50,7 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-Linux 属于 Unix-like 系统，不能简单写成“Linux 是 UNIX 的一个版本”。
+在 Windows Terminal 里既能打开 PowerShell，也能打开 Ubuntu 的 Bash。看起来是同一个窗口，解释命令的程序却不同。
 
 ----
 ## 为什么机器人项目常用 Linux
@@ -51,12 +58,12 @@ Linux 属于 Unix-like 系统，不能简单写成“Linux 是 UNIX 的一个版
 
 --
 
-驱动、编译器、ROS 软件包、自动化脚本和远程运维形成了常见的开发环境。
+一台没有显示器的机器人也能运行驱动和 ROS 节点。开发者通过终端读日志、编译代码、重复运行测试。
 
 
 --
 
-选择平台仍要看：硬件驱动、供应商 SDK、实时要求、团队经验与部署方式。
+选平台时先核对设备驱动和供应商 SDK 支持的发行版、架构与内核版本。
 
 
 --
@@ -78,8 +85,30 @@ Linux 不会自动让程序更安全、更快或满足实时性；这些结果�
 
 --
 
-初学可先使用虚拟机或 WSL，不必一开始改动主机磁盘布局。
-涉及机器人驱动时，再按硬件要求选择环境。
+本课只用普通文件，虚拟机和 WSL 2 都能完成。已有 Linux 环境的读者可以直接跳到路径练习。
+
+----
+## 在 Windows 上进入 Ubuntu
+
+首次安装 WSL 时，按 [微软的安装步骤](https://learn.microsoft.com/windows/wsl/install) 检查系统版本。用管理员权限打开 **PowerShell**，运行 `wsl --install`，按提示重启并创建 Linux 用户。
+
+--
+
+若已有 WSL，先用 `wsl --list --verbose` 查看已装发行版。需要指定版本时，用 `wsl --list --online` 查看名称，再执行 `wsl --install -d 发行版名称`。请替换名称，已有合适版本就直接打开。
+
+--
+
+打开 Ubuntu 终端。在 **Bash** 中确认正在使用的系统和用户。
+
+```bash
+cat /etc/os-release
+whoami
+printf '%s\n' "$HOME"
+```
+
+--
+
+如果看到形如 `/home/你的用户名` 的路径，就找到了自己的主目录。接下来的命令都在同一个 Bash 窗口执行。
 
 ----
 ## 路径：知道自己在哪里
@@ -99,8 +128,18 @@ cat notes/hello.txt
 
 --
 
-`/` 开头是绝对路径；`notes/hello.txt` 是相对路径；`.` 是当前目录，`..` 是父目录。
-大小写通常有区别，带空格的路径应加引号。
+第一次运行会看到 `hello`。执行前确认练习目录里没有同名重要文件，`>` 会覆盖文件，`>>` 才会追加。
+
+--
+
+```text
+$HOME/
+└── linux-practice/        ← 当前目录
+    └── notes/
+        └── hello.txt
+```
+
+`/` 开头的是绝对路径，`notes/hello.txt` 从当前目录出发。试着依次运行 `cd notes`、`cat ./hello.txt` 和 `cd ..`。其中 `.` 表示当前目录，`..` 表示上层目录。
 
 ----
 ## 文件操作与检查
@@ -118,7 +157,7 @@ wc -l notes/hello.txt
 
 --
 
-执行修改前先看路径与文件名。Shell 的通配符会展开，`'*.txt'` 在这里交给 `find` 解释。
+新目录里应找到 `hello.txt` 和 `greeting.txt`，顺序可能不同。给 `'*.txt'` 加引号，Bash 会把匹配规则交给 `find`，避免先在当前目录展开。
 
 
 --
@@ -140,7 +179,7 @@ chmod u+rw notes/hello.txt
 
 --
 
-权限分所有者、组和其他用户，`r/w/x` 分别控制读、写、执行；目录的 `x` 表示可遍历。
+例如 `-rw-r-----` 开头的 `-` 表示普通文件。把余下九位分成 `rw-`、`r--`、`---` 三组，依次表示所有者可读写、同组用户可读、其他用户没有权限。目录的 `x` 表示可遍历。
 
 
 --
@@ -167,11 +206,10 @@ sudo apt install build-essential gdb
 
 --
 
-`update` 刷新软件包索引，`upgrade` 才更新已安装的软件包。
-发行版包、项目依赖和 Python 虚拟环境承担不同职责，不要混成一个全局环境。
+`apt update` 刷新可用软件包的索引。`apt show` 用来查看说明。安装后运行 `cc --version` 和 `gdb --version`，为下一课检查工具是否可用。
 
 ----
-## 错误不是终点
+## 看到报错，先查哪一项
 
 
 --
@@ -187,6 +225,10 @@ sudo apt install build-essential gdb
 --
 
 使用 `man ls`、`ls --help` 和完整错误信息查找原因，不要先尝试给所有命令加 `sudo`。
+
+--
+
+![我都 sudo 了，怎么还在错误的目录？](assets/docs/memes/cat-lost.webp "三花猫拿着地图迷了路")
 
 ----
 ## 练习与下一步
@@ -215,9 +257,9 @@ wc -l backup.txt
 
 --
 
-预期行数为 2。接着学习 [Linux 下的 C 语言](/docs/linux-c/)。
+预期行数是 2。试试 `printf 'first\nsecond' | wc -l`，这里第二行没有末尾换行符，结果是 1。`wc -l` 统计的是换行符个数。继续学习 [在 Linux 下编写 C 程序](/docs/linux-c/)。
 
 
 --
 
-参考：[Ubuntu 命令行教程](https://ubuntu.com/tutorials/command-line-for-beginners)、[WSL 安装说明](https://learn.microsoft.com/windows/wsl/install)。
+更多练习见 [Ubuntu 命令行教程](https://ubuntu.com/tutorials/command-line-for-beginners) 和 [GNU wc 手册](https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html)。

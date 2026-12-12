@@ -1,24 +1,31 @@
 ---
-title: 属性及其原因
+title: 程序变快了，真是缓存的功劳吗？
 slug: attributes-and-reasons
 tags: [学习方法, 从编程开始的学习]
-summary: 区分现象、属性与因果解释，用受控实验和反例检查工程判断。
+summary: 用一项缓存对照实验，分清延迟、命中率和因果解释。拖动慢请求的耗时，观察平均值与超时率为什么会给出不同结论。
+featured: false
+draft: false
+archived: false
 order: 5
 collection: learning
 origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习/关于学习编程的思考/属性及其原因/main.md"
 ---
 
-# 特性与原因
+# 程序变快了，真是缓存的功劳吗？
 
 
 --
 
-看到“改完以后更快”，还需要解释：改了什么、如何测量、有没有其他变化？
+两次运行程序，平均耗时从 20 ms 降到 8 ms。你刚刚打开了缓存。现在能把这 12 ms 的差值全部归功于缓存吗？
 
 
 --
 
-目标：把含糊印象变成可检验的判断。
+下面的数字都是教学样例。先约定量什么，再设计一个能区分不同解释的实验。
+
+--
+
+![我刚打开缓存，后台下载也刚好结束了。](assets/docs/memes/cat-timer.webp "三花猫抱着闹钟冒冷汗")
 
 ----
 ## 先定义你要讨论的属性
@@ -26,12 +33,12 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-“这个程序很快”不是完整的技术描述。
+同事说程序“很快”。他可能关心一个请求多久返回，也可能关心一秒能完成多少个请求。
 
 
 --
 
-可以改成：在指定机器、固定输入和并发量下，处理延迟的中位数为 8 ms，P99 为 23 ms。
+如果关心等待时间，就从请求到达到结果返回计时。固定机器、输入和并发量后，分别报告延迟分布及样本数。
 
 
 --
@@ -49,7 +56,7 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-属性与特性在日常语言中有重叠；工程讨论更需要明确测量方法。
+例如把 1 000 个耗时从小到大排序。按向上取整的秩来算，第 990 个值就是样本 P99。它描述靠近慢端的请求，和“平均等了多久”回答的问题不同。
 
 ----
 ## 相关不等于因果
@@ -57,12 +64,12 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-例子：启用缓存后，平均耗时从 20 ms 降到 8 ms。
+复查两轮运行记录。第一轮关闭缓存，第二轮打开缓存。两轮都读取同一份文件。
 
 
 --
 
-可能解释：
+哪些变化也能影响第二轮的时间？
 
 
 --
@@ -71,7 +78,7 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-2. 第二轮测试的输入更简单。
+2. 第二轮查询重复度更高，尽管读取的是同一份文件。
 
 --
 
@@ -79,12 +86,12 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-4. 后台任务在第二轮结束了。
+4. 占用 CPU 的后台任务恰好在两轮之间结束。
 
 
 --
 
-“发生在之后”支持提出假设，不能单独排除这些替代解释。
+如果先打开缓存再关闭，仍然总是第二轮快，就值得先检查预热和运行顺序。
 
 ----
 ## 设计一个能区分解释的实验
@@ -114,7 +121,24 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-如果改了算法、编译器和机器，实验最多支持“整个新方案更快”，无法归因到某一项。
+“只改一个开关”还需要确认每轮的初始状态。冷启动轮清空应用缓存，稳态轮用同一段输入预热，预热数据单独记账。
+
+----
+## 算一算缓存的代价
+
+假设无缓存时每次计算需 20 ms。启用缓存后，每次查询额外查表 2 ms，命中时跳过计算。暂时忽略写入和淘汰成本。
+
+--
+
+| 十次查询中命中几次 | 总耗时 | 平均耗时 |
+|---|---|---|
+| 0 次 | 10 × 2 + 10 × 20 = 220 ms | 22 ms |
+| 1 次 | 10 × 2 + 9 × 20 = 200 ms | 20 ms |
+| 7 次 | 10 × 2 + 3 × 20 = 80 ms | 8 ms |
+
+--
+
+本模型下，命中率必须高于 10% 才能节省时间。观察到 8 ms 与七次命中相符，但还要看命中计数和实际查表开销。
 
 ----
 ## 机制证据与结果证据
@@ -145,17 +169,21 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-因此结论应写成：
+如果实验同时验证了计算次数和耗时，就可以限定结论的适用范围。
 
 
 --
 
-> 在本次重复查询负载中，缓存减少了计算次数并改善延迟；低命中率负载需要单独评估。
+> 在这组重复查询中，缓存减少了计算次数，平均延迟随之下降。对于首次查询和低重复率输入，仍需单独测试。
 
 
 --
 
 证明代码性质需要前提和推导；性能结论通常需要实验，不能把一次测量当成普遍定理。
+
+--
+
+![缓存熬了一整夜，来的全是新面孔。](assets/docs/memes/cat-coffee.webp "三花猫端着咖啡打瞌睡")
 
 ----
 ## 把结论写成可复查的记录
@@ -168,14 +196,15 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 假设：缓存命中时可省去主要计算。
 控制：相同提交、相同输入、相同编译参数。
 测量：多轮耗时分布、命中率、输出一致性。
-结果：填写原始数据及统计方法。
+模型预测：每十次命中七次，平均延迟 8 ms。
+需核对：每轮原始计时、命中次数、实际计算次数。
 边界：冷启动、低命中率和内存受限场景另测。
 ```
 
 
 --
 
-记录不支持假设的结果，同样有价值。
+若命中率很高，耗时却没有下降，下一轮就单独测计时区间内的查表、数据复制与锁等待。保留原始记录，别人才能复查。
 
 ----
 ## 练习：平均数掩盖了什么
@@ -183,12 +212,40 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-旧版耗时为 `[10, 10, 10, 10, 10]`，新版为 `[1, 1, 1, 1, 40]` ms。
+旧版五次都要 10 ms，新版前四次都只要 1 ms。拖动最后一次的耗时，找出“平均更快却有超时”的区间。本题把超过 20 ms 计为超时。
+
+```js run
+const root = demo.root;
+root.innerHTML = '<label>最后一次 <input type="range" min="1" max="60" value="40"> <output></output></label>' +
+  '<div style="display:grid;gap:6px;margin:10px 0"></div><div role="status"></div>';
+const slider = root.querySelector('input');
+const bars = root.querySelector('div');
+bars.setAttribute('aria-hidden', 'true');
+function compare() {
+  const t = slider.valueAsNumber;
+  root.querySelector('output').textContent = t + ' ms';
+  const mean = (4 + t) / 5;
+  bars.replaceChildren();
+  for (const [name, ms] of [['旧版均值', 10], ['新版均值', mean], ['最慢一次', t]]) {
+    const row = document.createElement('div');
+    row.textContent = name + '  ' + ms.toFixed(1) + ' ms';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'height:7px;border-radius:5px;width:' + ms / 60 * 100 +
+      '%;background:var(' + (ms > 20 ? '--danger, #df7961' : '--accent') + ')';
+    row.append(bar);
+    bars.append(row);
+  }
+  root.querySelector('[role=status]').textContent = '旧版均值 10 ms，超时 0 次。新版均值 ' +
+    mean.toFixed(1) + ' ms，超时 ' + (t > 20 ? '1 次，占 20%。' : '0 次。');
+}
+slider.oninput = compare;
+compare();
+```
 
 
 --
 
-**答案**：平均值从 10 降到 8.8 ms，但最大值从 10 升到 40 ms。对截止时间为 20 ms 的任务，新版出现了一次超时。
+当最后一次为 40 ms，均值是 (4 + 40) ÷ 5 = 8.8 ms，仍有一次超时。均值低于 10 ms 要求最后一次少于 46 ms。因此按整毫秒计，**21 至 45 ms** 都符合题意。
 
 
 --
@@ -198,4 +255,4 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/从编程开始的学习
 
 --
 
-下一课：[像侦探一样排查问题](/docs/be-a-detective/)。
+延伸阅读可看 [1 kHz 控制回路的实时性](/posts/realtime-control-loop/)。下一课是 [像侦探一样排查问题](/docs/be-a-detective/)。

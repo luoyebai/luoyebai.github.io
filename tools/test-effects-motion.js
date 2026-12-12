@@ -83,9 +83,12 @@ function harness({motion = 'on', reduced = false, fine = true, compact = false, 
     card.layer = card.append(new Element('card-tilt')); return card;
   });
   const spot = new Element('spotlight');
+  const hero = home ? body.append(new Element('hero-orbit')) : null;
+  const visual = hero?.append(new Element('orbit-visual'));
+  const art = visual?.append(new Element('hero-illustration'));
   const document = Object.assign(new Events(), {
     documentElement: root, body, hidden: false, activeElement: body,
-    querySelector: selector => selector === '.spotlight' ? spot : null,
+    querySelector: selector => selector === '.spotlight' ? spot : selector === '.hero-illustration' ? art : null,
     querySelectorAll: selector => ['.reveal', '.card[data-tiltable]'].includes(selector) ? cards
       : selector === '[data-scroll-chapter]' ? chapters : [],
     getElementById: () => null
@@ -119,7 +122,7 @@ function harness({motion = 'on', reduced = false, fine = true, compact = false, 
     CustomEvent: class { constructor(type, props) { this.type = type; this.detail = props.detail; } }
   }, {filename: 'effects.js'});
   const h = {
-    root, body, flow, recent, chapter, chapters, group, cards, spot, document, window, theme, frames, operations, revealEvents,
+    root, body, flow, recent, chapter, chapters, group, cards, spot, hero, visual, art, document, window, theme, frames, operations, revealEvents,
     tick(ms = 1000 / 60) {
       time += ms;
       for (const [id, callback] of [...frames]) {
@@ -154,6 +157,24 @@ function harness({motion = 'on', reduced = false, fine = true, compact = false, 
 }
 
 const numeric = (element, name) => parseFloat(element.style.getPropertyValue(name)) || 0;
+test('hero artwork caches its bounds, settles, and respects the orbit and motion settings', () => {
+  const h = harness({ home: true }); h.drain();
+  for (let i = 0; i <= 100; i++) h.point(h.hero, 100+i,250);
+  h.drain(); assert.equal(h.hero.rectReads, 1);
+  assert.equal(numeric(h.art,'--art-x'), 4);
+  assert.equal(numeric(h.art,'--art-y'), 2.5);
+  h.reduced(true); h.drain(); assert.equal(numeric(h.art,'--art-x'), 0);
+  h.reduced(false); h.visual.classList.add('is-orbit');
+  h.point(h.hero,500,200); h.drain(); assert.equal(numeric(h.art,'--art-x'), 0);
+  h.visual.classList.remove('is-orbit');
+  h.point(h.hero,500,200); h.drain(); assert.equal(numeric(h.art,'--art-x'), -8);
+  h.hero.emit('pointerleave'); h.drain(); assert.equal(numeric(h.art,'--art-x'), 0);
+  for (const state of [{compact:true}, {fine:false}, {width:720}, {motion:'off'}]) {
+    const idle = harness({home:true,...state});
+    idle.point(idle.hero,500,200); idle.drain();
+    assert.equal(idle.hero.rectReads,0);
+  }
+});
 const spotPosition = h => h.spot.style.transform.match(/translate3d\(([^p]+)px,([^p]+)px,0\)/).slice(1).map(Number);
 const close = (actual, expected, epsilon = 1e-10) => assert.ok(Math.abs(actual - expected) < epsilon, `${actual} ≈ ${expected}`);
 
@@ -385,7 +406,8 @@ test('homepage chapter preferences show all and resume without integrating suspe
 
 test('homepage bottom content becomes fully visible even when its top cannot reach the reveal threshold', () => {
   const h = harness({home: true}); h.root.scrollHeight = 2000;
-  h.cards[0].top = 940; h.cards[1].top = 970; h.chapter.height = 1000;
+  // At y=990 the 98% reveal threshold is 1970. Both items start below it.
+  h.cards[0].top = 975; h.cards[1].top = 990; h.chapter.height = 1000;
   h.scroll(990); h.drain();
   assert.equal(h.cards[0].__rv, 0, 'short page tail has insufficient scroll range for the normal threshold');
   h.scroll(1000); h.drain();
@@ -407,9 +429,10 @@ test('keyboard focus wakes hidden homepage links, protects the focused card duri
 });
 
 test('showing or hiding recent reading invalidates chapter positions once without layout reads during notification', () => {
-  const h = harness({home: true}); h.scroll(300); h.drain();
+  const h = harness({home: true}); h.scroll(540); h.drain();
   assert.equal(h.cards[0].__rv, 1); const reads = h.cards[0].offsetReads;
-  h.recent.hidden = false; h.recent.height = 260; h.chapter.top += 260;
+  // Push the next chapter beyond the entire 52vh reveal interval.
+  h.recent.hidden = false; h.recent.height = 540; h.chapter.top += 540;
   h.operations.length = 0;
   for (let n = 0; n < 20; n++) h.resize(h.recent);
   assert.equal(h.frames.size, 1, 'the recent section itself is observed');
@@ -417,20 +440,20 @@ test('showing or hiding recent reading invalidates chapter positions once withou
   h.tick(); const firstWrite = h.operations.findIndex(op => op.kind === 'write');
   assert.ok(firstWrite > 0 && h.operations.slice(firstWrite).every(op => op.kind !== 'read'));
   h.drain(); assert.equal(h.cards[0].offsetReads, reads + 1); assert.equal(h.cards[0].__rv, 0);
-  h.recent.hidden = true; h.chapter.top -= 260; h.resize(h.recent); h.drain();
+  h.recent.hidden = true; h.chapter.top -= 540; h.resize(h.recent); h.drain();
   assert.equal(h.cards[0].offsetReads, reads + 2); assert.equal(h.cards[0].__rv, 1);
 });
 
 test('history page restoration resynchronizes layout and scroll targets without requiring a scroll event', () => {
-  const h = harness({home: true}); h.scroll(500); h.drain();
+  const h = harness({home: true}); h.scroll(540); h.drain();
   assert.equal(h.cards[0].__rv, 1);
   const reads = h.cards[0].offsetReads;
   // A restored page can receive pageshow after its scroll position and fonts change.
-  h.window.pageYOffset = h.window.scrollY = 0; h.chapter.top = 950;
+  h.window.pageYOffset = h.window.scrollY = 0; h.chapter.top = 1010;
   h.window.emit('pageshow', {persisted: true});
   assert.equal(h.cards[0].offsetReads, reads, 'pageshow defers layout to the shared animation frame');
   h.tick(); assert.equal(h.cards[0].offsetReads, reads + 1);
-  assert.ok(h.cards[0].__rv > .8 && h.cards[0].__rv < 1, 'restoration preserves the current progress while updating its target');
+  assert.equal(h.cards[0].__rv, 0, 'home cards immediately follow the restored scroll position');
   h.drain(); assert.equal(h.cards[0].__rv, 0); assert.equal(numeric(h.chapter, '--chapter-progress'), 0);
   h.window.pageYOffset = h.window.scrollY = 1400;
   h.window.emit('pageshow', {persisted: false}); h.drain();

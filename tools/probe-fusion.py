@@ -7,11 +7,11 @@
 - 正文卡片背后那层「场」（同一组曲线、放大的相机）；它一旦不画，页面只是变安静；
 - 导轨上的彗星、站台、引线、行刻度；少一条线，读者只会觉得「哪里空」；
 - 描边跑完之后留下的 20% 余温；丢了就是「描边长出来又凭空消失」；
-- 章节抬头的分层（caption → 标题 → 描述）；退回整块淡入也看不出来，只是节奏变木；
+- 章节标题和实验控件随时可读，停在屏幕下部也不会变成透明状态；
 - 标签那一把的错峰扫入；整块淡入同样「能用」。
 
 所以这里不靠「截图看看」，而是**量**：画布上真的有墨、墨铺在哪些区带、
-`::before` 的透明度和笔宽到底是几档、抬头的三层是不是依次到位、标签的延迟是不是递增、
+`::before` 的透明度和笔宽到底是几档、抬头能否看清、标签的延迟是不是递增、
 鼠标过去之后画布有没有变。首屏在屏幕里的时候还必须**一处都不画** ——
 那是用户自己设计的开场，不能被这套东西污染。
 
@@ -21,6 +21,7 @@ import functools
 import http.server
 import json
 import os
+import socket
 import socketserver
 import sys
 import threading
@@ -39,7 +40,7 @@ PORT = 4187
 BASE = "http://127.0.0.1:%d/" % PORT
 
 # 滚到某个位置，然后把这套效果需要的东西一次量完：
-# 画布墨量（总量 + 四个横向区带）、卡片描边的档位、抬头三层的不透明度、
+# 画布墨量（总量 + 四个横向区带）、卡片描边的档位、章节标题和控件的不透明度、
 # 标签的 --d 与不透明度、两块「只可能由画布画出来」的区域有没有墨。
 SNAP = r"""
 (function (target) {
@@ -71,18 +72,29 @@ SNAP = r"""
         }
       }
       /* 卡片描边：跑线时 2px / 落定 1px，不透明度 1 → .2 */
-      [].slice.call(document.querySelectorAll('.home-flow .card, .home-flow .direction-card, .home-flow .lab-invitation')).slice(0, 8).forEach(function (el) {
+      [].slice.call(document.querySelectorAll('.home-flow .card')).slice(0, 8).forEach(function (el) {
         var s = getComputedStyle(el, '::before');
         out.cards.push({rv: Number(el.style.getPropertyValue('--rv')), op: parseFloat(s.opacity),
                         size: s.backgroundSize, cls: el.className.split(' ')[0]});
       });
-      /* 章节抬头三层 */
+      /* 标题与实验区的可读性 */
       var head = document.querySelector('.home-flow .section-head.reveal');
       if (head) {
-        function op(e) { return e ? parseFloat(getComputedStyle(e).opacity) : -1; }
+        function op(e) {
+          if (!e || !e.getClientRects().length) return 0;
+          var value = 1;
+          while (e && e.id !== 'explore') {
+            value *= parseFloat(getComputedStyle(e).opacity);
+            e = e.parentElement;
+          }
+          return value;
+        }
         out.head = {rv: Number(head.style.getPropertyValue('--rv')),
                     cap: op(head.querySelector('.flow-caption')), h2: op(head.querySelector('h2')),
-                    p: op(head.querySelector('p:not(.flow-caption)')), more: op(head.querySelector('.more'))};
+                    more: op(head.querySelector('.more'))};
+        out.lab = {title: op(document.querySelector('#response-title')),
+                   preset: op(document.querySelector('[data-step-preset]')),
+                   slider: op(document.querySelector('#explore #damping'))};
       }
       /* 标签：--d 递增、入场时先到先亮 */
       var pills = [].slice.call(document.querySelectorAll('.home-flow .tag-cloud .tag-pill'));
@@ -212,11 +224,15 @@ def main() -> int:
     def snap(br, y):
         return json.loads(br.evaluate(SNAP % y))
 
-    port = 9381
+    def browser_port():
+        # 避免并行预览时接到已有的浏览器实例。
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            return sock.getsockname()[1]
+
     try:
         # ---------- 桌面：首屏 / 交界 / 正文 ----------
-        with cdp.Browser(BASE, port=port, window="1416,808", wait_load=2.0) as br:
-            port += 1
+        with cdp.Browser(BASE, port=browser_port(), window="1416,808", wait_load=2.0) as br:
             br.evaluate("document.documentElement.style.scrollBehavior='auto'; 1")
             time.sleep(0.4)
 
@@ -249,7 +265,8 @@ def main() -> int:
             # 位置不用猜：按 effects.js 那条公式（rv = (y + .98vh - top) / .52vh）
             # 反解出「让某张卡片的 rv 正好等于 0.58」的 scrollY。
             mid = snap(br, int(br.evaluate(YFOR % ('.home-flow .card', '0.58'))))
-            settled = [c for c in mid["cards"] if c["rv"] >= 1]
+            end = snap(br, int(br.evaluate(YFOR % ('.home-flow .card', '1.1'))))
+            settled = [c for c in end["cards"] if c["rv"] >= 1]
             if ok(bool(settled), "滚到正文时有卡片已经落定（%d 张）" % len(settled)):
                 rim = settled[0]
                 ok(abs(rim["op"] - 0.2) < 0.02 and abs(thickness(rim["size"]) - 1) < 0.01,
@@ -261,18 +278,18 @@ def main() -> int:
                 ok(m["op"] > 0.8 and abs(thickness(m["size"]) - 2) < 0.01,
                    "跑线中的卡片是 2px、接近满亮（op=%.2f, w=%.1fpx）" % (m["op"], thickness(m["size"])))
 
-            # 抬头分层：描述那一层从 rv=.46 才起步，所以把位置定在 .66 附近读，
-            # 否则会读到「标题已到、描述还没起」这种完全合法但断言会红的中间态
-            heady = snap(br, int(br.evaluate(YFOR % ('.home-flow .section-head.reveal', '0.66'))))
-            if ok(heady["head"] is not None and heady["head"]["rv"] > 0,
+            # 滚动到下方刚好看见标题或控件时，文字不能等待下一次滚动才显现。
+            heady = snap(br, int(br.evaluate(YFOR % ('.home-flow .section-head.reveal', '0.3'))))
+            if ok(heady["head"] is not None and 0 < heady["head"]["rv"] < .5,
                   "找到抬头正在进场的滚动位置（rv≈%s）"
                   % (None if not heady["head"] else round(heady["head"]["rv"], 2))):
                 h = heady["head"]
-                ok(h["cap"] > h["h2"] > h["p"] > 0,
-                   "抬头依次落位：caption %.2f > 标题 %.2f > 描述 %.2f" % (h["cap"], h["h2"], h["p"]))
+                ok(min(h["cap"], h["h2"], h["more"]) >= .99, "章节标题和路线入口清晰可读（%s）" % h)
+            lab = snap(br, int(br.evaluate(YCENTER % ('.lab-invitation', '0.75'))))["lab"]
+            ok(min(lab.values()) >= .99, "实验标题、预设和滑块完全可见（%s）" % lab)
 
             # 站台引线 / 入口缺口：这两块只可能由画布画出来（DOM 里没有对应元素）
-            header = snap(br, int(vh * 0.85))
+            header = snap(br, int(br.evaluate(YCENTER % ('.page-home .flow-bridge a', '0.5'))))
             ok(header["regions"].get("leader", -1) > 0,
                "站台到章节抬头之间那条引线画出来了（%d px）" % header["regions"].get("leader", -1))
             ok(header["regions"].get("gap", -1) > 0,
@@ -307,8 +324,7 @@ def main() -> int:
                 ok(p["op0"] > p["opN"], "扫入时排头先亮（%.2f > %.2f）" % (p["op0"], p["opN"]))
 
         # ---------- 关闭动效：整套「场」必须消失 ----------
-        with cdp.Browser(BASE + "?motion=off", port=port, window="1416,808", wait_load=2.0) as br:
-            port += 1
+        with cdp.Browser(BASE + "?motion=off", port=browser_port(), window="1416,808", wait_load=2.0) as br:
             br.evaluate("document.documentElement.style.scrollBehavior='auto'; 1")
             off = snap(br, int(br.evaluate("window.innerHeight * 1.6")))
             ok(off["ink"] == 0, "关闭动效后画布不画（墨迹 %d）" % off["ink"])
@@ -317,8 +333,7 @@ def main() -> int:
             ok(float(op) == 0, "关闭动效后那层画布是透明的（opacity=%s）" % op)
 
         # ---------- 窄屏：导轨那套信号不画，但背景的场还在 ----------
-        with cdp.Browser(BASE, port=port, window="492,780", wait_load=2.0) as br:
-            port += 1
+        with cdp.Browser(BASE, port=browser_port(), window="492,780", wait_load=2.0) as br:
             br.call("Emulation.setDeviceMetricsOverride",
                     {"width": 492, "height": 780, "deviceScaleFactor": 2, "mobile": True})
             br.evaluate("document.documentElement.style.scrollBehavior='auto'; 1")

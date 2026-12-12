@@ -1,10 +1,13 @@
 ---
-title: mini_sh · 手写一个 shell
+title: 手写一个最小 Shell
 slug: mini-sh
-collection: learning
-order: 4
 tags: [Shell, 进程, 系统调用, 从编程开始的学习]
-summary: 用可下载的最小 C Shell 理解 fork、exec、wait，再区分引号解析、管道与作业控制。
+summary: 从一段可下载的 C 程序理解 fork、exec 与 waitpid 的分工，在浏览器里拆解引号和空参数，最后给 Shell 加上内建 pwd。
+featured: false
+draft: false
+archived: false
+order: 4
+collection: learning
 ---
 
 # 写一个最小 Shell
@@ -12,12 +15,16 @@ summary: 用可下载的最小 C Shell 理解 fork、exec、wait，再区分引�
 
 --
 
-目标：理解命令怎样变成进程，而不是一次实现 Bash。
+在 Shell 中连续输入 `pwd`、`cd /tmp`、`pwd`。如果每条命令都交给一个新进程执行，第二次 `pwd` 为什么仍可能显示旧目录？
 
 
 --
 
 环境：Linux / POSIX，C17 编译器。本课完整程序只支持空白分词、`cd`、`exit` 与前台外部命令。
+
+--
+
+![子进程到 /tmp 了，父进程还在原地等它。](assets/docs/memes/bot-fork.webp "机器人和两个小分身")
 
 ----
 ## 从一个循环开始
@@ -31,10 +38,11 @@ summary: 用可下载的最小 C Shell 理解 fork、exec、wait，再区分引�
 --
 
 ```text
-读入一行 → 解析参数 → 判断内建命令
-                    → fork 子进程
-                    → 子进程 exec 外部程序
-                    → 父进程 waitpid 等待
+读取一行并分词
+├── 内建 cd / exit    在父 Shell 中执行
+└── 外部命令          fork
+    ├── 子进程        execvp 装入程序
+    └── 父进程        waitpid 等待结果
 ```
 
 
@@ -61,13 +69,12 @@ cc -std=c17 -Wall -Wextra -Wpedantic -g mini_sh.c -o mini_sh
 
 --
 
-交互输入 `pwd`、`cd /tmp`、`pwd`、`exit`。
-预期第二次 `pwd` 显示 `/tmp`；不存在的命令应报告错误后继续接受输入。
+看到 `mini$` 后依次输入 `pwd`、`cd /tmp`、`pwd` 和 `exit`。第二次 `pwd` 应显示 `/tmp`。退出后在原来的终端再敲一次 `pwd`，它的目录没有跟着改变。
 
 
 --
 
-这个版本没有引号、变量展开、管道、重定向或后台作业；出现这些符号会明确拒绝，不会假装支持。
+本版把命令名也算入上限，最多接收 64 项。输入 `echo "a b"` 会得到明确的拒绝提示。后面的浏览器实验单独演示引号处理，不会执行系统命令。
 
 ----
 ## 父子进程分别负责什么
@@ -82,19 +89,23 @@ cc -std=c17 -Wall -Wextra -Wpedantic -g mini_sh.c -o mini_sh
 
 ```c
 pid_t child = fork();
+if (child < 0) { perror("fork"); continue; }
 if (child == 0) {
-    execvp(argv[0], argv);
-    perror(argv[0]);
+    execvp(args[0], args);
+    perror(args[0]);
     _exit(127);
 }
-/* 父进程先处理 fork 失败，再循环 waitpid；EINTR 时重试。 */
+int status;
+pid_t waited;
+do {
+    waited = waitpid(child, &status, 0);
+} while (waited < 0 && errno == EINTR);
 ```
 
 
 --
 
-`argv` 最后一个元素必须为 `NULL`。
-子进程执行失败用 `_exit`，避免重复刷新从父进程继承的 stdio 缓冲区。
+例如 `ls -l` 会生成 `{"ls", "-l", NULL}`。失败时只有子进程走到 `_exit(127)`。父进程要先检查 `waited` 是否成功，再用 `WIFEXITED` 判断正常退出，最后才用 `WEXITSTATUS` 读退出码。
 
 ----
 ## 为什么 cd 在父 Shell 中执行
@@ -136,7 +147,7 @@ echo a\|cat        → 竖线是参数中的普通字符
 
 --
 
-下面的浏览器实验只演示**空白、单双引号和反斜杠**，不实现完整 Shell 展开。
+下面的浏览器实验只处理**空白、单双引号和反斜杠**。未加引号的管道符也只当普通字符，不会生成管道。
 
 ----
 ## 交互实验：空字符串也是参数
@@ -171,15 +182,30 @@ function tokenize(line) {
   if (started) tokens.push(buf);
   return {tokens};
 }
-for (const s of ['ls -l', 'echo "a b" ""', "echo 'a|b'", 'echo "未闭合']) {
-  demo.log(s, '→', JSON.stringify(tokenize(s)));
+const root = demo.root;
+root.innerHTML = '<label style="display:grid">输入命令文本<input maxlength="120"></label>' +
+  '<div class="demo-controls"></div><output aria-live="polite"></output>';
+const input = root.querySelector('input');
+const out = root.querySelector('output');
+function show() {
+  const result = tokenize(input.value);
+  out.textContent = result.error ? '无法解析，' + result.error
+    : '共 ' + result.tokens.length + ' 项 · ' + JSON.stringify(result.tokens);
 }
+for (const sample of ['echo "a b" ""', 'echo a\\ b', "echo 'a|b'", 'echo "未闭合']) {
+  const button = document.createElement('button');
+  button.textContent = sample;
+  button.onclick = () => { input.value = sample; show(); };
+  root.querySelector('div').append(button);
+}
+input.oninput = show;
+root.querySelector('button').click();
 ```
 
 
 --
 
-第二项应保留末尾 `""` 对应的空参数；错误结果不能交给执行器。
+默认示例得到三项，分别是 `echo`、`a b` 和空字符串。去掉最后一对引号，只剩两项。`started` 记录参数是否开始，哪怕缓冲区仍为空。选最后一个示例，再手动补一个双引号，观察错误如何消失。
 
 ----
 ## 管道需要并发启动两端
@@ -219,7 +245,7 @@ for (const s of ['ls -l', 'echo "a b" ""', "echo 'a|b'", 'echo "未闭合']) {
 --
 
 输出文件使用 `open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666)`，权限再由 umask 限制。
-检查返回值后 `dup2(fd, STDOUT_FILENO)`，最后关闭原始 fd。
+检查 `open` 的返回值。若 `fd` 已经是 `STDOUT_FILENO`，无需复制或关闭它。否则先确认 `dup2(fd, STDOUT_FILENO)` 成功，再关闭多余的原始描述符。
 
 
 --
@@ -232,6 +258,10 @@ for (const s of ['ls -l', 'echo "a b" ""', "echo 'a|b'", 'echo "未闭合']) {
 
 下载程序没有实现这些作业控制语义，不能用它替代日常 Shell。
 
+--
+
+![子进程都下班了，父进程还没来收退出状态。](assets/docs/memes/dev-wait.webp "程序员趴在键盘上睡着了")
+
 ----
 ## 练习与答案
 
@@ -243,14 +273,24 @@ for (const s of ['ls -l', 'echo "a b" ""', "echo 'a|b'", 'echo "未闭合']) {
 
 --
 
-**答案方向**：在 fork 前识别 `pwd`，调用 `getcwd` 并检查失败；仅子进程在 `execvp` 失败后退出。
+在下载程序的 `pid_t child = fork();` 之前插入下面的分支。这里只支持不带参数的 `pwd`。固定缓冲区用于演示，路径过长时明确报告失败。
+
+```c
+if (strcmp(args[0], "pwd") == 0) {
+    char cwd[4096];
+    if (count != 1) fputs("usage: pwd\n", stderr);
+    else if (getcwd(cwd, sizeof cwd)) puts(cwd);
+    else perror("pwd");
+    continue;
+}
+```
 
 
 --
 
-测试输入：`pwd` → `cd /tmp` → `pwd` → `command_that_does_not_exist` → `pwd` → `exit`。
+重新编译后，先试 `pwd extra`，应看到自定义的 `usage: pwd`。接着依次输入 `cd /tmp`、`command_that_does_not_exist`、`pwd`。预期先有错误和退出码 127，随后仍能看到 `/tmp`，说明父进程继续接受命令。最后用 `exit` 退出。
 
 
 --
 
-参考：[POSIX Shell 命令语言](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)、[POSIX exec](https://pubs.opengroup.org/onlinepubs/9799919799/functions/exec.html)。
+解析与进程接口详见 [POSIX Shell 命令语言](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)、[POSIX exec](https://pubs.opengroup.org/onlinepubs/9799919799/functions/exec.html)。

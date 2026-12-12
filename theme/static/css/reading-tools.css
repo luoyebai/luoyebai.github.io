@@ -1,7 +1,10 @@
 /* 内容发现、续读和可撤销的专注阅读。 */
-.search-filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
-.search-filters button { padding: 6px 16px; border: 1px solid var(--border); border-radius: 100px; color: var(--text-2); background: transparent; font: inherit; font-size: .85rem; cursor: pointer; }
-.search-filters button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.search-filters { gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.search-filters button { font-size: .85rem; }
+@media (max-width: 460px) {
+  .search-filters { padding: 10px; gap: 4px; }
+  .search-filters button { flex: 1; justify-content: center; padding: 8px 3px; font-size: .8rem; }
+}
 .search-filters button:focus-visible, .reading-tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .reading-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 20px; padding: 14px 18px; border-block: 1px solid var(--border); font-size: .86rem; }
 .reading-tools p { margin: 0; color: var(--text-2); line-height: 1.65; }
@@ -16,6 +19,26 @@
 .reading-recent-link:hover { border-color: var(--accent); }
 .reading-recent-link small, [data-reading-status] { color: var(--text-3); font-size: .8rem; }
 [data-reading-state="complete"] [data-reading-status] { color: var(--accent); }
+.card-progress[hidden] { display:none; }
+.card-progress:not([hidden]) {
+  display:inline-flex; align-self:flex-start; align-items:center; gap:6px; margin-bottom:7px;
+  white-space:nowrap; color:var(--text-2); font:550 .73rem/1.5 var(--font-sans);
+  font-variant-numeric:tabular-nums; pointer-events:none;
+}
+.card-progress::before {
+  content:""; width:11px; height:11px; border-radius:50%;
+  background:conic-gradient(currentColor var(--card-progress),color-mix(in srgb,currentColor 28%,transparent) 0);
+  mask-image:radial-gradient(circle,transparent 40%,#000 47%);
+}
+[data-reading-state="complete"] .card-progress::before {
+  content:"✓"; background:none; mask-image:none; font-size:.8rem; line-height:11px;
+}
+/* 将进度置于封面，不挤占日期、阅读时长和操作菜单。列表或无封面时独立成行。 */
+:not(.is-list) > .post-card .card-cover + .card-body .card-progress:not([hidden]) {
+  position:absolute; top:12px; left:12px; z-index:3; margin:0; padding:4px 9px;
+  color:#fff; border:1px solid #ffffff24; border-radius:8px; background:#121723d9;
+}
+@media print { .card-progress { display:none !important; } }
 html[data-focus="on"] :is(.spotlight,.bg-layer) { display: none !important; }
 html[data-focus="on"] .page-post .phero { min-height: 0; padding: clamp(20px,3vw,36px); background: var(--surface-2); box-shadow: none; }
 html[data-focus="on"] .page-post .phero::after { display: none; }

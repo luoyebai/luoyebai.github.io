@@ -12,7 +12,8 @@
       if (!frame || event.source !== frame.contentWindow) return;
       if (event.origin !== new URL(link.href).origin && !(window.PREVIEW_CONFIG && event.origin === 'null')) return;
       if (event.data && event.data.type === 'mujoco-size' && Number.isFinite(event.data.height)) {
-        frame.style.height = Math.max(320, Math.min(2600, Math.ceil(event.data.height))) + 'px';
+        // The stacked controls, formulas and comparison table can exceed 4000px on phones.
+        frame.style.height = Math.max(320, Math.min(5000, Math.ceil(event.data.height))) + 'px';
       }
     });
     function activity() {

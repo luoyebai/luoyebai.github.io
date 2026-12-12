@@ -1,18 +1,25 @@
 ---
 title: 节点和工具
 slug: ros-tools
-collection: vision
-order: 2
 tags: [ROS2, QoS, tf2, launch, 视觉组教程]
-summary: 按任务语义选择通信方式，正确检查 QoS、TF 与时钟，并用命令行和录包定位问题。
+summary: 相机话题能被发现，检测器却收不到图像。用两个可切换的 QoS 策略复现问题，再从消息头、坐标变换和录包中找线索。
+featured: false
+draft: false
+archived: false
+order: 2
+collection: vision
 ---
 
-# 节点和工具
+# 看得见话题，为什么收不到数据？
 
 
 --
 
-基线：ROS 2 Jazzy。目标：面对“看得见话题却收不到数据”，能按层次排查。
+在 ROS 2 Jazzy 中，相机驱动正在运行，`/image_raw` 也出现在列表里，检测器却一直没有输出。先确认接口和传输约定，再检查消息时间与坐标变换。
+
+--
+
+![话题听了半天，耳机还没插上。](assets/docs/memes/bot-headphones.webp "机器人戴着没插线的耳机")
 
 ----
 ## 按任务语义选择接口
@@ -51,6 +58,10 @@ Action 协议由三个服务与两个话题组成。不要按固定的“10 Hz /
 
 例如“使能”应结合设备反馈判断，不应只凭 publish 返回就认定成功。
 
+--
+
+![消息已签收。机械臂说它还没动。](assets/docs/memes/bot-inbox.webp "机器人抱着信封等回音")
+
 ----
 ## QoS 需要同时考虑兼容与资源
 
@@ -71,7 +82,7 @@ Deadline 用于表达期望周期及检测错过期限，不负责强制调度�
 Lifespan 限制消息有效期；可靠传输不能使过期数据重新有效。
 
 ----
-## 两张常用兼容表
+## 可靠性怎样匹配？
 
 
 --
@@ -86,17 +97,36 @@ Lifespan 限制消息有效期；可靠传输不能使过期数据重新有效�
 
 --
 
-订阅者要求 transient_local 而发布者是 volatile 时不兼容。
-要获得发布者保留的历史样本，双方都使用 transient_local，并考虑缓存与发布者存活状态。
+发布者提供的保证至少要达到订阅者的要求。要求可靠传输的检测器接不上只提供尽力传输的相机。若业务允许丢帧，可把订阅者调整为 `best_effort`。
 
 
 --
 
-具体 deadline 均非默认值时，发布方提供的间隔应不大于订阅方请求间隔。
+双方都明确设置了 deadline 时，发布方提供的间隔应不大于订阅方请求的间隔。例如发布方承诺每 20 ms 更新，无法满足每 10 ms 更新的要求。
 
 ----
-## 交互实验：只检查两项策略
+## 晚加入的订阅者能收到什么？
 
+--
+
+| 发布方 | 订阅方 | 结果 |
+|---|---|---|
+| volatile | volatile | 只收新消息 |
+| volatile | transient_local | 不匹配 |
+| transient_local | volatile | 只收新消息 |
+| transient_local | transient_local | 可收缓存中的旧消息与新消息 |
+
+--
+
+设想一张只发布一次的地图。订阅者启动得晚，双方都选 `transient_local` 时才有机会补收旧地图。还要确认原发布者仍在运行、样本还在缓存中且没有过期。
+
+----
+## 交互实验：让相机和检测器匹配
+
+
+--
+
+先勾选发布方的可靠传输，再让订阅方要求历史消息。哪一步会让通信再次中断？
 
 --
 
@@ -114,14 +144,42 @@ const cases = [
 for (const [p, s, pd, sd, expected] of cases) {
   const result = compatible({reliability:p, durability:pd}, {reliability:s, durability:sd});
   if (result !== expected) throw new Error('compatibility regression');
-  demo.log(`${p}/${pd} → ${s}/${sd}: ${result ? '兼容' : '不兼容'}`);
 }
+const root = demo.root;
+root.innerHTML = `
+  <div class="demo-controls">
+    <label><input id="pubR" type="checkbox">发布方可靠传输</label>
+    <label><input id="subR" type="checkbox" checked>订阅方要求可靠</label>
+  </div>
+  <div class="demo-controls">
+    <label><input id="pubD" type="checkbox">发布方保留历史</label>
+    <label><input id="subD" type="checkbox">订阅方要求历史</label>
+  </div>
+  <output aria-live="polite"></output>`;
+function policy(side) {
+  const on = key => root.querySelector('#' + side + key).checked;
+  return {
+    reliability: on('R') ? 'reliable' : 'best_effort',
+    durability: on('D') ? 'transient_local' : 'volatile'
+  };
+}
+function inspect() {
+  const p = policy('pub'), s = policy('sub');
+  const missing = [];
+  if (p.reliability !== s.reliability && s.reliability === 'reliable') missing.push('可靠传输');
+  if (p.durability !== s.durability && s.durability === 'transient_local') missing.push('历史样本');
+  root.querySelector('output').textContent = compatible(p, s)
+    ? s.durability === 'volatile' ? '匹配，只收新消息' : '匹配，可接收仍在缓存中的历史消息'
+    : '不匹配，发布方未提供' + missing.join('和');
+}
+root.addEventListener('change', inspect);
+inspect();
 ```
 
 
 --
 
-这不是完整 RMW 检查器；liveliness、deadline 等策略仍需单独核对。
+第二步会让双方的持久性策略不匹配。恢复通信可以让发布方也保留历史，或让订阅方只收新消息。实验只检查两个策略，实际排查还需核对 liveliness、deadline 等设置。
 
 ----
 ## 收不到数据：逐层排查
@@ -133,16 +191,19 @@ for (const [p, s, pd, sd, expected] of cases) {
 ros2 node list
 ros2 topic list -t
 ros2 topic info /image_raw --verbose
-ros2 topic echo /image_raw --qos-reliability best_effort --once
+ros2 topic echo /image_raw --field header --once \
+  --qos-reliability best_effort
 ros2 topic hz /image_raw
 ```
 
 
 --
 
-确认话题名、类型、端点数量、QoS，然后检查 `ROS_DOMAIN_ID`、网络和发现配置。
-CLI 也是订阅者；`hz` 测得的是它接收到的频率，可能受 QoS、负载与网络影响。
-大图像的文本输出很多，可优先查看元数据或使用图像工具。
+`--field header` 只打印消息头，避免整帧图像刷屏。如果能看到时间戳和坐标系，而业务回调没触发，先比对 `--verbose` 列出的订阅类型与 QoS。
+
+--
+
+若发布端计数为 0，检查驱动、实际命名空间与 `ROS_DOMAIN_ID`。若端点和 QoS 都正常，再查执行器是否被耗时回调阻塞。`hz` 反映命令行订阅者的接收速率，受网络和负载影响。
 
 ----
 ## TF 是带时间的坐标关系
@@ -193,16 +254,20 @@ ros2 run tf2_tools view_frames
 --
 
 ```bash
-ros2 bag record /scan /tf /tf_static /odom
-ros2 bag info ./你的录包目录
-ros2 bag play ./你的录包目录 --clock
+ros2 bag record -o scan_run --topics /scan /tf /tf_static /odom
+# 待录够数据后按 Ctrl+C
+ros2 bag info scan_run
+ros2 bag play scan_run --clock
 ```
 
 
 --
 
-回放时让相关节点使用仿真时间，避免同时运行原始传感器或重复 TF 发布者。
-确认静态 TF 与必要配置已被保存；录制与回放 QoS 有特殊需求时使用覆盖配置。
+`scan_run` 是本次新建目录，重复录制时换一个名字。先在 `info` 输出中确认 `/scan` 与 `/tf_static` 有消息，再回放。排查相机时，把 `/scan` 换成实际图像话题，并按需加入 `/camera_info`。
+
+--
+
+回放时停掉原始传感器与重复的 TF 发布者。让使用录包时间的节点统一设置 `use_sim_time=true`，由播放器发布 `/clock`。
 
 ----
 ## launch 描述接线
@@ -247,4 +312,4 @@ def generate_launch_description():
 
 --
 
-参考：[ROS 2 QoS 官方说明](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)、[Action 设计](https://design.ros2.org/articles/actions.html)、[tf2 教程](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html)。
+进一步查阅 [Jazzy 录包和回放](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html)、[ROS 2 QoS 官方说明](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)、[Action 设计](https://design.ros2.org/articles/actions.html)、[tf2 教程](https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Tf2-Main.html)。

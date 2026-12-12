@@ -18,7 +18,8 @@ function run(file, exposed) {
     set innerHTML(html) {
       for (const match of html.matchAll(/<([a-z][\w-]*)\b([^>]*\bid="([^"]+)"[^>]*)>/gi)) {
         const value = /\bvalue="([^"]*)"/.exec(match[2]);
-        const node = { value: value ? value[1] : '', textContent: '', disabled: /\bdisabled\b/.test(match[2]), getContext: () => paint };
+        const node = { value: value ? value[1] : '', textContent: '', disabled: /\bdisabled\b/.test(match[2]), getContext: () => paint,
+          setAttribute(name, value) { this[name] = value; }, clientWidth: 300, clientHeight: 220 };
         if (match[1] === 'select') {
           const options = html.slice(match.index + match[0].length).split('</select>')[0];
           node.value = /<option\s+value="([^"]*)"/.exec(options)[1];
@@ -37,7 +38,9 @@ function run(file, exposed) {
     };
     loops.push(loop); return loop;
   } };
-  const context = vm.createContext({ demo, console });
+  const context = vm.createContext({ demo, console,
+    window: { devicePixelRatio: 2, addEventListener() {} },
+    getComputedStyle: () => ({ getPropertyValue: () => '#123456' }) });
   vm.runInContext(source(file) + '\nglobalThis.api={' + exposed + '};', context, {timeout:1000});
   assert.equal(loops.length, 1, 'Each panel owns exactly one animation controller.');
   assert.equal(loops[0].isRunning(), false, 'Mounting never autostarts the animation.');
@@ -47,7 +50,7 @@ function advance(loop, seconds, frame = 1/60) {
   for (let i=0;i<Math.ceil(seconds/frame);i++) loop.tick(frame);
 }
 
-const control = run('content/pages/lab.md', 'newChallenge,integrateChallenge,getState:()=>challenge');
+const control = run('content/pages/lab.md', 'newChallenge,integrateChallenge,getState:()=>challenge,getPreview:()=>preview,sizeChallenge');
 function trial(level, k, d) {
   const state=control.api.newChallenge();state.mode='running';
   for(let i=0;i<2000;i++)control.api.integrateChallenge(state,{k,d},level);
@@ -60,6 +63,19 @@ for(const level of ['base','load','delay','noise']) {
   assert.ok(state.history.length<=21 && state.trace.length<=501,'Memory remains bounded.');
 }
 assert.equal(trial('base',18,2).mode,'retry','The low-damping default exposes excessive overshoot.');
+const controlCanvas = control.nodes.get('control-canvas');
+assert.equal(controlCanvas.width, 600, 'The plot adapts to high-DPI displays.');
+controlCanvas.clientWidth = 740; control.api.sizeChallenge();
+assert.equal(controlCanvas.width, 1480, 'The plot resizes when the panel changes width.');
+assert.equal(control.api.getState().time, 0, 'Initial preview never starts the scored trial.');
+assert.equal(control.api.getPreview().peak, trial('base', 18, 2).peak, 'The preview uses the same physics.');
+control.nodes.get('control-x').onclick();control.nodes.get('control-measured').onclick();
+assert.equal(control.nodes.get('control-x')['aria-pressed'],'true','At least one series remains visible.');
+control.nodes.get('control-measured').onclick();
+control.nodes.get('control-zoom').onclick();
+assert.equal(control.nodes.get('control-zoom').textContent,'查看全程');
+control.nodes.get('control-zoom').onclick();
+assert.equal(control.loop.isRunning(),false);
 assert.equal(trial('base',4,18).mode,'retry','Very slow response must not pass just because it does not overshoot.');
 const delayTrial=trial('delay',16,8),baseTrial=trial('base',16,8),loadTrial=trial('load',16,8),noiseTrial=trial('noise',16,8);
 assert.notEqual(delayTrial.trace[125].measured,baseTrial.trace[125].measured,'Delay changes the observed state.');
@@ -67,6 +83,7 @@ assert.notEqual(loadTrial.trace[125].x,baseTrial.trace[125].x,'Payload changes a
 assert.notEqual(noiseTrial.trace[125].measured,baseTrial.trace[125].measured,'Measurement noise appears in its own curve.');
 assert.equal(trial('noise',16,8).x,noiseTrial.x,'Noise is deterministic so comparisons are repeatable.');
 control.nodes.get('control-k').value='16';control.nodes.get('control-d').value='8';control.nodes.get('control-k').oninput();
+assert.equal(control.api.getPreview().peak, trial('base', 16, 8).peak, 'Slider input refreshes the preview immediately.');
 control.nodes.get('control-start').onclick();advance(control.loop,1);
 control.nodes.get('control-pause').onclick();const paused=control.api.getState().time;advance(control.loop,1);
 assert.equal(control.api.getState().time,paused);assert.equal(control.api.getState().mode,'paused');

@@ -1,0 +1,117 @@
+{{> partials/head.html}}
+<script>
+  if (new URLSearchParams(location.search).get('embed') === '1') {
+    document.documentElement.classList.add('kine-embed');
+    document.querySelector('.bg-layer')?.remove();
+  }
+</script>
+<script type="importmap">{"imports":{
+  "three":"{{build.basePath}}/assets/vendor/three/three.module.min.js",
+  "{{build.basePath}}/assets/tools/kinematics/model.js":"{{build.basePath}}/assets/tools/kinematics/model.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/state.js":"{{build.basePath}}/assets/tools/kinematics/state.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/view.js":"{{build.basePath}}/assets/tools/kinematics/view.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/models.js":"{{build.basePath}}/assets/tools/kinematics/models.js?v={{asset_version}}"
+}}</script>
+{{> partials/catalog-head.html}}
+<section class="section kine" id="kinematics" aria-label="三维运动学实验">
+  <noscript>开启 JavaScript 即可操作三维模型。也可先读下方的计算说明。</noscript>
+  <div class="kv-toolbar">
+    <div class="ui-tabs" role="group" aria-label="选择实验">
+      <button type="button" data-scene="arm">机械臂逆解</button>
+      <button type="button" data-scene="trajectory">轨迹规划</button>
+      <button type="button" data-scene="gait">四足步态</button>
+      <button type="button" data-scene="frames">坐标系变换</button>
+    </div>
+    <div class="kv-actions">
+      <button type="button" class="ui-action" id="kv-reset">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .5 6"/></svg>
+        重置参数
+      </button>
+      <button type="button" class="ui-action" id="kv-share">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8 12 5a5 5 0 0 1 7 7l-3 3M8 9l-3 3a5 5 0 0 0 7 7l3-3m-7 0 8-8"/></svg>
+        复制链接
+      </button>
+    </div>
+  </div>
+  <label class="kv-share-field" hidden>复制本组参数的链接<input type="text" readonly></label>
+  <div class="kv-alert" role="status" aria-live="polite"></div>
+  <div class="kv-body ui-panel">
+    <div class="kv-visual">
+      <div class="kv-view" id="kv-view">
+        <div class="kv-labels" aria-hidden="true"></div>
+        <div class="kv-target" aria-hidden="true" title="拖动目标位置" hidden></div>
+        <div class="kv-stage-info"><span id="kv-status"></span><small class="kv-wire" hidden>线框模式</small></div>
+        <p class="kv-loading" role="status">正在载入三维模型…</p>
+        <p class="kv-issue" role="alert" hidden>图形设备暂时断开，恢复后会重新绘制。</p>
+      </div>
+      <div class="kv-camera" role="group" aria-label="三维视图操作">
+        <span>拖动旋转 · 滚轮或双指缩放</span>
+        <button class="ui-action" data-camera="home" type="button">复位视角</button>
+        <button class="ui-action" data-camera="front" type="button">侧视</button>
+        <button class="ui-action" data-camera="top" type="button">俯视</button>
+        <button class="ui-action" id="kv-labels" aria-pressed="true" type="button">标注</button>
+      </div>
+      <div id="kv-readings" aria-label="实时计算结果"></div>
+    </div>
+    <section class="kv-controls" aria-label="实验参数">
+      <h2 id="kv-prompt"></h2>
+      <div id="kv-controls"></div>
+      <div id="kv-presets" role="group" aria-label="参数预设"></div>
+      <p id="kv-note"></p>
+    </section>
+  </div>
+  <section class="kv-guide" data-guide="arm">
+    <div>
+      <h2>为什么有两个解？</h2>
+      <p>先让底座朝向目标，再从侧面看两节连杆。肩、肘和目标构成一个三角形。把肘沿着肩到目标的连线翻到另一边，两段长度都没变。切换「肘上」和「肘下」，看看末端误差。</p>
+      <p>肩高 38 cm，两节连杆长 32 cm 和 26 cm。目标到肩的距离 d 必须在 6 到 58 cm 之间。越界时，橙色靶心保留原目标，连杆停在最近的可达点。这里只解几何位置，未检查关节限位、自碰撞和负载。</p>
+      <a class="more" href="{{build.basePath}}/posts/quadruped-mpc-kinematics/#逆运动学">从两连杆到四足腿部逆解 →</a>
+    </div>
+    <div class="kv-math ui-panel">
+      <h3>余弦定理</h3>
+      <p>cos q₂ = (d² − 32² − 26²) / (2 × 32 × 26)</p>
+      <p id="kv-cosine"></p>
+      <p>底座角从 +X 朝 +Y 计，肩角从水平向上计，肘角表示前臂相对上臂的转角。完全伸直时 q₂ = 0°。</p>
+    </div>
+  </section>
+  <section class="kv-guide" data-guide="trajectory">
+    <div><h2>如何让机械臂在拐角处停稳？</h2>
+      <p>设置起点 A、途经点 B 和终点 C，再播放轨迹。选择「抬升」，把进度拖到 50%，观察末端目标速度降到零。把全程用时减半，在相同进度下比较目标速度。</p>
+      <p>切换「越界」查看目标与实际末端的距离。这里按每一帧的目标求几何逆解，未模拟关节限位、碰撞和电机扭矩。</p>
+    </div>
+    <div class="ui-panel kv-math"><h3>分段五次插值</h3>
+      <p>每段各用一半时间。令 u 表示该段已用时间的比例，走过的距离占整段的比例为 10u³ − 15u⁴ + 6u⁵。</p>
+      <p>在 u 为 0 和 1 时，目标速度和加速度都为零。两段方向不同时，机械臂也能先停稳再转向。</p>
+    </div>
+  </section>
+  <section class="kv-guide" data-guide="gait">
+    <div>
+      <h2>四条腿如何交接？</h2>
+      <p>左前和右后同相，另外两条腿错开半个周期。选「腾空」或「重叠」后拖动当前相位，对照脚下的接触圈和两条支撑色带。试着把支撑占比调到 50%，再逐步增加。</p>
+      <p>视图跟随机身运动，网格表示地面。每条腿用两段连杆逆解，摆动时足高按正弦平方变化。这是计划接触时序，未求解平衡、腾空时的自由落体或落地冲击。</p>
+      <a class="more" href="{{build.basePath}}/posts/legacy-gait-tuning/#trot-的相位关系">阅读对角小跑步态笔记 →</a>
+    </div>
+    <div class="kv-math ui-panel">
+      <h3>支撑行程与速度</h3>
+      <p>支撑阶段足端相对机身后移 L，持续 βT 秒。若支撑脚对地静止，机身前进速度 v = L / (βT)。</p>
+      <p id="kv-speed"></p>
+      <p>摆动段在地面坐标中平滑插值，再减去机身位移，衔接点处的水平速度连续。</p>
+    </div>
+  </section>
+  <section class="kv-guide" data-guide="frames">
+    <div>
+      <h2>把局部读数换到世界坐标</h2>
+      <p>A 固定，B 能平移和旋转。金色点 P 固连在 B 上。选「只平移」，再选「绕 Z 转 90°」，检查 P 的局部 X、Y 如何交换并改变符号。</p>
+      <p>采用右手系与列向量。R = Rz(偏航) Ry(俯仰) Rx(横滚)，右侧矩阵先作用。t 是 B 原点在 A 中的位置。点坐标用 p<sub>A</sub> = Rp<sub>B</sub> + t，方向向量只乘 R。</p>
+      <a class="more" href="{{build.basePath}}/docs/camera-handeye-calibration/">在手眼标定里应用变换 →</a>
+    </div>
+    <div class="kv-math ui-panel">
+      <h3 id="kv-direction">B 到 A 的齐次变换</h3>
+      <table aria-label="齐次变换矩阵，右列为平移量，单位厘米"><tbody id="kv-matrix"></tbody></table>
+      <p id="kv-back"></p>
+    </div>
+  </section>
+</section>
+<script defer src="{{build.basePath}}/assets/tools/embed.js?v={{asset_version}}"></script>
+<script type="module" src="{{build.basePath}}/assets/tools/kinematics/app.js?v={{asset_version}}"></script>
+{{> partials/foot.html}}

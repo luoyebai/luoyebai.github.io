@@ -15,6 +15,7 @@ import re
 from html.parser import HTMLParser
 
 from highlight import highlight
+from catalog import EMBED_SCENES
 import siteicons as site_icons
 
 CONTAINERS = {
@@ -278,6 +279,9 @@ def _ext_link(href: str, inner: str, title: str = "") -> str:
     attrs = f' href="{href}"'
     if title:
         attrs += f' title="{html.escape(title, quote=True)}"'
+    # 课件附件常以 text/plain 提供，下载时要让读者留在当前幻灯片。
+    if re.fullmatch(r"/?assets/docs/[\w-]+/(?:code/)?(?:[\w-]+\.(?:zip|c|cpp|py|sh)|init)", href):
+        attrs += ' download'
     if href.startswith("http"):
         attrs += ' target="_blank" rel="noopener"'
         host = _host_of(href)
@@ -492,6 +496,11 @@ def balance_inline_tags(md: str) -> str:
     return "\n".join(out)
 
 
+def inline_code_text(text: str) -> str:
+    """One symmetric padding space separates code text from backtick fences."""
+    return text[1:-1] if text.startswith(" ") and text.endswith(" ") and text.strip(" ") else text
+
+
 def inline(text: str) -> str:
     """行内标记 -> HTML。"""
     slots: list[str] = []
@@ -500,9 +509,45 @@ def inline(text: str) -> str:
         slots.append(html_frag)
         return f"\x00{len(slots) - 1}\x00"
 
+    # Rich-text input emits literal Markdown punctuation with backslashes.
+    # Protect literal escapes before parsing marks, but leave code, formulas,
+    # and URL targets byte-for-byte intact (e.g. TeX \\{ and Windows paths).
+    def literal_escapes(value: str) -> str:
+        out = []
+        i = 0
+        punctuation = r"\`*_{}[]()#+-.!|><$~:"
+        while i < len(value):
+            if value[i] == "\\" and i + 1 < len(value) and value[i + 1] in punctuation:
+                out.append(stash(_esc(value[i + 1])))
+                i += 2
+                continue
+            protected = INLINE_CODE.match(value, i) or MATH_INLINE.match(value, i)
+            if protected:
+                out.append(protected.group(0))
+                i = protected.end()
+                continue
+            link = IMG.match(value, i) or LINK.match(value, i)
+            if link:
+                # Only the visible label is prose; href/src and title retain
+                # their source spelling, including backslashes.
+                destination = link.start(2)
+                out.append(literal_escapes(value[i:destination]) + value[destination:link.end()])
+                i = link.end()
+                continue
+            address = ANGLE_LINK.match(value, i) or AUTOLINK.match(value, i)
+            if address:
+                out.append(address.group(0))
+                i = address.end()
+                continue
+            out.append(value[i])
+            i += 1
+        return "".join(out)
+
+    text = literal_escapes(text)
+
     # 1) 行内代码（内部不再解析）
     def code_sub(m):
-        body = m.group(2)
+        body = inline_code_text(m.group(2))
         return stash(f"<code>{_esc(body)}</code>")
 
     text = INLINE_CODE.sub(code_sub, text)
@@ -630,13 +675,40 @@ def render_mujoco(scene: str) -> str:
     )
 
 
+def render_lab(scene: str) -> str:
+    if scene not in EMBED_SCENES:
+        return '<p class="callout">找不到这个实验，请在实验库中重新选择。</p>'
+    title, path = EMBED_SCENES[scene]
+    title = html.escape(title)
+    return (
+        f'<section class="mujoco-embed lab-embed" data-lab-tool="{scene}" aria-label="{title}">'
+        '<div class="mujoco-embed-intro"><span class="mujoco-tag">ROBOT LAB · 交互实验</span>'
+        f'<h3>{title}</h3>'
+        '<div class="mujoco-embed-actions"><button type="button" data-lab-load>加载实验</button>'
+        f'<a href="{html.escape(path, quote=True)}" data-lab-link="{scene}" target="_blank" rel="noopener">独立打开 ↗</a></div>'
+        '<p class="mujoco-embed-note">点击加载后即可在这里调节参数，观察变化。</p></div>'
+        '<div data-lab-mount hidden></div>'
+        '<button class="mujoco-unload" type="button" data-lab-unload hidden>关闭实验并释放资源</button>'
+        '</section>'
+    )
+
+
 def mujoco_tool_links(rendered: str, site_base: str = "") -> str:
     """Resolve trusted tool links after rendering, including nested deck/callout blocks.
 
     Build uses its deployment prefix; admin uses the separate public-site origin.
     Ordinary links and user-authored text are deliberately left alone.
     """
-    destination = html.escape(str(site_base).rstrip("/") + "/lab/ankle/", quote=True)
+    base = str(site_base).rstrip("/")
+    if "data-lab-link" in rendered:
+        def resolve(match):
+            key = match[1]
+            if key not in EMBED_SCENES:
+                return match[0]
+            url = html.escape(base + EMBED_SCENES[key][1], quote=True)
+            return f'<a href="{url}" data-lab-link="{key}"'
+        rendered = re.sub(r'<a href="[^"]*" data-lab-link="([a-z0-9_-]+)"', resolve, rendered)
+    destination = html.escape(base + "/lab/ankle/", quote=True)
     return re.sub(r'<a href="[^"]*" data-mujoco-link\b',
                   lambda _match: '<a href="' + destination + '" data-mujoco-link', rendered)
 
@@ -650,8 +722,10 @@ def render_demo(code: str, lang: str) -> str:
     """
     label = RUNNABLE_LABEL.get(lang, lang)
     src = _json_for_script(code)
+    book = re.search(r"^// @notebook (control|mpc)\s*$", code, re.M)
+    notebook = f' data-notebook="{book[1]}"' if book else ""
     return (
-        f'<div class="demo" data-demo="{html.escape(lang, quote=True)}">'
+        f'<div class="demo" data-demo="{html.escape(lang, quote=True)}"{notebook}>'
         '<div class="demo-head">'
         f'<span class="demo-badge">可运行示例</span>'
         f'<span class="demo-lang">{_esc(label)}</span>'
@@ -697,6 +771,66 @@ IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif", ".bmp", 
 # `::: gallery 3 图注` —— 列数写死、图多到要换行的图组。
 # `media` 是英文别名，`图组` 是随手写中文时最容易想起的那个词。
 GALLERY_KINDS = {"gallery", "media", "图组"}
+COLUMN_RATIOS = {"1:1": "equal", "1:2": "wide-right", "2:1": "wide-left"}
+SIZED_IMAGE = re.compile(r'!\[((?:\\.|[^\]\\])*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)\{width=([2-9]\d|100)%\}')
+
+
+def grid_rows(body: list[str]) -> list:
+    """Read an extended table. One JSON array per row, no author HTML attributes."""
+    rows = []
+    occupied = {}  # column -> first available row, including vertical spans
+    width = None
+    error = "合并表格格式不正确，请检查行列数、跨行和跨列范围"
+    for y, line in enumerate(body):
+        try:
+            cells = json.loads(line)
+        except (ValueError, RecursionError):
+            raise ValueError(error) from None
+        if not isinstance(cells, list):
+            raise ValueError(error)
+        x = 0
+        for cell in cells:
+            if not isinstance(cell, list) or len(cell) != 5:
+                raise ValueError(error)
+            cols, height, header, align, paragraphs = cell
+            if (type(cols) is not int or type(height) is not int or type(header) is not bool
+                    or not 1 <= cols <= 1000 or not 1 <= height <= len(body) - y
+                    or align not in (None, "left", "center", "right")
+                    or not isinstance(paragraphs, list) or not paragraphs
+                    or not all(isinstance(text, str) for text in paragraphs)):
+                raise ValueError(error)
+            while occupied.get(x, 0) > y:
+                x += 1
+            if x + cols > 1000:
+                raise ValueError(error)
+            for column in range(x, x + cols):
+                if occupied.get(column, 0) > y:
+                    raise ValueError(error)
+                occupied[column] = y + height
+            x += cols
+        if width is None:
+            width = x
+        if not width or width * len(body) > 250_000 or x > width or any(occupied[c] <= y for c in range(x, width)):
+            raise ValueError(error)
+        rows.append(cells)
+    if not rows:
+        raise ValueError(error)
+    return rows
+
+
+def render_grid_table(body: list[str]) -> str:
+    out = ['<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table><tbody>']
+    for cells in grid_rows(body):
+        out.append("<tr>")
+        for cols, height, header, align, paragraphs in cells:
+            tag = "th" if header else "td"
+            attrs = (f' colspan="{cols}"' if cols > 1 else "") + (f' rowspan="{height}"' if height > 1 else "")
+            if align:
+                attrs += f' style="text-align:{align}"'
+            content = "<br>".join(inline(p) for p in paragraphs)
+            out.append(f"<{tag}{attrs}>{content}</{tag}>")
+        out.append("</tr>")
+    return "".join(out) + "</tbody></table></div>"
 # 整行原始 HTML：`<img …>`、`<hr>`、`</center>`、`<!-- … -->` 之类
 RAW_BLOCK = re.compile(r"^\s*(?:</?[a-zA-Z][\w-]*(?:\s[^<>]*)?/?>|<!--.*-->)\s*$")
 # 会「吞噬后续行」的块级 HTML 开标签。这些标签一出现，就应当交给块级处理，
@@ -872,11 +1006,12 @@ def _map_source_block(markup: str, start: int, end: int, *, raw: bool = False) -
 
 
 def render(md: str, *, heading_ids: bool = True,
-           source_map: bool = False) -> tuple[str, list[dict]]:
+           source_map: bool = False, heading_lines: list[int] | None = None) -> tuple[str, list[dict]]:
     """返回 (html, toc)。toc 为 [{level,text,id}]。
 
     source_map 仅供编辑器：顶层块带 data-source-line/data-source-end，均为
     传入正文的 1-based 行号、闭区间。默认关闭，不改变公开站点的 HTML。
+    heading_lines 可选，按 toc 顺序记录顶层标题的零基行号，供全文索引定位。
     """
     lines = md.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     toc: list[dict] = []
@@ -938,6 +1073,9 @@ def render(md: str, *, heading_ids: bool = True,
 
             if lang_name.lower() == "mujoco":
                 emit(render_mujoco((_rest or code).strip()), block_start, i)
+                continue
+            if lang_name.lower() == "lab":
+                emit(render_lab((_rest or code).strip()), block_start, i)
                 continue
 
             # ```js run —— 可运行示例：渲染成带「运行」按钮的沙箱面板
@@ -1010,6 +1148,8 @@ def render(md: str, *, heading_ids: bool = True,
             emit(f"<h{level}{attr}>{inline(text)}{anchor}</h{level}>", block_start, i + 1)
             if level in (2, 3, 4):
                 toc.append(dict(level=level, text=re.sub(r"<[^>]+>", "", text), id=hid))
+                if heading_lines is not None:
+                    heading_lines.append(i)
             i += 1
             continue
 
@@ -1038,7 +1178,27 @@ def render(md: str, *, heading_ids: bool = True,
 
         # 并排图：整行都是图片时并排渲染。**2 张起**，单张仍然走普通段落 ——
         # 单图也套一层网格的话，那圈为对齐准备的外边距会把正文的间距顶开。
+        sized = SIZED_IMAGE.fullmatch(line.strip())
+        if sized:
+            flush_paragraph(para)
+            alt, src, title, percent = sized.groups()
+            alt = re.sub(r"\\(.)", r"\1", alt)
+            img_title = f' title="{html.escape(title, quote=True)}"' if title else ""
+            emit(f'<p style="width:{percent}%;margin-inline:auto"><img src="{html.escape(src, quote=True)}" '
+                 f'alt="{html.escape(alt, quote=True)}"{img_title} style="width:100%;height:auto" '
+                 'loading="lazy" decoding="async"></p>', block_start, i + 1)
+            i += 1
+            continue
         media = parse_media_line(line)
+        # 保持标准 Markdown 图片语法，编辑器可直接改图注和图像描述。
+        if media and len(media) == 1 and re.fullmatch(r"/?assets/docs/memes/[\w-]+\.webp", media[0][0]):
+            flush_paragraph(para)
+            src, caption, description, _ = media[0]
+            emit(f'<figure class="deck-meme"><img src="{html.escape(src, quote=True)}" '
+                 f'alt="{html.escape(description, quote=True)}" decoding="async">'
+                 f'<figcaption>{html.escape(caption)}</figcaption></figure>', block_start, i + 1)
+            i += 1
+            continue
         if media is not None and len(media) >= 2:
             flush_paragraph(para)
             emit(render_media_grid(media), block_start, i + 1)
@@ -1063,8 +1223,26 @@ def render(md: str, *, heading_ids: bool = True,
                         break
                 body.append(lines[i])
                 i += 1
+            if kind == "gridtable":
+                emit(render_grid_table(body), block_start, i)
+                continue
             if kind in GALLERY_KINDS:
                 emit(_render_gallery(body, title, line), block_start, i)
+                continue
+            if kind == "columns":
+                # No author CSS goes into the style attribute. Both columns use
+                # the normal article renderer, without duplicate heading IDs.
+                cuts = [idx for idx, row in enumerate(body) if row.strip() == "|||"]
+                if len(cuts) != 1 or (title and title not in COLUMN_RATIOS):
+                    raise ValueError("双栏需要一个独占一行的 ||| 分隔符，列宽支持 1:1、1:2 或 2:1")
+                middle = cuts[0]
+                ratio = COLUMN_RATIOS[title or "1:1"]
+                cells = []
+                for col in (body[:middle], body[middle + 1:]):
+                    fragment, _ = render("\n".join(col), heading_ids=False)
+                    cells.append(f'<div class="column-content">{fragment}</div>')
+                emit(f'<div class="article-columns" data-layout="{ratio}">' +
+                     "".join(cells) + "</div>", block_start, i)
                 continue
             inner_html, _ = render("\n".join(body), heading_ids=False)
             cls, default_title = CONTAINERS.get(kind, ("note", "提示"))
@@ -1179,7 +1357,16 @@ def _split_row(line: str) -> list[str]:
     if s.endswith("|") and not s.endswith("\\|"):
         s = s[:-1]
     parts, buf, esc, in_math = [], [], False, False
-    for ch in s:
+    index = 0
+    while index < len(s):
+        if not esc and not in_math:
+            code = INLINE_CODE.match(s, index)
+            if code:
+                buf.append(code.group(0))
+                index = code.end()
+                continue
+        ch = s[index]
+        index += 1
         if esc:
             buf.append(ch)
             esc = False
@@ -1331,7 +1518,7 @@ def strip_fenced_code(md: str, *, runnable_only: bool = False) -> str:
                 first = i
                 _indent, fence, language, rest = fence_match.groups()
                 flags = {flag.lower() for flag in rest.split()}
-                runnable = (language.lower() in RUNNABLE_LANGS and "run" in flags) or language.lower() == "mujoco"
+                runnable = (language.lower() in RUNNABLE_LANGS and "run" in flags) or language.lower() in {"mujoco", "lab"}
                 close = re.compile(r"^\s*" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}\s*$")
                 i += 1
                 while i < n and not close.match(part[i]):

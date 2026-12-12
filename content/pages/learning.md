@@ -2,7 +2,7 @@
 title: 学习路线
 slug: learning
 date: 2026-10-02
-summary: 从前置知识走到工程实践，把文章、课件和浏览器实验串成三条可以接着读的路线。
+summary: 沿着消息、运动和部署三条路线，从课件读到工程实例，再用交互实验检验自己的判断。
 cover: assets/uploads/13dz2g-13dz2g-6126e628a2.webp
 featured: false
 draft: false
@@ -10,42 +10,46 @@ archived: false
 order: 80
 ---
 
-<div class="learning-intro"><span class="direction-number">LEARNING PATHS / 先理解，再动手</span><p>每一步都连到本站已有内容。可以按顺序读，也可以从熟悉的节点跳入；阅读位置仅保存在当前浏览器，不需要登录。</p><a href="/graph/">自由探索三维书库 ↗</a></div>
+<div class="learning-intro"><span class="direction-number">LEARNING PATHS</span><p>选一个手头的问题。先猜结果，再调一次参数，看看曲线是否支持你的判断。阅读进度保存在当前浏览器。</p><a href="/graph/">在知识图谱中探索 ↗</a></div>
 
 <div class="route-controls" data-route-controls role="group" aria-label="选择学习方向" hidden><button type="button" data-route-filter="all" aria-pressed="true">全部路线</button><button type="button" data-route-filter="middleware" aria-pressed="false">中间件</button><button type="button" data-route-filter="motion" aria-pressed="false">运动控制</button><button type="button" data-route-filter="rl" aria-pressed="false">强化学习与部署</button></div>
 
 <section class="learning-path" id="middleware" data-learning-path="middleware">
-<header class="path-heading"><span class="direction-number">01 / MIDDLEWARE</span><h2>让数据按约定抵达</h2><p>先把程序运行起来，再理解通信语义，最后判断数据是否来得及使用。</p></header>
+<header class="path-heading"><span class="direction-number">01 / MIDDLEWARE</span><h2>消息到了，还来得及用吗？</h2><p>沿一条传感器消息从采样走到控制计算。画出它在哪些地方排队，标出每一段该记录的时间戳。</p></header>
 <ol class="path-steps">
 <li><a href="/docs/linux-intro/" data-reading-url="/docs/linux-intro/"><span class="path-kind">前置 · 课件</span><h3>初识 Linux</h3><p>建立练习环境，熟悉路径、权限与命令行。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/docs/cpp-build-packages/" data-reading-url="/docs/cpp-build-packages/"><span class="path-kind">工具 · 课件</span><h3>C++ 构建与包管理</h3><p>把源代码变成可以重复构建和测试的工程。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/docs/ros-intro/" data-reading-url="/docs/ros-intro/"><span class="path-kind">通信 · 课件</span><h3>ROS 2 通信基础</h3><p>认识节点、话题、服务与消息的组织方式。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/dds-qos-tuning/" data-reading-url="/posts/dds-qos-tuning/"><span class="path-kind">深入 · 文章与实验</span><h3>DDS 与 QoS</h3><p>比较队列与交付策略，观察延迟怎样累积。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/realtime-control-loop/" data-reading-url="/posts/realtime-control-loop/"><span class="path-kind">验证 · 文章</span><h3>控制回路的实时性</h3><p>区分周期、执行时间、数据年龄与截止时间。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/docs/cpp-build-packages/" data-reading-url="/docs/cpp-build-packages/"><span class="path-kind">工具 · 课件</span><h3>C++ 构建与包管理</h3><p>从空目录配置、编译，再运行一次测试。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/docs/ros-intro/" data-reading-url="/docs/ros-intro/"><span class="path-kind">通信 · 课件</span><h3>ROS 2 通信基础</h3><p>启动发布者和订阅者，确认谁在往哪个话题发消息。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/dds-qos-tuning/" data-reading-url="/posts/dds-qos-tuning/"><span class="path-kind">通信 · 文章与实验</span><h3>DDS 与 QoS</h3><p>把接收队列从 1 条加到 8 条，比较淘汰数和数据年龄。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/ros2-latency-benchmark/" data-reading-url="/posts/ros2-latency-benchmark/"><span class="path-kind">专题 · 文章与实验</span><h3>ROS 2 通信性能分析</h3><p>用序号与延迟样本找出 P99、峰值和缺样。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/realtime-control-loop/" data-reading-url="/posts/realtime-control-loop/"><span class="path-kind">验证 · 文章与实验</span><h3>控制回路的实时性</h3><p>每轮只有 1 ms，计算用去 730 μs，最晚能何时唤醒？</p><span data-reading-status>未开始</span></a></li>
 </ol>
-<a class="path-result" href="/projects/joysonrobot_comm/">实践出口 <strong>joysonrobot_comm · 通信工具库</strong><span aria-hidden="true">↗</span></a>
+<a class="path-result" href="/projects/joysonrobot_comm/">项目 <strong>看 joysonrobot_comm 怎样接入 ROS 2</strong><span aria-hidden="true">↗</span></a>
 </section>
 
 <section class="learning-path" id="motion" data-learning-path="motion">
-<header class="path-heading"><span class="direction-number">02 / MOTION CONTROL</span><h2>从一个目标到一段动作</h2><p>带着坐标、模型与接口三个问题，逐步理解运动控制。</p></header>
+<header class="path-heading"><span class="direction-number">02 / MOTION CONTROL</span><h2>电机转了，脚底会怎么动？</h2><p>先理清坐标关系，再看控制器如何把目标分到各个关节。最后换成机械臂，看看碰到工件后该控制什么。</p></header>
 <ol class="path-steps">
-<li><a href="/docs/ros-tools/" data-reading-url="/docs/ros-tools/"><span class="path-kind">前置 · 课件</span><h3>ROS 工具与坐标</h3><p>先看清系统中的坐标关系和观测数据。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/parallel-ankle-kinematics/" data-reading-url="/posts/parallel-ankle-kinematics/"><span class="path-kind">模型 · 文章</span><h3>并联机构运动学</h3><p>连接电机角度、足端姿态与雅可比矩阵。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/quadruped-mpc-kinematics/" data-reading-url="/posts/quadruped-mpc-kinematics/"><span class="path-kind">规划 · 文章</span><h3>四足运动学与 MPC</h3><p>沿着状态转移、代价函数和约束理解控制设计。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/arm-impedance-control/" data-reading-url="/posts/arm-impedance-control/"><span class="path-kind">接触 · 文章与实验</span><h3>阻抗与力位混合控制</h3><p>在交互实验里感受刚度、阻尼与负载的关系。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/docs/ros-tools/" data-reading-url="/docs/ros-tools/"><span class="path-kind">前置 · 课件</span><h3>ROS 2 工具与坐标</h3><p>查话题和坐标变换，确认足端位置相对哪个坐标系。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/parallel-ankle-kinematics/" data-reading-url="/posts/parallel-ankle-kinematics/"><span class="path-kind">模型 · 文章与实验</span><h3>并联踝运动学</h3><p>让两台电机先同向、再反向转动，观察脚底姿态。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/quadruped-mpc-kinematics/" data-reading-url="/posts/quadruped-mpc-kinematics/"><span class="path-kind">规划 · 文章与实验</span><h3>四足运动学与 MPC</h3><p>调大权重，比较惩罚输入和惩罚输入增量时第 60 步的误差。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/mpc-qp-workshop/" data-reading-url="/posts/mpc-qp-workshop/"><span class="path-kind">专题 · 文章与实验</span><h3>MPC 从公式到求解器</h3><p>改变输入上限，比较截断与带约束的最优解。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/arm-impedance-control/" data-reading-url="/posts/arm-impedance-control/"><span class="path-kind">接触 · 文章与实验</span><h3>阻抗与力位混合控制</h3><p>固定质量和刚度，调节阻尼比，看响应怎样越过目标。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/mujoco-dynamics-viewer/" data-reading-url="/posts/mujoco-dynamics-viewer/"><span class="path-kind">专题 · 文章与实验</span><h3>MuJoCo 动力学可视化</h3><p>在 MuJoCo 里回放五秒，逐帧核对受力和加速度。</p><span data-reading-status>未开始</span></a></li>
 </ol>
-<a class="path-result" href="/lab/">实践出口 <strong>把控制环调稳 · 浏览器挑战</strong><span aria-hidden="true">↗</span></a>
+<a class="path-result" href="/lab/ankle/">实验 <strong>用 MuJoCo 对比电机通电和断电时的脚底姿态</strong><span aria-hidden="true">↗</span></a>
 </section>
 
 <section class="learning-path" id="rl" data-learning-path="rl">
-<header class="path-heading"><span class="direction-number">03 / SIM2REAL</span><h2>为策略走出仿真做准备</h2><p>这条路线聚焦编程、仿真与部署前置知识。训练算法需要另行系统学习，完成这些节点并不代表已经掌握强化学习。</p></header>
+<header class="path-heading"><span class="direction-number">03 / SIM2REAL</span><h2>换成真机，哪些条件变了？</h2><p>把仿真里的关节、传感器和更新频率逐项对到真机接口。用同一段状态回放训练端和部署端的输出，找出第一处偏差。</p></header>
 <ol class="path-steps">
 <li><a href="/docs/python-first/" data-reading-url="/docs/python-first/"><span class="path-kind">前置 · 课件</span><h3>从 Python 入手</h3><p>掌握环境、对象、异常和可执行测试。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/docs/ros-sim/" data-reading-url="/docs/ros-sim/"><span class="path-kind">仿真 · 课件</span><h3>建立机器人仿真环境</h3><p>核对模型、时间和输入输出，再解释仿真结果。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/docs/ros-sim/" data-reading-url="/docs/ros-sim/"><span class="path-kind">仿真 · 课件</span><h3>仿真步长与控制周期</h3><p>算一算每次控制更新之间，仿真器推进了几步。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/small-humanoid-consensus/" data-reading-url="/posts/small-humanoid-consensus/"><span class="path-kind">硬件 · 文章</span><h3>小型人形机器人的系统约束</h3><p>把关节、算力、传感器与通信接口放在一起看。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/humanoid-0-to-1-toolchain/" data-reading-url="/posts/humanoid-0-to-1-toolchain/"><span class="path-kind">部署 · 文章</span><h3>从 URDF 到真机工具链</h3><p>梳理模型、通信、仿真验证和部署之间的接口。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/humanoid-0-to-1-toolchain/" data-reading-url="/posts/humanoid-0-to-1-toolchain/"><span class="path-kind">部署 · 文章与实验</span><h3>从 URDF 到真机工具链</h3><p>状态包每秒发 500 次，为什么两包会用到同一次 IMU 采样？</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/sim2real-policy-checklist/" data-reading-url="/posts/sim2real-policy-checklist/"><span class="path-kind">专题 · 文章与实验</span><h3>强化学习从训练到实机部署</h3><p>换序或引入旧帧，定位训练与部署第一次不同的数值。</p><span data-reading-status>未开始</span></a></li>
 </ol>
-<a class="path-result" href="/lab/">实践出口 <strong>用延迟和噪声，观察模型外的变化</strong><span aria-hidden="true">↗</span></a>
+<a class="path-result" href="/lab/#把控制环调稳">实验 <strong>把控制环调稳，再到第 3、4 关加入延迟和噪声</strong><span aria-hidden="true">↗</span></a>
 </section>
 
-<div class="learning-outro"><h2>把理解变成一个可检查的结果</h2><p>读完一条路线，留下一张结构图、一份能复现的记录，或一个可以改变参数的小实验。阅读进度只是路标，结果才方便自己日后验证。</p><a class="btn ghost" href="/lab/">打开机器人实验室 ↗</a></div>
+<div class="learning-outro"><h2>怎样记下一次实验</h2><p>用三句话记下条件、预测和结果。例如，固定质量 1 kg、刚度 18 N/m，把阻尼从 2 调到 8 N·s/m。我预计回弹会减小。实验中最大超调从 46.6% 降到接近零，但第一次到达目标附近也慢了。</p><a class="btn ghost" href="/lab/">打开机器人实验室 ↗</a></div>

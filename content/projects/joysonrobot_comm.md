@@ -1,22 +1,26 @@
 ---
 title: joysonrobot_comm
 slug: joysonrobot_comm
-tagline: 基于 Fast-DDS 的发布订阅与 RPC 封装，含 IDL 代码生成
+tagline: 用 C++17 接入 Fast DDS 与 ROS 2
 date: 2026-04-02
+updated: 2026-09-30
 tags: [DDS, 中间件, 系统工程]
-stack: [C++17, Fast-DDS, gRPC, CMake]
-status: 维护中
-links:
-  - { label: GitHub, href: "https://github.com/luoyebai/joysonrobot_comm" }
-  - { label: 调参笔记, href: "/posts/dds-qos-tuning/" }
+summary: 从一条相机话题入手，核对 ROS 2 和 DDS 的命名、IDL 与 QoS，再排查运行时动态库不匹配的问题。
 cover: assets/bg/neon.jpg
 featured: true
+draft: false
+archived: false
 order: 1
-updated: 2026-09-30
-summary: 把机器人通信里反复要重做的那部分收进一个库：DDS 发布订阅、RPC 服务、IDL 生成代码，以及与 ROS 2 的互通。
+status: 维护中
+stack: [C++17, Fast-DDS, gRPC, CMake]
+links:
+  - { label: GitHub, href: "https://github.com/luoyebai/joysonrobot_comm" }
+  - { label: 调参笔记, href: /posts/dds-qos-tuning/ }
 ---
 
-机器人项目里通信层每次都要重来一遍：topic 命名各不相同、类型定义散落在各处、换一台机器又要重新接一遍。这个库把其中稳定的部分收拢起来——基于 [Fast-DDS](https://github.com/eProsima/Fast-DDS) 的发布订阅与对应的 RPC 服务，配一套从 IDL 生成代码的流程，测试用 [Catch2](https://github.com/catchorg/Catch2)。C++17 + CMake，目标平台是 Linux。
+机器人换了一台电脑，发送端仍在发布，接收端却读不到消息。先把话题名、消息类型、生成代码和加载的库版本逐项对上，往往比直接修改应用逻辑更容易定位问题。
+
+joysonrobot_comm 把基于 [Fast DDS](https://github.com/eProsima/Fast-DDS) 的发布订阅、RPC 和 IDL 代码生成整理成一个面向 Linux 的 C++17 库。工程用 CMake 构建，用 [Catch2](https://github.com/catchorg/Catch2) 测试。
 
 模块划分参考了 [Booster Robotics SDK](https://github.com/BoosterRobotics/booster_robotics_sdk) 的组织方式，并按实际使用做了扩展。
 
@@ -38,7 +42,13 @@ summary: 把机器人通信里反复要重做的那部分收进一个库：DDS �
 
 ## 与 ROS 2 互通
 
-话题名遵循 ROS 2 的约定，写成 `rt/xxx`（`rt` 是 ROS TOPIC 的缩写，`xxx` 是 ROS 2 侧发现的话题名），并要求 ROS 2 里的 msg 接口与 IDL 对得上。这条通道适合让 COMM 写的节点和已有的 ROS 2 生态对接，而不是替代 ROS 2。
+以机器人左侧相机为例。按 [ROS 2 默认 DDS 名称映射](https://design.ros2.org/articles/topic_and_service_names.html)，ROS 2 一侧看到的 `/robot/left/image`，在直接使用 DDS 的一侧对应 `rt/robot/left/image`。先确认自己正在填写哪一侧的配置，避免把前缀加两次。
+
+| 现象 | 先检查 | 验证方法 |
+|---|---|---|
+| 没找到预期端点 | 域、发现范围和完整名称 | 核对双方运行时使用的配置，比较展开后的名称 |
+| 看得见话题但收不到样本 | 消息类型和 QoS | 检查生成代码所依据的 IDL，再用 [QoS 练习](/docs/ros-tools/) 对照收发配置 |
+| 能收到但数据过旧 | 发布频率、消费速度和队列 | 记录序号与采样时刻，用 [接收队列实验](/posts/dds-qos-tuning/#小实验消息到了为什么还是旧的) 比较不同深度 |
 
 ## 依赖与构建
 
@@ -60,11 +70,12 @@ sudo make install
 
 在别的工程里用有两种方式：装到系统里之后 `find_package(jsrcomm REQUIRED)`，再 `target_link_libraries(<TARGET> PRIVATE jsrcomm fastcdr fastrtps)`；或者直接放一份预编译产物到 `third_party/jsrcomm/{lib,include}` 里链接。
 
-## 几个环境上的坑
+## 编译通过，启动时却找不到符号
 
-- **tinyxml 必须是 9.0.0**，版本对不上会直接构建失败。
-- `undefined symbol: …fastcdr3Cdr9serializeEt` 基本是 **libfastcdr 被别的库顶掉了**：ROS 2 自带一份 `libfastcdr.so.2`，会把项目里那份覆盖掉。用 `ldd` 确认实际加载的是哪一个，构建时**不要** source ROS 2 的环境；要一起用就在 CMake 里显式指定动态库路径。
-- Ubuntu 20.04 上可能遇到 `GLIBCXX_3.4.30 not found`，需要自行编译 Fast DDS 并替换 `third_party/lib/<ARCH>/` 下的库。
+先区分三个阶段。配置阶段检查 CMake 找到的依赖，链接阶段检查构建命令，启动阶段再核对实际加载的动态库路径。仓库 README 对其依赖组合注明了 tinyxml 9.0.0 的版本要求，示例安装包名为 `libtinyxml2-dev`。不同发行版的软件源不一定提供同一版本。
+
+- 若出现 `undefined symbol: …fastcdr3Cdr9serializeEt`，先在未加载 ROS 2 环境的终端对照运行。在自己的构建产物上用 `ldd` 查看 `libfastcdr` 的实际路径，再与编译时的库版本比较。
+- 若出现 `GLIBCXX_3.4.30 not found`，记录缺失符号的库和当前加载的 `libstdc++.so.6`。项目 README 提到 Ubuntu 20.04 下预编译 Fast DDS 的兼容问题，可在目标工具链中重新编译依赖并单独验证。
 
 ## 边界与后续
 

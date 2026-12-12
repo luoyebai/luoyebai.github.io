@@ -16,6 +16,7 @@ content/pages/*.md      任意页面，slug = 文件名
 """
 from __future__ import annotations
 
+from copy import deepcopy
 import datetime as dt
 import html
 import json
@@ -28,6 +29,7 @@ import sys
 import time
 import zlib
 from html.parser import HTMLParser
+from pathlib import Path
 
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
@@ -37,6 +39,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
+import site_assets                                # noqa: E402
+import build_output                               # noqa: E402
+import responsive                                 # noqa: E402
+import study                                      # noqa: E402
+import catalog                                    # noqa: E402
 import palette                                    # noqa: E402
 import mdparse                                    # noqa: E402
 import siteicons                                  # noqa: E402
@@ -149,6 +156,7 @@ def reading_time(md_text: str) -> int:
     # Demo source drives a visual interaction; ordinary teaching code remains
     # part of the estimate. Admin lists/previews import this same function.
     md_text = mdparse.strip_fenced_code(md_text, runnable_only=True)
+    md_text = re.sub(r"<!--.*?-->", " ", md_text, flags=re.S)
     cjk = len(CJK.findall(md_text))
     words = len(re.findall(r"[A-Za-z0-9_]+", md_text))
     return max(1, round(cjk / 380 + words / 200))
@@ -227,6 +235,22 @@ def strip_wallpaper_covers(items: list[dict], themes: list[dict]) -> None:
             item["cover"] = ""
 
 
+def hero_art(cfg: dict) -> dict:
+    """插画与背景开关独立。清空、素材丢失或无壁纸构建时回到交互轨迹。"""
+    hero = cfg["hero"]
+    path = posixpath.normpath(str(hero.get("illustration") or "").replace("\\", "/")).lstrip("/")
+    if not path.startswith(("assets/bg/", "assets/images/", "assets/uploads/")) or not os.path.isfile(os.path.join(ROOT, path)):
+        return {"illustration": ""}
+    if cfg.get("build", {}).get("stripBackgrounds"):
+        candidate = {"cover": path}
+        strip_wallpaper_covers([candidate], cfg.get("themes", []))
+        path = candidate["cover"]
+    focus = hero.get("illustrationX", 60)
+    if not isinstance(focus, (float, int)):
+        focus = 60
+    return {"illustration": path, "illustrationX": min(100, max(0, focus))}
+
+
 def toc_tree(items: list[dict]) -> list[dict]:
     """把扁平的目录（带 level）折成树。
 
@@ -275,9 +299,15 @@ def toc_html(nodes: list[dict]) -> str:
     return "".join(out)
 
 
+def prefix_url(url: str, base: str) -> str:
+    if not base or not url.startswith("/") or url.startswith("//") or url == base or url.startswith(base + "/"):
+        return url
+    return base + url
+
+
 def prefix_content_links(markup: str, base_path: str) -> str:
-    """Prefix real root-relative anchors, never code examples or JSON scripts."""
-    base = str(base_path or "").rstrip("/")
+    """给站内链接、媒体和阅读记录加上部署路径，保留代码示例与内嵌 JSON。"""
+    base = html.escape(str(base_path or "").rstrip("/"), quote=True)
     if not base:
         return markup
     line_offsets, offset = [], 0
@@ -288,15 +318,19 @@ def prefix_content_links(markup: str, base_path: str) -> str:
 
     class Links(HTMLParser):
         def handle_starttag(self, tag, attrs):
-            if tag != "a":
-                return
-            href = dict(attrs).get("href") or ""
-            if not href.startswith("/") or href.startswith("//") or href == base or href.startswith(base + "/"):
-                return
             original = self.get_starttag_text()
-            rewritten = re.sub(r'\bhref\s*=\s*([\'\"])(.*?)\1',
-                               lambda match: 'href=' + match[1] + html.escape(base + href, quote=True) + match[1],
-                               original, count=1, flags=re.I | re.S)
+            def with_prefix(match):
+                if match["attr"] is None:
+                    return match[0]  # 跳过其他属性的引号内容，如 alt 中的 src 示例
+                value = match["value"]
+                url = prefix_url(value, base)
+                if url == value:
+                    return match[0]
+                return match["attr"] + match["q"] + url + match["q"]
+            # 只替换实际标签上的 URL，保留原本的引号、实体和嵌入示例。
+            rewritten = re.sub(r'(?P<attr>\s(?:href|src|poster|data-reading-url)\s*=\s*)'
+                               r'(?P<q>["\x27])(?P<value>.*?)(?P=q)|"[^"]*"|\x27[^\x27]*\x27',
+                               with_prefix, original, flags=re.I | re.S)
             if original != rewritten:
                 line, column = self.getpos()
                 start = line_offsets[line - 1] + column
@@ -310,7 +344,37 @@ def prefix_content_links(markup: str, base_path: str) -> str:
     return markup
 
 
-def load_collection(kind: str, cfg: dict) -> list[dict]:
+def indexed_sections(parts):
+    """One text copy plus [UTF-16 offset, fragment, label] for each destination."""
+    texts, jumps, offset = [], [], 0
+    for fragment, title, plain in parts:
+        if not plain:
+            continue
+        if fragment:
+            jumps.append([offset, fragment, title])
+        texts.append(plain)
+        offset += len(plain.encode("utf-16-le")) // 2 + 1
+    return " ".join(texts), jumps
+
+
+def render_article(body):
+    starts = []
+    markup, toc = mdparse.render(body, heading_lines=starts)
+    lines = body.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    bounds = [0, *starts, len(lines)]
+    parts = [("", ""), *((row["id"], re.sub(r"[*`]", "", row["text"])) for row in toc)]
+    plain, jumps = indexed_sections(
+        (anchor, title, mdparse.to_text("\n".join(lines[a:b])))
+        for (anchor, title), a, b in zip(parts, bounds, bounds[1:]))
+    return markup, toc, siteicons.sprite(mdparse.take_icons()), plain, jumps
+
+
+def render_deck(body):
+    parsed = deckparse.parse(body)
+    return parsed, siteicons.sprite(mdparse.take_icons()), mdparse.to_text(body)
+
+
+def load_collection(kind: str, cfg: dict, cache=None) -> list[dict]:
     """读取 content/<kind>/*.md -> 规范化条目列表。"""
     folder = os.path.join(CONTENT, kind)
     if not os.path.isdir(folder):
@@ -327,12 +391,9 @@ def load_collection(kind: str, cfg: dict) -> list[dict]:
         if meta.get("draft") and not cfg["build"].get("includeDrafts"):
             continue
         slug = str(meta.get("slug") or os.path.splitext(name)[0])
-        html_body, toc = mdparse.render(body)
+        html_body, toc, icons, plain, jumps = cache.render(kind, body, render_article) if cache else render_article(body)
         html_body = mdparse.mujoco_tool_links(html_body, cfg["build"].get("basePath", ""))
         html_body = prefix_content_links(html_body, cfg["build"].get("basePath", ""))
-        # 正文里用到的站点图标，一页内联一份 SVG 精灵（同页重复出现只内联一次）
-        icons = siteicons.sprite(mdparse.take_icons())
-        plain = mdparse.to_text(body)
         date = parse_date(meta.get("date"))
         tags = [str(t) for t in (meta.get("tags") or [])]
         item = dict(meta)
@@ -341,6 +402,7 @@ def load_collection(kind: str, cfg: dict) -> list[dict]:
             url=f"/{slug}/" if kind == "pages" else f"/{kind}/{slug}/",
             html=html_body,
             toc=toc,
+            search_jumps=jumps,
             site_icons=icons,
             plain=plain,
             date_obj=date,
@@ -351,10 +413,12 @@ def load_collection(kind: str, cfg: dict) -> list[dict]:
             tags=tags,
             summary=str(meta.get("summary") or "").strip() or _auto_summary(plain),
             minutes=reading_time(body),
-            has_math=("$" in body),
             archived=bool(meta.get("archived")),
             source=os.path.relpath(path, ROOT).replace("\\", "/"),
         )
+        if kind == "projects" and item.get("links"):
+            base = cfg["build"].get("basePath", "").rstrip("/")
+            item["links"] = [dict(link, href=prefix_url(link.get("href", ""), base)) for link in item["links"]]
         with_cover_fields(item)
         items.append(item)
     items.sort(key=lambda i: (i.get("order") if isinstance(i.get("order"), int) else 999,
@@ -362,7 +426,7 @@ def load_collection(kind: str, cfg: dict) -> list[dict]:
     return items
 
 
-def load_docs(cfg: dict) -> tuple[list[dict], list[dict], list[str]]:
+def load_docs(cfg: dict, cache=None) -> tuple[list[dict], list[dict], list[str]]:
     """返回 (全部文档, 课程分组, 找不到的插图)。"""
     """读取 content/docs/*.md -> (全部文档, 课程分组)。
 
@@ -396,7 +460,7 @@ def load_docs(cfg: dict) -> tuple[list[dict], list[dict], list[str]]:
         # 必须和它所属的那一页一起被切开（见 tools/docfigs.py）。
         body, gone = docfigs.expand_figures(body)
         missing_figs.extend(f"{slug}: {m}" for m in gone)
-        parsed = deckparse.parse(body)
+        parsed, icons, plain = cache.render("docs", body, render_deck) if cache else render_deck(body)
         base = cfg["build"].get("basePath", "").rstrip("/")
         for i, s in enumerate(parsed["slides"]):
             s["index"] = i
@@ -407,10 +471,6 @@ def load_docs(cfg: dict) -> tuple[list[dict], list[dict], list[str]]:
             s["html"] = re.sub(r'(?<=["\'])assets/', base + "/assets/", s["html"])
             s["html"] = mdparse.mujoco_tool_links(s["html"], base)
             s["html"] = prefix_content_links(s["html"], base)
-        plain = mdparse.to_text(body)
-        # 文档是一页一张幻灯片渲染的（见 deck.py），精灵也是**整篇文档一份**：
-        # 逐页各放一份会出现重复的 symbol id，而且每页都背上全部图标的体积。
-        icons = siteicons.sprite(mdparse.take_icons())
         cid = str(meta.get("collection") or "")
         col = by_id.get(cid)
         item = dict(meta)
@@ -610,15 +670,16 @@ def build_themes_css(cfg: dict):
 
 # ---------------------------------------------------------------- 构建器
 
-def asset_version(cfg: dict) -> str:
-    """Version the page bundle and all editable physics-tool code/model metadata."""
+def asset_version(cfg: dict, themes_css: str = "") -> str:
+    """Version the page bundle, generated palette and physics-tool code/model metadata."""
     checksum = zlib.crc32(json.dumps(cfg, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    checksum = zlib.crc32(themes_css.encode("utf-8"), checksum)
     paths = []
     for folder in ("css", "js"):
         directory = os.path.join(STATIC, folder)
         paths.extend(os.path.join(directory, name) for name in sorted(os.listdir(directory))
                      if os.path.isfile(os.path.join(directory, name)))
-    tools_directory = os.path.join(ROOT, "assets", "tools", "ankle")
+    tools_directory = os.path.join(ROOT, "assets", "tools")
     for directory, dirs, names in os.walk(tools_directory):
         dirs.sort()
         paths.extend(os.path.join(directory, name) for name in sorted(names)
@@ -631,19 +692,28 @@ def asset_version(cfg: dict) -> str:
 
 
 class Builder:
-    def __init__(self, cfg: dict, clean: bool = False):
-        self.asset_version = asset_version(cfg)
+    def __init__(self, cfg: dict, clean: bool = False, incremental: bool = False):
+        # Build-time fields (avatar fallback, local math, etc.) must not
+        # become inputs to a subsequent build using the same configuration.
+        cfg = deepcopy(cfg)
+        cfg["build"]["basePath"] = cfg["build"].get("basePath", "").rstrip("/")
+        self.themes_css, self.theme_meta = build_themes_css(cfg)
+        default_tokens = self.theme_meta[cfg["appearance"]["defaultTheme"]]["tokens"]
+        self.theme_color = default_tokens[cfg["appearance"]["defaultMode"]]["--bg"]
+        self.asset_version = asset_version(cfg, self.themes_css)
         self.cfg = cfg
         cfg["site"]["avatar"] = resolve_avatar(cfg)
         self.out = output_directory(cfg["build"]["outDir"])
         self.engine = Engine(TEMPLATES)
-        self.posts = load_collection("posts", cfg)
-        self.projects = load_collection("projects", cfg)
-        self.pages = load_collection("pages", cfg)
+        self.incremental = incremental and not clean
+        self.cache = build_output.RenderCache(ROOT) if self.incremental else None
+        self.posts = load_collection("posts", cfg, self.cache)
+        self.projects = load_collection("projects", cfg, self.cache)
+        self.pages = load_collection("pages", cfg, self.cache)
         if cfg["build"].get("stripBackgrounds"):
             # 主题壁纸有时也被用作封面；上传或自定义的独立封面不受此开关影响。
             strip_wallpaper_covers(self.posts + self.projects + self.pages, cfg["themes"])
-        self.docs, self.doc_collections, self.missing_figures = load_docs(cfg)
+        self.docs, self.doc_collections, self.missing_figures = load_docs(cfg, self.cache)
         if self.missing_figures:
             for m in self.missing_figures:
                 print(f"  ! 插图找不到：{m}")
@@ -688,16 +758,17 @@ class Builder:
             key=lambda n: (-(len(self.tag_posts.get(n, [])) + len(self.tag_projects.get(n, []))), n))
         self.tag_index = self.tag_posts  # 兼容旧引用
 
-        reserved = {"/", "/posts/", "/projects/", "/docs/", "/tags/", "/archive/", "/graph/", "/lab/ankle/"}
+        built_in_tools = {"/lab/ankle/", "/lab/kinematics/", "/lab/workbench/"}
+        reserved = {"/", "/posts/", "/projects/", "/docs/", "/tags/", "/archive/", "/graph/"} | built_in_tools
         all_items = self.posts + self.projects + self.pages + self.docs
-        if any(item["url"].casefold() == "/lab/ankle/" for item in all_items):
-            raise ValueError("内容路径不能占用内置工具页面：/lab/ankle/")
+        for item in all_items:
+            if item["url"].casefold() in built_in_tools:
+                raise ValueError(f"内容路径不能占用内置工具页面：{item['url']}")
         reserved.update(item["url"] for item in all_items)
         reserved.update(c["url"] for c in self.doc_collections)
         reserved.update(f"/tags/{slug}/" for slug in self.tag_slugs.values())
         self.redirects = collect_redirects(all_items, reserved)
 
-        self.themes_css, self.theme_meta = build_themes_css(cfg)
         self.footer = self.footer_data()
         cfg["build"]["mathLocal"] = os.path.isfile(
             os.path.join(ROOT, "assets", "vendor", "katex", "katex.min.js"))
@@ -748,9 +819,26 @@ class Builder:
 
     def base_ctx(self, *, title: str, description: str, url: str, nav_active: str = "",
                  body_class: str = "", extra_head: str = "", og_type: str = "website",
-                 og_image: str = "", has_math: bool = False,
-                 extra_scripts: list[str] | None = None,
-                 extra_styles: list[str] | None = None) -> dict:
+                 cover: str = "", markup: str = "", article=None) -> dict:
+        extra_styles, extra_scripts = site_assets.for_page(body_class, markup)
+        site = self.cfg["site"]
+        canonical = abs_url(self.cfg, url)
+        image = cover or hero_art(self.cfg)["illustration"] or next(
+            (p["cover"] for p in self.posts if p.get("cover")), "assets/images/avatar.jpeg")
+        og_image = image if image.startswith(("https://", "http://")) else abs_url(self.cfg, image)
+        structured = {
+            "@context": "https://schema.org", "@type": "Blog" if url == "/" else "WebPage",
+            "name": title or site["title"], "url": canonical, "inLanguage": site["lang"],
+            "description": description, "image": og_image,
+            "author": {"@type": "Person", "name": (article or {}).get("author") or site["author"]},
+        }
+        if article:
+            structured.update({"@type": "BlogPosting", "headline": title, "mainEntityOfPage": canonical,
+                               "keywords": article["tags"], "timeRequired": f"PT{article['minutes']}M"})
+            for key, field in (("datePublished", "date"), ("dateModified", "updated")):
+                if article.get(field):
+                    structured[key] = article[field]
+        schema = json.dumps(structured, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
         nav_items = []
         for item in self.cfg["nav"]:
             href = item["href"]
@@ -770,7 +858,7 @@ class Builder:
                       body_class=body_class, extra_head=extra_head,
                       extra_scripts=extra_scripts or [],
                       extra_styles=extra_styles or [],
-                      og_type=og_type, og_image=og_image,
+                      og_type=og_type, og_image=og_image, schema=schema,
                       year=dt.date.today().year),
             nav=nav_items,
             social=self.cfg["social"],
@@ -778,7 +866,8 @@ class Builder:
             build=self.cfg["build"],
             asset_version=self.asset_version,
             theme_meta_json=self.theme_meta_json,
-            has_math=has_math,
+            theme_color=self.theme_color,
+            has_math="math.js" in extra_scripts,
             # 站点图标精灵：正文里用到品牌标记的页面自己覆盖它（见 build_* 里的
             # `site_icons=item["site_icons"]`），其余页面是空串
             site_icons="",
@@ -795,8 +884,25 @@ class Builder:
                             post_count=len(posts), project_count=len(projects)))
         return out
 
+    @property
+    def output(self):
+        if not hasattr(self, "_output"):
+            self._output = build_output.Output(ROOT, self.out, getattr(self, "incremental", False))
+        return self._output
+
     def emit(self, rel: str, text: str) -> None:
-        write_file(os.path.join(self.out, rel), text)
+        if rel.endswith(".html") and "<img" in text:
+            if not hasattr(self, "images"):
+                self.images = responsive.Images(ROOT, self)
+            text = self.images.enhance(text)
+        self.output.put(rel, text.encode("utf-8"))
+        self.written.append(rel)
+
+    def copy_asset(self, rel, source=None):
+        rel = rel.replace("\\", "/")
+        if rel in self.output.files:
+            return
+        self.output.put(rel, Path(source or os.path.join(ROOT, rel)))
         self.written.append(rel)
 
     # -- 页面 ---------------------------------------------------------
@@ -836,6 +942,7 @@ class Builder:
         counts = {"posts": len(listed), "projects": len(self.projects),
                   "tags": len(self.all_tag_names), "archived": len(self.archived_posts)}
         hero = dict(cfg["hero"])
+        hero.update(hero_art(cfg))
         hero["stats"] = [
             dict(s, tip_id=f'hero-stat-tip-{i}', value=re.sub(r"\{(posts|projects|tags|archived)\}", lambda m: str(counts[m[1]]), str(s.get("value", "")))
                  if "{" in str(s.get("value", "")) else s.get("value", ""))
@@ -843,10 +950,9 @@ class Builder:
         ]
 
         ctx = self.base_ctx(title="", description=cfg["site"]["description"], url="/",
-                            nav_active="/", body_class="page-home",
-                            extra_scripts=["orbit-field.js"], extra_styles=["discovery.css", "orbit-hero.css", "home-flow.css"])
+                            nav_active="/", body_class="page-home")
         ctx.update(
-            hero=hero, home=cfg["home"],
+            hero=hero, home=cfg["home"], routes=catalog.LEARNING_ROUTES,
             posts=latest, featured=featured,
             projects=self.pick_featured(
                 sorted(self.projects, key=lambda p: p.get("order", 999)), count),
@@ -854,14 +960,6 @@ class Builder:
             total_posts=len(listed), total_projects=len(self.projects),
         )
         self.emit("index.html", self.engine.render("home.html", ctx))
-
-    def _post_head(self, post: dict) -> str:
-        parts = []
-        if post.get("cover"):
-            parts.append(f'<meta property="og:image" content="{abs_url(self.cfg, "/" + post["cover"])}">')
-        author = html.escape(str(post.get("author") or self.cfg["site"]["author"]), quote=True)
-        parts.append(f'<meta name="author" content="{author}">')
-        return "\n  ".join(parts)
 
     def _sibling(self, post: dict, offset: int):
         try:
@@ -875,6 +973,11 @@ class Builder:
         per = self.cfg["build"]["postsPerPage"]
         listed = self.listed_posts
         pages = [listed[i:i + per] for i in range(0, len(listed), per)] or [[]]
+        if len(pages) > 1:
+            # 只在跨页筛选时请求。与首次渲染共用卡片模板和标签映射。
+            self.emit("posts/library.html", self.engine.render_string(
+                "{{#each posts}}{{> partials/card-post.html}}{{/each}}",
+                dict(posts=listed, build=self.cfg["build"])))
         for idx, chunk in enumerate(pages, start=1):
             rel = "posts/index.html" if idx == 1 else f"posts/page/{idx}/index.html"
             url = "/posts/" if idx == 1 else f"/posts/page/{idx}/"
@@ -882,7 +985,12 @@ class Builder:
                 title="文章" + ("" if idx == 1 else f" · 第 {idx} 页"),
                 description="全部技术文章与工程笔记。", url=url,
                 nav_active="/posts/", body_class="page-list")
+            ctx["page"]["extra_styles"].append("ui/select.css")
             ctx.update(
+                catalog_links=catalog.links("tags", "archive"),
+                article_sort=True,
+                controls=catalog.controls("articles", "标题、摘要或标签", [
+                    ("all", "全部文章"), ("featured", "精选"), ("short", "5 分钟内"), ("long", "15 分钟以上")]),
                 posts=chunk, page_no=idx, page_count=len(pages),
                 show_pager=len(pages) > 1,
                 show_empty=not chunk,
@@ -898,11 +1006,12 @@ class Builder:
             ctx = self.base_ctx(
                 title=post["title"], description=post["summary"], url=post["url"],
                 nav_active="/posts/", body_class="page-post",
-                extra_head=self._post_head(post), og_type="article",
-                og_image=abs_url(self.cfg, "/assets/images/favicon.svg"))
+                markup=post["html"], og_type="article",
+                cover=post.get("cover"), article=post)
             related = [p for p in self.posts
                        if p["slug"] != post["slug"] and set(p["tags"]) & set(post["tags"])][:3]
-            ctx.update(post=post, related=related, has_math=post["has_math"],
+            ctx.update(post=post, related=related,
+                       study=study.guide(post, self.docs, self.projects, self.posts, self.pages),
                        site_icons=post["site_icons"],
                        prev_post=self._sibling(post, -1), next_post=self._sibling(post, 1))
             self.emit(f"posts/{post['slug']}/index.html", self.engine.render("post.html", ctx))
@@ -910,13 +1019,13 @@ class Builder:
     def build_projects(self) -> None:
         ctx = self.base_ctx(title="项目", description="开源项目与工程项目。", url="/projects/",
                             nav_active="/projects/", body_class="page-projects")
-        ctx.update(projects=self.projects, heading="项目",
+        ctx.update(projects=self.projects, heading="项目", catalog_links=catalog.links("graph", "tags"),
                    subheading=f"共 {len(self.projects)} 个")
         self.emit("projects/index.html", self.engine.render("project-list.html", ctx))
         for prj in self.projects:
             ctx = self.base_ctx(title=prj["title"], description=prj["summary"],
                                 url=prj["url"], nav_active="/projects/",
-                                body_class="page-project", has_math=prj["has_math"])
+                                body_class="page-project", markup=prj["html"], cover=prj.get("cover"))
             ctx.update(project=prj, site_icons=prj["site_icons"])
             self.emit(f"projects/{prj['slug']}/index.html",
                       self.engine.render("project.html", ctx))
@@ -925,7 +1034,8 @@ class Builder:
         entries = self.tag_entries()
         ctx = self.base_ctx(title="标签", description="按标签浏览文章与项目。", url="/tags/",
                             nav_active="/posts/", body_class="page-tags")
-        ctx.update(tags=entries, heading="标签", subheading=f"{len(entries)} 个标签")
+        ctx.update(tags=entries, heading="标签", subheading=f"{len(entries)} 个标签",
+                   catalog_links=catalog.links("graph", "archive"))
         self.emit("tags/index.html", self.engine.render("tag-list.html", ctx))
 
         for name in self.all_tag_names:
@@ -959,7 +1069,7 @@ class Builder:
         ctx = self.base_ctx(
             title="归档", description="按年份浏览全部文章，包含已归档的旧文。",
             url="/archive/", nav_active="/archive/", body_class="page-archive")
-        ctx.update(groups=groups, total=len(self.posts),
+        ctx.update(groups=groups, total=len(self.posts), catalog_links=catalog.links("graph", "tags"),
                    archived_count=len(self.archived_posts),
                    heading="归档", subheading=f"共 {len(self.posts)} 篇"
                    + (f"（其中 {len(self.archived_posts)} 篇已归档）" if self.archived_posts else ""))
@@ -969,24 +1079,18 @@ class Builder:
         for page in self.pages:
             slug = page["slug"]
             rel = "about/index.html" if slug == "about" else f"{slug}/index.html"
-            styles = {"links": ["links.css"], "learning": ["discovery.css"]}.get(slug, [])
-            scripts = {"links": ["links.js"], "learning": ["learning.js"]}.get(slug, [])
             ctx = self.base_ctx(title=page["title"], description=page["summary"],
                                 url=f"/{slug}/", nav_active=f"/{slug}/",
                                 body_class="page-links" if slug == "links" else "page-single page-" + slug,
-                                has_math=page["has_math"],
-                                extra_styles=styles, extra_scripts=scripts)
-            # Editable landing pages use root-relative links; honor subpath deployments.
-            display_page = dict(page)
-            base = self.cfg["build"].get("basePath", "").rstrip("/")
-            if base:
-                display_page["html"] = re.sub(r'((?:href|src|data-reading-url)=")/(?!/)',
-                                              lambda m: m.group(1) + base + '/', page["html"])
-            ctx.update(content_page=display_page, is_links=slug == "links",
+                                markup=page["html"], cover=page.get("cover"))
+            ctx.update(content_page=page, is_links=slug == "links",
                        site_icons=page["site_icons"],
                        show_avatar=(slug == "about" and bool(
                            self.cfg["site"].get("avatar"))))
-            self.emit(rel, self.engine.render("page.html", ctx))
+            if slug == "lab":
+                ctx.update(heading=page["title"], subheading=page["summary"],
+                           catalog_links=catalog.links("learning", "demos"), **catalog.experiments(page))
+            self.emit(rel, self.engine.render("lab.html" if slug == "lab" else "page.html", ctx))
 
     def build_redirects(self) -> None:
         for alias, target in self.redirects.items():
@@ -1000,11 +1104,10 @@ class Builder:
                      pending=sum(len(c["pending"]) for c in self.doc_collections))
         ctx = self.base_ctx(
             title="文档", description="幻灯片形式的技术文档与教程，可以像看课件一样翻页。",
-            url="/docs/", nav_active="/docs/", body_class="page-docs",
-            extra_styles=["docs.css"])
+            url="/docs/", nav_active="/docs/", body_class="page-docs")
         ctx.update(collections=self.doc_collections, heading="文档",
-                   subheading=f"{stats['collections']} 个系列 · {stats['docs']} 篇"
-                              f" · {stats['slides']} 页",
+                   subheading="从编程基础到机器人系统，支持逐页演示与连续阅读。",
+                   catalog_links=catalog.links("learning", "graph"),
                    docs_stats=stats,
                    links_page=self._page_by_slug("links"),
                    docs_source=self.cfg.get("docs", {}).get("source", ""))
@@ -1013,10 +1116,9 @@ class Builder:
         for col in self.doc_collections:
             ctx = self.base_ctx(
                 title=col["title"], description=col["description"],
-                url=col["url"], nav_active="/docs/", body_class="page-docs",
-                extra_styles=["docs.css"])
+                url=col["url"], nav_active="/docs/", body_class="page-docs")
             ctx.update(collection=col, heading=col["title"],
-                       subheading=col.get("subtitle", ""),
+                       subheading=col["description"], back_href="/docs/", back_label="← 返回文档",
                        slide_total=sum(d["slide_count"] for d in col["docs"]),
                        docs_source=self.cfg.get("docs", {}).get("source", ""))
             self.emit(f"docs/{col['id']}/index.html",
@@ -1026,8 +1128,8 @@ class Builder:
             ctx = self.base_ctx(
                 title=doc["title"], description=doc["summary"], url=doc["url"],
                 nav_active="/docs/", body_class="page-doc",
-                extra_styles=["docs.css"], extra_scripts=["docs.js"],
-                og_image=abs_url(self.cfg, "/assets/images/favicon.svg"))
+                markup="".join(slide["html"] for slide in doc["slides"]),
+                cover=doc.get("cover"))
             ctx.update(doc=doc, heading=doc["title"], site_icons=doc["site_icons"],
                        collection=self._collection_of(doc))
             self.emit(f"docs/{doc['slug']}/index.html",
@@ -1047,7 +1149,7 @@ class Builder:
 
     def build_404(self) -> None:
         ctx = self.base_ctx(title="页面不存在", description="404", url="/404.html",
-                            body_class="page-404", extra_scripts=["404.js"], extra_styles=["404.css"])
+                            body_class="page-404")
         ctx['rescue_routes'] = [dict(url=url_for(self.cfg, p['url']), title=p['title'])
                                 for p in self.posts + self.projects + self.docs]
         self.emit("404.html", self.engine.render("404.html", ctx))
@@ -1103,9 +1205,12 @@ class Builder:
 
         ctx = self.base_ctx(
             title="知识图谱", description="把全部文章与项目铺成一座三维书库，按标签连线看它们之间的关系。",
-            url="/graph/", nav_active="/graph/", body_class="page-graph",
-            extra_scripts=["graph.js"], extra_styles=["graph.css"])
+            url="/graph/", nav_active="/graph/", body_class="page-graph")
         ctx.update(nodes=nodes, graph=counts, legend_tags=tags, years=years,
+                   heading="知识图谱", subheading=f"{counts['post']} 篇文章 · {counts['project']} 个项目 · {len(tags)} 个主题",
+                   catalog_links=catalog.links("learning", "tags"),
+                   controls=catalog.controls("graph", "搜索标题、摘要或标签", [
+                       ("all", "全部"), ("post", "文章"), ("project", "项目")]),
                    graph_initial=nodes[0] if nodes else None)
         self.emit("graph/index.html", self.engine.render("graph.html", ctx))
 
@@ -1149,7 +1254,8 @@ class Builder:
         self.emit("feed.xml", feed)
 
     def _emit_sitemap(self, cfg: dict) -> None:
-        urls = ["/", "/posts/", "/projects/", "/docs/", "/tags/", "/archive/", "/graph/", "/about/", "/lab/ankle/"]
+        urls = ["/", "/posts/", "/projects/", "/docs/", "/tags/", "/archive/", "/graph/", "/about/",
+                "/lab/ankle/", "/lab/kinematics/", "/lab/workbench/"]
         urls += [p["url"] for p in self.posts] + [p["url"] for p in self.projects]
         urls += [c["url"] for c in self.doc_collections] + [d["url"] for d in self.docs]
         urls += [p["url"] for p in self.pages]
@@ -1171,26 +1277,51 @@ class Builder:
 
     def build_search(self) -> None:
         index = []
-        for p in self.posts:
-            index.append(dict(t="post", title=p["title"], url=url_for(self.cfg, p["url"]),
-                              tags=p["tags"], summary=p["summary"],
-                              text=p["plain"], date=p["date_text"]))
-        for p in self.projects:
-            index.append(dict(t="project", title=p["title"], url=url_for(self.cfg, p["url"]),
-                              tags=p["tags"], summary=p["summary"],
-                              text=p["plain"], date=p["date_text"]))
+        for kind, items in (("post", self.posts), ("project", self.projects)):
+            for p in items:
+                index.append(dict(t=kind, title=p["title"], url=url_for(self.cfg, p["url"]),
+                                  tags=p["tags"], summary=p["summary"], jumps=p.get("search_jumps", []),
+                                  text=p["plain"], date=p["date_text"]))
         for d in self.docs:
+            plain, jumps = indexed_sections(
+                (str(i), f"第 {i} 页" + (" · " + slide["title"] if slide["title"] else ""), slide["plain"])
+                for i, slide in enumerate(d.get("slides", []), 1))
             index.append(dict(t="doc", title=d["title"], url=url_for(self.cfg, d["url"]),
                               tags=d["tags"] + [d["collection_title"]], summary=d["summary"],
-                              text=d["plain"], date=""))
+                              text=plain or d["plain"], jumps=jumps, date=""))
+        lab = self._page_by_slug("lab")
+        if lab:
+            directory = catalog.experiments(lab)
+            for item in [directory["ankle"], directory["response"], *directory["scenes"], *directory["experiments"]]:
+                index.append(dict(t="lab", title=item["title"], url=url_for(self.cfg, item["href"]),
+                                  tags=[lab["title"], item["group"]], summary=item.get("summary", ""),
+                                  text="", date=""))
         self.emit("search-index.json",
                   json.dumps(index, ensure_ascii=False, separators=(",", ":")))
 
     # -- 静态资源 -----------------------------------------------------
     def build_tools(self) -> None:
         ctx = self.base_ctx(title="并联踝 MuJoCo 实验", description="两个电机、两条闭环支链与被动脚底关节的真实 MuJoCo 仿真。",
-                            url="/lab/ankle/", nav_active="/lab/")
+                            url="/lab/ankle/", nav_active="/lab/", body_class="page-ankle")
+        ctx["page"]["extra_styles"].extend(["tools/ankle/lab.css", "ui/select.css"])
+        ctx.update(heading="并联踝实验台", back_href="/lab/", back_label="← 返回实验室",
+                   subheading="改变两台电机的目标角度，观察脚底姿态、关节力矩和闭环误差。",
+                   catalog_links=catalog.links("ankle"))
         self.emit("lab/ankle/index.html", self.engine.render("ankle.html", ctx))
+
+        ctx = self.base_ctx(title="三维运动学实验室", description="拖动末端目标、调整四足支撑相、切换参考坐标系。",
+                            url="/lab/kinematics/", nav_active="/lab/", body_class="page-kinematics")
+        ctx["page"]["extra_styles"].append("tools/kinematics/lab.css")
+        ctx.update(heading="三维运动学实验室", back_href="/lab/", back_label="← 返回实验室",
+                   subheading="移动目标、改变步态或旋转坐标轴，观察机器人如何响应。")
+        self.emit("lab/kinematics/index.html", self.engine.render("kinematics.html", ctx))
+
+        ctx = self.base_ctx(title="控制与规划实验室", description="调节 PID、平衡倒立摆、比较滤波效果，或画出自己的 A* 路径。",
+                            url="/lab/workbench/", nav_active="/lab/", body_class="page-workbench")
+        ctx["page"]["extra_styles"].extend(["tools/kinematics/lab.css", "tools/workbench/lab.css"])
+        ctx.update(heading="控制与规划实验室", back_href="/lab/", back_label="← 返回实验室",
+                   subheading="用相同的输入对照不同参数，也可以单步回放关键时刻。")
+        self.emit("lab/workbench/index.html", self.engine.render("workbench.html", ctx))
 
     def copy_static(self) -> None:
         assets = os.path.join(self.out, "assets")
@@ -1198,63 +1329,14 @@ class Builder:
 
         self.emit("assets/themes.css", minify_css(self.themes_css))
 
-        parts = []
-        for name in ("base.css", "components.css", "loading.css", "demo.css",
-                     "effects.css", "performance.css", "reading.css", "reading-tools.css", "print.css"):
-            path = os.path.join(STATIC, "css", name)
-            if os.path.isfile(path):
-                with open(path, encoding="utf-8") as fh:
-                    parts.append(f"/* ===== {name} ===== */\n" + fh.read())
-        self.emit("assets/site.css", minify_css("\n".join(parts)))
+        for name, source in site_assets.bundles(STATIC):
+            minify = minify_css if name.endswith(".css") else minify_js
+            self.emit(f"assets/{name}", minify(source))
 
-        js_parts = []
-        for name in ("theme.js", "effects.js", "cursor.js", "search.js",
-                     "loading.js", "site.js", "demo.js", "math.js", "mujoco-embed.js"):
-            path = os.path.join(STATIC, "js", name)
-            if os.path.isfile(path):
-                with open(path, encoding="utf-8") as fh:
-                    js_parts.append(f"/* ===== {name} ===== */\n" + fh.read())
-        self.emit("assets/site.js", minify_js("\n".join(js_parts)))
-
-        # 只给单个页面用的资源（404 的轨迹规划、首页运动轨道、图谱的 3D 书库），
-        # 不塞进全站 bundle
-        for name in ("404.js", "graph.js", "orbit-field.js", "docs.js", "links.js",
-                     "reading.js", "learning.js"):
-            path = os.path.join(STATIC, "js", name)
-            if os.path.isfile(path):
-                with open(path, encoding="utf-8") as fh:
-                    self.emit(f"assets/{name}", minify_js(fh.read()))
-        for name in ("graph.css", "docs.css", "links.css", "404.css", "discovery.css", "orbit-hero.css", "home-flow.css"):
-            path = os.path.join(STATIC, "css", name)
-            if os.path.isfile(path):
-                with open(path, encoding="utf-8") as fh:
-                    self.emit(f"assets/{name}", minify_css(fh.read()))
-
-        vendor = os.path.join(ROOT, "assets", "vendor")
-        if os.path.isdir(vendor):
-            shutil.copytree(vendor, os.path.join(assets, "vendor"), dirs_exist_ok=True)
-            for r, _d, fs in os.walk(vendor):
-                for f in fs:
-                    self.written.append("assets/" + os.path.relpath(
-                        os.path.join(r, f), assets).replace("\\", "/"))
-
-        img_dir = os.path.join(ROOT, "assets", "images")
-        if os.path.isdir(img_dir):
-            dst_dir = os.path.join(assets, "images")
-            os.makedirs(dst_dir, exist_ok=True)
-            for f in os.listdir(img_dir):
-                shutil.copy2(os.path.join(img_dir, f), os.path.join(dst_dir, f))
-                self.written.append(f"assets/images/{f}")
-
-        # 后台上传的图片、以及用户自己放进去的素材目录，整目录拷过去
-        for key in ("uploads", "wallpapers", "files", "docs", "tools"):
-            src = os.path.join(ROOT, "assets", key)
-            if os.path.isdir(src):
-                shutil.copytree(src, os.path.join(assets, key), dirs_exist_ok=True)
-                for r, _d, fs in os.walk(src):
-                    for f in fs:
-                        self.written.append("assets/" + os.path.relpath(
-                            os.path.join(r, f), assets).replace("\\", "/"))
+        for key in ("vendor", "images", "uploads", "wallpapers", "files", "docs", "tools", "ui"):
+            for directory, _, files in os.walk(os.path.join(ROOT, "assets", key)):
+                for name in files:
+                    self.copy_asset(os.path.relpath(os.path.join(directory, name), ROOT))
 
         for t in self.cfg["themes"]:
             if self.cfg["build"].get("stripBackgrounds"):
@@ -1267,10 +1349,7 @@ class Builder:
                 src = os.path.join(ROOT, rel)
                 if not os.path.isfile(src):
                     continue
-                dst = os.path.join(assets, "bg", os.path.basename(src))
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copy2(src, dst)
-                self.written.append(f"assets/bg/{os.path.basename(src)}")
+                self.copy_asset(f"assets/bg/{os.path.basename(src)}", src)
 
         self._copy_referenced()
 
@@ -1289,12 +1368,15 @@ class Builder:
         avatar = str(self.cfg["site"].get("avatar") or "")
         if avatar:
             rels.add(avatar)
+        base = self.cfg.get("build", {}).get("basePath", "").rstrip("/")
+        if self.cfg.get("hero"):
+            rels.add(hero_art(self.cfg)["illustration"])
         for it in self.posts + self.projects + self.pages:
             cover = str(it.get("cover") or "")
             if cover:
                 rels.add(cover)
             # 正文渲染后的 HTML：src / href / poster 都算
-            for rel in re.findall(r'(?:src|href|poster)="(/assets/[^"]+)"', it.get("html") or ""):
+            for rel in re.findall(r'(?:src|href|poster)="' + re.escape(base) + r'(/assets/[^"]+)"', it.get("html") or ""):
                 rels.add(rel)
         for d in self.docs:
             for rel in d.get("assets", []):
@@ -1308,11 +1390,32 @@ class Builder:
                 continue
             rel = rel.lstrip("/")            # 正文里写的是站点根路径，落盘要去掉前导斜杠
             src = os.path.join(ROOT, rel)
-            dst = os.path.join(self.out, rel)
-            if os.path.isfile(src) and not os.path.isfile(dst):
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copy2(src, dst)
-                self.written.append(rel.replace("\\", "/"))
+            if os.path.isfile(src):
+                self.copy_asset(rel)
+
+    def build_offline(self):
+        base = self.cfg["build"]["basePath"] + "/"
+        site = self.cfg["site"]
+        self.emit("manifest.webmanifest", json.dumps({
+            "name": site["title"] + " · " + site["tagline"], "short_name": site["title"],
+            "start_url": base, "scope": base, "display": "standalone", "lang": site["lang"],
+            "background_color": self.theme_color, "theme_color": self.theme_color,
+            "icons": [{"src": base + "assets/images/favicon.svg", "type": "image/svg+xml", "sizes": "any"}],
+        }, ensure_ascii=False))
+        self.emit("offline.html", self.engine.render("offline.html", {**self.cfg, "asset_version": self.asset_version}))
+        pages = sorted(rel[:-10] for rel in self.output.files if rel.endswith("index.html")
+                       and (rel == "index.html" or rel.startswith(("posts/", "docs/", "projects/", "learning/"))))
+        core = ["assets/images/favicon.svg", "posts/"] + [
+            f"assets/{file}?v={self.asset_version}" for file in
+            ("themes.css", "site.css", "site.js", "reading.js", "catalog.css", "library.css", "library.js", "ui/select.css")]
+        # Content can change while the JS bundle stays byte-identical. Version
+        # just the two public indexes, never include drafts or editor data.
+        indexes = {key: self.output.files[key][:16] for key in ("search-index.json", "posts/library.html")
+                   if key in self.output.files}
+        worker = Path(ROOT, "theme", "sw.js").read_text(encoding="utf-8")
+        worker = (worker.replace("__PAGES__", json.dumps(pages)).replace("__CORE__", json.dumps(core))
+                  .replace("__INDEXES__", json.dumps(indexes)))
+        self.emit("sw.js", worker)
 
     def build(self) -> dict:
         os.makedirs(self.out, exist_ok=True)
@@ -1331,16 +1434,23 @@ class Builder:
         if self.cfg["build"]["enableSearch"]:
             self.build_search()
         self.copy_static()
+        if not self.cfg["build"].get("includeDrafts"):
+            self.build_offline()
         # GitHub Pages 默认会把分支当 Jekyll 站点处理（会忽略 _ 开头的路径、
         # 还可能因为不认识的文件报错）。放一个空的 .nojekyll 让它按纯静态文件发。
         self.emit(".nojekyll", "")
+        self.output.finish()
         return dict(posts=len(self.posts), projects=len(self.projects),
                     pages=len(self.pages), tags=len(self.all_tag_names),
-                    files=len(self.written), out=self.out)
+                    files=len(self.output.files), out=self.out, skipped=self.output.skipped,
+                    removed=self.output.removed, reused=self.cache.hits if self.cache else 0)
 
 
 def main() -> int:
     argv = sys.argv[1:]
+    if "--help" in argv or "-h" in argv:
+        print("python tools/build.py [--out DIR] [--base /path/] [--drafts] [--no-bg] [--clean | --incremental] [--serve [PORT]]")
+        return 0
     cfg = load_config()
     if "--out" in argv:
         cfg["build"]["outDir"] = argv[argv.index("--out") + 1]
@@ -1353,10 +1463,13 @@ def main() -> int:
         # 公开部署前用这个开关构建，页面会回落到纯渐变背景。
         cfg["build"]["stripBackgrounds"] = True
 
-    stats = Builder(cfg, clean="--clean" in argv).build()
+    stats = Builder(cfg, clean="--clean" in argv, incremental="--incremental" in argv).build()
     print(f"  文章 {stats['posts']}  项目 {stats['projects']}  页面 {stats['pages']}  "
           f"标签 {stats['tags']}  输出文件 {stats['files']}")
     print(f"  产物目录: {stats['out']}")
+    if "--incremental" in argv:
+        print(f"  复用正文 {stats['reused']}  保留文件 {stats['skipped']}  "
+              f"写入 {stats['files'] - stats['skipped']}  清理旧文件 {stats['removed']}")
 
     if "--serve" in argv:
         import http.server

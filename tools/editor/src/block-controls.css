@@ -1,0 +1,128 @@
+/* Gutter controls are outside contenteditable, but track the actual block boxes. */
+.rich-surface { position: relative; }
+.rich-prose ul[data-type=taskList] > li > label {
+  padding: 0; display: flex; align-items: center; height: 1.88em; cursor: pointer;
+}
+.rich-prose ul[data-type=taskList] > li > div > p { margin: 0; }
+.rich-prose ul[data-type=taskList] input[type=checkbox] {
+  appearance: none; width: 17px; height: 17px; margin: 0; border-radius: 5px;
+  border: 1.5px solid var(--text-3); background: transparent; display: grid; place-content: center;
+  cursor: pointer; outline-offset: 3px;
+}
+.rich-prose ul[data-type=taskList] input[type=checkbox]:hover { border-color: var(--accent); }
+.rich-prose ul[data-type=taskList] input[type=checkbox]:checked {
+  background: var(--accent); border-color: var(--accent);
+}
+.rich-prose ul[data-type=taskList] input:checked::after {
+  content: ""; width: 6px; height: 10px; border: solid var(--accent-contrast); border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.rich-prose li[data-checked=true] > div > p { color: var(--text-2); text-decoration: line-through; }
+@media (forced-colors: active) {
+  .rich-prose ul[data-type=taskList] input[type=checkbox] { appearance: auto; }
+  .rich-prose ul[data-type=taskList] input:checked::after { display: none; }
+}
+.block-layer, .block-row, .block-drop { position: absolute; pointer-events: none; }
+.block-layer { top: 0; z-index: 2; user-select: none; }
+.block-row { left: 0; width: 100%; scroll-margin-block: 75px 24px; }
+.block-row.is-picked::before {
+  content: ""; position: absolute; inset: -3px -5px; border-radius: 5px;
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  box-shadow: -2px 0 0 var(--accent);
+}
+.block-row button, .block-dock button {
+  color: var(--text-2); background: none; border: none; border-radius: 6px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1; padding: 0; flex: none; user-select: none; -webkit-user-select: none;
+}
+.block-row button {
+  position: absolute; right: calc(100% + 6px); top: 1px; width: 22px; height: 26px;
+  pointer-events: auto; opacity: 0;
+}
+.block-row [data-block-action=grip] { touch-action: none; cursor: grab; }
+.block-row[data-kind=heading] button { top: clamp(1px, calc(50% - 13px), 9px); }
+.block-row[data-kind=blockquote] button { top: 15px; }
+.block-row [data-block-action=grip] svg { stroke-width: 4; width: 16px; }
+.block-row [data-block-action=add] { right: calc(100% + 28px); }
+.block-row:is(.is-hot, :hover, :focus-within) button, .block-row.is-picked [data-block-action=grip] { opacity: 1; }
+.block-row.is-picked [data-block-action=grip], .block-row button:hover, .block-dock button:hover {
+  background: var(--accent-soft); color: var(--accent);
+}
+.block-dock :focus-visible, .block-row :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.block-row svg, .block-dock svg {
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  width: 17px; height: 17px; pointer-events: none; flex: none;
+}
+.rich-workspace.has-blocks .rich-prose { caret-color: transparent; }
+.rich-workspace.has-blocks .rich-toolbar > :not(.block-dock, .block-notice) { visibility: hidden; }
+.block-dock {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: safe center;
+  padding: 0 10px; gap: 3px; white-space: nowrap; overflow-x: auto; scrollbar-width: thin;
+  font-size: 13px; font-weight: 500; line-height: 1.3; container-type: inline-size;
+}
+.block-dock > span { color: var(--accent); font-size: 13px; font-weight: 600; margin-right: 6px; }
+.block-dock button { gap: 5px; min-width: 32px; height: 32px; padding: 0 8px; font-size: 13px; }
+.block-dock button:disabled { opacity: .32; pointer-events: none; }
+.block-dock [data-block-action=remove] { color: var(--danger); }
+.block-dock [data-block-action=remove]:hover { background: var(--danger-soft); }
+.block-dock [data-block-action=cancel] span { display: none; }
+.block-dock [data-block-action=cancel] { position: sticky; right: 0; background-color: var(--surface); }
+.block-notice {
+  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 90%; padding: 6px 13px; border-radius: 9px; font-size: 13px;
+  border: 1px solid var(--border-2); color: var(--text); background: var(--surface-2);
+  box-shadow: var(--shadow); pointer-events: none;
+}
+.block-drop { height: 3px; background: var(--accent); border-radius: 4px; z-index: 4; }
+.block-drop::before {
+  content: ""; position: absolute; left: -2px; top: -3px; width: 9px; height: 9px;
+  background: var(--accent); border-radius: 50%;
+}
+.moving-blocks, .moving-blocks * { user-select: none; cursor: grabbing !important; }
+.moving-blocks iframe { pointer-events: none; }
+@container (max-width: 700px) {
+  .block-dock button { padding-inline: 6px; }
+  .block-dock button span { display: none; }
+}
+@container (max-width: 410px) {
+  .block-dock button { min-width: 28px; padding-inline: 4px; }
+  .block-dock > span { margin-right: 0; font-size: 12px; }
+}
+@media (max-width: 700px) {
+  .block-row [data-block-action=add] { display: none; }
+  .block-row [data-block-action=grip] { right: calc(100% + 4px); width: 26px; }
+  .block-dock { padding-inline: 4px; gap: 0; scrollbar-width: none; }
+}
+@media (hover: none) {
+  .block-row [data-block-action=grip] { opacity: .55; }
+  .block-row.is-picked [data-block-action=grip] { opacity: 1; }
+}
+
+.rich-column-block {
+  margin: 1.25em 0; border: 1px solid var(--border); border-radius: 12px;
+  background: color-mix(in oklab, var(--surface-2) 40%, transparent);
+}
+.rich-column-block .rich-raw-head { white-space: normal; gap: 6px; }
+.rich-columns { display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); }
+.rich-columns[data-ratio="1:2"] { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
+.rich-columns[data-ratio="2:1"] { grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
+.rich-column { padding: 16px 12px 16px 32px; min-height: 76px; }
+.rich-column + .rich-column { border-left: 1px solid var(--border); }
+.rich-column > :first-child { margin-top: 0; }
+.rich-column > :last-child { margin-bottom: 0; }
+.rich-column > p:only-child:has(br:only-child)::before {
+  content: '拖入内容或输入 /'; position: absolute; pointer-events: none; color: var(--text-2); font-size: .86em;
+}
+.rich-column:focus-within { background: color-mix(in oklab, var(--accent) 4%, transparent); }
+.block-row[data-column-scope] [data-block-action=grip] { opacity: .45; right: calc(100% + 5px); }
+.block-row[data-column-scope]:is(:hover,.is-picked,:focus-within) [data-block-action=grip] { opacity: 1; }
+.block-row[data-column-scope] [data-block-action=add] { display: none; }
+.rich-column .rich-raw-head { flex-wrap: wrap; }
+@container rich-tools (max-width: 560px) {
+  .rich-columns[data-ratio] { grid-template-columns: minmax(0, 1fr); }
+  .rich-column + .rich-column { border-left: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 680px) {
+  .rich-columns[data-ratio] { grid-template-columns: minmax(0, 1fr); }
+  .rich-column + .rich-column { border-left: 0; border-top: 1px solid var(--border); }
+}

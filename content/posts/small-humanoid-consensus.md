@@ -3,30 +3,20 @@ title: 小型人形机器人的结构、硬件与算法共识
 slug: small-humanoid-consensus
 date: 2026-02-20
 tags: [人形, 强化学习, 系统工程]
-summary: 把市面上四款小型人形机器人（G1 / PM01 / T1 / X2）的公开规格摆在一起看：关节数与运动空间、算力与传感器配置、电池与电机选型，以及它们在 SDK 通讯、状态机和行走算法上不约而同的选择。
+summary: 对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。
 cover: assets/uploads/gpzko7-gpzko7-996c03172c.webp
 featured: false
 draft: false
 archived: false
 ---
 
-::: note 迁移说明
-规格数据来自各厂商公开资料与实测，判断性结论都标注了「推测」。
+::: note 怎么看这几张表
+想把现有步态代码移到另一台机器人上，先问三个问题。能控制的关节有几路？每一帧状态从哪里来？切到目标模式后，谁持有控制权？下面依次看 [关节布局](#结构上的共同点)、[硬件配置](#硬件上的共同点) 和 [SDK 接口](#sdk接口的共同点)。原始对照表记录的是当时查到或接触到的配置，厂商后续改版单独注明。最后一节将开源代码可验证的内容与实机算法推测分开。
 :::
 
 ## 市面上常见的人形机器人产品
 
-以下面四款小型人形机器人为例：
-
-- 宇树G1：https://www.unitree.com/cn/g1
-
-- 众擎PM01：https://www.engineai.com.cn/product-pm01
-
-- 加速进化T1：https://www.booster.tech/cn/booster-t1/
-
-- 智元灵犀X2：https://www.zhiyuan-robot.com/products/X2
-
-以下简称G1、PM01、T1、X2。
+本文对照 [宇树 G1](https://www.unitree.com/cn/g1)、[众擎 PM01](https://www.engineai.com.cn/product-pm01.html)、[加速进化 T1](https://www.booster.tech/cn/booster-t1/) 和 [智元灵犀 X2](https://www.agibot.com.cn/products/X2)。同名产品也有多个版本。部署前先确定机型、版本和选配件，再选对应的模型与 SDK。
 
 ![宇树 G1](/assets/feishu/small-humanoid-consensus/fig-01.webp) ![众擎 PM01](/assets/feishu/small-humanoid-consensus/fig-02.webp) ![加速进化 T1](/assets/feishu/small-humanoid-consensus/fig-03.webp) ![智元灵犀 X2](/assets/feishu/small-humanoid-consensus/fig-04.webp)
 
@@ -34,272 +24,158 @@ archived: false
 
 ## 结构上的共同点
 
-- 构形特征
+读下肢结构时，可以沿着承重路径从髋关节（hip）走到膝关节（knee），再到踝关节（ankle）和脚底。腰部连接骨盆与躯干，手臂和头部的运动会改变整机的质量分布。
 
-    四款机器人都采用 **两条腿**作为主要支撑和推进结构，而非轮式或履带式。
+**先数一条腿。** 髋部俯仰、横滚、偏航各一轴，膝部屈伸一轴，踝部俯仰、横滚各一轴，合计 3 + 1 + 2 = 6 个自由度。到了并联踝，脚底的两个转动方向和两台电机的角度之间还要做一次转换。
 
-    每条腿通常由髋（hip）、膝（knee）、踝（ankle）关节组成，形成类似人类的下肢结构。
+![髋部、膝部与脚踝连成的双腿机构示意](/assets/feishu/small-humanoid-consensus/fig-05.webp)
 
-    上身通常由腰（waist）连接腿部与躯干，上身再延伸出手臂。这样的 “腿–腰–躯干–手臂–头”结构是人形机器人的通用骨架形式。
+![腿部连杆模型与原型机照片的尺寸对照](/assets/feishu/small-humanoid-consensus/fig-06.webp)
 
-![图片.png](/assets/feishu/small-humanoid-consensus/fig-05.webp)
+按下表记录的版本，G1、PM01 和 T1 的脚踝采用并联结构，X2 的设计有所不同。核对其他版本时要看关节传动图，单看踝部有两个自由度不能判断传动结构。
 
-![图片.png](/assets/feishu/small-humanoid-consensus/fig-06.webp)
+![G1 单腿各关节及脚踝 Pitch、Roll 两个转动方向](/assets/feishu/small-humanoid-consensus/fig-07.webp)
 
-    **腿部脚踝处**基本采用并链结构：
+两台电机怎样配合才能让脚底只向一个方向转？可以在 [并联踝实验台](/lab/ankle/) 观察教学机构，再对照 [正逆运动学推导](/posts/parallel-ankle-kinematics/#先统一坐标顺序和单位)。实验台上的模型与这四款机器人的实际尺寸和零位有区别。
 
-![image.png](/assets/feishu/small-humanoid-consensus/fig-07.webp)
+### 如何核对规格表
 
-详细解算：
-
-- 规格总结
+先看原始调研记录。P、R、Y 分别表示俯仰、横滚、偏航。G1 腰部沿用资料里的 X、Y、Z 轴标法。单侧关节角的正负依赖坐标系和零位定义，表中范围只用于对照，不能直接复制成另一台机器人的限位。
 
 |机器人|G1|PM01|T1|X2|
 |---|---|---|---|---|
-|关节数（无灵巧手）|23~25（腰部可选1~3）|24|23|25/29/30|
+|关节数（原记录，不含灵巧手）|23～25（腰部可选1～3）|24|23|25/29/30|
 |头部关节数|0|1|2|0/1|
-|腰部关节数|1~3|1|1|3|
+|腰部关节数|1～3|1|1|3|
 |单腿关节数|6|6|6|6/7|
 |单手臂关节数|5|5|4|5|
-|关节运动空间|腰关节：Z±155°、X±45°、Y±30°|腰关节：-230°~90°|腰关节：Y±58°|腰关节：P±18°、Y-196.5° ~ +136.5°、R±28°|
-||髋关节：P±154°、R-30~+170°、Y±158°|髋关节:R-29°~+134°、P-180°~+140°、Y-90°~+230°|髋关节：P±118°、R-21°~88°、Y±58°|髋关节：P±146.5°、R-166.5°~+13.5°、Y-96.5°~196.5°|
-||膝关节：0~165°|膝关节：-30°~+137°|膝关节：0°~123°|膝关节：0°~121.5°|
-||踝关节：P-50°~30°、R±15°|踝关节：P-39°~41.5°、R±15°|踝关节：P-50°~20°、R±25°|踝关节：P-46°~26°、R±15°|
-|高长宽（mm）|1320x450x200|1400x 535.55x252.66|1180x470x230|1310x460x210|
+|腰部范围|Z±155°、X±45°、Y±30°|-230°～90°|Y±58°|P±18°、Y-196.5° ～ +136.5°、R±28°|
+|髋部范围|P±154°、R-30～+170°、Y±158°|R-29°～+134°、P-180°～+140°、Y-90°～+230°|P±118°、R-21°～88°、Y±58°|P±146.5°、R-166.5°～+13.5°、Y-96.5°～196.5°|
+|膝部范围|0～165°|-30°～+137°|0°～123°|0°～121.5°|
+|踝部范围|P-50°～30°、R±15°|P-39°～41.5°、R±15°|P-50°～20°、R±25°|P-46°～26°、R±15°|
+|外形尺寸（mm，高度在前）|1320 × 450 × 200|1400 × 535.55 × 252.66|1180 × 470 × 230|1310 × 460 × 210|
 |大致重量（kg）|35|42|30|35|
-|脚踝处是否采用并链结构|是|是|是|否|
+|并联踝|是|是|是|否|
 
-- 结构形态上：这些尺寸表明它们是 “成人小型”或 “青少年成人” 级别的人形机器人，接近人体下肢高度比例。上肢、腿部长度比例、关节布局都向人体结构靠近。
+**用总数反查分项。** 按表中 T1 的构型，两条腿占 12 个自由度，两臂占 8 个，再加头部 2 个和腰部 1 个，得到 23。把同一算法套到 X2 的旧记录上，有些组合不能相加得到总数。这提示我们，当时的资料混有不同版本或统计口径，不能把同一列中每个最大值拼成一台机器。
 
-- 关节自由度上：他们手臂设计为4或5自由度、腿部除了X2皆为6自由度（同时X2并没有使用并链结构）、腰部1～3自由度、头部按需0～2自由度。
+| 型号 | 回看产品资料时要注意的口径 |
+| --- | --- |
+| [G1 与 G1 EDU](https://www.unitree.com/cn/g1) | G1 基础款列 23 路。EDU 可增配腰部、手腕和手部关节，整机宣传的上限不能直接当作基础款的控制维数。 |
+| [PM01 教育版](https://www.engineai.com.cn/open/docs/pm01/pm01/01?entry=home) | 文档列出 24 个自由度和约 43 kg 的带电重量。原表的约 42 kg 没有注明是否含电池，称重条件应单独记录。 |
+| [T1](https://www.booster.tech/booster-t1/) | 先按具体配置核对 23 路版本。选配手臂或手部模组后，重新检查模型和状态数组。 |
+| [X2 焕新版](https://www.agibot.com.cn/products/X2) | 青春焕新版与旗舰焕新版分别为 30、31 个本体自由度。单臂均为 7、腰部 3、单腿 6，头部的 1 或 2 解释了总数之差。末端灵巧手另计。 |
 
-- 重量：都在30kg～45kg之间。
-
-- 脚部：在这些机器人中，脚部通常设计为平面或带有限接触区域，以便于支撑和步态稳定。
-
-总结：
-
-- 结构设计前就需要确定机器人的关节数量，因为关系到后续关节选型、URDF、SDK封装等，因而需要尽早确定。
-
-- 目前单条腿基本都为6自由度（6个关节）
-
-- 小型人形机器人整机重量基本控制在 40kg 内（不含灵巧手）
+原表中整机约重 30～42 kg。早期把 40 kg 作为目标的想法不能当成四款产品的共同上限。做结构设计时应先冻结关节名称、顺序、方向和可控范围。模型、SDK 和策略都从这份清单核对，脚底接触形状再单独检查。
 
 ---
 
 ## 硬件上的共同点
 
-- 算力平台配置、传感器配置、电池容量、电机选型（方案）在一定程度上趋同，具体数据如下表
+下面保留当时记录的计算平台、感知设备、电池和电机。选配件与推测值已标出。对比这张表时，先圈出实际交付清单中的项目。
 
 |机器人|G1|PM01|T1|X2|
 |---|---|---|---|---|
-|算力配置|8核高性能CPU+NVIDIA Jetson Orin（可选）|4核高性能CPU+NVIDIA Jetson Orin NX (16G) 157Tops|8核高性能CPU（Express-i7、可选）+Jetson AGX Orin 32GB 200Tops<br>|（RK3588*2）<br>+NVIDIA Jetson Orin NX 157Tops（可选）|
-|传感器配置|深度相机（头部 realsense D435i）+3D激光雷达（LIVOX-MID360）<br>|深度相机*2（头部和腰部）<br>|深度相机（头部）|RGB相机（交互）+ RGB相机*2（前后视）、双目RGB相机（前视）、3D激光雷达（可选）|
-|电池容量|48V 9Ah|48V（推测） 10Ah|48V 10.5Ah|48V（推测） 10.42Ah|
-|电机选型|双编码器旋转电机<br>|双编码器全行星旋转电机|双编码器全行星旋转电机（因克斯）|Unknow<br>|
+|算力配置|8 核 CPU+NVIDIA Jetson Orin（可选）|4 核 CPU+NVIDIA Jetson Orin NX (16G) 157 TOPS|8 核 CPU（Express-i7、可选）+Jetson AGX Orin 32GB 200 TOPS|（RK3588 × 2）<br>+NVIDIA Jetson Orin NX 157 TOPS（可选）|
+|传感器配置|深度相机（头部 RealSense D435i）+3D激光雷达（LIVOX-MID360）|深度相机 × 2（头部和腰部）|深度相机（头部）|RGB相机（交互）+ RGB相机 × 2（前后视）、双目RGB相机（前视）、3D激光雷达（可选）|
+|电池容量|48 V 9 Ah|48 V（推测） 10 Ah|48 V 10.5 Ah|48 V（推测） 10.42 Ah|
+|电机选型|双编码器旋转电机|双编码器全行星旋转电机|双编码器全行星旋转电机（因克斯）|未知|
 
-- 电机：多数人形机器人平台在腿部、膝关节等处采用高扭矩电机＋减速机构＋高精度编码器，以应对步态中快速切换、支撑变换、冲击力等。
+**电池。** Ah 表示电荷容量，Wh 才是能量单位。若铭牌标称电压为 48 V，容量为 9 Ah，标称能量约为 48 × 9 = 432 Wh。两列电压仍属推测，所以不能把四台都按 48 V 算续航。即使标称能量相同，站立、行走和上肢操作的平均功率也会不同。
 
-- 目前已经售卖的产品基本都是旋转关节，而非直线关节，这可能是由于直线关节在结构、硬件、算法上的适配难度远高于旋转关节，但是直线关节在性能、能耗等方面均有较大优势，目前作为前沿的设计方案之一，如小鹏机器人*IRON。*
+**电机。** 这组样本以旋转关节为主，常见组合是电机、减速机构和编码器。选型时要把峰值扭矩、持续负载、速度范围和安装空间放在一起看。直线执行器是另一条机构路线，脱离具体传动与负载数据，很难仅凭构型判断效率高低。
 
-- 传感器：普遍参用多个深度相机 +  3D激光雷达（可选）的方案作为机器人的感知硬件配置，除此之外，IMU作为本体感知也是必不可少的传感器。
-
-- 主控方案：基本都采用了 4/8核CPU+ Orin（可选）的方案。
-
-- 电池：电池容量在10Ah左右，且都采用 48V 供电输出。
-
-目前已经产品化的机器人基本都采用了相似的电机选型，几乎相同的电池配置和主控平台。
+**感知与计算。** 对步态控制，先列出 IMU 和关节反馈，标明时间戳与更新频率。对环境感知，再看深度相机、双目相机和激光雷达覆盖的视场。计算平台要分清哪一块板运行底层程序，哪一块给开发者部署模型。仅凭 TOPS 数值无法推算一次策略推理耗时。
 
 ---
 
 ## 软件上的共同点
 
-各厂商机器人后台代码基本都不会开放，因为这可能会暴露所使用的技术路线和硬件选择，也可能被破解逆向造成损失或是发现其中二进制漏洞造成事故。
+从 SDK 能查到的，主要是程序和机器人之间的接口。比如应用能订阅关节状态，并不能说明电机驱动器内部用什么总线，也不能据此还原厂商的全部后台实现。
 
 ### SDK接口的共同点
 
-- 算力平台的软件配置基本均为
+原调研涉及 Ubuntu 20.04、22.04，ROS 2 Foxy、Humble，以及 Python 3.8 以上和 C++17 的开发环境。复现场景时，应把操作系统、SDK 版本、ROS 2 发行版和目标板架构写成一组记录，避免把不同平台的依赖混在一起。
 
-    - **操作系统**：Ubuntu 22.04/20.04 LTS
-
-    - **ROS2 版本**：Humble/Foxy
-
-    - **Python 版本**：Python 3.8 及以上
-
-    - **C++ 标准**：C++17
-
-- 都采用FSM（有限状态机）来进行模式切换
+先读状态机图。选中「行走」，逆着进入箭头往回看。程序要从哪个模式发起？切换请求被接受后，哪一路状态能证明切换完成？
 
 ::: gallery 2 四款机器人的状态机与模式切换
-![image.png](/assets/feishu/small-humanoid-consensus/fig-08.webp)
-![image.png](/assets/feishu/small-humanoid-consensus/fig-09.webp)
-![image.png](/assets/feishu/small-humanoid-consensus/fig-10.webp)
-![image.png](/assets/feishu/small-humanoid-consensus/fig-11.webp)
+![从开机、待机到运动模式的切换路径](/assets/feishu/small-humanoid-consensus/fig-08.webp)
+![关节控制、行走和示教等模式之间的切换条件](/assets/feishu/small-humanoid-consensus/fig-09.webp)
+![从阻尼、准备到行走和其他模式的状态转换图](/assets/feishu/small-humanoid-consensus/fig-10.webp)
+![控制模式和控制权之间的切换流程](/assets/feishu/small-humanoid-consensus/fig-11.webp)
 :::
 
-    **通常包括以下状态：**
+图中常见的模式有零力矩、阻尼、站立准备、行走或跑步，以及厂商定义的特殊模式。名字相同也不一定允许同样的跳转。调试日志应分开记录请求时刻、返回结果和实际状态变化。
 
-    - **零力矩模式**
+#### 把接口和实现分开记
 
-    - **阻尼模式**
-
-    - **站立准备模式**
-
-    - **行走模式/跑步模式**
-
-    - **其他特殊模式**
-
-- SDK 通讯方案汇总
+原始记录里有些列只查到了 ROS 2 接口，还有些列能查到具体的 DDS 实现。表中「支持」表示当时文档提到了相应功能，「未知」表示没有确认。
 
 |通讯方案支持|G1|PM01|T1|X2|
 |---|---|---|---|---|
-|DDS<br>|Cyclone DDS<br>|ROS2<br>|Fast DDS|支持|
-|RPC<br>|通过 DDS 自主实现的RPC|ROS2|通过 DDS 自主实现的RPC|支持|
-|ROS2接口|支持|支持|支持|支持|
-|自动类型发现|是|否|否|Unknow|
-|关节通讯频率|500hz|500hz|500hz|Unknow|
-|备注<br>|![image.png](/assets/feishu/small-humanoid-consensus/fig-12.webp)|无<br>|![image.png](/assets/feishu/small-humanoid-consensus/fig-13.webp)<br>|无<br>|
+|DDS 实现|Cyclone DDS|仅确认 ROS 2 接口|Fast DDS|支持，具体实现待核对|
+|请求与应答|基于 DDS 的 RPC|ROS 2 服务接口|基于 DDS 的 RPC|支持|
+|ROS 2 接口|支持|支持|支持|支持|
+|自动类型发现|是|否|否|未知|
+|关节通讯频率|500 Hz|500 Hz|500 Hz|未知|
+|备注|![Unitree Explore App 与机载程序的通信关系](/assets/feishu/small-humanoid-consensus/fig-12.webp)|无|![客户端与底层服务之间的通信分层](/assets/feishu/small-humanoid-consensus/fig-13.webp)|无|
 
-- 这四家SDK通讯频率基本接近PM01参数：
+用 PM01 的话题表举例。读一个接口时，同时抄下话题名、类型、更新频率和行为说明。
 
-![image.png](/assets/feishu/small-humanoid-consensus/fig-14.webp)
+![PM01 消息话题的名称、类型、频率和用途](/assets/feishu/small-humanoid-consensus/fig-14.webp)
 
-    - 底层控制在500hz、高层控制5~50hz
-
-- 基本可以断定，目前都使用DDS作为通讯底层（读写硬件）接口。
-
-- 内部实现是否使用其他组件通讯暂不清楚，可能存在部分进程间通讯会使用以下方案之一
-
-    - POSIX Shared Memory + Lock-Free Ring Buffer（手写底层通讯，与DDS底层相同）
-
-    - LCM（其他类型的通讯组件）
-
-    https://lcm-proj.github.io/lcm/
-
-    - ZeroMQ（其他类型的通讯组件）
-
-    https://github.com/zeromq/libzmq
-
-    - UDS（unix domain socket）
-
-    > 小机器人内部除了DDS外还使用了UDS作为动态配置的方案，如通过UDS启动看门狗实现自动重启、暂停底层控制、启动底层控制等
-    >
-    >
-
-- 与云端、手机客户端通讯方案
-
-    - 为了支持 **网络穿透（ICE/STUN/TURN）、长连接与实时性**，通常采用 **WebRTC** 或 **gRPC** 作为通讯框架。
-
-    - **WebRTC**
-
-        - 信令阶段通常使用 JSON（因为信令由开发者自定义实现），
-
-        - 实际数据传输可使用任意格式，包括 JSON、Protobuf 或自定义二进制格式。
-
-    - **gRPC**
-
-        - 使用 **Protocol Buffers（Protobuf）** 作为强类型、高效的序列化格式。
-
-        - 适用于结构化 RPC 调用和客户端-服务端通讯。
+原记录中，底层关节接口为 500 Hz，高层命令大约为 5～50 Hz。500 Hz 对应 2 ms 一包，50 Hz 对应 20 ms 一次更新。**十个底层周期可能都在使用同一条高层参考。** 要判断数据是不是过期，应分别记录高层生成时间、底层采样时间和实际读取时间。可以动手试试 [不同采样频率的时间轴](/posts/humanoid-0-to-1-toolchain/#提前验证)。
 
 ### 客户端的共同点
 
-- 基本都配备了手机客户端（Android）。
+把通信链路分三段画，能避免把「有客户端」「支持 ROS 2」「内部用 DDS」混成同一件事。
 
-- 具备图形化界面，图形化编程，上层控制等功能。
+| 范围 | 本文能说明什么 | 还需核对什么 |
+| --- | --- | --- |
+| 客户端与机器人 | 图形界面可查看状态或切换模式，部分机型支持手机连接、图形化编程或 AP 直连 | 实际开放的控制权限、支持的客户端版本 |
+| 机载进程之间 | 自研小机器人的动态配置使用 Unix 域套接字（UDS），可做任务暂停、恢复等操作 | 其他产品是否使用共享内存、环形缓冲区、[LCM](https://lcm-proj.github.io/lcm/) 或 [ZeroMQ](https://github.com/zeromq/libzmq)，要看实现证据 |
+| 远程服务与媒体 | 可以分别评估 [gRPC](https://grpc.io/docs/what-is-grpc/introduction/) 的结构化调用和 [WebRTC](https://webrtc.org/getting-started/peer-connections) 的实时通信 | 信令、媒体和业务消息各走什么通路，如何处理断开与重连 |
 
-- 基本都采用AP直连的进行局域网通信。
+例如，WebRTC 信令可以由应用用 JSON 实现，连接建立时还可能涉及 ICE、STUN 或 TURN。gRPC 常用 Protocol Buffers 描述服务接口。这里列的是可选技术，不能由客户端截图反推四家厂商都采用了其中某一种。
 
 ### 行走/跳舞控制算法的共同点
 
-> 运控主流的 IL(Imitation Learning) 算法可参考： 8.3小节
-> 一些前沿的机器人算法论文/存储库可关注：
-> https://github.com/YanjieZe/awesome-humanoid-robot-learning
+模仿学习（IL）的论文与实现可以从 [Awesome Humanoid Robot Learning](https://github.com/YanjieZe/awesome-humanoid-robot-learning) 查起。阅读训练仓库时，先找目标机型、关节列表、观测量和奖励函数，再判断哪些部分能拿来做对照。
 
-这部分内容无法了解全貌，根据相关厂商开源：
+| 公开代码 | 可以拿来核对的问题 |
+| --- | --- |
+| 宇树 [unitree_rl_gym](https://github.com/unitreerobotics/unitree_rl_gym) 与 [unitree_rl_lab](https://github.com/unitreerobotics/unitree_rl_lab) | 前者沿用 Isaac Gym 与 [legged_gym](https://github.com/leggedrobotics/legged_gym) 路线，后者使用 Isaac Lab。换训练框架后，观测顺序和控制周期是否相同？ |
+| 众擎 [engineai_rl_lab](https://github.com/engineai-robotics/engineai_rl_lab/blob/main/README_EN.md) | 原调研记录的是 `engineai_rl_workspace`。查看新仓库时先选 PM01 配置，避免把其他机型的动作维数搬过来。 |
+| 加速进化 [booster_gym](https://github.com/BoosterRobotics/booster_gym) | 从训练环境追到部署程序，核对每个动作索引对应的关节，以及输出经过了哪些缩放。 |
+| 智元 [agibot_x1_train](https://github.com/AgibotTech/agibot_x1_train) | 这是 X1 的训练参考，不能直接当作 X2 的出厂策略。 |
 
-- 宇树开源：
+原调研中见过只控制下半身 12 个自由度的基础行走任务。若训练配置只输出 12 维，而一帧状态有 23 路关节反馈，先确认策略驱动的是哪 12 路，其他关节由谁控制。动作维数和硬件关节数可以不同。
 
-    https://github.com/unitreerobotics/unitree_rl_gym
+#### 同一段演示，可能对应不同训练目标
 
-    https://github.com/unitreerobotics/unitree_rl_lab
+- **速度跟踪与风格化行走。** 给定线速度、角速度命令，先看速度跟踪误差，再看落脚和摆臂是否接近参考动作。可以参考 [AMP_for_hardware](https://github.com/Alescontrela/AMP_for_hardware) 的思路。
+- **全身动作跟踪。** 跳舞或遥操作可以把整段参考姿态作为输入，再检查躯干、手和脚的跟踪偏差。可对照 [BeyondMimic](https://github.com/HybridRobotics/whole_body_tracking) 和 [机器人跳舞技术路线概述](https://zhuanlan.zhihu.com/p/1973155848332280065)。
 
-    - 第一份仓库基于IsaacGym进行训练，主要通过修改 [legged_gym](https://github.com/leggedrobotics/legged_gym) 实现基础的行走（线速度、角速度追踪任务）策略，仅使用下半身关节（12dof）。
+这两条只是解释演示效果的候选路线。公开仓库能帮助复现某项任务，仅凭视频无法确认出厂策略的训练算法、训练数据和模型版本。
 
-    - 第二份仓库基于IsaacLab进行训练，包括基础的行走策略和基于 [BeyondMimic](https://github.com/HybridRobotics/whole_body_tracking) 实现的全身追踪控制策略，
+#### 参考动作从哪里来
 
-- 众擎开源：
+1. **动作捕捉数据。** [AMASS](https://amass.is.tue.mpg.de/) 汇集了多套人体动捕数据。[OMOMO](https://lijiaman.github.io/projects/omomo/) 关注人与物体的交互，[LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) 可用于动作过渡研究。先核对许可、骨架、采样率和坐标定义。
+2. **普通视频。** 可以先用 [GVHMR](https://github.com/zju3dv/GVHMR) 恢复人体运动，再用 [GMR](https://github.com/YanjieZe/GMR) 把动作重定向到目标机器人。先挑一段站立和一次迈步回放，检查脚底是否滑动、左右方向有没有颠倒、膝踝是否超出模型范围。
+3. **遥操作录制。** 用 VR 手柄、外骨骼、力反馈机械臂等输入动作，分别记录操作指令、关节位置与速度、基座状态估计、末端轨迹以及可获得的力和力矩数据。保留每路时间戳，才能把「操作者想做什么」和「机器人最后做到了什么」对齐。
 
-    https://github.com/engineai-robotics/engineai_rl_workspace
-
-    - 基于IsaacGym进行训练，同上，仅使用下半身关节（12dof）。
-
-    - 可能存在基于 [AMP_for_hardware](https://github.com/Alescontrela/AMP_for_hardware) 实现的风格化策略（比如拟人行走），但是并为开源数据集和代码。
-
-- 加速进化开源：
-
-    https://github.com/BoosterRobotics/booster_gym
-
-    - 基于IsaacGym进行训练，同上，仅使用下半身关节（12dof）。
-
-- 智元没有开源 X2 相关的训练，但是开源了 X1 相关的训练：
-
-    https://github.com/AgibotTech/agibot_x1_train
-
-    - 基于IsaacGym进行训练，同上，仅使用下半身关节（12dof）。
-
-目前常见的小机器人产品厂商开源的RL训练内容均与实际所使用的策略存在巨大差异，推测均为早期实现的开源，参考价值不大。
-
-根据实机表现，推测目前主流的方案如下：
-
-1. 风格化行走策略：基于 [AMP_for_hardware](https://github.com/Alescontrela/AMP_for_hardware) 实现的站立、行走、跑步自动切换（线速度追踪任务，根据参考数据集进行风格化处理和自动切换）。
-
-2. 全身控制（用于全身遥操，跳舞等）：基于 [BeyondMimic](https://github.com/HybridRobotics/whole_body_tracking) 实现的全身追踪，详细可参考，技术路线可参考 [机器人跳舞技术路线概述](https://zhuanlan.zhihu.com/p/1973155848332280065) 。
-
-3. 数据集来源：
-
-    - **开源人体动作数据集**
-
-        这些数据集主要来自动作捕捉（MoCap）系统，常用于 IM 模仿学习、Diffusion Policy、Trajectory Library 训练等。
-
-        常用的开源数据集包括：
-
-        - **AMASS**：当前最大的统一 MoCap 数据集（包含 CMU、HumanEva、MPI 等子集）
-
-        - **OMOMO**：多场景、多动作的人体动作序列
-
-        - **LAFAN1**：适用于动作预测、单步步态生成
-
-        这些数据集通常提供 **人体关节位姿（SMPL 或 3D 关节点）**，可直接转为机器人可用的 joint-space 或 task-space 演示数据。
-
-    - **通过视频生成动作数据：GVHMR + GMR**
-
-        从视频中恢复 3D 人类姿态 → 转换为机器人动作轨迹。最终得到的人形机器人“模仿数据”可直接用于：强化学习 warm-up、行为克隆（BC）、Diffusion Policy 训练、多技能融合策略（如站立、走路、挥手、踢腿等）。
-
-        流程：详细请查看 。
-
-    - **直接采集（遥操作 / Teleoperation）**
-
-        通过以下方式直接记录机器人自身的关节空间数据：
-
-        - VR 手柄（Oculus/HTC）、外骨骼装置、力反馈机械臂、手持六维力传感器、操作者直接操控机器人。
-
-        采集的数据包括：
-
-        - Joint position&velocity、Base pose（IMU）、End-effector trajectory、Force/torque 数据。
-
-        遥操作的数据具有：
-
-        - **高质量、可控动作**（如抓取、搬运、平衡）
-
-        - **最接近实际机器人动力学**（最利于 sim2real）
-
-        通常用于：
-
-        - 复杂技能学习（如上楼梯、搬物、跑跳等）
-
-        - 低延迟控制策略（MPC+RL）
-
-        - 行为克隆 BC → PPO 微调
+处理好这些差异后，才适合比较行为克隆、强化学习预训练或微调、扩散策略及多技能组合等方案。动作文件能被读取，只完成了最前面的一步。
 
 ---
+
+选定关节和传感器之后，下一步是把这些信息写进模型和接口。可以接着看 [小型人形机器人 0→1](/posts/humanoid-0-to-1-toolchain/)，对照 URDF、通信 SDK 和仿真器中的同一组关节。
+
+<div hidden data-study>
+<!-- 前置：不需要编程。先区分自由度、关节类型和传感器在系统中的用途。 -->
+<!-- 路线：ros-intro / humanoid-0-to-1-toolchain / joysonrobot_comm / IMU 采样时序 -->
+<!-- 摘要@市面上常见的人形机器人产品：先核对 G1、PM01、T1 和 X2 的版本与重量口径，再比较参数。 -->
+<!-- 摘要@结构上的共同点：沿髋、膝、踝到脚底的承重路径，观察关节与传动的取舍。 -->
+<!-- 摘要@硬件上的共同点：把传感器、计算平台、电池和电机放在同一套系统里看。 -->
+<!-- 摘要@软件上的共同点：SDK 能说明哪些数据可读取、哪些指令能下发，控制效果仍需单独验证。 -->
+</div>

@@ -11,4 +11,10 @@ assert literal['count'] == 1
 assert literal['slides'][0]['html'].count('class="deck-fragment"') == 1
 assert '<pre' in literal['slides'][0]['html']
 assert deck.parse('# No steps\n\nParagraph')['count'] == 1
+assert deck.parse('```lab gait\n```')['count'] == 1
+sticker = deck.parse('# C++\n\n--\n\n![A & B](assets/docs/memes/test.webp "A < B")', source_map=True)
+html = sticker['slides'][0]['html']
+assert 'class="deck-meme"' in html and 'alt="A &lt; B"' in html
+assert '<figcaption>A &amp; B</figcaption>' in html
+assert 'deck-meme' not in deck.parse('![普通图片](assets/docs/test.webp)')['slides'][0]['html']
 print('Step boundaries, ordinary slides and fenced code passed.')

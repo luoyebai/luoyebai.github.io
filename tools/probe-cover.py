@@ -10,11 +10,13 @@
     python tools/probe-cover.py
 """
 import base64
+from contextlib import contextmanager
 import functools
 import http.server
 import io
 import json
 import os
+import socket
 import socketserver
 import sys
 import threading
@@ -30,8 +32,8 @@ import cdp  # noqa: E402
 
 PUBLIC = os.path.join(ROOT, "public")
 PORT = 4198
-WIDE = "/posts/dds-qos-tuning/"          # 2560x1440 的宽封面
-SQUARE = "/posts/runnable-demos/"        # 240x240 的方图封面
+DDS = "/posts/dds-qos-tuning/"
+DEMO = "/posts/runnable-demos/"
 LIST = "/posts/"
 
 MIN_CONTRAST = 4.5
@@ -48,12 +50,29 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
             self.close_connection = True
 
 
-class QuietServer(socketserver.TCPServer):
+class QuietServer(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
     def handle_error(self, request, client_address):
         pass
+
+
+@contextmanager
+def browser(path, height=1100):
+    # 每次都使用空闲端口，避免沿用上一次已在 DOM 中移除封面的探针页。
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    with cdp.Browser(f"http://127.0.0.1:{PORT}{path}", port=port,
+                     window=f"1440,{height}", wait_load=2.4) as br:
+        try:
+            yield br
+        finally:
+            try:
+                br.call("Browser.close")
+            except (OSError, RuntimeError):
+                pass
 
 
 def _lin(c):
@@ -84,8 +103,15 @@ def settle(br, frames=2):
     固定 sleep 在机器忙的时候会截到**上一帧**，两张图一模一样，
     「换 object-position 有没有换裁切」就会假失败（批量跑探针时真出现过一次）。
     """
-    br.evaluate("new Promise(function(r){var n=%d;(function t(){"
-                "if(n--<=0){r(1);return;}requestAnimationFrame(t);})();})" % frames)
+    # 改变模拟设备或截屏后，Headless Edge 偶尔会暂停当前页面的帧回调。
+    for _ in range(2):
+        br.call("Page.bringToFront")
+        if br.evaluate("new Promise(function(r){var n=%d,tid=setTimeout(()=>r(false),1200);"
+                       "(function t(){if(n--<=0){clearTimeout(tid);r(true);return;}"
+                       "requestAnimationFrame(t);})();})" % frames):
+            break
+    else:
+        raise RuntimeError("截屏前页面未恢复绘制")
     time.sleep(0.12)
 
 
@@ -160,6 +186,7 @@ def main():
             "var cs=getComputedStyle(h);"
             "var r=h.getBoundingClientRect(), tr=t.getBoundingClientRect();"
             "var ir=img?img.getBoundingClientRect():null;"
+            "var frame=img?img.parentElement.getBoundingClientRect():null;"
             "return JSON.stringify({"
             " cls:h.className,"
             " hero:{x:r.left,y:r.top,w:r.width,h:r.height},"
@@ -168,23 +195,43 @@ def main():
             " ledeColor:(function(){var l=h.querySelector('.phero-lede');"
             "   return l?getComputedStyle(l).color:'';})()"
             " ,crumbsColor:cr?getComputedStyle(cr).color:'',"
-            " titleInside:(tr.top>=r.top-1&&tr.bottom<=r.bottom+1&&tr.left>=r.left-1),"
+            " titleInside:(tr.top>=r.top-1&&tr.bottom<=r.bottom+1&&tr.left>=r.left-1&&tr.right<=r.right+1),"
             " hasImg:!!img, imgLoaded:img?img.naturalWidth>0:false,"
             " objectFit:img?getComputedStyle(img).objectFit:'',"
             " objectPos:img?getComputedStyle(img).objectPosition:'',"
             " imgFilter:img?getComputedStyle(img).filter:'',"
             " imgW:img?img.getAttribute('width'):'', imgH:img?img.getAttribute('height'):'',"
-            " imgFill:img?Math.round(ir.width/r.width*100):0,"
+            " frameWidth:frame?Math.round(frame.width/r.width*100):0,"
+            " frameHeight:frame?Math.round(frame.height/r.height*100):0,"
+            " aligned:frame && Math.abs(frame.right-r.right)<=2 && Math.abs(frame.top-r.top)<=2,"
+            " imgFill:img && ir.left<=frame.left+1 && ir.right>=frame.right-1 &&"
+            " ir.top<=frame.top+1 && ir.bottom>=frame.bottom-1,"
             " scrim:sc?getComputedStyle(sc).backgroundImage.slice(0,24):'',"
             " radius:cs.borderTopLeftRadius,"
             " minH:Math.round(r.height)"
             "});})()"))
 
+    def check_title(br, m, tag):
+        ok(m["titleInside"], "%s：标题没有越出头图" % tag)
+        ok(m["aligned"] and m["imgFill"], "%s：图片完整铺满右上对齐的封面区域" % tag)
+        br.evaluate("document.querySelector('.phero-inner').style.visibility='hidden'")
+        try:
+            settle(br)
+            shot = br.call("Page.captureScreenshot", {"format": "png"})
+            bg = mean_color(base64.b64decode(shot["data"]), m["title"])
+        finally:
+            br.evaluate("document.querySelector('.phero-inner').style.visibility=''")
+        if bg:
+            ct = contrast(parse_rgb(m["titleColor"]), bg)
+            ok(ct >= MIN_CONTRAST, "%s：标题对比度 %.2f:1（≥%.1f）  底色 rgb%s"
+               % (tag, ct, MIN_CONTRAST, bg))
+        else:
+            ok(False, "%s：取不到标题背后的背景色" % tag)
+
     try:
         # ---------------- 头图：文字压在图上，且真的读得清 ----------------
-        for path, label in ((WIDE, "宽封面"), (SQUARE, "方图封面")):
-            with cdp.Browser("http://127.0.0.1:%d%s" % (PORT, path), port=9354,
-                             window="1440,1100", wait_load=2.4) as br:
+        for path, label in ((DDS, "DDS 封面"), (DEMO, "演示封面")):
+            with browser(path) as br:
                 time.sleep(1.3)
                 for mode in ("dark", "light"):
                     br.evaluate("document.documentElement.setAttribute('data-mode','%s')" % mode)
@@ -202,33 +249,11 @@ def main():
                        % (tag, m["objectPos"]))
                     ok(bool(m["imgW"]) and bool(m["imgH"]),
                        "%s：带 width/height 占位（%sx%s）" % (tag, m["imgW"], m["imgH"]))
-                    ok(m["imgFill"] >= 95, "%s：封面铺满整块头图（%d%%）" % (tag, m["imgFill"]))
-                    ok(m["titleInside"], "%s：标题在头图内部（不是又掉回图下面）" % tag)
+                    ok(50 <= m["frameWidth"] <= 65 and m["frameHeight"] >= 98,
+                       "%s：桌面右侧封面与头图等高，占宽 %d%%" % (tag, m["frameWidth"]))
                     ok("gradient" in m["scrim"], "%s：有遮罩层" % tag)
                     ok(m["minH"] >= 280, "%s：头图够高（%dpx）" % (tag, m["minH"]))
-
-                    # 真正的可读性：把文字藏起来，量它背后那块背景的实际颜色
-                    bg = None
-                    hid = br.evaluate(
-                        "(function(){var i=document.querySelector('.phero-inner');"
-                        "i.style.visibility='hidden';"
-                        "var t=document.querySelector('.phero').getBoundingClientRect();"
-                        "var r=document.querySelector('.phero-title').getBoundingClientRect();"
-                        "var s=document.getElementById('graph-stage');"
-                        "return JSON.stringify({x:r.left,y:r.top,w:r.width,h:r.height});})()")
-                    time.sleep(0.25)
-                    settle(br)
-                    shot = br.call("Page.captureScreenshot", {"format": "png"})
-                    rect = json.loads(hid)
-                    bg = mean_color(base64.b64decode(shot["data"]), rect)
-                    br.evaluate("document.querySelector('.phero-inner').style.visibility=''")
-                    if bg:
-                        ct = contrast(parse_rgb(m["titleColor"]), bg)
-                        ok(ct >= MIN_CONTRAST,
-                           "%s：标题压在图上的对比度 %.2f:1（≥%.1f）  底色 rgb%s"
-                           % (tag, ct, MIN_CONTRAST, bg))
-                    else:
-                        ok(False, "%s：取不到标题背后的背景色" % tag)
+                    check_title(br, m, tag)
 
                     # 裁切焦点是不是真的接上了：换个 object-position，
                     # 渲染出来的像素必须变。只断言「属性有值」是测不出接线断没断的。
@@ -269,7 +294,7 @@ def main():
                            "%s：改 object-position 真的会换裁切（逐像素差 %.2f，平均色 %s -> %s）"
                            % (tag, diff or 0, shots[0], shots[1]))
 
-                    if path == WIDE:
+                    if path == DDS:
                         # 截图留档（这时文字还是显示的）
                         br.evaluate(
                             "document.querySelector('.phero-inner').style.visibility='';")
@@ -279,6 +304,19 @@ def main():
                         with open(sp, "wb") as fh:
                             fh.write(base64.b64decode(s["data"]))
                         lines.append("      截图 -> %s" % sp)
+
+                    # 检查手机断点，保留当前深浅模式和阅读状态。
+                    br.call("Emulation.setDeviceMetricsOverride",
+                            dict(width=375, height=812, deviceScaleFactor=1, mobile=False))
+                    try:
+                        settle(br)
+                        mobile = hero_metrics(br)
+                        ok(mobile["frameWidth"] >= 98 and 60 <= mobile["frameHeight"] <= 80,
+                           "%s：手机封面移到顶部，宽度覆盖头图" % tag)
+                        check_title(br, mobile, tag + " · 手机")
+                    finally:
+                        br.call("Emulation.clearDeviceMetricsOverride")
+                        settle(br)
 
                 # 没有封面时的兜底：把封面摘掉，看版面还在不在
                 fb = json.loads(br.evaluate(
@@ -294,14 +332,13 @@ def main():
                    "%s：没有封面时退化成主题色头图（高 %dpx）" % (label, fb["h"]))
                 shot = br.call("Page.captureScreenshot", {"format": "png"})
                 p = os.path.join(ROOT, "_shots", "cover-%s.png" % (
-                    "wide" if path == WIDE else "square"))
+                    "dds" if path == DDS else "demo"))
                 with open(p, "wb") as fh:
                     fh.write(base64.b64decode(shot["data"]))
                 lines.append("      截图 -> %s（无封面兜底）" % p)
 
         # ---------------- 卡片封面 ----------------
-        with cdp.Browser("http://127.0.0.1:%d%s" % (PORT, LIST), port=9355,
-                         window="1440,1200", wait_load=2.2) as br:
+        with browser(LIST, height=1200) as br:
             time.sleep(1.3)
             cards = json.loads(br.evaluate(
                 "(function(){"
@@ -341,6 +378,7 @@ def main():
             ok(all(c["pos"] for c in cards), "卡片封面都带 object-position")
     finally:
         httpd.shutdown()
+        httpd.server_close()
 
     print("\n".join(lines))
     fails = [l for l in lines if l.startswith("FAIL")]

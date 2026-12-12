@@ -16,6 +16,8 @@
   var buttons = visual.querySelectorAll('[data-orbit-mode]');
   var pauseButton = visual.querySelector('[data-orbit-pause]');
   var controls = visual.querySelector('[data-orbit-controls]');
+  var scene = visual.querySelector('[data-scene-toggle]');
+  var showingOrbit = !scene;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var modes = ['signal', 'motion', 'policy'], mode = 'motion', weights = [0, 1, 0];
   var descriptions = ['信号相连 · 沿轨道传递每一次变化', '循迹而动 · 在空间中描绘动作', '探索与收敛 · 从变化中寻找秩序'];
@@ -78,7 +80,7 @@
     flowChapters = [].slice.call(document.querySelectorAll('.home-flow [data-scroll-chapter]'))
       .filter(function (el) { return !el.hidden && el.offsetParent !== null; });
     flowCards = [].slice.call(document.querySelectorAll(
-      '.home-flow .direction-card, .home-flow .lab-invitation, .home-flow .card'));
+      '.home-flow .card'));
     flowRows = [].slice.call(document.querySelectorAll('.home-flow .latest-entry'));
     flowBridge = document.querySelector('.page-home .flow-bridge a');
     /* 标签那一把 pill 用「一路扫过去」的方式到场：每颗按序号分到一点延迟写进
@@ -395,7 +397,7 @@
 
   function ease(v, target, rate, dt) { return dt ? target + (v - target) * Math.exp(-rate * dt) : v; }
   function staticMode() { return paused || reduce.matches || root.getAttribute('data-motion') === 'off'; }
-  function unavailable() { return staticMode() || document.hidden || (!visible && !flowVisible); }
+  function unavailable() { return staticMode() || document.hidden || (!(visible && showingOrbit) && !flowVisible); }
   function palette() {
     var style = getComputedStyle(root);
     function color(name, fallback) { return style.getPropertyValue(name).trim() || fallback; }
@@ -589,7 +591,7 @@
   }
   /* 一帧里两处都画：舞台（hero 在屏内时）+ 正文里的场 */
   function draw() {
-    if (visible) drawStage();
+    if (visible && showingOrbit) drawStage();
     drawFlow();
   }
   function updateControls() {
@@ -662,7 +664,7 @@
   });
   if (pauseButton) pauseButton.addEventListener('click', function () { paused = !paused; sync(); });
   function mouse(e) { return !e.pointerType || e.pointerType === 'mouse'; }
-  function actionable(e) { return mouse(e) && !unavailable() && !(e.target && e.target.closest && e.target.closest(ignored)); }
+  function actionable(e) { return showingOrbit && mouse(e) && !unavailable() && !(e.target && e.target.closest && e.target.closest(ignored)); }
   stage.addEventListener('pointerdown', function (e) {
     if (!actionable(e) || e.button < 0 || e.button > 2 || (e.button === 2 && e.shiftKey)) return;
     bounds = stage.getBoundingClientRect();
@@ -680,7 +682,7 @@
   stage.addEventListener('contextmenu', function(e) { if(!e.shiftKey && actionable(e)) e.preventDefault(); });
   window.addEventListener('blur', function() { release(); tx=ty=0; pendingPointer=null; });
   window.addEventListener('resize', resize, {passive:true});
-  window.addEventListener('scroll', function () { bounds = stage.getBoundingClientRect(); }, {passive:true});
+  window.addEventListener('scroll', function () { bounds = stage.getBoundingClientRect(); updateExit(); }, {passive:true});
   window.addEventListener('resize', measureFlow, {passive:true});
   /* 正文里的场跟着鼠标偏：只在首屏整块滚出视口之后接管目标值，
      首屏还在屏幕上时这一对变量保持不动（雕塑的视角仍然只由 stage 自己给）。 */
@@ -702,7 +704,19 @@
     if (records.some(function(r) {return r.attributeName !== 'data-motion';})) { palette(); resize(); draw(); }
     sync();
   }).observe(root, {attributes:true, attributeFilter:['data-theme','data-mode','data-motion','data-performance','style']});
-  palette(); resize(); measureFlow(); stage.classList.add('is-ready'); if (controls) controls.hidden = false;
+  if (scene) {
+    scene.hidden = false;
+    scene.addEventListener('click', function () {
+      showingOrbit = !showingOrbit;
+      visual.classList.toggle('is-orbit', showingOrbit);
+      scene.setAttribute('aria-pressed', String(showingOrbit));
+      scene.querySelector('span').textContent = showingOrbit ? '返回插画' : '轨迹演示';
+      if (controls) controls.hidden = !showingOrbit;
+      resize(); sync(); draw();
+    });
+  }
+  palette(); resize(); measureFlow(); stage.classList.add('is-ready');
+  if (controls) controls.hidden = !showingOrbit;
   if (debug) {
     metrics = document.createElement('output'); metrics.className = 'orbit-metrics'; metrics.id = 'orbit-motion-metrics';
     visual.appendChild(metrics);

@@ -13,7 +13,6 @@ import functools
 import http.server
 import math
 import os
-import socketserver
 import sys
 import threading
 import time
@@ -45,7 +44,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
             self.close_connection = True
 
 
-class QuietServer(socketserver.TCPServer):
+class QuietServer(http.server.ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
 
@@ -112,9 +111,12 @@ def main():
         return cond
 
     try:
-        with cdp.Browser(url, port=DEBUG_PORT, window="1440,1500", wait_load=2.2) as br:
+        # 避免同步提示或扩展安装页抢走焦点，导致拖动中断、后台帧暂停。
+        with cdp.Browser(url, port=DEBUG_PORT, window="1440,1500", wait_load=2.2,
+                         extra_args=["--edge-skip-compat-layer-relaunch", "--disable-sync",
+                                     "--disable-extensions", "--disable-background-networking"]) as br:
             br.call("Page.enable")
-            # 舞台有 615px 高，窗口矮的话截图会被视口裁掉，先滚到中间
+            # 窗口矮的话截图会被视口裁掉，先滚到中间
             br.evaluate(
                 "document.getElementById('graph-stage')"
                 ".scrollIntoView({block:'center',behavior:'instant'});true"
@@ -132,12 +134,12 @@ def main():
             ok(d["cards"] and len(d["cards"]) >= 10,
                "卡片数量 %d（文章 + 项目）" % len(d["cards"]))
             ok(d["links"] > 5, "关系弧线 %d 条" % d["links"])
-            ok(d["labels"] >= 3, "标签浮标 %d 个" % d["labels"])
+            ok(d["labels"] >= 3, "可筛选的主题 %d 个" % d["labels"])
             ok(d["f"] > 0 and d["h"] > 100, "相机与舞台尺寸正常 f=%.0f %dx%d"
                % (d["f"], d["w"], d["h"]))
 
             # ---- 投影一致性：canvas 手算 vs 浏览器 CSS 3D ----
-            # 卡片是 300x210 的矩形，斜着看时它的 AABB 中心并不等于"卡片中心的投影"，
+            # 斜着看时矩形卡片的 AABB 中心并不等于"卡片中心的投影"，
             # 所以不能拿 getBoundingClientRect() 直接比。这里在 #world 里临时插一个
             # 0x0 的标记，逐个搬到卡片位置上量它的投影点 —— 这才是精确的同口径对比。
             snap = br.evaluate(
@@ -426,7 +428,7 @@ def main():
                 # 原来写死 12，加了几篇之后这条断言必然变红，而它想验证的其实只是
                 # 「抽出一本再弹回去，没有把书架里的书弄丢」。所以跟页面上的总数比。
                 ok(n2 == n_books, "回位后 %d 本书都还在（%d）" % (n_books, n2))
-            # ---- 触屏：同一套抽取逻辑必须用手指也能走通 ----
+            # ---- 触屏：横向拖动转动视角，保留竖向滚动页面的能力 ----
             br.evaluate("window.__graph.set({yaw:0,pitch:0,zoom:1})")
             time.sleep(0.3)
             tb = visible_book()
@@ -441,18 +443,22 @@ def main():
                                      % (kind, type(exc).__name__))
                         return False
 
+                br.call("Emulation.setTouchEmulationEnabled", {"enabled": True})
                 if touch("touchStart", [{"x": tb["x"], "y": tb["y"], "id": 1}]):
                     for k in range(1, 7):
                         touch("touchMove", [{"x": tb["x"] + 60 * k / 6.0,
-                                             "y": tb["y"] - 90 * k / 6.0, "id": 1}])
+                                             "y": tb["y"] - 4 * k / 6.0, "id": 1}])
                         time.sleep(0.03)
                     time.sleep(0.4)
-                    ok(bool(pulled_title()), "触屏按住拖动同样能把书抽出来（%s）" % pulled_title())
+                    moved = br.evaluate("window.__graph.debug()")
+                    ok(moved["dragging"] and moved["yaw"] > 0.15 and not pulled_title(),
+                       "手指横向拖动书本可转动书架（yaw=%.2f）" % moved["yaw"])
                     touch("touchEnd", [])
-                    time.sleep(2.8)
-                    ok(pulled_title() is None, "触屏松手后同样归位")
+                    time.sleep(0.3)
+                    ok(not br.evaluate("window.__graph.debug().dragging"), "触屏松手后结束拖动")
                 else:
                     ok(False, "触屏事件发不出去（无头环境偶发，见上面的诊断）")
+                br.call("Emulation.setTouchEmulationEnabled", {"enabled": False})
             else:
                 ok(False, "触屏测试找不到可见的书")
 
@@ -463,13 +469,20 @@ def main():
                 "s.dispatchEvent(new WheelEvent('wheel',{deltaY:-240,bubbles:true,cancelable:true}));"
                 "return true;})()"
             )
+            time.sleep(0.2)
+            ok(br.evaluate("window.__graph.debug().zoom") == z0, "普通滚轮不改变图谱缩放")
+            br.evaluate(
+                "(function(){var s=document.getElementById('graph-stage');"
+                "s.dispatchEvent(new WheelEvent('wheel',{shiftKey:true,deltaY:-240,bubbles:true,cancelable:true}));"
+                "return true;})()"
+            )
             time.sleep(0.4)
             z1 = br.evaluate("window.__graph.debug().zoom")
-            ok(z1 > z0, "滚轮推拉镜头 zoom %.2f -> %.2f" % (z0, z1))
+            ok(z1 > z0, "Shift + 滚轮推拉镜头 zoom %.2f -> %.2f" % (z0, z1))
 
             # ---- 点标签聚焦 ----
             br.evaluate(
-                "(function(){var b=document.querySelector('.graph-tag-chip');"
+                "(function(){var b=document.querySelector('#graph-legend [data-tag]');"
                 "b.click();return true;})()"
             )
             time.sleep(0.6)
@@ -480,6 +493,8 @@ def main():
 
             # ---- 搜索过滤 ----
             br.evaluate("document.getElementById('graph-reset').click()")
+            ok(br.evaluate("window.__graph.debug().focusTag") == d2["focusTag"], "复位视角保留筛选")
+            br.evaluate("document.getElementById('graph-clear').click()")
             time.sleep(0.3)
             br.evaluate(
                 "(function(){var q=document.getElementById('graph-q');"
@@ -492,6 +507,7 @@ def main():
                "搜索 “DDS” 命中 %d / 压暗 %d" % (len(d3["cards"]) - dim3, dim3))
 
             # ---- 切布局 ----
+            br.evaluate("document.getElementById('graph-clear').click()")
             br.evaluate("document.getElementById('graph-reset').click()")
             time.sleep(0.2)
             posA = [(c["x"], c["y"], c["z"]) for c in br.evaluate("window.__graph.debug()")["cards"]]

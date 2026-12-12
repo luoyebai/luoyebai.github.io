@@ -24,9 +24,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import palette  # noqa: E402
 
 # 目标区间：底色不超过这个亮度，卡片不超过那个；对比度落在区间里才叫舒服
-MAX_BG_LUM = 88.0
-MAX_CARD_LUM = 92.0
-BODY_LO, BODY_HI = 8.0, 13.0
+MAX_BG_LUM = 75.0
+MAX_CARD_LUM = 83.0
+BODY_LO, BODY_HI = 8.0, 11.5
 MIN_TEXT2, MIN_TEXT3 = 4.5, 4.5
 # 书库里的书是「深色正文压在布面上」，不是玻璃卡片：
 # 布面必须比卡片面明显暗一档（分得出是实物），但正文对比度不能掉到 7:1 以下。
@@ -74,6 +74,8 @@ def main() -> int:
             flags.append("底色过亮")
         if cl > MAX_CARD_LUM:
             flags.append("卡片过亮")
+        if cl - bl < 5:
+            flags.append("卡片与背景层次不足")
         if c1 > BODY_HI:
             flags.append("正文对比过高")
         if c1 < BODY_LO:
@@ -82,6 +84,14 @@ def main() -> int:
             flags.append("次要文字不足")
         if c3 < MIN_TEXT3:
             flags.append("弱文字不足")
+        if palette.contrast(d["--text"], bg) < BODY_LO:
+            flags.append("页面正文对比不足")
+        for key in ("--text-2", "--text-3", "--accent", "--accent-2"):
+            if palette.contrast(d[key], bg) < 4.5:
+                flags.append(f"{key} 在页面底色上对比不足")
+        for key, value in d.items():
+            if key.startswith("--tok-") and value != "inherit" and palette.contrast(value, d["--code-bg"]) < 4.5:
+                flags.append(f"{key} 在代码底色上对比不足")
         if bk_con < MIN_BOOK_CONTRAST:
             flags.append("布面上正文不足")
         if cl - bk_lum < MIN_BOOK_DELTA:

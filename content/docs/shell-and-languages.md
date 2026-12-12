@@ -2,23 +2,30 @@
 title: 编程语言的使用
 slug: shell-and-languages
 tags: [Shell, C++, Python, 视觉组教程]
-summary: 用 Bash 正确处理路径、引号、状态码和管道，再根据任务选择 Shell、Python 或 C++。
+summary: 用带空格的文件名测试 Bash 参数，亲手比较管道成功与失败时的状态码，再决定何时把脚本交给 Python 或 C++。
+featured: false
+draft: false
+archived: false
 order: 4
 collection: windows-to-linux
 origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windows到Linux/编程语言的使用/main.md"
 ---
 
-# Shell 与编程语言
+# 路径中有空格，脚本还能跑吗？
 
 
 --
 
-本课示例使用 Bash。POSIX sh、Bash、Zsh 和 Fish 不是逐级替代关系，语法也不完全兼容。
+这节课用 Bash 写一个行数统计脚本。文件名叫 `a file.txt`。先让程序完整收到这个名字，再看缺少文件时如何向调用者报告。
 
 
 --
 
-目标：写出不会被空格路径或失败命令悄悄破坏的小脚本。
+在单独的练习目录里运行示例。Bash 与 `sh`、Zsh、Fish 的语法有差别，下面的脚本请用 `bash` 运行。
+
+--
+
+![文件名里一个空格，忘了引号就分家。](assets/docs/memes/bot-split.webp "机器人一剪刀把线剪成两段")
 
 ----
 ## Shell 如何找到命令
@@ -65,7 +72,32 @@ printf '%s\n' '$name'   # 原样输出 $name
 
 --
 
-不要用 `eval` 执行来自文件名、用户输入或网络的任意字符串。
+试着在函数里数一数收到的参数。文件名属于数据，不要交给 `eval` 重新解释。
+
+----
+## 一次传入两个文件名
+
+--
+
+```bash
+show_args() {
+    printf '收到 %d 个参数\n' "$#"
+    printf '<%s>\n' "$@"
+}
+show_args 'a file.txt' 'b.txt'
+```
+
+--
+
+```text
+收到 2 个参数
+<a file.txt>
+<b.txt>
+```
+
+--
+
+把函数里的 `"$@"` 改成 `"$*"`。调用时仍有两个参数，默认分隔符下 `printf` 却只会收到一个合并后的字符串，打印成 `<a file.txt b.txt>`。
 
 ----
 ## 变量、分支与退出码
@@ -87,8 +119,32 @@ fi
 
 --
 
-保存后用 `bash count.sh 'a file.txt'` 运行。
-赋值的 `=` 两侧不加空格；退出码 0 通常表示成功，非零表示失败。
+保存为 `count.sh`。`${1:-notes.txt}` 在第一个参数缺失或为空时使用默认文件名。`>&2` 把出错提示送到标准错误。
+
+----
+## 验证成功和失败两条路径
+
+--
+
+在空的练习目录里创建测试文件。`>` 会覆盖同名文件。
+
+--
+
+```bash
+printf 'first\nsecond\n' > 'a file.txt'
+bash count.sh 'a file.txt'
+printf '状态码 %d\n' "$?"
+bash count.sh missing.txt
+printf '状态码 %d\n' "$?"
+```
+
+--
+
+第一轮显示行数 `2` 和状态码 `0`。第二轮显示缺失的文件名和状态码 `1`。要立刻读取 `$?`，再执行其他命令就会覆盖它。
+
+--
+
+删掉 `second` 后面的 `\n` 再试一次。`wc -l` 统计换行符，结果会变成 `1`。
 
 ----
 ## 循环与函数
@@ -147,14 +203,41 @@ printf 'red\nblue\nred\n' | sort | uniq -c
 
 --
 
-管道把前一个命令的 stdout 接到下一个命令的 stdin。
-默认状态取最后一个命令；Bash 的 `set -o pipefail` 可让上游失败影响整个管道状态。
+`sort` 把两行 `red` 排到一起，`uniq -c` 才会合并相邻的相同行。去掉 `sort` 后，三行的计数都会变成 `1`。管道连接的是前一个命令的标准输出和后一个命令的标准输入。
 
 
 --
 
-查找文件用 `find . -type f -name '*.cpp'`；不要解析 `ls` 输出来处理任意文件名。
-`set -e` 有语境相关的例外，重要失败仍应显式检查。
+查找文件可用 `find . -type f -name '*.cpp'`。单引号让 `find` 收到完整的匹配模式。
+
+----
+## 上游失败，为什么整条管道还成功？
+
+--
+
+用子 Shell 隔离选项，避免改变当前终端。`false` 返回 1，`true` 返回 0。
+
+--
+
+```bash
+(
+    set +e
+    set +o pipefail
+    false | true
+    printf '关闭时 %d\n' "$?"
+    set -o pipefail
+    false | true
+    printf '开启时 %d\n' "$?"
+)
+```
+
+--
+
+关闭时取末条命令的状态，结果为 `0`。开启后只要有命令失败，就取最右侧失败命令的状态，这次是 `1`。如果全部成功，结果仍是 `0`。
+
+--
+
+![上游挂了，最后的 true 还在开庆功宴。](assets/docs/memes/cat-confetti.webp "三花猫拉响礼花")
 
 ----
 ## 根据任务选语言
@@ -190,7 +273,7 @@ python -m pip --version
 --
 
 依赖记录在项目配置或锁定文件中；用 `python -m pip` 确保安装到对应解释器。
-Windows PowerShell 的激活路径是 `.venv\Scripts\Activate.ps1`，不能直接复制 Bash 命令。
+Windows PowerShell 可直接运行 `.\.venv\Scripts\python.exe -m pip --version`。接下来可以用 [温度换算练习](/docs/python-first/) 熟悉 Python 函数。
 
 ----
 ## 练习与答案
@@ -215,7 +298,7 @@ cp -- "$source" "$target"
 
 --
 
-`--` 结束选项解析，避免以 `-` 开头的名称被解释为选项。仍需检查源目标是否符合预期。
+`--` 结束选项解析。双引号保留参数边界，`--` 让以 `-` 开头的文件名也能作为路径处理。复制前仍要确认源文件、目标位置和是否允许覆盖。
 
 
 --

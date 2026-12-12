@@ -3,18 +3,19 @@ title: 脚踝并联机构：正逆运动学与静力学解算
 slug: parallel-ankle-kinematics
 date: 2025-07-20
 tags: [运动控制, 运动学, 人形]
-summary: 从三维连杆约束推导并联踝的逆解、正解、雅可比与力矩映射，并在浏览器中的 MuJoCo 闭环机构里观察两台电机如何带动被动脚底关节。
+summary: 在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。
 cover: assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp
 featured: false
 draft: false
 archived: false
 ---
 
-::: note 迁移说明
-原文档里的两个代码压缩包未随导出保留，相关小节改成文字说明。
-:::
+两台电机同向转，脚底会向哪边偏？先在下方实验里试试「只动 A」「同向输入」「反向输入」，点开始或单步推进仿真。输入曲线的虚线是目标角，实线是实际电机角。输出曲线显示脚底的 Roll 和 Pitch。
 
-先打开下面的实验，试试“只动 A”“同向输入”“反向输入”，再拖动电机目标角。输入曲线的虚线是电机目标，实线是积分得到的实际电机角；输出曲线显示被动脚底 Roll/Pitch。目标更新不会直接改变脚底姿态，需要开始或单步推进物理仿真。
+想先看公式，可以从 [坐标、顺序和单位](#先统一坐标顺序和单位) 读起。想核对数值，可以直接看 [三组输入的对照表](#怎样核对可视化确实来自并联机构)。
+
+```mujoco ankle
+```
 
 再取消“电机 B 通电”：它的驱动力矩变为零，改变 B 的目标不再驱动机构，但 B 仍能被连杆和重力带动。**B 目标为零且保持通电**意味着 PD 控制器主动维持零位，与断电不同。重新通电后看恢复目标的过程，再到“控制器与外力”给脚底施加力矩，比较姿态偏差、电机力矩和闭环残差。暂停时修改通电状态会在下一物理步体现到响应中。
 
@@ -24,18 +25,17 @@ archived: false
 
 为什么默认选 LimX？它的公开模型明确驱动 A/B 电机，Pitch/Roll 是被动关节，两根连杆通过 `connect` 闭合，适合观察传动因果关系。[Unitree 的 G1 mjlab 配置](https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/src/assets/robots/unitree_g1/g1_23dof_constants.py)则注明连杆准确几何未知，采用名义 1:1 传动比近似，并直接控制 Pitch/Roll；这份配置不能单独说明两台实体电机如何经连杆带动脚底。[社区 G1 并联踝示例](https://github.com/feidedao/Parallel_Ankle_Joint)有闭链运动学实现，但作者注明动力学参数不准确，因此本站没有把它当作 G1 力矩响应的依据。
 
-```mujoco ankle
-```
-
 ## 脚踝并联解算需求
 
 > 标准 URDF 的关节拓扑是一棵树，不能直接表达闭环约束。控制侧需要处理并联踝电机坐标与脚底姿态的映射；MuJoCo 则可以在运动学树之外追加等式约束，模拟闭环机构。
 
-实现以下函数
+下面的函数把三个问题放在同一个接口里。
 
-输入：脚踝目标欧拉角、电机当前角度、电机当前转速
-
-得到输出：电机目标角度、脚踝当前欧拉角、脚踝当前角速度
+| 已知量 | 要算的量 | 对应推导 |
+| --- | --- | --- |
+| 脚踝目标欧拉角 | 电机目标角度 | [逆运动学](#逆运动学姿态到两台电机) |
+| 电机当前角度 | 脚踝当前欧拉角 | [正运动学](#正运动学电机到姿态) |
+| 当前姿态、电机角度和转速 | 脚踝当前角速度 | [雅可比](#雅可比始终使用同一个方向) |
 
 ```cpp
 ParallelCal::CalOutData ParallelCal::calculate(const ParallelCal::Euler& euler, const ParallelCal::Q& q, const ParallelCal::Dq& dq) const {
@@ -47,7 +47,7 @@ ParallelCal::CalOutData ParallelCal::calculate(const ParallelCal::Euler& euler, 
 }
 ```
 
-2种实现方式
+这里对比两种实现方式。
 
 1. 通过采集数据进行插值打表或函数拟合
 
@@ -55,63 +55,77 @@ ParallelCal::CalOutData ParallelCal::calculate(const ParallelCal::Euler& euler, 
 
 ## 通过采集数据进行函数拟合
 
-### 通过Solidworks进行数据采集
+### 从 SOLIDWORKS 导出采样点
 
-- [x] ~~相关方式已确认~~
+每个采样点记录两台电机的角度和对应的脚底 Pitch、Roll。拟合前先核对这四列的顺序和取值范围。
 
 ### 数据形式和脚本使用方式
 
 #### 数据形式
 
-![图片.png](/assets/feishu/parallel-ankle-kinematics/fig-01.webp)
+仔细看下图第一行。原始列顺序是 `high_motor, pitch, low_motor, roll`，而下面的配置先列两台电机，再列两个姿态角。若按列位置直接解包，第二列就会被错当成另一台电机的角度。用列名显式重排，并核对角度单位。
+
+![原始 CSV 表头依次为 high_motor、pitch、low_motor、roll](/assets/feishu/parallel-ankle-kinematics/fig-01.webp)
 
 #### 脚本使用方式
 
-脚本为python代码，推荐使用linux进行可视化，windows暂未进行适配。
+原始拟合脚本和采样文件没有随文档导出。下面保留当时的环境、配置和结果，便于读图。若手头只有 CSV，可先执行这一段，核对表头、缺失值与范围。只有浏览器时，可以跳到 [并联踝实验台](/lab/ankle/)。
 
-演示：
+```python
+import csv
+import math
+
+keys = ("high_motor", "low_motor", "pitch", "roll")
+with open("data.csv", encoding="utf-8-sig", newline="") as source:
+    rows = [tuple(float(row[k]) for k in keys) for row in csv.DictReader(source)]
+if not rows or not all(math.isfinite(x) for row in rows for x in row):
+    raise ValueError("数据为空或含非有限数值")
+for key, values in zip(keys, zip(*rows)):
+    print(key, min(values), max(values))
+```
+
+如果读出的范围超出历史配置中的 `min_max`，先检查正负方向、零位和角度单位。不要直接把超出范围的数据裁掉。
 
 ![符号回归拟合出的函数与评估结果](/assets/feishu/parallel-ankle-kinematics/video-01.mp4)
 
-安装依赖
+**历史脚本所用的依赖**
 
 ```bash
 pip install pysr sympy pandas numpy matplotlib scikit-learn
 ```
 
-修改参数
+**拟合配置**
 
 ```python
 # 修改以下参数，n为迭代次数
 config = {'data_path':'data.csv','name_dict':['high_motor','low_motor','pitch','roll'],'min_max':{'high':[0,180],'low':[0,180],'pitch':[-90,90],'roll':[-90,90]},'n':100,'figsize':(18,8)}
 ```
 
-运行代码
+**已有脚本时的启动命令**
 
 ```bash
-# 运行即可
 python3 pysr_sim.py
 ```
 
-结果包括：
+#### 从采样图里能读出什么
 
-采集数据的3d图像
+先看采样点覆盖了哪些区域。点云沿几条轨迹分布时，轨迹之间的空白区域没有直接观测。
 
-![图片.png](/assets/feishu/parallel-ankle-kinematics/fig-02.webp)
+![原始采样点在不同坐标组合下的三维投影](/assets/feishu/parallel-ankle-kinematics/fig-02.webp)
 
-迭代得到的函数和评估结果
+符号回归会给出一组候选函数。选取时同时比较表达式复杂度和留出数据上的误差。
 
-![图片.png](/assets/feishu/parallel-ankle-kinematics/fig-03.webp)
+![终端列出的候选函数和拟合指标](/assets/feishu/parallel-ankle-kinematics/fig-03.webp)
 
-评估结果的图像
+两幅图分别保留和打乱了误差的时序信息。直方图能看出大部分样本落在哪里，按序号画出的误差则能提示哪些姿态可能存在系统性偏差。
 
-![图片.png](/assets/feishu/parallel-ankle-kinematics/fig-04.webp)
+![样本误差随序号的变化及对应直方图](/assets/feishu/parallel-ankle-kinematics/fig-04.webp)
 
-得到函数的图像以及散点图（在边界可能出现奇异情况）
+最后把拟合曲面与采样范围叠在一起看。边缘处的陡升可能来自外推或表达式的分母趋近零。要判断机构是否真的接近奇异位形，还要回到几何约束和雅可比。
 
-![图片.png](/assets/feishu/parallel-ankle-kinematics/fig-05.webp)
+![拟合曲面在采样边界附近出现陡升](/assets/feishu/parallel-ankle-kinematics/fig-05.webp)
 
-![图片.png](/assets/feishu/parallel-ankle-kinematics/fig-06.webp)
+![第二组拟合曲面和原始采样分布](/assets/feishu/parallel-ankle-kinematics/fig-06.webp)
 
 ---
 
@@ -377,3 +391,15 @@ $$
 - [MuJoCo：闭环连接约束（connect）](https://mujoco.readthedocs.io/en/stable/XMLreference.html#equality-connect)
 - [MuJoCo：模型坐标与约束求解参数](https://mujoco.readthedocs.io/en/stable/modeling.html)
 - [MuJoCo：动力学与执行器模型](https://mujoco.readthedocs.io/en/stable/computation/index.html#actuation-model)
+
+<div hidden data-study>
+<!-- 前置：先确认角度单位、右手坐标系和旋转顺序。数值检查用到三角函数与矩阵求解。 -->
+<!-- 路线：ros-sim / quadruped-mpc-kinematics / arm-impedance-ctrl / 并联踝实验台 -->
+<!-- 摘要@脚踝并联解算需求：分清逆解的目标电机角、正解的当前姿态和由速度映射得到的角速度。 -->
+<!-- 摘要@通过采集数据进行函数拟合：按列名读取采样，先核对量纲与范围，再用留出数据和残差图评估拟合。 -->
+<!-- 摘要@通过正逆运动学解算得到答案：从两根连杆的定长约束推导正逆解、速度和力矩映射，检查装配分支与奇异位形。 -->
+<!-- 符号：θ=脚底姿态向量，按 roll、pitch 排列；ψ=绕 x 轴的 roll 角；ϕ=绕 y 轴的 pitch 角；φ=绕 y 轴的 pitch 角；R=描述脚底姿态的旋转矩阵；q=电机角，计算时用弧度；O=固定坐标系原点，带下标 w 时表示脚底两轴交点；B=摇臂末端在固定坐标系中的位置；C=脚底安装点在固定坐标系中的位置；c=脚底安装点的局部坐标；ℓ=定长连杆的长度；a=摇臂长度；F=连杆长度的闭环约束残差；ρ=电机转动平面内的投影长度；β=由投影分量计算的基准角；α=正解迭代时的线搜索步长；J=从姿态角速率映射到电机角速率的雅可比；τ=广义力矩，下标区分电机与脚底；ω=三维空间角速度；E=从欧拉角速率映射到空间角速度的矩阵 -->
+<!-- 讲解@dqToGryo：1=传入目标姿态、当前电机角和当前电机角速度。；2=根据目标姿态做逆解，计算两台电机的目标角。；3=由实际电机角做正解，恢复脚底当前姿态。；4=速度映射需要当前姿态，因此这里使用第三行算出的 e_c。；6-7=打包三种结果，避免把目标值与实际姿态混在一起。 -->
+<!-- 讲解@csv.DictReader：1-2=分别导入 CSV 解析和有限数值检查工具。；4=把两列电机角放在前面，明确规定输出次序。；5=按 UTF-8 打开文件，并允许文件头有 BOM。；6=按字段名逐列读取，不依赖文件里原来的列顺序。；7-8=空数据和非有限数值不能用于拟合，应先修正来源。；9=转置后让同一字段的所有样本排到一起。；10=输出各列最小值和最大值，用来核对范围与单位。 -->
+<!-- 对比@csv.DictReader："pitch", "roll"⇒"roll", "pitch" -->
+</div>

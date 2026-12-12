@@ -12,12 +12,13 @@
   var bar = document.querySelector('.scroll-progress i');
   var nav = document.getElementById('nav');
   var toTop = document.querySelector('[data-to-top]');
+  var syncOutline = null;
   var ticking = false;
 
   function onScroll() {
     var y = window.scrollY || 0;
     var h = document.documentElement.scrollHeight - window.innerHeight;
-    var p = h > 0 ? Math.min(1, y / h) : 0;
+    var p = syncOutline ? syncOutline() : (h > 0 ? Math.min(1, y / h) : 0);
     if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
     if (nav) nav.classList.toggle('is-stuck', y > 12);
     if (toTop) toTop.classList.toggle('is-on', y > 620);
@@ -49,6 +50,8 @@
   var tilts = [], movingTilts = [], activeTilt = null;
   var spot = document.querySelector('.spotlight');
   var spotOn = false, spotFresh = true, sx = 0, sy = 0, cx = 0, cy = 0;
+  var art = document.querySelector('.hero-illustration');
+  var artX = 0, artY = 0, aimX = 0, aimY = 0;
   var motionFrame = 0, motionTime = null, layoutDirty = true, targetsDirty = true;
   var layoutKey = '';
 
@@ -62,6 +65,35 @@
     return motionOn() && finePointer.matches && !document.hidden && HTML.getAttribute('data-focus') !== 'on';
   }
   function spotAllowed() { return spot && pointerOn() && HTML.getAttribute('data-performance') !== 'compact'; }
+  // Use the existing on-demand motion frame. The pointer never touches
+  // layout after one measurement per visit to the hero.
+  function paintArt(x, y) {
+    if (x === artX && y === artY) return;
+    art.style.setProperty('--art-x', x.toFixed(2) + 'px');
+    art.style.setProperty('--art-y', y.toFixed(2) + 'px');
+    artX = x; artY = y;
+  }
+  if (art) {
+    var hero = art.closest('.hero-orbit'), visual = art.closest('.orbit-visual'), bounds;
+    if (window.IntersectionObserver) new IntersectionObserver(function (entries) {
+      art.classList.toggle('is-nearby', entries[0].isIntersecting);
+    }).observe(art);
+    function resetArt() {
+      aimX = aimY = 0; bounds = null;
+      if (artX || artY) wakeMotion();
+    }
+    hero.addEventListener('pointermove', function (ev) {
+      if (!pointerOn() || ev.pointerType === 'touch' || window.innerWidth <= 820 ||
+          HTML.getAttribute('data-performance') === 'compact' || visual.classList.contains('is-orbit')) return;
+      if (!bounds) bounds = hero.getBoundingClientRect();
+      aimX = clamp(.5 - (ev.clientX - bounds.left) / bounds.width, -.5, .5) * 16;
+      aimY = clamp(.5 - (ev.clientY - bounds.top) / bounds.height, -.5, .5) * 10;
+      wakeMotion();
+    }, {passive:true});
+    ['pointerleave', 'pointercancel'].forEach(function (type) { hero.addEventListener(type, resetArt); });
+    ['blur', 'resize', 'scroll'].forEach(function (type) { window.addEventListener(type, resetArt, {passive:true}); });
+    visual.addEventListener('click', resetArt);
+  }
   function paintReveal(el, value) {
     if (el.__rv === value) return false;
     el.__rv = value;
@@ -75,7 +107,7 @@
   function showAll() {
     var changed = false;
     reveals.forEach(function (item) { changed = paintReveal(item.el, 1) || changed; });
-    chapters.forEach(function (item) { paintChapter(item, 1, 1); });
+    chapters.forEach(function (item) { changed = paintChapter(item, 1, 1) || changed; });
     if (changed) revealEvent(now(), false);
   }
   function stopMotion() {
@@ -127,9 +159,11 @@
     targetsDirty = false;
   }
   function paintChapter(item, enter, progress) {
+    if (item.enter === enter && item.progress === progress) return false;
     if (item.enter !== enter) item.el.style.setProperty('--chapter-enter', String(enter));
     if (item.progress !== progress) item.el.style.setProperty('--chapter-progress', String(progress));
     item.enter = enter; item.progress = progress;
+    return true;
   }
   function maxTilt() {
     var state = window.Theme && window.Theme.state;
@@ -141,6 +175,12 @@
     wakeMotion();
   }
   function writeTilt(item, x, y, lift) {
+    if (chapters.length && (item.x !== x || item.y !== y)) {
+      var range = maxTilt() || 1;
+      item.layer.style.setProperty('--gleam-x', clamp(50 + 100 * y / range, 0, 100).toFixed(1) + '%');
+      item.layer.style.setProperty('--gleam-y', clamp(50 - 100 * x / range, 0, 100).toFixed(1) + '%');
+    }
+    if (chapters.length && item.lift !== lift) item.layer.style.setProperty('--gleam', clamp(-lift / 5, 0, 1).toFixed(3));
     if (item.x !== x) item.layer.style.setProperty('--rx', x + 'deg');
     if (item.y !== y) item.layer.style.setProperty('--ry', y + 'deg');
     if (item.lift !== lift) item.layer.style.setProperty('--lift', lift + 'px');
@@ -167,7 +207,7 @@
     var item = activeTilt, rect = item.card.getBoundingClientRect(), max = maxTilt();
     item.tx = !item.pressed && rect.height ? -clamp((item.py - rect.top) / rect.height - .5, -.5, .5) * max : 0;
     item.ty = !item.pressed && rect.width ? clamp((item.px - rect.left) / rect.width - .5, -.5, .5) * max : 0;
-    item.tl = item.pressed ? 0 : -5;
+    item.tl = item.pressed || !max ? 0 : -5;
     item.dirty = false;
     if (movingTilts.indexOf(item) === -1) movingTilts.push(item);
   }
@@ -194,7 +234,7 @@
     chapters.forEach(function (item) {
       var enter = follow(item.enter === null ? 0 : item.enter, item.enterTarget, 10, dt, .0001);
       var progress = follow(item.progress === null ? 0 : item.progress, item.progressTarget, 10, dt, .0001);
-      paintChapter(item, enter, progress);
+      revealChanged = paintChapter(item, enter, progress) || revealChanged;
       revealActive = revealActive || enter !== item.enterTarget || progress !== item.progressTarget;
     });
     movingTilts = movingTilts.filter(function (item) {
@@ -202,6 +242,7 @@
       return item.x !== item.tx || item.y !== item.ty || item.lift !== item.tl;
     });
     var spotActive = false;
+    if (art) paintArt(follow(artX, aimX, 9, dt, .03), follow(artY, aimY, 9, dt, .03));
     if (spotOn) {
       var nextX = spotFresh ? sx : follow(cx, sx, 10, dt, .1);
       var nextY = spotFresh ? sy : follow(cy, sy, 10, dt, .1);
@@ -213,11 +254,14 @@
     }
     // Emit after all writes so the canvas can follow the rendered card in this very frame.
     if (revealChanged) revealEvent(timestamp, revealActive);
-    if (revealActive || movingTilts.length || spotActive) wakeMotion();
+    if (revealActive || movingTilts.length || spotActive || artX !== aimX || artY !== aimY) wakeMotion();
     else motionTime = null;
   }
   function invalidateLayout() { layoutDirty = true; wakeMotion(); }
   function syncMotion() {
+    if (art && (!pointerOn() || HTML.getAttribute('data-performance') === 'compact')) {
+      bounds = null; aimX = aimY = 0; paintArt(0, 0);
+    }
     var key = [HTML.getAttribute('data-font'), HTML.getAttribute('data-width'), HTML.style.getPropertyValue('--font-scale')].join('|');
     if (key !== layoutKey) { layoutKey = key; layoutDirty = true; }
     if (!motionOn() || !window.requestAnimationFrame) {
@@ -302,7 +346,63 @@
 
   /* ---------- 目录跟随 ---------- */
   var toc = document.querySelector('[data-toc]');
-  if (toc) {
+  var article = document.querySelector('.page-post .post-main > .prose');
+  if (toc && article) {
+    var mobile = document.querySelector('.mobile-toc');
+    var mobileHead = mobile && mobile.querySelector('summary');
+    var section = mobile && mobile.querySelector('[data-toc-section]');
+    var meters = document.querySelectorAll('[data-toc-progress]');
+    var panel = toc.querySelector('#toc-list');
+    var mobileLinks = mobile ? mobile.querySelectorAll('a[href^="#"]') : [];
+    var outline = Array.from(toc.querySelectorAll('a[href^="#"]'), function (a, i) {
+      return { target: document.getElementById(a.getAttribute('href').slice(1)),
+        links: [a, mobileLinks[i]].filter(Boolean) };
+    }).filter(function (item) { return item.target && article.contains(item.target); });
+    var current = null, percent = -1;
+
+    function markSection(item, selected) {
+      item.links.forEach(function (link) {
+        link.classList.toggle('is-active', selected);
+        if (selected) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    // 复用滚动帧。二分定位可处理跳转和快速滚动，目录的滚动不影响页面位置。
+    syncOutline = function () {
+      var top = (nav ? nav.offsetHeight : 0) + (mobileHead ? mobileHead.offsetHeight : 0) + 36;
+      var lo = 0, hi = outline.length;
+      while (lo < hi) {
+        var middle = (lo + hi) >> 1;
+        if (outline[middle].target.getBoundingClientRect().top <= top) lo = middle + 1;
+        else hi = middle;
+      }
+      var next = outline[Math.max(0, lo - 1)];
+      var rect = article.getBoundingClientRect();
+      var ratio = clamp((120 - rect.top) / Math.max(1, rect.height - window.innerHeight + 120), 0, 1);
+      if (percent !== Math.floor(100 * ratio)) {
+        percent = Math.floor(100 * ratio);
+        meters.forEach(function (meter) { meter.textContent = percent + '%'; });
+      }
+      if (next && next !== current) {
+        if (current) markSection(current, false);
+        current = next;
+        markSection(current, true);
+        var link = current.links[0];
+        if (section) section.textContent = link.textContent;
+        if (panel && link.offsetHeight && !panel.contains(document.activeElement)) {
+          var row = link.getBoundingClientRect(), box = panel.getBoundingClientRect();
+          if (row.top < box.top || row.bottom > box.bottom) {
+            panel.scrollTop += row.top - box.top - panel.clientHeight / 3;
+          }
+        }
+      }
+      return ratio;
+    };
+    window.addEventListener('resize', requestScroll, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(requestScroll).observe(article);
+    requestScroll();
+  } else if (toc) {
     var links = Array.prototype.slice.call(toc.querySelectorAll('a[href^="#"]'));
     var targets = links.map(function (a) {
       var id = decodeURIComponent(a.getAttribute('href').slice(1));
@@ -324,26 +424,20 @@
   }
 
   /* ---------- 代码复制（普通代码块与可运行示例共用） ---------- */
-  document.querySelectorAll('[data-copy]').forEach(function (btn) {
-    var block = btn.closest('.code-block, .demo');
+  document.addEventListener('click', function (event) {
+    var btn = event.target.closest('[data-copy]');
+    if (!btn) return;
+    var block = btn.closest('.code-block, .demo, .deck-code-view');
     var code = block && block.querySelector('code');
     if (!code) return;
     var label = btn.querySelector('[data-copy-label]');
-    btn.addEventListener('click', function () {
-      var text = code.textContent || '';
-      var done = function () {
-        btn.classList.add('is-done');
-        if (label) label.textContent = '已复制';
-        window.setTimeout(function () {
-          btn.classList.remove('is-done');
-          if (label) label.textContent = '复制';
-        }, 1600);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
-      } else {
-        fallback(text, done);
-      }
+    copyText(code.textContent || '', function () {
+      btn.classList.add('is-done');
+      if (label) label.textContent = '已复制';
+      window.setTimeout(function () {
+        btn.classList.remove('is-done');
+        if (label) label.textContent = '复制';
+      }, 1600);
     });
   });
 
@@ -352,10 +446,11 @@
     ta.value = text;
     ta.setAttribute('readonly', '');
     ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
-    document.body.appendChild(ta);
+    var host = document.activeElement?.closest('dialog[open]') || document.body;
+    host.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) {}
-    document.body.removeChild(ta);
+    try { if (document.execCommand('copy')) done(); } catch (e) {}
+    ta.remove();
   }
 
   function copyText(text, done) {
@@ -395,31 +490,67 @@
     });
   });
 
-  /* ---------- 面板开关 ---------- */
+  /* ---------- 导航、搜索与外观设置共用焦点管理 ---------- */
+  var currentPanel = null, returnTo = null, overflow = '', muted = [];
+  function showPanel(panel, focus) {
+    if (currentPanel && panel !== currentPanel) hidePanel(currentPanel);
+    if (!currentPanel) {
+      returnTo = document.activeElement;
+      overflow = document.body.style.overflow;
+      currentPanel = panel;
+      document.body.style.overflow = 'hidden';
+      panel.hidden = false;
+      // Ignore existing inert elements. The page may have other reasons
+      // to keep them disabled after this panel closes.
+      muted = Array.from(document.body.children).filter(function (child) {
+        return !child.inert && !child.contains(panel) && !child.matches('script,style,link,svg');
+      });
+      muted.forEach(function (child) { child.inert = true; });
+    }
+    if (focus) focus.focus({preventScroll: true});
+  }
+  function hidePanel(panel) {
+    if (currentPanel !== panel) return;
+    currentPanel = null;
+    panel.hidden = true;
+    muted.forEach(function (child) { child.inert = false; });
+    muted = [];
+    document.body.style.overflow = overflow;
+    if (returnTo && returnTo.isConnected) returnTo.focus({preventScroll: true});
+    returnTo = null;
+  }
+  window.BlogPanels = { show: showPanel, hide: hidePanel };
   function wire(openSel, panelId, closeAttr) {
     var panel = document.getElementById(panelId);
     if (!panel) return;
     document.querySelectorAll(openSel).forEach(function (b) {
       b.addEventListener('click', function () {
-        panel.hidden = false;
-        document.body.style.overflow = 'hidden';
+        showPanel(panel, panel.querySelector('button, a[href]'));
       });
     });
     panel.addEventListener('click', function (ev) {
       if (ev.target.closest('[' + closeAttr + ']')) {
-        panel.hidden = true;
-        document.body.style.overflow = '';
+        hidePanel(panel);
       }
     });
   }
   wire('[data-open-settings]', 'settings', 'data-close-settings');
   wire('[data-open-menu]', 'mobile-menu', 'data-close-menu');
+  if (window.location && /[?&]panel=1\b/.test(window.location.search) && window.Theme) window.Theme.open();
 
   document.addEventListener('keydown', function (ev) {
-    if (ev.key !== 'Escape') return;
-    ['settings', 'mobile-menu'].forEach(function (id) {
-      var p = document.getElementById(id);
-      if (p && !p.hidden) { p.hidden = true; document.body.style.overflow = ''; }
-    });
+    if (ev.defaultPrevented || ev.isComposing || !currentPanel) return;
+    // Search resets its active result on Escape in search.js.
+    if (ev.key === 'Escape' && currentPanel.id !== 'search') {
+      ev.preventDefault(); hidePanel(currentPanel); return;
+    }
+    if (ev.key !== 'Tab') return;
+    var focusable = Array.from(currentPanel.querySelectorAll('button,input,select,textarea,a[href],[tabindex]'))
+      .filter(function (el) { return !el.disabled && el.tabIndex >= 0 && el.getClientRects().length; });
+    var first = focusable[0], last = focusable[focusable.length - 1];
+    if (first && (!currentPanel.contains(document.activeElement) || document.activeElement === (ev.shiftKey ? first : last))) {
+      ev.preventDefault();
+      (ev.shiftKey ? last : first).focus();
+    }
   });
 })();

@@ -30,6 +30,17 @@
   var BLOCKED_HINT_MS = 8000;
   var sessions = {};          // token -> { panel, frame }
   var panels = [];
+  // srcdoc 的样式与外层页面隔离。前台和编辑器预览分别从各自的资源目录取控件样式。
+  var runtime = document.currentScript && document.currentScript.src;
+  function selectStyles(code) {
+    if (!runtime || !/\bselect\b/i.test(code)) return '';
+    var base = new URL(runtime);
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = new URL(base.pathname.endsWith('/preview-assets/runtime/demo.js')
+      ? '../ui/select.css' : './ui/select.css', base).href + base.search;
+    return link.outerHTML;
+  }
   var activityObserver = null;
   var activityFrame = 0;
 
@@ -144,7 +155,7 @@
 
   function themeVars() {
     var cs = getComputedStyle(document.documentElement);
-    var names = ['--accent', '--accent-2', '--accent-softer', '--text', '--text-2', '--text-3',
+    var names = ['--accent', '--accent-2', '--accent-softer', '--accent-contrast', '--font-sans', '--text', '--text-2', '--text-3',
                  '--surface', '--surface-2', '--surface-3', '--border', '--border-2',
                  '--radius', '--radius-sm', '--font-mono', '--font-body',
                  '--ok', '--warn', '--danger'];
@@ -167,6 +178,7 @@
     var json = JSON.stringify(payload).replace(/</g, '\\u003c');
     return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      selectStyles(payload.code) +
       '<style>' + themeCss +
       '*,*::before,*::after{box-sizing:border-box}' +
       'html,body{margin:0;background:var(--demo-bg,#14161d)}' +
@@ -223,6 +235,7 @@
       'console[k]=function(){write(k==="debug"?"log":k,arguments);};});' +
       'var demo={root:root,log:function(){write("log",arguments);},warn:function(){write("warn",arguments);},' +
       'error:function(){write("error",arguments);},clear:function(){root.innerHTML="";send("clear");}};' +
+      'if(P.notebook){demo.notebook=P.notebook;demo.record=function(sample){send("record",sample);};}' +
       '(' + animationRuntime.toString() + ')(demo,TOKEN,send);' +
       'try{window.demo=demo;}catch(e){}' +
       'window.addEventListener("error",function(ev){' +
@@ -336,9 +349,11 @@
       frame.setAttribute('sandbox', 'allow-scripts');
       frame.setAttribute('referrerpolicy', 'no-referrer');
       frame.setAttribute('title', '可运行示例的运行结果');
-      frame.srcdoc = sandboxDoc({ lang: lang, code: code }, token, themeVars());
+      var book = panel.dataset && panel.dataset.notebook && window.BlogNotebook
+        ? window.BlogNotebook.create(panel, panel.dataset.notebook) : null;
+      frame.srcdoc = sandboxDoc({ lang: lang, code: code, notebook: book && book.initial() }, token, themeVars());
       state.frame = frame;
-      sessions[token] = { panel: panel, frame: frame, state: state };
+      sessions[token] = { panel: panel, frame: frame, state: state, book: book };
       frame.addEventListener('load', function () { if (state.frame === frame) sendActivity(state, true); });
 
       mountEl.innerHTML = '';
@@ -398,6 +413,10 @@
     var stage = panel.querySelector('[data-demo-stage]');
     var statusEl = panel.querySelector('[data-demo-status]');
     var frame = s.frame;
+    if (d.type === 'record' && s.book) {
+      s.book.accept(d.payload);
+      return;
+    }
 
     if (d.type === 'start') {
       sendActivity(s.state, true);
@@ -488,6 +507,13 @@
     }
   }
 
+  // The editor tests an isolated manuscript using exactly this runtime.
+  if (document.currentScript && document.currentScript.dataset?.preflight !== undefined) {
+    window.BlogCheckFrame = function (payload, token) {
+      return sandboxDoc(payload, token, themeVars());
+    };
+    return;
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

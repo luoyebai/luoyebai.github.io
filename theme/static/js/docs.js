@@ -3,13 +3,12 @@
    只在 /docs/<slug>/ 加载。
 
    做四件事：
-     1. 逐页 / 通读两种模式（默认逐页，无 JS 时退化成通读）
+     1. 逐页 / 分步 / 通读（默认显示完整一页，无 JS 时退化成通读）
      2. 键盘翻页：←/→（也吃 ↑/↓、空格、PgUp/PgDn、Home/End）
      3. 目录抽屉 + 进度条 + 章节名 + 页码
      4. 全屏演示（F），Esc 退出
 
-   不是 reveal.js 的复刻：原站那套是把 960x700 的画布整体缩放，
-   这里用容器查询单位让幻灯片自己随宽度排版 —— 手机上不用捏着看。
+   按当前画框和排版后的实际高度适配字号，分步演示时预留完整内容的位置。
    ========================================================================= */
 (function () {
   'use strict';
@@ -28,6 +27,7 @@
   var outlineBtn = deck.querySelector('[data-deck-outline]');
   var cur = 0;
   var mode = 'paged';
+  var stepped = false;
   var fragments = slides.map(function (slide) { return Array.from(slide.querySelectorAll('.deck-fragment')); });
   var steps = slides.map(function () { return 0; });
   var stepInfo = document.createElement('span');
@@ -35,7 +35,7 @@
   stepInfo.setAttribute('aria-live', 'polite');
   if (elSection) elSection.after(stepInfo);
   function advance(direction) {
-    if (mode === 'paged') {
+    if (stepped) {
       if (direction > 0 && steps[cur] < fragments[cur].length) { steps[cur]++; paint(false); return; }
       if (direction < 0 && steps[cur] > 0) { steps[cur]--; paint(false); return; }
       var target = clampNo(cur + direction);
@@ -45,7 +45,15 @@
   }
   var STORE = 'blog.deck.mode';
   function calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'off'; }
-  slides.forEach(function (slide, i) { slide.setAttribute('data-page-label', String(i + 1).padStart(2, '0') + ' / ' + slides.length); });
+  slides.forEach(function (slide, i) {
+    slide.setAttribute('data-page-label', String(i + 1).padStart(2, '0') + ' / ' + slides.length);
+    // A sequence of short listings has the same vertical cost as one long
+    // example. Count the rendered listings only, not hidden demo sources.
+    var listings = slide.querySelectorAll('.code-block[data-lines]');
+    var lines = 0;
+    listings.forEach(function (block) { lines += Number(block.getAttribute('data-lines')) || 0; });
+    slide.classList.toggle('has-long-code', lines >= 8 || listings.length > 1);
+  });
   var jump = document.createElement('input');
   jump.type = 'number'; jump.min = '1'; jump.max = String(slides.length);
   jump.className = 'deck-jump'; jump.setAttribute('aria-label', '跳转到页码');
@@ -72,19 +80,108 @@
     preview.textContent = source ? source.textContent.trim().slice(0, 85) : '章节标题';
     button.append(preview);
   });
-  var overflowHint = document.createElement('span');
-  overflowHint.className = 'deck-overflow-hint'; overflowHint.textContent = '本页可向下滚动 ↓'; overflowHint.hidden = true;
-  stage.append(overflowHint);
-  function updateOverflow() {
-    var slide = slides[cur];
-    overflowHint.hidden = mode !== 'paged' || slide.scrollHeight <= slide.clientHeight + 3 || slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 8;
+  // Only measure the visible page. Pending fragments retain their layout so a
+  // reveal does not move the title, resize code, or disturb interactive demos.
+  var lastFit = null, fitFrame = 0;
+  var resize = window.ResizeObserver && new ResizeObserver(function () { fitSlide(); });
+  if (resize) resize.observe(stage);
+  function scheduleFit() {
+    if (fitFrame || mode !== 'paged') return;
+    fitFrame = requestAnimationFrame(function () { fitFrame = 0; fitSlide(true); });
   }
-  slides.forEach(function (slide) { slide.addEventListener('scroll', updateOverflow, {passive:true}); });
-  if (window.ResizeObserver) {
-    var observer = new ResizeObserver(updateOverflow);
-    slides.forEach(function (slide) { observer.observe(slide); });
+  function fitSlide(force) {
+    var slide = slides[cur], inner = slide.querySelector('.slide-inner');
+    if (mode !== 'paged' || !inner) {
+      if (lastFit && resize) resize.unobserve(lastFit.inner);
+      lastFit = null;
+      return;
+    }
+    if (!slide.clientWidth || !slide.clientHeight) return;
+    var css = getComputedStyle(slide);
+    var width = slide.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    var height = slide.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) - 2;
+    if (width < 1 || height < 1) return;
+    if (!force && lastFit && lastFit.inner === inner && lastFit.width === width &&
+        lastFit.height === height && lastFit.content === inner.offsetHeight) return;
+    if (lastFit && resize && lastFit.inner !== inner) resize.unobserve(lastFit.inner);
+
+    var style = inner.style;
+    style.removeProperty('--fit-zoom');
+    var boxes = inner.querySelectorAll('.table-wrap, .math-block, .katex-display, .code-pre');
+    function fits(size, zoom) {
+      style.setProperty('--fit-size', size + 'px');
+      return inner.offsetHeight * zoom <= height && inner.scrollWidth <= inner.clientWidth + 1 &&
+        !Array.prototype.some.call(boxes, function (box) {
+          return box.clientWidth && box.scrollWidth > box.clientWidth + 1;
+        });
+    }
+    // Keep the same vertical reading order at every size. Search the actual
+    // single-column layout, including line wrapping and page-number padding.
+    var low = 10, high = Math.min(64, Math.max(36, width / 22 + 10), height / 5);
+    if (fits(low, 1)) {
+      while (high - low > .25) {
+        var mid = (low + high) / 2;
+        if (fits(mid, 1)) low = mid;
+        else high = mid;
+      }
+      style.setProperty('--fit-size', low + 'px');
+    } else {
+      // offsetHeight is unzoomed. Reflow at each candidate width to avoid
+      // shrinking twice when a wrapped line disappears at a smaller scale.
+      var lo = 0, hi = 1;
+      for (var i = 0; i < 8; i++) {
+        var zoom = (lo + hi) / 2;
+        style.setProperty('--fit-zoom', String(zoom));
+        if (fits(10, zoom)) lo = zoom;
+        else hi = zoom;
+      }
+      style.setProperty('--fit-zoom', String(lo || 1));
+    }
+    lastFit = { inner:inner, width:width, height:height, content:inner.offsetHeight };
+    if (resize) resize.observe(inner);
   }
-  stage.addEventListener('load', updateOverflow, true);
+  window.addEventListener('resize', scheduleFit);
+  stage.addEventListener('load', scheduleFit, true);
+  if (document.fonts) {
+    document.fonts.ready.then(scheduleFit);
+    document.fonts.addEventListener('loadingdone', scheduleFit);
+  }
+  if (window.Theme) window.Theme.onChange(scheduleFit);
+
+  // Keep the running example and the slide at their original size while a
+  // reader inspects long source code. The dialog is inside the fullscreen root.
+  if (window.HTMLDialogElement) {
+    deck.querySelectorAll('.code-tools, .demo-actions').forEach(function (tools) {
+      var block = tools.closest('.code-block, .demo');
+      var pre = block && block.querySelector('.code-pre');
+      if (!pre) return;
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'deck-inspect-code code-copy';
+      open.textContent = block.matches('.demo') ? '查看代码' : '放大';
+      open.setAttribute('aria-haspopup', 'dialog');
+      tools.prepend(open);
+      open.addEventListener('click', function () {
+        var viewer = document.createElement('dialog');
+        viewer.className = 'ui-dialog deck-code-view';
+        viewer.setAttribute('aria-labelledby', 'deck-code-title');
+        viewer.innerHTML = '<div class="code-head"><strong id="deck-code-title"></strong>' +
+          '<div class="code-tools"><button type="button" class="code-copy" data-copy><span data-copy-label>复制</span></button>' +
+          '<button type="button" class="deck-btn deck-btn--text">关闭</button></div></div>';
+        viewer.querySelector('strong').textContent = block.querySelector('.code-lang,.demo-lang')?.textContent || '代码';
+        var source = pre.cloneNode(true);
+        source.hidden = false;
+        source.removeAttribute('data-demo-code');
+        source.tabIndex = 0;
+        viewer.append(source);
+        viewer.querySelector('.deck-btn').onclick = function () { viewer.close(); };
+        viewer.addEventListener('close', function () { viewer.remove(); });
+        deck.append(viewer);
+        viewer.showModal();
+        source.focus({preventScroll:true});
+      });
+    });
+  }
 
   function closest(el, sel) {
     return (el && el.closest) ? el.closest(sel) : null;
@@ -107,10 +204,10 @@
   }
 
   function paint(animate) {
-    stepInfo.textContent = mode === 'paged' && fragments[cur].length ? '展开 ' + steps[cur] + ' / ' + fragments[cur].length : '';
+    stepInfo.textContent = stepped && fragments[cur].length ? '展开 ' + steps[cur] + ' / ' + fragments[cur].length : '';
     for (var i = 0; i < slides.length; i++) {
       fragments[i].forEach(function (fragment, index) {
-        var hidden = mode === 'paged' && index >= steps[i];
+        var hidden = stepped && index >= steps[i];
         fragment.classList.toggle('is-pending', hidden);
         fragment.toggleAttribute('inert', hidden);
         if (hidden) fragment.setAttribute('aria-hidden', 'true');
@@ -127,14 +224,13 @@
     }
     if (elNo) elNo.textContent = String(cur + 1);
     jump.value = String(cur + 1);
-    requestAnimationFrame(updateOverflow);
     if (elProgress) elProgress.style.width = ((cur + 1) / slides.length * 100).toFixed(2) + '%';
     if (elSection) elSection.textContent = sectionOf(cur);
     var prevBtns = deck.querySelectorAll('[data-deck-prev]');
     var nextBtns = deck.querySelectorAll('[data-deck-next]');
-    for (var p = 0; p < prevBtns.length; p++) prevBtns[p].disabled = (cur === 0 && steps[cur] === 0 && mode === 'paged');
+    for (var p = 0; p < prevBtns.length; p++) prevBtns[p].disabled = (cur === 0 && (!stepped || steps[cur] === 0) && mode === 'paged');
     for (var q = 0; q < nextBtns.length; q++) {
-      nextBtns[q].disabled = (cur === slides.length - 1 && steps[cur] === fragments[cur].length && mode === 'paged');
+      nextBtns[q].disabled = (cur === slides.length - 1 && (!stepped || steps[cur] === fragments[cur].length) && mode === 'paged');
     }
     /* 目录里标出当前页 */
     var items = outline ? outline.querySelectorAll('[data-deck-goto]') : [];
@@ -146,41 +242,61 @@
     if (animate && location.hash !== '#' + (cur + 1)) {
       try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) { /* file:// 下会抛 */ }
     }
+    fitSlide();
     deck.dispatchEvent(new CustomEvent('deck:change'));
   }
 
-  function go(n, animate) {
+  // scrollIntoView 会叠加页面的 scroll-padding 和幻灯片的 scroll-margin，
+  // 让目标页停在续读判定线（150px）下方。按排版位置计算，避开入场动画的 transform。
+  function revealPage(smooth) {
+    var slide = slides[cur];
+    if (deck.classList.contains('is-full')) {
+      if (mode === 'scroll') slide.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return;
+    }
+    var paged = mode === 'paged';
+    var box = (paged ? deck : slide).getBoundingClientRect();
+    var header = document.querySelector('.nav')?.offsetHeight || 72;
+    var inset = paged ? Math.max(header + 5, (window.innerHeight + header - box.height) / 2) : 100;
+    window.scrollTo({ top: Math.max(0, window.scrollY + box.top - inset), behavior: smooth ? 'smooth' : 'instant' });
+  }
+
+  function go(n, animate, fromLink) {
     n = clampNo(n);
     var moved = n !== cur;
     deck.setAttribute('data-direction', n < cur ? 'prev' : 'next');
     cur = n;
-    if (moved && mode === 'paged') slides[cur].scrollTop = 0;
+    if ((moved || fromLink) && mode === 'paged') slides[cur].scrollTop = 0;
     paint(animate);
-    if (mode === 'scroll') { slides[cur].scrollIntoView({block: 'start', behavior: 'auto'}); return; }
+    if (mode === 'scroll' || fromLink) { revealPage(); return; }
     if (!moved || deck.classList.contains('is-full')) return;
     /* 键盘翻页时焦点可能早就滚出舞台了，这里只在「新的一页看不见」时才把
        舞台拉回视野 —— 每次翻页都强行滚动会让人没法边翻边看别处。 */
-    var r = slides[cur].getBoundingClientRect();
-    if (r.top < 80 || r.bottom > window.innerHeight - 40) {
-      var top = window.pageYOffset + r.top - Math.max(80, (window.innerHeight - r.height) / 2);
-      window.scrollTo({ top: Math.max(0, top), behavior: animate && !calm() ? 'smooth' : 'auto' });
-    }
+    var r = deck.getBoundingClientRect();
+    if (r.top < 62 || r.bottom > window.innerHeight + 1) revealPage(animate && !calm());
   }
 
   function setMode(next, silent) {
     mode = next === 'scroll' ? 'scroll' : 'paged';
+    stepped = next === 'steps';
     deck.classList.toggle('is-paged', mode === 'paged');
     deck.classList.toggle('is-scroll', mode === 'scroll');
+    var hint = deck.querySelector('.deck-hint');
+    if (hint) {
+      var touch = matchMedia('(hover: none)').matches;
+      hint.textContent = (touch ? '左右滑动' : '← → ') + (stepped ? '逐步展开或收起，展开完翻页' : '翻页') +
+        (touch ? ' · 目录可跳转' : ' · F 全屏 · Esc 退出');
+    }
     var btns = deck.querySelectorAll('[data-deck-mode]');
     for (var i = 0; i < btns.length; i++) {
-      var on = btns[i].getAttribute('data-deck-mode') === mode;
+      var on = btns[i].getAttribute('data-deck-mode') === (stepped ? 'steps' : mode);
       btns[i].classList.toggle('is-on', on);
       btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     paint(false);
     if (!silent) {
-      try { localStorage.setItem(STORE, mode); } catch (e) { /* 隐私模式下会抛 */ }
-      if (mode === 'scroll') slides[cur].scrollIntoView({block:'start', behavior:'auto'});
+      try { localStorage.setItem(STORE, stepped ? 'steps' : mode); } catch (e) { /* 隐私模式下会抛 */ }
+      revealPage();
     }
   }
 
@@ -232,6 +348,7 @@
       deck.classList.remove('is-full');
       document.body.classList.remove('deck-locked');
     }
+    scheduleFit();
   });
 
   /* 键盘。只在「焦点不在输入框」时接管，翻页键才不会被抢走 */
@@ -239,7 +356,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var tag = (e.target && e.target.tagName) || '';
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
-    if (closest(e.target, '[role="dialog"]')) return;
+    if (closest(e.target, 'dialog, [role="dialog"]')) return;
     if (closest(e.target, 'button, a') && (e.key === ' ' || e.key === 'Enter')) return;
     var bounds = deck.getBoundingClientRect();
     if (!deck.classList.contains('is-full') && (bounds.bottom < 0 || bounds.top > innerHeight)) return;
@@ -287,20 +404,33 @@
 
   var saved = null;
   try { saved = localStorage.getItem(STORE); } catch (e) {}
-  /* 默认逐页（这是「幻灯片文档」的意义）；记住用户上一次的选择 */
-  setMode(saved === 'scroll' ? 'scroll' : 'paged', true);
-
-  /* 触屏没有键盘，提示词要换一套 —— 不然在手机上说「按 ← →」等于没说 */
-  if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
-    var hint = deck.querySelector('.deck-hint');
-    if (hint) hint.innerHTML = '左右滑动逐步展开 / 收起，展开完翻页 · <b>目录</b> 可跳转';
+  function linkedPage() {
+    return /^#\d+$/.test(location.hash) ? clampNo(Number(location.hash.slice(1)) - 1) : null;
   }
+  var firstLink = linkedPage();
+  if (firstLink !== null) cur = firstLink;
+  /* 默认逐页（这是「幻灯片文档」的意义）；记住用户上一次的选择 */
+  setMode(saved, true);
 
-  var fromHash = parseInt((location.hash || '').replace('#', ''), 10);
-  cur = isNaN(fromHash) ? 0 : clampNo(fromHash - 1);
-  paint(false);
+  // 续读工具条在 DOMContentLoaded 时插入舞台上方。布局稳定后再定位，
+  // 字体迟到时只校正原位置，不把已经滚走或翻页的读者拉回去。
+  function positionInitialLink() {
+    requestAnimationFrame(function () {
+      if (cur !== firstLink || linkedPage() !== firstLink) return;
+      revealPage();
+      var y = window.scrollY;
+      if (document.fonts) document.fonts.ready.then(function () {
+        if (cur === firstLink && linkedPage() === firstLink && window.scrollY === y) revealPage();
+      });
+    });
+  }
+  if (firstLink !== null) {
+    if (document.readyState === 'complete') positionInitialLink();
+    else document.addEventListener('DOMContentLoaded', positionInitialLink, { once: true });
+  }
   window.addEventListener('hashchange', function () {
-    if (/^#\d+$/.test(location.hash)) go(Number(location.hash.slice(1)) - 1, false);
+    var page = linkedPage();
+    if (page !== null) go(page, false, true);
   });
 
   /* 调试/自测用：探针靠这几个口子量「翻页到底有没有真的换页」 */
@@ -308,7 +438,7 @@
     count: slides.length,
     state: function () {
       return {
-        mode: mode, current: cur, total: slides.length,
+        mode: mode, stepped: stepped, current: cur, total: slides.length,
         step: steps[cur], stepCount: fragments[cur].length,
         section: sectionOf(cur),
         title: slides[cur].getAttribute('data-title') || '',
@@ -328,17 +458,18 @@
           else break;
         }
       }
-      return { page: page, step: steps[page], mode: mode, total: slides.length,
+      return { page: page, step: stepped ? steps[page] : 0, mode: mode, stepped: stepped, total: slides.length,
         stepCount: fragments[page].length, label: slides[page].getAttribute('data-title') || sectionOf(page),
         complete: page === slides.length - 1 && (mode === 'scroll'
           ? slides[page].getBoundingClientRect().bottom <= innerHeight + 20
-          : steps[page] >= fragments[page].length) };
+          : !stepped || steps[page] >= fragments[page].length) };
     },
     restore: function (saved) {
       var page = clampNo(Math.round(Number(saved.page) || 0));
       steps[page] = Math.max(0, Math.min(fragments[page].length, Math.round(Number(saved.step) || 0)));
       cur = page;
-      setMode(saved.mode === 'scroll' ? 'scroll' : 'paged', true);
+      var resumeSteps = saved.stepped ?? (saved.step > 0);
+      setMode(saved.mode === 'scroll' ? 'scroll' : resumeSteps ? 'steps' : 'paged', true);
       go(page, false);
       if (mode === 'paged') deck.scrollIntoView({ block: 'start', behavior: 'auto' });
     },

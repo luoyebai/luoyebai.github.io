@@ -4,18 +4,16 @@ slug: cpp-python-code-style
 date: 2025-10-12
 updated: 2026-10-02
 tags: [C++, Python, 系统工程]
-summary: 一份可以贴进项目仓库的代码规范：头文件自给自足与 include 顺序、命名空间与静态变量、类的隐式转换与继承、函数签名怎么设计、命名约定，以及平台相关代码不能假设什么。核心是「正确性优先，必要时才为优化让路」。
+summary: 提交前先过十条自检，再按问题查 C++ 所有权与接口设计、Python 类型与异常，以及跨平台注意事项。
 cover: assets/uploads/w5opq7-w5opq7-d521b09390.webp
 featured: false
 draft: false
 archived: false
 ---
 
-::: note 迁移说明
-骨架来自 Google C++ Style Guide 与 C++ 核心准则，正文按团队实践重写过；本章标题去掉了公司前缀，模板压缩包未随导出保留。
-:::
-
 ## 从这里开始
+
+准备提交代码时，先看 [十条速查](#提交前的-10-条速查)。这份规范参考了 Google C++ Style Guide 与 C++ 核心准则，并根据团队实践改写。评审时碰到具体问题，可以按下表找例子和原因。
 
 | 你要查什么 | 直接进入 |
 | --- | --- |
@@ -41,27 +39,17 @@ archived: false
 
 ## 概述
 
-本文档旨在提供 C++/Python 的代码规范和指南，这些规范会在保持代码易于管理的同时, 不影响程序员高效地使用，其核心要点包括
+评审先找会改变结果的问题，再考虑如何把意图说清楚，最后用测量决定哪些地方值得优化。比如一个读取传感器数组的函数，首先要确定它能读多少个元素、能否保存地址，其次才是避免一次复制的代价。
 
-- 避免使用奇特或危险的语法结构
+示例以 C++17、GCC 12 或 Clang 15 以上为起点。需要 C++20 的地方单独标注。在 C++17 工程中，我们也使用 [Guidelines Support Library](https://github.com/microsoft/GSL) 提供视图和约束类型。以下多数代码是围绕单条规则的片段，省略了无关声明与工程依赖。注有「错误」或 `bad` 的反例只用于评审。
 
-- 安全可靠（正确性）为第一原则
+阅读时请区分三种依据。
 
-- 在必要时为优化让路
+- **语言规则。** 例如异常越过 `noexcept` 边界、越界访问或悬空引用，可能直接改变程序行为。
+- **团队约定。** 文件后缀、命名和行宽按本项目统一。接入其他工程时先看其贡献指南。
+- **有条件的优化。** 复用缓存、调整对象布局或并行执行前，先写明目标平台、输入规模和验收指标。
 
-我们限定 C++ 版本为 C++ 17 以上 。
-
-> 编译器选择 GCC 12，Clang 15+，其中部分 C++20 使用 GSL（Guidelines Support Library） 库代替实现。
-
-参考文档：
-
-https://github.isocpp.org.cn/CppCoreGuidelines/CppCoreGuidelines#S-tools
-
-https://zh-google-styleguide.readthedocs.io/en/latest/google-cpp-styleguide/index.html
-
-[PEP 8 · Python 代码风格指南（中文）](https://peps.pythonlang.cn/pep-0008/)
-
-> 本指南并非 C++/Python 教程, 我们假定读者已经非常熟悉 C++/Python。
+资料可对照 [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines)、[Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) 和 [PEP 8](https://peps.python.org/pep-0008/)。已有中文译文包括 [C++ 核心准则](https://github.isocpp.org.cn/CppCoreGuidelines/CppCoreGuidelines#S-tools)、[Google C++ 风格指南](https://zh-google-styleguide.readthedocs.io/en/latest/google-cpp-styleguide/index.html) 和 [PEP 8 中文版](https://peps.pythonlang.cn/pep-0008/)。
 
 ---
 
@@ -71,25 +59,20 @@ https://zh-google-styleguide.readthedocs.io/en/latest/google-cpp-styleguide/inde
 
 #### 所有头文件应该自给自足
 
-**含义**：头文件应该自给自足，即可单独进行编译。并以 .h 和 .hpp 作为文件名后缀，其中 C 语言部分使用 .h，C++ 部分使用 .hpp。
+本项目的 C 头文件使用 `.h`，C++ 头文件使用 `.hpp`。把待测头文件作为空翻译单元中的唯一一条 `#include`，用项目实际的编译参数做一次语法检查。这样可以找到被其他文件碰巧引入的依赖。
 
-**示例**：该规范具体包括两点，1是头文件应当包含其所依赖的所有头文件，2是头文件需要头文件防护符。
+例如，`measure.hpp` 的公开接口同时出现了 `std::vector` 和 Eigen 类型，就应在这里包含两者的声明来源。按标准库、平台库、第三方库、项目头文件的顺序分组，跳过用不到的组。
 
 ```cpp
-// 头文件导入顺序应当遵循以下顺序
-// STD -> C/C++ 标准库
+#pragma once
 #include <vector>
-// LINUX -> 平台库
-#include <sys/select.h>
-*// EIGEN -> 系统第三方库*
-#include <Eigen/Core>
-// TOOL -> 当前项目库
-#include "xxx.hpp"
 
-Eigen::VectorXd  CreateEigen(std::vector<int> x) {
-    return Eigen::VectorXd{x};
-}
+#include <Eigen/Core>
+
+Eigen::VectorXd CreateEigen(const std::vector<int>& values);
 ```
+
+非内联函数的定义通常放进相应的 `.cpp` 文件，让这个头文件能被多个翻译单元包含。下列防护方式任选一种。
 
 ```cpp
 // 头文件防护符形式1
@@ -108,7 +91,7 @@ Eigen::VectorXd  CreateEigen(std::vector<int> x) {
 
 #### 前向声明
 
-**含义**：前向声明 (forward declaration) 是没有对应定义 (definition) 的声明。
+前向声明先告诉编译器某个类型或名字存在，完整定义可以在后面出现。例如声明一个接收 `B*` 的函数时，通常还不需要知道 `B` 的大小。
 
 **示例**：bad
 
@@ -138,7 +121,7 @@ void test(D* x) {
 
 若用 `B` 和 `D` 的前向声明替代 `#include`, `test()` 会调用 `f(void*)` 。
 
-尽量避免使用前向声明，应该直接引入你需要的头文件。仅在如 IMPL 情况下需要使用前向声明。
+尽量避免使用前向声明，应该直接引入你需要的头文件。如果用 PImpl 把实现细节藏到源文件里，可以在接口中前向声明实现类。
 
 #### `#include` 的路径及顺序
 
@@ -156,19 +139,14 @@ void test(D* x) {
 #endif  // LANG_CXX11
 ```
 
-大部分头文件应当放在代码开头，然而有一种例外，仅将 `#include`作为复制粘贴使用。
-
-示例：
+通常把包含指令放在文件开头。生成工具输出的代码片段有时需要放在绑定函数内部，例如将 IDL 生成的注册语句引入指定位置。这时给片段标明上下文，并把暂停格式化限制在最小范围内。
 
 ```cpp
-*// 通过 include 将部分工具生成的代码（如idl、proto、xml等）嵌入*
-    *// clang-format off*
+// 生成的 pybind11 注册语句，依赖当前作用域中的模块对象。
+// clang-format off
 #include "idl/xxx.pybind.ipp"
-    // ...
-*    // clang-format on*
+// clang-format on
 ```
-
-有些时候需要按照特定顺序导入文件，此时需要将格式化关闭，防止导入顺序发生变化。
 
 ---
 
@@ -176,9 +154,7 @@ void test(D* x) {
 
 #### 命名空间
 
-**含义**：命名空间可以将全局作用域 (global scope) 划分为独立的、有名字的作用域, 因此可以有效防止全局作用域中的命名冲突 (name collision)。
-
-命名空间可以避免大型程序中的命名冲突, 同时代码可以继续使用简短的名称。
+命名空间让不同模块保留简短的局部名称，同时减少全局名字冲突。
 
 举例来说, 若两个项目的全局作用域中都有一个叫 `Foo` 的类 (class), 这两个符号 (symbol) 会在编译或运行时发生冲突. 如果每个项目在不同的命名空间中放置代码, `project1::Foo` 和 `project2::Foo` 就是截然不同的符号, 不会冲突。
 
@@ -188,7 +164,7 @@ void test(D* x) {
 namespace outer {
 inline namespace inner {
     void foo();
-    }  // namespace inner
+}  // namespace inner
 }  // namespace outer
 ```
 
@@ -204,7 +180,7 @@ inline namespace inner {
 - 除了在明显标注为内部使用的命名空间内, 不要让头文件引入命名空间别名 (namespace alias)。这是因为头文件的命名空间中引入的任何东西都是该文件的公开 API。
 
     ```cpp
-    // 在 .c 中, 用别名缩略常用的名称
+    // 在 .cpp 中，用别名缩略常用的名称
     namespace baz = ::foo::bar::baz;
     ```
 
@@ -225,26 +201,23 @@ i = f();     // 不好: 初始化和声明分离.
 int i = f(); // 良好: 声明时初始化。
 ```
 
-示例：类初始化尽量使用花括号初始化
+花括号能直接列出初值，但也可能改变重载选择。两个看上去很像的容器声明，元素数量并不一样。
 
 ```cpp
-vector<int> v;
-v.push_back(1);
-v.push_back(2);
-// 用花括号初始化更好，C++17 以上
-vector<int> v = {1,2};
-
+std::vector<int> samples{3, 2};   // 两个元素，依次为 3、2
+std::vector<int> repeated(3, 2);  // 三个元素，都是 2
 ```
 
-示例：需要注意的是， 如果变量是一个对象， 那么它每次进入作用域时会调用构造函数，每次退出作用域时都会调用析构函数
+下面比较局部对象的构造次数。只有在每轮都能正确清理旧状态，并且测量确认构造开销值得优化时，才把对象移出循环。
 
 ```cpp
+
 // 低效的实现:
 for (int i = 0; i < 1000000; ++i) {
     Foo f;  // 调用 1000000 次构造函数和析构函数
     f.DoSomething(i);
 }
-// 在循环的作用域外面声明这类变量更高效
+// 复用同一个对象时，必须先确认上一轮状态可以保留或已经重置
 Foo f;  // 调用 1 次构造函数和析构函数
 for (int i = 0; i < 1000000; ++i) {
     f.DoSomething(i);
@@ -255,11 +228,11 @@ for (int i = 0; i < 1000000; ++i) {
 
 **含义**：
 
-- 每个对象 （object）都有与生命周期 （linetime）相关的储存周期 （storage duration）。 静态储存周期对象的存活时间是从程序初始化开始, 到程序结束为止。 这些对象可能是命名空间作用域内的变量 （全局变量）、类的静态数据成员或者用 `static` 修饰符 （specifier）声明的函数局部变量。 对于函数局部静态变量， 初始化发生在在控制流第一次经过声明时；所有其他对象会在程序启动时初始化。 程序退出时会销毁所有静态储存周期的对象 （这发生在未汇合 （join） 的线程终止前）。
+**存储期**说明存储空间持续多久，**对象生命周期**还取决于初始化与销毁。带静态存储期的变量先进行常量初始化或零初始化，必要时再执行动态初始化。跨翻译单元的动态初始化有顺序问题，避免让一个全局对象的构造过程依赖另一个文件里的全局对象。
 
-- 初始化过程可以是动态 （dynamic）的， 也就是初始化过程中有不平凡 （non-trivial）的操作。 （例如,  会分配内存的构造函数, 或者用当前进程 ID 初始化的变量。） 其他初始化都是静态 （static） 初始化. 二者并非水火不容：  静态储存周期的变量 **一定** 会静态初始化 （初始化为指定常量或给所有字节清零），必要时会随后再次动态初始化。
+函数里带 `static` 或 `thread_local` 的局部变量，如果需要动态初始化，会在控制流第一次经过声明时初始化。只有完成了构造的对象才需要析构，详见 [C++ 局部变量声明规则](https://eel.is/c++draft/stmt.dcl)。
 
-示例：
+下面的取舍针对长期存在的对象。项目优先使用不需要复杂析构过程的常量。
 
 ```cpp
 const int KNUM = 10;  // 允许
@@ -268,7 +241,7 @@ const X KX[] = {{1}, {2}, {3}};  // 允许
 void foo() {
     static const char* const messages[] = {"hello", "world"};  // 允许
 }
-// 允许: constexpr 可以保证析构函数是平凡的
+// 这里的元素是 int，整个数组可在编译期初始化
 constexpr std::array<int, 3> KARRAY = {1, 2, 3};
 
 // 不好: 非平凡的析构
@@ -281,29 +254,21 @@ void bar() {
 }
 ```
 
-- 我们可以用 `thread_local` 修饰符声明变量：这样的变量本质上其实是一组不同的对象。 不同线程访问该变量时，会访问各自的对象。`thread_local` 变量在很多方面类似静态储存周期的变量。 例如，可以在命名空间内、函数内或类的静态成员内声明这些变量， 但不能在类的普通成员内声明它们。
+`thread_local` 让每个线程拥有独立实例。例如两个采集线程各自维护一块解析缓冲区，一个线程清空自己的缓冲区不影响另一个。若把缓冲区地址交给其他线程，读写同步和结束时机仍需单独处理。线程退出后，不能继续使用指向它的局部实例的指针。
 
-- `thread_local` 实例与静态变量的初始化过程类似， 区别是 `thread_local` 实例会在每个线程启动时初始化， 而非程序启动时初始化。 这意味着函数内的 `thread_local` 变量是线程安全的。 若要访问其他 `thread_local` 变量， 则有跟静态变量一样的初始化顺序问题 (而且问题更大)。
-
-- `thread_local` 的变量也有微妙的析构顺序问题： 线程终止时， `thread_local` 的销毁顺序是初始化顺序的逆序 (正如 C++ 在其他部分的规则一样)。 如果 `thread_local` 的变量在析构过程中访问了该线程中已销毁的其他 `thread_local` 变量， 就会出现难以调试的释放后使用 (use-after-free, 即野指针) 问题。建议优先使用 `thread_local` 定义线程的局部数据， 而非其他机制。
-
-> 头文件中通常使用 `inline` 来定义全局变量，而源文件中通常使用 `static`
+文件内私有的状态可以放在源文件的匿名命名空间中。确实要在多个翻译单元共用一份头文件定义时，C++17 可使用 `inline` 变量。它解决定义问题，不会自动同步并发访问。
 
 ---
 
 ### 类
 
-类 （class）是 C++ 中最常见的代码单元。 因此，类在 C++ 中被广泛使用。 本节将列出编写类时需要注意的事项。
+接口设计先问一句，调用者拿到这个对象时，哪些条件必须已经成立？
 
 #### 构造函数的内部操作
 
-**含义**：构造函数可以执行任意初始化操作。
+构造成功后就应能使用对象。构造函数不能直接返回错误码。允许异常的工程可以抛出带上下文的异常，已经构造好的成员会负责各自的清理。把资源交给 RAII 成员，避免先拿到裸句柄、随后又在另一步骤失败。
 
-- 无需担心类是否已经初始化。
-
-- 由构造函数完全初始化的对象可以是 `const` 类型， 也方便在标准容器或算法中使用。
-
-- 但构造函数处理错误通常需要依靠错误码，或是异常来表示（可能造成资源泄漏），其中错误码还需要在后续使用中额外判断，因此在不考虑性能的情况下使用异常是较好的选择（即底层尽量使用错误码，上层使用异常防止崩溃）。
+若项目约定不用异常，可以让工厂函数返回结果和错误信息。两种方式都要让调用者知道创建是否成功，避免把半初始化的对象交给后续代码。
 
 #### `struct`和`class` 的选择
 
@@ -345,21 +310,18 @@ private:
 
 ```cpp
 class Foo {
+public:
     explicit Foo(int x, double y);
     // ...
 };
 
 void Func(Foo f);
 
-// 下面会报错
-Func({42, 3.14});
+// Func({42, 3.14});  // 错误，复制列表初始化不能选用 explicit 构造函数
+Func(Foo{42, 3.14});  // 直接构造后再传入
 ```
 
-在类的定义中， 类型转换运算符和单参数构造函数都应该标记为 `explicit`。 拷贝和移动构造函数除外， 因为它们不执行类型转换。
-
-对于某些可互换的类型， 隐式类型转换是必要且恰当的， 例如两种类型的对象只是同一底层值的不同表示形式。 此时请联系项目负责人申请豁免。
-
-接受多个参数的构造函数可以省略 `explicit` 标记。 接受单个 `std::initializer_list` 参数的构造函数也应该省略 `explicit` 标记， 以支持拷贝初始化  (copy-initialization， 例如 `MyType m = {1, 2};`)。
+同样的规则也影响多参数构造函数。只有当希望 `MyType m = {1, 2};` 之类的复制列表初始化成为公开接口时，才考虑允许相应的隐式构造。拷贝与移动构造函数通常保留常用写法。可对照 [转换构造函数规则](https://eel.is/c++draft/class.conv.ctor) 检查两种初始化形式。
 
 #### 成员数据类型的选择
 
@@ -376,31 +338,19 @@ Func({42, 3.14});
 示例：优先使用具体类型而非类层次结构
 
 ```cpp
-class Point1 {
-    int x, y;
-    // ... operations ...
-    // ... no virtual functions ...
+struct Point {
+    int x;
+    int y;
 };
 
-class Point2 {
-    int x, y;
-    // ... operations, some virtual ...
-    virtual ~Point2();
-};
-
-void use()
-{
-    Point1 p11 {1, 2};   // 栈对象
-    Point1 p12 {p11};    // 拷贝
-
-    // 通常不需要这样
-    auto p21 = make_unique<Point2>(1, 2);   // 堆上创建
-    auto p22 = p21->clone();                // 拷贝
-    // ...
+void use() {
+    Point original{1, 2};
+    Point copy = original;
+    copy.x = 3;  // 不会修改 original
 }
 ```
 
-如果一个类是层次结构的一部分，我们（在实际代码中，即使不一定在小的示例中）必须通过指针或引用来操作它的对象。这意味着更多的内存开销、更多的分配和释放，以及更多的运行时开销来执行由此产生的间接引用。
+如果只是存储二维点，值类型已经能表达这里的拷贝语义。若确实要处理多种运行时类型，再考虑通过基类引用或指针访问对象。继承本身并不要求在堆上创建对象，动态分配与运行时多态是两个独立的选择。
 
 #### 继承
 
@@ -423,7 +373,7 @@ void use()
 示例：制作基本物理单位
 
 ```cpp
-*// v = d / t*
+// v = d / t，假设已定义三个量纲类型，并且 t 非零
 constexpr Velocity operator/(Length d, Time t) noexcept {
     return Velocity(d.value() / t.value());
 }
@@ -442,7 +392,7 @@ auto speed = 10.0_m / 1.0_s;
 
 #### 可见性和声明次序
 
-类的 *所有* 数据成员应该声明为私有 （private）， 除非是常量。 这样做可以简化类的不变式 （invariant）逻辑，代价是需要增加一些冗余的访问器 （accessor）代码 （通常是 const 方法）。
+需要维护不变式的类，把相关数据设为私有，提供能维持约束的成员函数。只用于传递独立字段的数据结构可以保留公开成员。
 
 将相似的声明放在一起。 公有 （public）部分放在最前面。
 
@@ -454,215 +404,127 @@ auto speed = 10.0_m / 1.0_s;
 
 **原因**：执行单一操作的函数更易于理解、测试和复用。
 
-示例：考虑
+原来的 `read_and_print()` 把读取、校验和打印写死在一起，只能从 `std::cin` 读到 `std::cout`。拆开后，就能用字符串流测试「合法整数」「空输入」和「格式不符」三条路径。
 
 ```cpp
-void read_and_print() { // bad
-    int x;
-    cin >> x;
-    // check for errors
-    cout << x << "\n";
+#include <istream>
+#include <optional>
+#include <ostream>
+
+std::optional<int> readInt(std::istream& input) {
+    int value{};
+    if (!(input >> value)) return std::nullopt;
+    return value;
+}
+
+void printInt(std::ostream& output, int value) {
+    output << value << '\n';
+}
+
+bool readAndPrint(std::istream& input, std::ostream& output) {
+    const auto value = readInt(input);
+    if (!value) return false;
+    printInt(output, *value);
+    return static_cast<bool>(output);
 }
 ```
 
-这是一个与特定输入绑定的庞然大物，永远找不到另一个（不同的）用途。相反，将函数分解为合适的逻辑部分并进行参数化。
-
-```cpp
-int read(istream& is) { // better
-    int x;
-    is >> x;
-    // check for errors
-    return x;
-}
-
-void print(ostream& os, int x) {
-    os << x << "\n";
-}
-```
-
-现在可以在需要的地方组合这些。
-
-```cpp
-void read_and_print() {
-    auto x = read(cin);
-    print(cout, x);
-}
-```
-
-如果需要，我们可以进一步模板化数据类型、I/O 机制、对错误的响应等上的 `read()` 和 `print()`。
-
-```cpp
-auto read = [](auto& input, auto& value) { // better
-    input >> value;
-    // check for errors
-};
-
-void print(auto& output, const auto& value) {
-    output << value << "\n";
-}
-```
-
-- 将具有多个“输出”参数的函数视为可疑。改用返回值，包括用于多个返回值的 `tuple`。
-
-- 将不适合在单个编辑器屏幕上显示的大函数视为可疑。考虑将此类函数分解为更小的、命名良好的子操作。
-
-- 将具有 7 个或更多参数的函数视为可疑。
+这里假定流使用默认的错误标志机制，而且只要求读取第一个整数。`"7x"` 仍会成功读出 7，字符 `x` 留在流里。如果协议要求整行只含一个整数，就要额外检查行尾。读一组值时再考虑模板化，C++17 可用泛型 lambda 或显式的函数模板。
 
 #### 保持函数简短且简单
 
-**原因**：大函数难以阅读，更有可能包含复杂代码，并且更有可能在比最小范围大的范围内拥有变量。具有复杂控制结构的函数更有可能冗长，并且更有可能隐藏逻辑错误。
-
-示例：
+把前面的读取函数放到实际场景。假设日志记录的是执行周期，单个字段只允许十进制正整数，单位是微秒。把「解析」和「换算」混到日志回调里，空字符串、负数、带后缀、结果超范围的分支就会分散在每个调用点。
 
 ```cpp
-double simple_func(double val, int flag1, int flag2) {
-    // simple_func: takes a value and calculates the expected ASIC output,
-    // given the two mode flags.
-    double intermediate;
-    if (flag1 > 0) {
-        intermediate = func1(val);
-        if (flag2 % 2)
-             intermediate = sqrt(intermediate);
+#include <charconv>
+#include <optional>
+#include <string_view>
+#include <system_error>
+
+std::optional<unsigned> parsePeriodUs(std::string_view field) {
+    if (field.empty()) return std::nullopt;
+    unsigned value{};
+    const auto end = field.data() + field.size();
+    const auto parsed = std::from_chars(field.data(), end, value);
+    if (parsed.ec != std::errc{} || parsed.ptr != end || value == 0) {
+        return std::nullopt;
     }
-    else if (flag1 == -1) {
-        intermediate = func1(-val);
-        if (flag2 % 2)
-             intermediate = sqrt(-intermediate);
-        flag1 = -flag1;
-    }
-    if (abs(flag2) > 10) {
-        intermediate = func2(intermediate);
-    }
-    switch (flag2 / 10) {
-    case 1: if (flag1 == -1) return finalize(intermediate, 1.171);
-            break;
-    case 2: return finalize(intermediate, 13.1);
-    default: break;
-    }
-    return finalize(intermediate, 0.);
+    return value;
 }
 ```
 
-重构为
+| 输入 | 预期 | 哪一步负责 |
+| --- | --- | --- |
+| `"1000"` | 1000 | 完整解析成功 |
+| `"1000us"` | 拒绝 | `parsed.ptr` 没到末尾 |
+| `"0"` | 拒绝 | 业务要求周期为正 |
+| `"-1"` | 拒绝 | 无符号整数解析失败 |
 
-```cpp
-double func1_muon(double val, int flag) {
-    // ???
-}
-
-double func1_tau(double val, int flag1, int flag2) {
-    // ???
-}
-
-double simple_func(double val, int flag1, int flag2) {
-    // simple_func: takes a value and calculates the expected ASIC output,
-    // given the two mode flags.
-    if (flag1 > 0)
-        return func1_muon(val, flag2);
-    if (flag1 == -1)
-        // handled by func1_tau: flag1 = -flag1;
-        return func1_tau(-val, flag1, flag2);
-    return 0.;
-}
-```
-
-- “不适合屏幕”通常是“太大”的一个很好的实际定义。应将一到五行函数视为正常。
-
-- 标记不“适合屏幕”的函数。屏幕有多大？尝试 60 行乘以 140 个字符；这大致是书籍页面上最舒适的尺寸。
-
-- 标记过于复杂的函数。复杂到什么程度？您可以使用圈复杂度。尝试“超过 10 个逻辑路径”。将简单的 switch 语句算作一条路径。
+当函数有七八个参数、输出参数需要注释才能分清，或者主要分支已经难以在同一屏中看全，优先寻找能独立命名和测试的小步骤。圈复杂度可以筛出候选函数，行数和参数个数只是提醒评审者多看一眼。
 
 #### 函数如果不能抛出异常，声明 `noexcept`
 
-**原因**：如果预期不会抛出异常，则不能假定程序能够处理该错误，应尽快终止程序。将函数声明为 `noexcept` 通过减少备用执行路径的数量来帮助优化器。它还可以加快失败后的退出速度。
-
-示例：将 `noexcept` 应用于完全用 C 或任何其他没有异常的语言编写的函数。C++ 标准库对 C 标准库中的所有函数都隐式执行此操作。您甚至可以在可能抛出异常的函数上使用 `noexcept`。
+`noexcept` 是对调用者的承诺。如果异常越过声明为 `noexcept` 的函数边界，程序会调用 [`std::terminate`](https://eel.is/c++draft/except.terminate)。编译器仍允许在函数体里调用可能抛出异常的代码。
 
 ```cpp
-vector<string> collect(istream& is) noexcept {
-    vector<string> res;
-    for (string s; is >> s;)
-        res.push_back(s);
-    return res;
+// 这个纯算术例子适合 noexcept。
+constexpr double toSeconds(unsigned period_us) noexcept {
+    return period_us / 1'000'000.0;
+}
+
+// 读取字符串和扩容都有可能失败，保留调用方处理异常的机会。
+std::vector<std::string> collect(std::istream& input) {
+    std::vector<std::string> result;
+    for (std::string word; input >> word; ) {
+        result.push_back(std::move(word));
+    }
+    return result;
 }
 ```
 
-如果 `collect()` 内存不足，程序就会崩溃。除非程序被精心设计为能够应对内存耗尽，否则这可能正是正确的做法；`terminate()` 可能会生成合适的错误日志信息（但内存耗尽后很难做任何巧妙的事情）。
+评审 `collect` 时应检查字符串与容器分配失败怎么处理、输入流是否开启了异常掩码。只有项目明确接受失败即终止的策略，或已在函数内可靠处理所有可能的异常，才适合承诺异常不会离开该函数。
 
-在决定是否将函数标记为 `noexcept` 时，您必须了解代码运行的执行环境，特别是考虑到异常和分配的问题。旨在完全通用的代码（如标准库和其他此类实用代码）需要支持可以在其中有意义地处理 `bad_alloc` 异常的环境。然而，大多数程序和执行环境无法有意义地处理分配失败，而在这些情况下中止程序是对分配失败最干净、最简单的响应。如果您知道您的应用程序代码无法响应分配失败，那么即使在进行分配的函数上添加 `noexcept` 也是合适的。
+上面第二个函数还依赖 `<vector>`、`<string>`、`<utility>` 和 `<istream>`。
 
-换句话说：在大多数程序中，大多数函数都可能抛出异常（例如，因为它们使用了 `new`，调用了执行此操作的函数，或者使用了通过抛出异常报告失败的库函数），因此在不考虑可能发生的异常是否可以处理的情况下，不要到处乱加 `noexcept`。
-
-`noexcept` 对频繁使用、简单低级函数最有价值（也最明确正确）。
-
-- （困难）标记那些不 `noexcept` 但又不能抛出异常的低级函数。
-
-- 标记那些会抛出异常的 `swap`、`move`、析构函数和默认构造函数。
+`swap`、移动构造、移动赋值和析构函数值得单独检查。对于能让编译器生成的特殊成员函数，优先保留自动推导出的异常说明。不要为了追求局部优化，给整个模块无差别添加 `noexcept`。
 
 #### 对于通用函数而言，使用 `T*` 或 `T&` 传递参数
 
-**原因**：传递智能指针会转移或共享所有权，仅应在预期所有权语义时使用。不需要操作生命周期的函数应改用原始指针或引用。通过智能指针传递会限制函数的用法，只能由使用智能指针的调用者使用。需要 `widget` 的函数应该能够接受任何 `widget` 对象，而不仅仅是那些生命周期由特定类型的智能指针管理的。
+选函数参数先看调用结束后谁需要继续持有对象。用一个读取关节状态的例子，`State` 可以是由值、独占指针或共享指针管理的对象。
 
-传递共享智能指针（例如 `std::shared_ptr`）会产生运行时开销。
+| 接口 | 可以为空吗 | 被调用方获得什么 |
+| --- | --- | --- |
+| `double inspect(const State& s)` | 否 | 借用，只通过此引用读取 |
+| `void update(State& s)` | 否 | 借用，可以修改对象 |
+| `void log(const State* s)` | 可以，需约定空值含义 | 可选借用 |
+| `void install(std::unique_ptr<State> s)` | 可以，需说明是否接受 | 接收独占所有权 |
+| `void retain(std::shared_ptr<const State> s)` | 可以，需说明是否接受 | 共享对象生命周期 |
 
-示例：
-
-```cpp
-// accepts any int*
-void f(int*);
-
-// can only accept ints for which you want to transfer ownership
-void g(unique_ptr<int>);
-
-// can only accept ints for which you are willing to share ownership
-void g(shared_ptr<int>);
-
-// doesn't change ownership, but requires a particular ownership of the caller
-void h(const unique_ptr<int>&);
-
-// accepts any int
-void h(int&);
-```
-
-错误示例：
+下面的 `inspect` 如果要求传入 `const std::unique_ptr<State>&`，就把调用者限制在一种所有权模型里。换成只读引用后，栈对象和智能指针里的对象都能复用同一个实现。
 
 ```cpp
-// callee
-void f(shared_ptr<widget>& w) {
-    // ...
-    use(*w); // only use of w -- the lifetime is not used at all
-    // ...
+#include <memory>
+
+struct State {
+    double angle_rad{};
 };
 
-// caller
-shared_ptr<widget> my_widget = /* ... */;
-f(my_widget);
+double inspect(const State& state) {
+    return state.angle_rad;
+}
 
-widget stack_widget;
-f(stack_widget); // error
+void example() {
+    State local{0.25};
+    auto owned = std::make_unique<State>(local);
+    const auto first = inspect(local);
+    const auto second = inspect(*owned);
+    // first 和 second 都是 0.25
+}
 ```
 
-正确示例：
+传引用不延长所有者的生命周期。若回调把 `&state` 保存到任务队列，等任务执行时原对象可能早已销毁。评审时追问「函数返回后还会用吗」，往往比纠结指针和引用的写法更有用。
 
-```cpp
-// callee
-void f(widget& w) {
-    // ...
-    use(w);
-    // ...
-};
-
-// caller
-shared_ptr<widget> my_widget = /* ... */;
-f(*my_widget);
-
-widget stack_widget;
-f(stack_widget); // ok -- now this works
-```
-
-- （简单）当一个通过值传递的智能指针类型的参数（重载了 `operator->` 或 `operator*`）是可复制的，但函数仅调用 `operator*`、`operator->` 或 `get()` 中的任何一个时，应发出警告。建议改用 `T*` 或 `T&`。
-
-- 标记一个智能指针类型的参数（一个重载了 `operator->` 或 `operator*` 的类型），该参数是可复制/可移动的，但在函数体中从未被复制/移动过，并且从未被修改过，也没有被传递给可能这样做的另一个函数。这意味着所有权语义未被使用。建议改用 `T*` 或 `T&`。
+传入共享指针的常见理由是异步任务需要保留一份所有权。若只读一个字段，不保存、不转交，按值传递共享指针就多了一次所有权管理。相反，如果函数的职责正是替换调用者的智能指针，参数也应该明确表示这一点。
 
 #### 优先使用纯函数
 
@@ -681,11 +543,11 @@ auto square(T t) { return t * t; }
 
 普通参数传递：
 
-![图片.png](/assets/feishu/cpp-python-code-style/fig-01.webp)
+![按复制成本、移动成本和参数流向选择传值、引用或返回值](/assets/feishu/cpp-python-code-style/fig-01.webp)
 
 高级参数传递：
 
-![图片.png](/assets/feishu/cpp-python-code-style/fig-02.webp)
+![需要保留副本或接管资源时的重载与移动语义选择](/assets/feishu/cpp-python-code-style/fig-02.webp)
 
 #### 要返回多个“输出”值，优先使用结构体
 
@@ -693,7 +555,7 @@ auto square(T t) { return t * t; }
 
 示例：
 
-```typescript
+```cpp
 // BAD: output-only parameter documented in a comment
 int f(const string& input, /*output only*/ string& output_data) {
     // ...
@@ -720,7 +582,7 @@ f_result f(const string& input) {
 
 示例：
 
-```typescript
+```cpp
 string zstring_to_string(zstring p) {
 // zstring is a char*; that is a C-style string
     if (!p) return string{};    // p might be nullptr; remember to check
@@ -734,7 +596,7 @@ void print(const vector<int>& r) {
 
 虽然不是有效的 C++，但有可能构造一个本质上是 `nullptr` 的引用（例如 `T* p = nullptr; T& r = *p;`）。这种错误非常罕见。如果您倾向于使用指针表示法（`->` 和/或 `*` 而不是 `.`），`not_null<T*>` 提供与 `T&` 相同的保证。
 
-#### 避免在将在非局部使用（包括返回、存储在堆上或传递给另一个线程）的 lambda 中通过引用捕获
+#### 异步任务里的 lambda 应该捕获什么
 
 **原因**：指向局部的指针和引用不应超出其作用域。通过引用捕获的 lambda 只是存储局部对象引用的另一种方式，如果不希望它们（或其副本）超出作用域，则不应这样做。
 
@@ -757,7 +619,7 @@ int local = 42;
 // Want a copy of local.
 // Since a copy of local is made, it will
 // always be available for the call.
-thread_pool.queue_work([=] { process(local); });
+thread_pool.queue_work([local] { process(local); });
 ```
 
 - （简单）当捕获列表包含对本地声明变量的引用时，发出警告。
@@ -783,7 +645,7 @@ public:
 };
 ```
 
-第一个接口明确返回值为 `Month`类型，并且不会修改 `Date` 对象的状态，第二个接口需要让用户需要猜测返回数据的类型，并且没有约束相关行为，即可能存在接口内修改对象状态的情况，这可能会引入副作用。
+第一个接口明确返回 `Month`，调用者能从类型判断用途。第二个只返回整数，读者要额外查一遍它的取值范围。两行用于比较设计方案，如果都保留在类里，对可修改的对象调用时会优先选择第二个重载。
 
 示例（bad）：这个循环是 `std::find` 的一种受限形式
 
@@ -805,7 +667,7 @@ void f(vector<string>& v) {
 
 示例（good）：更清晰的意图表达方式应该是
 
-```typescript
+```cpp
 void f(vector<string>& v) {
     string val;
     cin >> val;
@@ -820,13 +682,13 @@ void f(vector<string>& v) {
 示例：
 
 ```cpp
-change_speed(double s);    // 不好: s 是什么含义？单位是什么？
-// ...
-change_speed(2.3);
-change_speed(Speed s);     // 更好: s 的含义被明确，同时具备
-// ...
-change_speed(2.3);         // 错误: 没有单位
-change_speed(23_m / 10s);  // 这样是最好的，但需要自定义字面量
+// 原接口：2.3 是米每秒还是千米每小时？
+void changeSpeed(double s);
+
+// 替换后的接口，沿用前面定义的量纲类型和字面量。
+// 不同时保留旧重载，否则传入 double 仍然会成功。
+void setVelocity(Velocity v);
+setVelocity(23.0_m / 10.0_s);
 ```
 
 我们可以接受一个普通的（无单位的） `double` 浮点数作为增量，但这很容易出错。如果我们既需要绝对速度又需要增量，我们就应该定义一个 `Delta` 类型。
@@ -835,7 +697,7 @@ change_speed(23_m / 10s);  // 这样是最好的，但需要自定义字面量
 
 - 始终使用 `const` （检查成员函数是否修改其对象；检查函数是否修改通过指针或引用传递的参数）
 
-- 标记类型转换的使用（类型转换会使类型系统中性）
+- 检查显式类型转换，尤其是窄化与有符号、无符号之间的转换
 
 - 检测模仿标准库的代码（难度较高）
 
@@ -847,7 +709,7 @@ change_speed(23_m / 10s);  // 这样是最好的，但需要自定义字面量
 
 - 在某些情况下，必须限制标准 C++ 语言或库功能的使用，例如，为了避免飞控软件标准要求的动态内存分配。在这种情况下，应根据具体环境，对这些编码指南进行扩展，以控制其使用（或禁用）。
 
-> 使用最新的 C++ 编译器（当前为 C++17），必要时设置不接受扩展的选项。
+> 本项目以 C++17 为最低语言版本。语言标准、编译器版本和标准库版本要分别记录，必要时在 CI 增加禁止非标准扩展的构建。
 
 #### 表达意图
 
@@ -860,6 +722,7 @@ change_speed(23_m / 10s);  // 这样是最好的，但需要自定义字面量
 gsl::index i = 0;
 while (i < v.size()) {
     // ... 操作 v[i] ...
+    ++i;
 }
 // 这里并未明确说明“仅仅”遍历 v 的元素的意图。
 // 索引的实现细节被暴露出来（因此可能被误用），
@@ -877,11 +740,13 @@ for (auto& x : v) { /* 修改 x */ }
 有时，使用命名算法会更好。如 `for_each` ，因为它直接表达了意图：
 
 ```cpp
-for_each(v, [](int x) { /* 对 x 的值进行操作 */ });
-for_each(par, v, [](int x) { /* 对 x 的值进行操作 */ });
+// C++17，包含 <algorithm> 和 <execution>
+std::for_each(v.begin(), v.end(), [](int x) { /* 读 x */ });
+std::for_each(std::execution::par, v.begin(), v.end(),
+              [](int x) { /* 各次调用相互独立 */ });
 ```
 
-第二个代码明确表明，我们对 `v` 的元素的处理顺序不感兴趣。
+第二个调用允许实现并行处理，并不承诺一定启动多个线程。先排除跨元素依赖和对共享变量的无同步写入，再对照 [`for_each` 的接口](https://eel.is/c++draft/alg.foreach) 选择执行策略。
 
 程序员应该熟悉：
 
@@ -915,35 +780,24 @@ for_each(par, v, [](int x) { /* 对 x 的值进行操作 */ });
 
 - range errors：使用 `span`（来自 GSL）。
 
-- narrowing conversions：尽量减少使用，并在必要时使用 `narrow` 或 `narrow_cast` （来自 GSL）。
+- 窄化转换要写明是否允许丢失信息。Microsoft GSL 的 `narrow` 会做检查，`narrow_cast` 只把转换意图显式写出。
 
 #### 优先选择编译时检查而非运行时检查
 
-**原因**：代码清晰且性能优异。无需为编译时捕获的错误编写错误处理程序。编译时无法检查的内容应该在运行时可以检查。
-
-示例：
+协议字段要求至少 32 个无符号值位，应该在编译期验证类型能否覆盖这个范围。`sizeof` 返回的是字节数。有符号类型还要扣除符号位。直接检查 [`std::numeric_limits` 的 `digits`](https://eel.is/c++draft/numeric.limits.members) 更贴合这里的需求。
 
 ```cpp
-// Int 是整数的别名
-int bits = 0;         // 以下是没有必要的特判
-for (Int i = 1; i; i <<= 1) {
-    ++bits;
-}
-if (bits < 32) {
-    cerr << "Int too small\n";
-}
+#include <limits>
+
+using Counter = unsigned long;
+static_assert(std::numeric_limits<Counter>::is_integer);
+static_assert(!std::numeric_limits<Counter>::is_signed);
+static_assert(std::numeric_limits<Counter>::digits >= 32);
 ```
 
-这个例子未能达到预期目的（因为 overflow 未定义），应该用简单的 `static_assert` 替换：
+这里只要求至少 32 位。如果协议要求正好 32 位，并且目标提供 `std::uint32_t`，可以使用 `<cstdint>` 中的固定宽度类型，序列化时仍需指定字节序。
 
-```cpp
-// Int 是整数的别名
-static_assert(sizeof(Int) >= 4);    // 让检查在编译期进行
-```
-
-或者更好的办法是直接使用类型系统，将 `Int` 替换为 `int32_t` 。
-
-使用 `assert` 时请注意编译模式，DEBUG 模式和 RELEASE 模式存在不同行为。
+`static_assert` 在编译时检查。运行时的 `assert` 则会受到 `NDEBUG` 影响。不要把读取消息、更新状态、关闭文件等有副作用的操作放在断言表达式里。
 
 #### 尽早捕获运行时错误
 
@@ -966,37 +820,34 @@ void use1(int m) {
 }
 ```
 
-这里我们在 `use1` 中犯了一个小错误，会导致数据损坏或程序崩溃。(指针，计数) 式的接口使得 `increment1()` 函数无法有效地防止越界错误。如果我们尝试检查下标是否存在越界访问，那么直到访问 `p[10]` 时才会发现这个错误。我们可以更早地进行检查并改进代码：
+`a` 只有 10 个元素。如果 `m` 是 20，函数收到的只有地址和声称的长度，无法从地址还原数组边界。把这两个参数打包成 `span{a, m}` 也无济于事，[从地址和长度构造视图](https://eel.is/c++draft/span.cons) 的前提正是这段范围已经有效。
+
+下面用 **C++20** 的 `std::span`。先从整个数组推导真实大小，再检查外部传入的长度，最后取得前缀。C++17 工程可用 GSL 的 `span` 做同类封装。
 
 ```cpp
-void increment2(span<int> p) {
-    for (int& x : p) ++x;
+#include <cstddef>
+#include <span>
+
+void increment2(std::span<int> values) {
+    for (int& x : values) ++x;
 }
 
-void use2(int m) {
-    const int n = 10;
-    int a[n] = {};
-    // ...
-    increment2({a, m});    // 可能是笔误，也可能是 m <= n 的写法
-    // ...
+bool use2(int count) {
+    int values[10]{};
+    std::span<int> all{values};
+    if (count < 0 || static_cast<std::size_t>(count) > all.size()) {
+        return false;
+    }
+    increment2(all.first(static_cast<std::size_t>(count)));
+    return true;
 }
 ```
 
-现在，可以在调用点（早期）检查 `m <= n` 而不是稍后检查。如果只是笔误，导致我们本意是使用 `n` 作为边界，那么代码可以进一步简化（从而消除出错的可能性）：
-
-```cpp
-void use3(int m) {
-    const int n = 10;
-    int a[n] = {};
-    // ...
-    increment2(a);   // 元素的数量不必重复
-    // ...
-}
-```
+测试 `use2(-1)`、`use2(0)`、`use2(10)`、`use2(11)`，预期依次是失败、成功、成功、失败。若业务总是处理整个数组，直接调用 `increment2(values)`，连 `count` 都不需要传。这里的视图只借用数组，在函数返回后不能继续保存。
 
 示例：bad，不要重复检查同一个值。不要将结构化数据作为字符串传递
 
-```typescript
+```cpp
 
 Date read_date(istream& is);    // 从 istream 读取日期
 
@@ -1017,31 +868,11 @@ void user2() {
 
 日期经过两次验证（通过 `Date` 构造函数），并以字符串（非结构化数据）的形式传递。
 
-示例：bad
+读取时已经生成有效的 `Date` 对象，就让 `user1` 接受 `const Date&`。先转成文本再解析会让同一组年、月、日重复经过校验。
 
-过多的检查会造成高昂的成本。有些情况下，过早检查效率低下，因为你可能永远不需要该值，或者只需要其中的一部分，而这部分值比全部值更容易检查。同样地，不要添加会改变接口渐近行为的有效性检查（例如，不要向平均复杂度为 `O(1)` 的接口添加 `O(n)` 检查）
+**检查的成本也要说清楚。** 一个本来只读单个元素的常数时间接口，如果每次都扫描整个数组，调用代价就从 O(1) 变成 O(n)。适合在接收完整数据时做的检查，可以放在数据进入模块的边界，后续通过类型维护约束。
 
-```cpp
-class Jet {    // 物理上一定符合 e * e < x * x + y * y + z * z
-    float x;
-    float y;
-    float z;
-    float e;
-public:
-    Jet(float x, float y, float z, float e)
-        :x(x), y(y), z(z), e(e) {
-        // 我应该在这里检查一下这些数值是否具有物理意义吗？
-    }
-
-    float m() const {
-        // 我应该处理这个特殊案例吗？
-        return sqrt(x * x + y * y + z * z - e * e);
-    }
-
-};
-```
-
-喷气式飞行器的物理定律（$e^2 < x^2 + y^2 + z^2$）并不是一个不变式，但是因为测量误差的存在可能使其无法始终成立。这会导致即使理想情况下 `sqrt` 能正常工作，但由于现实测量误差等原因，可能出现意外情况，对于浮点数要特别注意误差情况。
+浮点数还有另一类边界。用平方根恢复一个直角三角形的边长时，理想条件是斜边不短于任一直角边。实际读数带有误差，出现负的被开方数时，应根据测量分辨率判断能否按零处理。先检查各输入是否为有限的非负数，再区分容差内的舍入与明显不可能的测量，不要把所有错误都静默截成零。
 
 #### 不要泄露任何资源
 
@@ -1059,55 +890,54 @@ void f(const char* name) {
 }
 ```
 
-更好的是 RAII：为了避免内存泄漏和手动资源管理的复杂性，C++ 语言强制执行的构造函数/析构函数对称性，与资源获取/释放函数对（例如 `fopen` / `fclose` 、 `lock` / `unlock` 和 `new` / `delete` 固有的对称性相呼应。每当您处理需要成对调用获取/释放函数的资源时，请将该资源封装在一个强制执行成对调用的对象中——在其构造函数中获取资源，并在其析构函数中释放资源。
-
-如果某个资源“行为异常”（即它没有被表示为带有析构函数的类），则应将其包装在一个类中或使用 `finally`。
-
-#### 不要浪费时间和空间
-
-**原因**：这是 C++。
-
-示例：bad
+用 RAII 把资源和所有者的生命周期绑在一起。打开失败时立即检查结果，成功后交给管理对象。普通文件可直接使用 `std::ifstream`，已有 C 接口要求 `FILE*` 时，可以给独占指针配上关闭函数。
 
 ```cpp
-struct X {
-    char ch;
-    int i;
-    string s;
-    char ch2;
+#include <cstdio>
+#include <memory>
+#include <stdexcept>
 
-    X& operator=(const X& a);
-    X(const X&);
-};
+using File = std::unique_ptr<std::FILE, decltype(&std::fclose)>;
 
-X waste(const char* p) {
-    if (!p) throw Nullptr_error{};
-    int n = strlen(p);
-    auto buf = new char[n];
-    if (!buf) throw Allocation_error{};
-    for (int i = 0; i < n; ++i) buf[i] = p[i];
-    // ... 操纵缓冲区 ...
-    X x;
-    x.ch = 'a';
-    x.s = string(n);    // 给 x.s 留出空间 *p
-    for (gsl::index i = 0; i < x.s.size(); ++i) x.s[i] = buf[i];  // 将缓冲区复制到 x.s
-    delete[] buf;
-    return x;
-}
-
-void driver() {
-    X x = waste("Typical argument");
-    // ...
+File openInput(const char* path) {
+    File input{std::fopen(path, "rb"), &std::fclose};
+    if (!input) throw std::runtime_error("open input failed");
+    return input;
 }
 ```
 
-这只是个夸张的例子，但在生产代码中确实存在类似的错误，甚至更糟。注意， `X` 的布局保证了至少 6 个字节（很可能更多）被浪费。对复制操作的错误定义禁用了移动语义，导致返回操作速度很慢（请注意，这里无法保证返回值优化，即 RVO）。使用 `new` 和 `delete` 来处理 `buf` 是多余的；如果真的需要一个局部字符串，就应该直接使用局部 `string` 。此外，还有许多其他性能问题和不必要的复杂性。
+`openInput` 返回后，所有权转交给调用者。在调用者作用域里提前返回或抛出异常时，仍由 `File` 调用关闭函数。对写文件等必须检查最终刷新结果的场景，还要显式处理关闭失败。互斥锁也遵循相同的思路，可以使用 `std::lock_guard` 管理锁的持有区间。
 
-考虑可见性和作用范围可以帮助我们更好地理解这个实践技巧，应当在大部分将变量作用范围限定在函数内部，使用 `static` 和 `const` 是必要的，过重的构造函数不应当反复初始化（除非这是必要的）。
+#### 不要浪费时间和空间
+
+旧写法先用 `strlen` 算长度，再用 `new[]` 分配临时缓冲区，逐字节复制进去，处理后又复制到结果字符串。中间步骤一旦抛出异常，最后的 `delete[]` 还可能被跳过。若目标就是构造一个可改写的字符串，可以直接使用它自己的存储。
+
+```cpp
+#include <stdexcept>
+#include <string>
+
+struct Record {
+    std::string text;
+    int sequence{};
+    char kind{'a'};
+};
+
+Record makeRecord(const char* source) {
+    if (!source) throw std::invalid_argument("missing source");
+    Record result;
+    result.text = source;
+    // 在 result.text 上直接修改
+    return result;
+}
+```
+
+`Record` 的成员已经知道如何拷贝和移动，无需手写空的拷贝构造或赋值函数。返回命名局部变量时，编译器有机会消除拷贝。即使没有消除，也应该让类型保留正常的移动语义。
+
+对象布局还受到成员对齐、ABI 和标准库实现影响。比较结构体尺寸时，在实际平台测量 `sizeof` 与 `alignof`。不能从字段列表直接断定一定浪费了多少字节，更不能把某次观测的布局当作可跨平台传输的格式。
 
 #### 优先选择不可变数据而非可变数据
 
-**原因**：处理常量比处理变量更容易。不可变的事物不会发生意外变化。有时，不可变性有助于实现更好的优化。常量上不会出现数据竞争。
+**原因**：处理常量比处理变量更容易。不可变的事物不会发生意外变化。有时，不可变性有助于实现更好的优化。通过 `const` 引用读取对象时，其他线程仍可能通过别名写入同一对象。并发读写还需要同步。
 
 保持5个规范即可：
 
@@ -1123,7 +953,7 @@ void driver() {
 
     ```cpp
     std::vector<int> f(int i) {
-        std::vector<int> v{ i, i, i };  // const 不是必要的，这；里有 RVO 优化
+        std::vector<int> v{ i, i, i };  // 允许具名返回值优化，也保留移动的机会
         return v;
     }
     ```
@@ -1180,7 +1010,7 @@ void driver() {
 
 5. 对于可以在编译时计算的值，请使用 `constexpr`
 
-    性能更佳，编译时检查更完善，保证编译时评估，不会出现竞态条件。
+    声明 `constexpr` 变量会要求初始化表达式可以在编译期求值。`constexpr` 函数使用运行期输入时，也可以在运行期执行。
 
     示例：
 
@@ -1225,39 +1055,31 @@ for (int x; cin >> x; ) {
 
 #### 酌情使用辅助工具和支持库
 
-**原因**：很多事情用现有工具会做会更好。比如使用 代码静态分析器，验证你的代码是否符合你希望它遵循的准则。使用格式化工具，保证代码符合编码格式，1.8节会提供 clang-format 和 clang-tidy 文件用于检查代码格式和规范。1.7节会提供一份CMake模板，其中包含了各类消毒水的启动选项。
+把可以自动判断的规则交给工具，评审时就能多看接口和边界条件。格式与静态检查见 [配置文件](#配置文件)，内存越界和数据竞争的检查选项见 [Sanitizers 的 CMake 示例](/posts/cpp-toolchain/#sanitizers)。
 
 ---
 
 ### 命名约定和注释
 
-几种命名方式：
-
-- 大驼峰
-
-- 小驼峰
-
-- 小写 + 下划线
-
-- 全大写 + 下划线
-
-- 不强制命名格式（常量命名可能存在 k开头 + 其他命名规范）
+先看一组项目内部的标识符。同一个物理量如果有多个单位，名字里附上单位。阅读网络或传感器接口时，这往往比缩写是否优雅更重要。
 
 ```cpp
-// 相关命名内容用绿色背景标注
+#include <cstddef>
 
-// 大驼峰
-class RobotController;
-// 小驼峰
-RobotController::update();
-RobotController::registerRobot();
-// 小写 + 下划线
-auto robot_controller_ptr = std::make_unique<RobotController>();
-// 全大写 + 下划线
-static constexpr auto ROBOT_CONTROLLER_XXX_DATA = 100;
-// 不强制命名格式
-static constexpr auto kRobotXXXData = 100;
+class RobotController {
+public:
+    void update(double period_s) {
+        last_period_s_ = period_s;
+    }
+
+private:
+    double last_period_s_{};
+};
+
+constexpr std::size_t ROBOT_JOINT_COUNT = 23;
 ```
+
+类型名用大驼峰，成员函数名用小驼峰，参数和局部变量用小写加下划线，私有成员多一个结尾下划线。历史代码里也有 `kRobotJointCount` 形式的常量，维护同一模块时不要混用多套写法。
 
 #### 类型命名
 
@@ -1274,13 +1096,13 @@ struct RobotControllerData;
 
 - 局部变量使用 **小写 + 下划线**
 
-- 私有成员变量使用 **小写 + 下划线风格 必须 以下划线结尾**
+- 私有成员变量使用小写加下划线，**以下划线结尾**
 
-- 静态常量 **不强制命名格式**
+- 普通静态常量沿用所在模块已有约定
 
 - `constexpr` 变量使用 **全大写 + 下划线**
 
-- Enum 变量使用 **全大写 + 下划线**
+- 枚举项使用 **全大写 + 下划线**
 
 示例：
 
@@ -1305,7 +1127,7 @@ class Robot {
  private:
     // 私有成员变量
     std::vector<int> joint_index_vec_;
-    double target_velocity_;
+    double target_velocity_{};
 };
 ```
 
@@ -1313,11 +1135,11 @@ class Robot {
 
 - 函数参数使用 **小写下划线**
 
-- `Public` 方法使用 **小驼峰**
+- `public` 方法使用 **小驼峰**
 
-- `Protected`* *方法使用 **小驼峰**
+- `protected` 方法使用 **小驼峰**
 
-- `Private`* *方法使用 **小驼峰**
+- `private` 方法使用 **小驼峰**
 
 - 全局函数使用 **大驼峰**
 
@@ -1367,18 +1189,18 @@ void Infoout(const std::string& fmt, const Args&... args) {
     robot_logger->info(fmt, args...);
 }
 
-}*  // namespace log*
-}*  // namespace infra*
-}*  // namespace robot*
+}  // namespace log
+}  // namespace infra
+}  // namespace robot
 ```
 
 ---
 
 ### CMake 相关模板
 
-其中包含了项目结构目录，基础的 CMakeLists.txt 和 常用的 CMake 函数封装。以及测试模板。
+原项目模板包含目录结构、基础 `CMakeLists.txt`、常用 CMake 函数和测试模板。压缩包未随原文导出，需要起步示例可以直接看 [最小 CMake 工程](/posts/cpp-toolchain/#cmake)。
 
-> 其中 examples 需要通过 make install 安装项目后才能正常编译，默认安装路径为 /opt/little_robot，在cmake/option.cmake 中可关闭编译 example 。之后每次更新库都需要重新安装才能使 examples 使用的库实现改变。
+> 原项目的 `examples` 链接已安装的库，默认位置为 `/opt/little_robot`。改过库实现后要重新安装，或者在 `cmake/option.cmake` 里关闭示例构建。这里只描述原项目结构，前面链接的最小工程可以直接测试。
 
 ---
 
@@ -1386,29 +1208,25 @@ void Infoout(const std::string& fmt, const Args&... args) {
 
 #### 配置文件
 
-使用 clang-tidy 进行代码静态检查，clang-format 进行格式化，cmake-format进行 CMake格式化，以下是配置文件。
+用 [clang-tidy 配置](/posts/cpp-toolchain/#clang-tidy) 做 C++ 静态检查，用 [clang-format 配置](/posts/cpp-toolchain/#clang-format) 统一代码格式。CMake 文件另用 cmake-format 处理。
 
-#### 如何在 Vscode 中使用
+#### 如何在 VS Code 中使用
 
-1. 先将配置文件拷贝到项目根目录下
+把 `.clang-tidy` 和 `.clang-format` 放在项目根目录，核对本地与 CI 的工具版本。下面以 Ubuntu 为例，具体包名取决于发行版和软件源。
 
-2. 系统安装如下依赖（以Ubuntu为例）
-
-```text
+```bash
 sudo apt install clang-tidy clang-format cmake-format
 ```
 
-3. Vscode 安装插件
+以下三张图是原项目使用的 VS Code 扩展。若已经通过 clangd 等扩展接入了检查和格式化，先确认当前文件的默认格式化器，避免重复触发。
 
-![image.png](/assets/feishu/cpp-python-code-style/fig-03.webp)
+![VS Code 中的 CS 128 Clang-Tidy 静态检查扩展](/assets/feishu/cpp-python-code-style/fig-03.webp)
 
-![image.png](/assets/feishu/cpp-python-code-style/fig-04.webp)
+![VS Code 中用于格式化 C++ 的 Clang-Format 扩展](/assets/feishu/cpp-python-code-style/fig-04.webp)
 
-![image.png](/assets/feishu/cpp-python-code-style/fig-05.webp)
+![VS Code 中用于整理 CMake 文件的 cmake-format 扩展](/assets/feishu/cpp-python-code-style/fig-05.webp)
 
-4. 格式化快捷键：Ctrl + Shift + I
-
-5. Clang-tidy 会在错误代码（警告）中标注
+在 VS Code 命令面板执行「格式化文档」。Linux 默认快捷键通常是 `Ctrl+Shift+I`，自定义键位以后以命令面板显示为准。若 clang-tidy 的诊断和命令行不一致，可从 [编译数据库和检查列表](/posts/cpp-toolchain/#clang-tidy) 查起。
 
 #### 临时禁用格式化
 
@@ -1441,18 +1259,41 @@ Python 的语法糖很多，但工程代码是写给下一个接手的人看的�
 
 ### 类型标注
 
-公开函数**必须**标注参数与返回值：
+公开函数写明参数与返回值。下面是逆运动学求解器的接口示意。`*` 后的迭代次数要求用关键字传入，避免调用方把另一项数字参数误放到这个位置。
 
 ```python
-def solve_ik(target: np.ndarray, seed: np.ndarray, *, max_iter: int = 200
-             ) -> tuple[np.ndarray, bool]:
-    """解单腿逆运动学。返回 (关节角, 是否收敛)。"""
+from __future__ import annotations
+
+import numpy as np
+
+def solve_ik(
+    target: np.ndarray,
+    seed: np.ndarray,
+    *,
+    max_iter: int = 200,
+) -> tuple[np.ndarray, bool]:
+    """返回关节角数组（rad）与是否收敛的标志。"""
+    raise NotImplementedError("由具体机构的求解器实现")
 ```
 
-- 用 `from __future__ import annotations`，这样 3.8+ 都能直接写 `list[int]`。
-- 用 `mypy` 或 `pyright` 真的跑一遍。标注不检查就只是注释，过半年没人敢改。
-- **不要用可变对象做默认值**。`def f(a=[])` 里那个列表在所有调用之间共享，
-  是 Python 里最经典的一类「昨天还好好的」bug。默认值写 `None`，在函数体里建。
+`np.ndarray` 没有说明关节数和数值范围。[Python 的类型标注](https://docs.python.org/3/library/typing.html) 不会自动验证实参。类型检查交给 mypy 或 Pyright，运行时边界另写检查。例如，下面的纯 Python 函数要求关节数组长度与模型一致，并且所有读数都是有限值。
+
+```python
+import math
+from typing import Sequence
+
+def validate_joints(q: Sequence[float], n_dof: int) -> None:
+    if n_dof <= 0 or len(q) != n_dof:
+        raise ValueError(f"关节数不匹配，模型 {n_dof}，输入 {len(q)}")
+    for index, value in enumerate(q):
+        if not math.isfinite(value):
+            raise ValueError(f"第 {index} 号关节读数非有限，收到 {value!r}")
+```
+
+`validate_joints([0.1, 0.2], 2)` 正常返回，换成 `[0.1, float("nan")]` 就能定位索引 1。若输入来自 JSON，还要在转换为数值序列时处理字符串、空值等错误类型。
+
+- 旧版 Python 项目需要核对 [PEP 585](https://peps.python.org/pep-0585/) 的适用范围。Python 3.8 的延迟注解可以让 `list[int]` 出现在注解里，但不会改变运行时求值的普通表达式。
+- **不要用可变对象做默认值。** `def f(a=[])` 的默认列表会在多次调用间共享。省略参数时需要新列表，就用 `None` 作为默认值并在函数中创建。
 
 ### 异常与资源
 
@@ -1465,21 +1306,41 @@ def solve_ik(target: np.ndarray, seed: np.ndarray, *, max_iter: int = 200
 
 ### 数值与并发
 
-- 浮点比较不要用 `==`，用 `math.isclose(a, b, rel_tol=1e-9)`。
-- 用 numpy 时注意**视图与副本**：`a[1:3]` 是视图，`a[[1,2]]` 是副本，
-  `reshape` 在内存不连续时会悄悄复制。对同一块数据既读又写时先 `.copy()` 写清意图，
-  比事后查「为什么结果不对」便宜得多。
-- 多线程受 GIL 限制：CPU 密集用 `multiprocessing`，或把重活交给 numpy / C++ 扩展；
-  只有 I/O 密集才用线程。异步代码里不要调用阻塞函数，要阻塞就 `run_in_executor`。
-- 与控制回路交互的 Python 只做配置、可视化和离线分析，
-  **不要**把它放进 1 kHz 的环路 —— 一次 GC 就够丢掉好几帧。
+**明确容差的单位。** 例如验收条件是角度残差绝对值不超过 0.0001 rad。目标值等于零时，只有相对容差通常无法接受任何非零读数。把物理阈值直接写成 [`math.isclose`](https://docs.python.org/3/library/math.html#math.isclose) 的绝对容差。
+
+```python
+import math
+
+def near_zero(error_rad: float) -> bool:
+    return math.isclose(error_rad, 0.0, rel_tol=0.0, abs_tol=1e-4)
+
+assert near_zero(8e-5)
+assert not near_zero(2e-4)
+```
+
+**确认工作数组是否会改写原始观测。** 基本切片通常得到视图，高级索引读取会创建副本。`reshape` 能否共享存储取决于布局。下面的例子可以直接看出修改传播到了哪里。
+
+```python
+import numpy as np
+
+q = np.array([1., 2., 3., 4.])
+view = q[1:3]
+copied = q[[1, 2]]
+view[0] = 10
+copied[1] = 20
+print(q.tolist())  # [1.0, 10.0, 3.0, 4.0]
+```
+
+如果工作缓冲区需要独立生命周期，在它进入计算时显式调用 `.copy()`。更多例子见 [NumPy 视图与副本](https://numpy.org/doc/stable/user/basics.copies.html)。
+
+**并发选择看实际负载。** 在启用 GIL 的 CPython 中，I/O 等待适合线程，纯 Python 计算可以比较多进程与原生扩展。部分 NumPy 操作会释放 GIL，部分 Python 构建可以禁用 GIL，详见 [线程与性能](https://docs.python.org/3/library/threading.html#gil-and-performance-considerations)。异步函数里遇到阻塞调用时，可评估 `run_in_executor`。
+
+本项目把 Python 用在配置、可视化和离线分析。1 kHz 环路每轮只有 1 ms，选实现时要对照目标板上的唤醒延迟、内存分配与最慢周期，详见 [实时性测量](/posts/realtime-control-loop/)。
 
 ### 工程约定
 
-- 每个包一个 `__init__.py`，公开接口在那里用 `__all__` 显式导出，
-  不要把内部模块全漏出去。
-- 依赖写在 `pyproject.toml` 里并加上下界。机器人项目最怕「同事机器上能跑」，
-  而原因是某个库的次版本号不同。
+- 本项目的常规包保留 `__init__.py`。通过显式导入整理对外接口，`__all__` 可以约定星号导入的名字，并不禁止访问其他属性。
+- 在 `pyproject.toml` 声明依赖范围。交付应用时还要记录解析后的依赖版本、Python 解释器和目标平台，仅写版本下界不足以复现环境。
 - 路径、IP、标定参数走配置文件或环境变量，不要硬编码。
 - 日志用 `logging` 而不是 `print`。**库代码里不要调 `basicConfig`、不要加 handler** ——
   那是应用层的事；库一配，用的人就没法决定自己的日志去哪儿。
@@ -1490,14 +1351,40 @@ def solve_ik(target: np.ndarray, seed: np.ndarray, *, max_iter: int = 200
 
 ### 总体原则
 
-1. 不假设操作系统类型
+检查跨平台假设时，从一个具体接口出发。假设协议把序号定义为 **四字节无符号整数，大端序**。在两端都固定输入 `0x01020304`，检查发出的四个字节能否逐一对上。
 
-2. 不假设 CPU 架构
+```python
+import struct
 
-3. 不假设字节序
+wire = struct.pack("!I", 0x01020304)
+assert wire == bytes([1, 2, 3, 4])
+assert struct.unpack("!I", wire)[0] == 0x01020304
+```
 
-4. 不假设指针大小
+这里 `!` 选择网络字节序和标准尺寸，见 [Python struct 文档](https://docs.python.org/3/library/struct.html#byte-order-size-and-alignment)。只做同机的打包与拆包回环，两个方向即便同时写错字节序也可能通过。因此要保留第一条逐字节断言。
 
-5. 不依赖未定义行为
+| 要核对的假设 | 建议的验证方法 |
+| --- | --- |
+| 操作系统和文件路径 | 用临时目录测试含空格、中文和不同路径分隔符的文件名 |
+| CPU 与 ABI | 在开发机和目标板各构建一次，对比数值、对齐和边界用例 |
+| 字节序和字段宽度 | 使用上面的固定字节样本，在不同语言里交叉验证 |
+| 指针大小与生命周期 | 不把进程内地址作为持久化 ID，也不把裸指针写进消息 |
+| 未定义行为 | 对空输入、上限、越界请求与并发访问做测试，配合 [Sanitizers](/posts/cpp-toolchain/#sanitizers) 检查实际跑到的路径 |
 
-最好要做到：同一份源码可在不同平台编译。
+提交时附一条能复现的命令和一组预期输出。下次换平台，如果结果变了，就能先判断是构建环境、数据格式还是计算本身发生了变化。
+
+<div hidden data-study>
+<!-- 前置：会读基本的 C++ 和 Python 代码。可以带一段准备提交的代码，边查边改。 -->
+<!-- 路线：c-to-cpp / cpp-toolchain / git-vis / 接收队列 -->
+<!-- 摘要@从这里开始：提交前先核对十条自检，按问题跳到具体例子。 -->
+<!-- 摘要@概述：评审依次检查正确性、表达意图和已经测量过的性能问题。 -->
+<!-- 摘要@c-代码规范：从名称和接口读出谁拥有资源，检查异常路径、移动语义和对象生命周期。 -->
+<!-- 摘要@python-代码规范：让异常、类型标注和数值容差说明边界，重点区分数组视图和副本。 -->
+<!-- 摘要@操作系统架构-平台相关注意事项：用固定宽度与约定字节序验证接口，避免把本机内存布局当成线上的格式。 -->
+<!-- 讲解@File openInput：1-3=导入文件操作、智能指针和异常类型。；5=让智能指针把关闭文件作为自定义清理动作。；7=调用者只提供路径，返回值带着文件所有权。；8=打开文件后立即和 fclose 配对。；9=打开失败就报告异常，不把空句柄交给后续逻辑。；10=通过返回值移交所有权，最后一个所有者离开作用域时会自动关闭。；11=无论正常返回还是提前退出，都不用在每条路径重复写关闭逻辑。 -->
+<!-- 讲解@def near_zero：1=引入标准库中的容差比较。；3=形参名注明误差的单位为弧度。；4=目标值是零，这里直接给出可接受的绝对偏差。；6=输入 0.00008小于给定阈值，应通过测试。；7=第二个值超过阈值，应判为未接近零。 -->
+<!-- 对比@def near_zero：abs_tol=1e-4⇒abs_tol=1e-5 -->
+<!-- 讲解@copied = q：1=导入 NumPy。；3=从四个数创建一维数组。；4=普通切片返回视图，和原数组共享底层数据。；5=整数列表索引创建副本，虽然初始内容看起来相同。；6=改视图的第一项，也就改了原数组的第二项。；7=对副本赋值不影响原数组。；8=打印原数组时只有第二项变了。对比版本让两次索引都返回副本。 -->
+<!-- 对比@copied = q：view = q[1:3]⇒view = q[1:3].copy() -->
+<!-- 讲解@wire = struct：1=struct 按指定格式编码与解码字节。；3=感叹号指定网络字节序，I 表示无符号整数。；4=比较确切字节顺序，能发现两端使用了不同约定。；5=按同一格式解码，取返回元组中的第一个值并核对原数。 -->
+</div>

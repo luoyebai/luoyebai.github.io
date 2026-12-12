@@ -1,23 +1,30 @@
 ---
 title: 初识 ROS
 slug: ros-intro
-collection: vision
-order: 1
 tags: [ROS, ROS2, 机器人, 中间件, 视觉组教程]
-summary: 以 ROS 2 Jazzy 为实验基线，理解节点、话题、接口和发现机制，并完成一次可观察的通信。
+summary: 让 C++ 发布者和 Python 订阅者互通。用第三个终端核对话题类型、端点和频率，最后通过重映射恢复中断的通信。
+featured: false
+draft: false
+archived: false
+order: 1
+collection: vision
 ---
 
-# 初识 ROS
+# 两个终端，第一条 ROS 2 消息
 
 
 --
 
-ROS 提供机器人软件的通信、工具与约定；进程调度和内存管理仍由操作系统负责。
+一个 C++ 程序每隔一会儿发出一句问候，Python 程序负责接收。它们用什么名字找到对方，怎样约定数据格式？
 
 
 --
 
-本系列实验基线：**Ubuntu 24.04 + ROS 2 Jazzy**。命令需先完成官方安装并加载环境。
+本系列使用 **Ubuntu 24.04 和 ROS 2 Jazzy**。ROS 提供通信、工具和开发约定，进程调度与内存管理由操作系统负责。先按官方说明安装 ROS 2。
+
+--
+
+![C++ 喊了声 hello，Python 在隔壁话题等了一宿。](assets/docs/memes/cat-hello.webp "三花猫用喇叭喊话")
 
 ----
 ## 一台机器人由哪些部分协作
@@ -90,8 +97,7 @@ ros2 run demo_nodes_py listener
 
 --
 
-预期 listener 持续收到消息。停止使用 Ctrl+C。
-若包未安装，按 [Jazzy 安装文档](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) 安装相应 demo 包。
+第二个终端会陆续打印带递增编号的 `Hello World`。先保持两个程序运行，下一页会用到它们。若提示找不到包，先对照 [Jazzy 安装文档](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) 检查环境和示例包。
 
 ----
 ## 让通信可观察
@@ -99,23 +105,27 @@ ros2 run demo_nodes_py listener
 
 --
 
-第三个已加载环境的终端：
+打开第三个终端，按从上到下的顺序查看节点、话题、端点和实际消息。
 
 
 --
 
 ```bash
+source /opt/ros/jazzy/setup.bash
 ros2 node list
 ros2 topic list -t
 ros2 topic info /chatter --verbose
-ros2 topic echo /chatter
+ros2 topic echo /chatter --once
 ```
 
 
 --
 
-分别查看节点、话题类型、端点配置与实际消息。
-接口类型相同不代表业务含义自动一致；单位、坐标系、采样时间仍需约定。
+在列表里找 `/chatter [std_msgs/msg/String]`。只有上面两个示例运行时，应能看到一个发布端和一个订阅端。最后一条命令收到一条消息就退出。
+
+--
+
+按 Ctrl+C 停下第一个终端里的 talker，保留 listener。等发现信息更新后，再查 `topic info`。即使还能看到话题名，发布端计数也会降为 0。
 
 ----
 ## 时间戳不是所有消息都有
@@ -138,7 +148,7 @@ ros2 topic echo /chatter
 
 --
 
-保存为 `talker.py`，在加载 ROS 环境后执行 `python3 talker.py`：
+把下面的代码保存为 `talker.py`，在刚才第一个终端运行 `python3 talker.py`。第二个终端的 listener 可以继续使用。
 
 
 --
@@ -146,16 +156,20 @@ ros2 topic echo /chatter
 ```python
 import rclpy
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 from std_msgs.msg import String
 
 def main():
     rclpy.init()
     node = Node('lesson_talker')
     publisher = node.create_publisher(String, 'chatter', 10)
-    timer = node.create_timer(0.5, lambda: publisher.publish(String(data='hello')))
+    def greet():
+        publisher.publish(String(data='hello'))
+
+    node.create_timer(0.5, greet)
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
@@ -169,7 +183,7 @@ if __name__ == '__main__':
 
 --
 
-`spin` 驱动回调执行；定时器不是独立的硬实时调度保证。
+listener 现在收到的是 `hello`。`0.5` 是以秒为单位的定时周期，`spin` 负责调度回调。用 `ros2 topic hz /chatter` 观察几秒，接收频率应接近 2 Hz，个别间隔会波动。
 
 ----
 ## ROS 1 与 ROS 2 的区别
@@ -216,6 +230,10 @@ ROS 1 的 master 故障会影响注册与发现；已建立的连接不一定立
 可靠发布者可以匹配 best-effort 订阅者；best-effort 发布者不能满足 reliable 订阅者。
 不兼容可通过事件或部分实现的警告发现，不能一概说“默认永远不报错”。
 
+--
+
+![话题名对上了，QoS 还没谈拢。](assets/docs/memes/cat-plugs.webp "三花猫用力对接两个插头")
+
 ----
 ## 浏览器实验：取消一个订阅
 
@@ -253,12 +271,22 @@ for (let frame = 1; frame <= 4; frame++) {
 
 --
 
-将发布节点的话题改为 `status`，listener 是否自动收到？
+把 `talker.py` 里的 `chatter` 改成 `status` 并重启它。原 listener 还能收到 `hello` 吗？怎样在不改 listener 源码的情况下恢复通信？
 
 
 --
 
-**答案**：不会。需要修改订阅配置或使用重映射，例如 `--ros-args -r chatter:=status`。
+原 listener 仍订阅 `/chatter`，收不到新消息。按 Ctrl+C 停止它，在第二个终端用重映射重新启动。中间的 `:=` 左侧是程序使用的旧名，右侧是新名。
+
+--
+
+```bash
+ros2 run demo_nodes_py listener --ros-args -r chatter:=status
+```
+
+--
+
+listener 应再次打印 `hello`。用第三个终端运行 `ros2 topic info /status --verbose` 复核端点。实验结束后，用 Ctrl+C 分别停止程序。
 
 
 --
@@ -268,4 +296,4 @@ for (let frame = 1; frame <= 4; frame++) {
 
 --
 
-参考：[ROS 2 节点概念](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html)、[QoS](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)、[Noetic 支持结束公告](https://www.ros.org/blog/noetic-eol/)。
+延伸阅读可从 [Jazzy Python 发布示例](https://github.com/ros2/demos/blob/jazzy/demo_nodes_py/demo_nodes_py/topics/talker.py)、[ROS 2 节点概念](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html)、[QoS](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html)、[Noetic 支持结束公告](https://www.ros.org/blog/noetic-eol/)。

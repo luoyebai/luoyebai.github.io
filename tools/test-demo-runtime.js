@@ -140,6 +140,21 @@ test('generated JS sandbox still executes explicit code, exposes animate and use
   h.dispose(); assert.equal(h.observers[0].disconnected, true);
 });
 
+test('only the registered frame can send a notebook record', () => {
+  const h = sandboxHarness({ lang: 'js', code: 'demo.record(demo.notebook.params)', notebook: { params: [4,2] } });
+  const record = h.messages.find(m => m.type === 'record');
+  assert.deepEqual(Array.from(record.payload), [4,2]);
+  const accepted = [], source = {};
+  outer.testing.sessions[record.__demoToken] = { frame:{contentWindow:source},
+    panel:{querySelector(){ return null; }}, book:{accept(sample){accepted.push(sample);}} };
+  outerEvents.message({source:{}, data:record});
+  outerEvents.message({source, data:{...record,__demoToken:'invalid'}});
+  assert.equal(accepted.length,0);
+  outerEvents.message({source, data:record});
+  assert.equal(accepted.length,1);
+  h.dispose();
+});
+
 test('HTML remains supported; legacy size polling is only a fallback and cleans up securely', () => {
   const h = sandboxHarness({ lang: 'html', code: '<p>Example</p>' }, false);
   assert.equal(h.root.children.length, 1); assert.equal(h.intervals.size, 1);

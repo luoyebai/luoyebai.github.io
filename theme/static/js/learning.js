@@ -15,9 +15,9 @@
      换路线就是「啪」地一下整块换掉。 */
   /* 收起来的那条先淡出再 `hidden`：直接挂 `hidden` 是硬切，
      出场和入场对不上就会觉得整块内容闪了一下。 */
-  function hideLater(path) {
+  function hidePath(path, animate) {
     clearTimeout(path.__leave);
-    if (!motionOk()) {
+    if (!animate) {
       path.classList.remove('is-leaving');
       path.hidden = true;
       return;
@@ -29,7 +29,7 @@
     }, 220);
   }
 
-  function show(key) {
+  function show(key, fromClick) {
     if (key !== 'all' && keys.indexOf(key) < 0) key = 'all';
     var anim = motionOk();
     paths.forEach(function (path, i) {
@@ -40,7 +40,8 @@
         path.style.animationDelay = anim ? (i * 45) + 'ms' : '';
         path.hidden = false;
       } else if (!path.hidden) {
-        hideLater(path);
+        // 从首页按锚点进入时先收起其他路线，避免退场后目标跳到视口上方。
+        hidePath(path, fromClick && anim);
       }
     });
     controls.querySelectorAll('[data-route-filter]').forEach(function (button) {
@@ -63,7 +64,7 @@
     var button = event.target.closest('[data-route-filter]');
     if (!button) return;
     var key = button.getAttribute('data-route-filter');
-    show(key);
+    show(key, true);
     try {
       history.replaceState(null, '', location.pathname + location.search + (key === 'all' ? '' : '#' + key));
     } catch (_) { /* 沙箱预览不允许改写地址，方向筛选仍可使用。 */ }

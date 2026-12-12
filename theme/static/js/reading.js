@@ -27,14 +27,33 @@
     if (entry.complete) return '已读完';
     return entry.kind === 'doc' ? '读至第 ' + ((Number(entry.page) || 0) + 1) + ' 页' : '读至 ' + (entry.label || '正文');
   }
-  function updateDiscovery() {
-    var entries = read();
-    document.querySelectorAll('[data-reading-url]').forEach(function (el) {
+  function updateMarkers(root, entries) {
+    root.querySelectorAll('[data-reading-url]').forEach(function (el) {
       var entry = entries[pathFor(el.getAttribute('data-reading-url'))];
-      el.setAttribute('data-reading-state', entry ? entry.complete ? 'complete' : 'reading' : 'unread');
+      var state = entry ? entry.complete ? 'complete' : 'reading' : 'unread';
+      if (el.getAttribute('data-reading-state') !== state) el.setAttribute('data-reading-state', state);
       var label = el.querySelector('[data-reading-status]');
       if (label) label.textContent = status(entry);
+      var marker = el.querySelector('[data-card-progress]');
+      if (!marker) return;
+      var link = el.querySelector('.card-link');
+      var show = entry && entry.kind === 'post' && (entry.complete || Number.isFinite(entry.ratio));
+      marker.hidden = !show;
+      if (!show) {
+        marker.textContent = '';
+        if (link) link.removeAttribute('aria-description');
+        return;
+      }
+      // 只有正文末尾进入视口才算读完。保持未完条目的百分比低于 100。
+      var percent = entry.complete ? 100 : Math.max(0, Math.min(99, Math.round(entry.ratio * 100)));
+      marker.textContent = entry.complete ? '已读完' : '读至 ' + percent + '%';
+      marker.style.setProperty('--card-progress', percent + '%');
+      if (link) link.setAttribute('aria-description', marker.textContent);
     });
+  }
+  function updateDiscovery() {
+    var entries = read();
+    updateMarkers(document, entries);
     document.querySelectorAll('[data-reading-recent]').forEach(function (section) {
       var list = section.querySelector('[data-reading-recent-list]');
       if (!list) return;
@@ -54,6 +73,12 @@
   function init() {
     updateDiscovery();
     window.addEventListener('storage', function (event) { if (event.key === KEY || event.key === null) updateDiscovery(); });
+    window.addEventListener('pageshow', function (event) { if (event.persisted) updateDiscovery(); });
+    var grid = document.querySelector('.library [data-library-grid]');
+    if (grid && window.MutationObserver) {
+      // 仅观察列表直接子节点。跨页筛选会替换卡片，写入进度文本不会再次触发。
+      new MutationObserver(function () { updateMarkers(grid, read()); }).observe(grid, { childList: true });
+    }
     var deck = document.getElementById('deck'), api = window.__deck;
     var prose = document.body.classList.contains('page-post') ? document.querySelector('.post-main > .prose') : null;
     var isDoc = !!(deck && api && api.bookmark);

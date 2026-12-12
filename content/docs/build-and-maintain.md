@@ -2,7 +2,10 @@
 title: 工程的构建与维护
 slug: build-and-maintain
 tags: [构建, CMake, Makefile, 视觉组教程]
-summary: 从构建依赖到调试、测试与版本管理，补齐工具链和设计方法，把小程序维护成可靠工程。
+summary: 把求和函数做成一个小库，给同一份源码写出 Make 与 CMake 两种构建方式，再用 CTest 验证一次故意写错的改动。
+featured: false
+draft: false
+archived: false
 order: 5
 collection: windows-to-linux
 origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windows到Linux/工程的构建与维护/main.md"
@@ -13,12 +16,16 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-目标：让另一个人拿到项目后，能构建、运行、验证并定位问题。
+改动 `sum.h` 后，哪些源文件要重编译？如果有人把加号写成了减号，构建系统会提醒他吗？我们用同一个小工程分别检验这两个问题。
 
 
 --
 
-本课讲工程闭环；完整 CMake 与依赖练习见 [C++ 的构建与包管理](/docs/cpp-build-packages/)。
+先读 [Linux 下的 C 程序](/docs/linux-c/)，准备好 GCC、GNU Make 和 CMake 3.20 或更高版本。第三方库的管理另见 [C++ 的构建与包管理](/docs/cpp-build-packages/)。
+
+--
+
+![只改了一行头文件，半个项目都来加班。](assets/docs/memes/cat-build.webp "三花猫扶着摇摇欲坠的积木")
 
 ----
 ## 构建描述的是依赖关系
@@ -53,7 +60,7 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-这些工具分工不同，并非简单的“旧工具升级成新工具”。
+同一个工程可以用 CMake 生成 Makefile，再由 Make 调用编译器。下面分别尝试手写规则和生成规则。
 
 ----
 ## 一个可维护的目录
@@ -63,26 +70,38 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 ```text
 project/
+  Makefile
   CMakeLists.txt
-  include/       # 对外头文件
-  src/           # 实现
-  tests/         # 自动验证
-  docs/          # 接口与使用说明
-  build/         # 生成物，不提交到版本库
+  include/sum.h
+  src/main.c
+  src/sum.c
+  tests/test_sum.c
+  build/          # 手写 Makefile 的产物
+  build-cmake/    # CMake 的独立构建目录
 ```
 
 
 --
 
-README 至少写清：环境、构建命令、运行入口、测试命令和一个预期结果。
+沿用 [Linux 下的 C 程序](/docs/linux-c/) 中的 `sum.h`、`sum.c` 和 `main.c`。在一个新的空目录里执行下面的命令，之后所有构建命令都从这里运行。
+
+```bash
+mkdir -p include src tests
+cp "$HOME/c-practice/sum.h" include/
+cp "$HOME/c-practice/main.c" "$HOME/c-practice/sum.c" src/
+```
+
+--
+
+两个构建目录分开存放，互不覆盖。README 要让第一次打开仓库的人能从源码运行到看到 `5`。
 
 ----
-## Make：目标名必须对应实际产物
+## 用 Make 描述文件依赖
 
 
 --
 
-下面示例假设 `main.c` 与 `sum.c` 都包含 `sum.h`。命令行开头是 **Tab**。
+将下面的规则保存到 `Makefile`。命令行开头使用 **Tab**。`-Iinclude` 让编译器在 `include` 目录里查找 `sum.h`。
 
 
 --
@@ -93,8 +112,8 @@ CFLAGS = -std=c17 -Wall -Wextra -g
 all: build/app
 build/app: build/main.o build/sum.o
 	$(CC) $^ -o $@
-build/%.o: %.c sum.h | build
-	$(CC) $(CFLAGS) -c $< -o $@
+build/%.o: src/%.c include/sum.h | build
+	$(CC) -Iinclude $(CFLAGS) -c $< -o $@
 build:
 	mkdir -p build
 .PHONY: all
@@ -103,7 +122,34 @@ build:
 
 --
 
-`$@` 是目标，`$<` 是第一个依赖，`$^` 是全部依赖。大型项目用自动头文件依赖生成或 CMake。
+`$@` 表示目标，`$<` 表示首个依赖，`$^` 列出不重复的普通依赖。竖线右侧的 `build` 必须先建好，目录时间戳变化不会单独触发重编译。
+
+----
+## 先预测，再看 Make 的决定
+
+```bash
+make
+./build/app
+make -n
+make -n -W src/sum.c
+make -n -W include/sum.h
+```
+
+--
+
+首次构建后，程序应打印 `5`。`-n` 显示将执行的命令，`-W` 让 Make 假定指定文件刚刚更新，无需真的修改源码。
+
+--
+
+| 假定的改动 | 重新编译 | 重新链接 |
+|---|---|---|
+| 没有变化 | 无 | 否 |
+| `src/sum.c` | `sum.c` | 是 |
+| `include/sum.h` | `sum.c` 和 `main.c` | 是 |
+
+--
+
+两个源文件都包含头文件。若将来新增更多头文件，应启用自动依赖跟踪，避免手写列表遗漏依赖。
 
 ----
 ## CMake：围绕目标组织配置
@@ -115,6 +161,8 @@ build:
 
 
 --
+
+将下面的配置保存为 `CMakeLists.txt`，然后运行构建命令。
 
 ```cmake
 cmake_minimum_required(VERSION 3.20)
@@ -129,14 +177,15 @@ target_link_libraries(app PRIVATE sum)
 --
 
 ```bash
-cmake -S . -B build
-cmake --build build
+cmake -S . -B build-cmake
+cmake --build build-cmake
+./build-cmake/app
 ```
 
 
 --
 
-尽量使用 `target_*` 设置依赖与编译选项，避免全局设置污染其他目标。
+`sum` 把 `include` 声明为 `PUBLIC`，链接它的 `app` 就能找到 `sum.h`。在 Linux 上用默认单配置生成器，应用同样输出 `5`。
 
 ----
 ## 根据症状选择工具
@@ -217,7 +266,52 @@ cmake --build build
 
 --
 
-CI 至少从干净目录执行配置、构建和测试，避免依赖开发机残留文件。
+持续集成服务应从干净目录执行配置、构建和测试，避免依赖开发机残留文件。
+
+----
+## 给求和程序加一道回归测试
+
+将下面的文件保存为 `tests/test_sum.c`。测试的退出状态直接反映计算是否正确，发布构建也会检查。
+
+```c
+#include "sum.h"
+int main(void) {
+    if (sum(2, 3) != 5) return 1;
+    if (sum(-2, 2) != 0) return 2;
+    if (sum(0, -3) != -3) return 3;
+    return 0;
+}
+```
+
+--
+
+在 `CMakeLists.txt` 末尾追加下列配置，把测试程序注册给 CTest。
+
+```cmake
+enable_testing()
+add_executable(test_sum tests/test_sum.c)
+target_link_libraries(test_sum PRIVATE sum)
+add_test(NAME arithmetic COMMAND test_sum)
+```
+
+----
+## 验证测试确实能报错
+
+```bash
+cmake -S . -B build-cmake
+cmake --build build-cmake
+ctest --test-dir build-cmake --output-on-failure
+```
+
+--
+
+先确认运行了 **1 项测试**，并且名称为 `arithmetic`。如果显示 `No tests were found`，检查是否启用了测试并重新执行配置命令。
+
+--
+
+1. 在练习副本里把 `a + b` 暂时改为 `a - b`。
+2. 重做构建并运行 CTest。编译仍能成功，但首个样例得到 −1，测试应失败。
+3. 恢复加法并重新构建，确认测试重新通过。只有执行了构建，测试的才是刚修改的实现。
 
 ----
 ## 文档记录接口的责任
@@ -249,13 +343,13 @@ git status
 git diff
 git add src/sum.c tests/test_sum.c
 git diff --staged
-git commit -m "Handle empty measurements explicitly"
+git commit -m "Cover positive, negative and zero sums"
 ```
 
 
 --
 
-一次提交围绕一个清楚的问题；先查看暂存内容，再提交。
+以上示例假设已在 Git 仓库中，且构建配置等文件已纳入版本管理。提交前先查看暂存内容，确认包含测试所需的配置。
 调查回归可使用 `git bisect`，但需要稳定的通过/失败判据。
 
 ----
@@ -276,6 +370,10 @@ git commit -m "Handle empty measurements explicitly"
 --
 
 涉及硬件的测试，在报告中区分“容器内通过”和“目标设备通过”。
+
+--
+
+![在我电脑上能跑。要不把我电脑也发版？](assets/docs/memes/cat-works.webp "三花猫得意地敲键盘")
 
 ----
 ## 选择范式：从变化方向出发
@@ -327,12 +425,12 @@ void report(Sink& sink, const std::string& message) {
 
 --
 
-把求和程序整理成库、应用和测试三部分。
+试着给小库增加 `difference(a, b)`，返回 `a - b`，约定结果在 `int` 范围内。保留求和接口，在 `test_sum.c` 中新增两个交换参数顺序的样例。
 
 
 --
 
-验收标准：
+例如 `difference(2, 5)` 应为 −3，`difference(5, 2)` 应为 3。若两个结果都是 3，检查是否错误地取了绝对值。再逐项验收。
 
 
 --
@@ -354,4 +452,4 @@ void report(Sink& sink, const std::string& message) {
 
 --
 
-参考：[CMake 教程](https://cmake.org/cmake/help/latest/guide/tutorial/index.html)、[GNU Make 手册](https://www.gnu.org/software/make/manual/make.html)、[C++ 核心准则](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines)。
+可查阅 [CMake 教程](https://cmake.org/cmake/help/latest/guide/tutorial/index.html)、[GNU Make 手册](https://www.gnu.org/software/make/manual/make.html)、[C++ 核心准则](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines)。

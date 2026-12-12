@@ -133,7 +133,11 @@ function harness({motion = 'on', reduced = false, compact = false, context = tru
     canvas.getContext = () => context ? ctx : null; contexts.push(ctx); return canvas;
   };
   const canvas = makeCanvas('graph-canvas'), linkCanvas = makeCanvas('graph-links');
-  const world = create('div', {id: 'graph-world'}, stage), labels = create('div', {id: 'graph-labels'}, stage);
+  const world = create('div', {id: 'graph-world'}, stage), inspect = create('div', {id: 'graph-inspect'}, stage);
+  const domains = create('div', {id: 'graph-domains'}, page), flybar = create('div', {id: 'graph-flybar'}, page);
+  domains.hidden = flybar.hidden = true;
+  const leave = create('button', {id: 'graph-leave'}, flybar), target = create('strong', {id: 'graph-target'}, flybar);
+  const open = create('a', {id: 'graph-open'}, flybar);
   const status = create('span', {id: 'graph-status'}, stage), hint = create('span', {id: 'graph-hint'}, stage);
   const legend = create('div', {id: 'graph-legend'}, page);
   const results = create('details', {id: 'graph-results'}, page), resultCount = create('span', {id: 'graph-result-count'}, results);
@@ -146,6 +150,7 @@ function harness({motion = 'on', reduced = false, compact = false, context = tru
     const cloth = index % 6 + 1;
     const attrs = {'data-idx': String(index), 'data-kind': node.kind, 'data-year': '2026', 'data-date': '2026-10-01', 'data-tags': node.tags.join('|'), 'data-cloth': String(cloth), href: '/posts/node-' + index + '/'};
     const card = create('a', {...attrs, class: 'gcard gcl-' + cloth + (index === 3 ? ' is-archived' : '')}, world);
+    if (node.progress) card.setAttribute('data-reading-state', node.progress);
     card.rect.width = cardWidth; card.rect.height = cardHeight;
     create('span', {class: 'gcard-title'}, card, node.title); create('span', {class: 'gcard-sum'}, card, node.summary); cards.push(card);
     const item = create('li', {'data-idx': String(index), 'data-kind': node.kind, class: 'graph-result'}, list);
@@ -179,8 +184,9 @@ function harness({motion = 'on', reduced = false, compact = false, context = tru
     requestAnimationFrame, cancelAnimationFrame, MutationObserver, ResizeObserver, IntersectionObserver, console: window.console,
     getComputedStyle: el => ({getPropertyValue: name => el.style.getPropertyValue(name) || ({'--bg': '#0b0d14', '--accent': '#7aa2ff', '--accent-2': '#ff9d5c', '--text-3': '#8b93a7', '--surface-2': '#1a1f2b'})[name] || ''})
   }, {filename: 'graph.js'});
-  const h = {root, body, page, stage, canvas, world, q, layouts, kinds, auto, reset, clear, zoomIn, zoomOut, zoomLabel,
+  const h = {root, body, page, stage, canvas, world, inspect, q, layouts, kinds, auto, reset, clear, zoomIn, zoomOut, zoomLabel,
     cards, tags, status, hint, results, resultCount, empty, resultItems, resultLinks, details, outside, document, window, contexts, frames, unsafeHTML, errors,
+    domains, flybar, leave, target, open,
     tick(ms = 1000 / 60) { time += ms; for (const [id, fn] of [...frames]) if (frames.has(id)) { frames.delete(id); fn(time); } },
     drain(max = 600) { let n = 0; while (frames.size && n++ < max) h.tick(); assert.equal(frames.size, 0, 'graph reaches idle without a perpetual RAF'); return n; },
     debug() { return window.__graph.debug(); },
@@ -254,11 +260,15 @@ test('kind, query and tag filters compose; reset preserves them and clear restor
   const h = harness(); h.drain();
   h.kinds.post.emit('click'); h.search('ROS'); h.tags['ROS 2'].emit('click'); h.drain();
   assert.deepEqual(shown(h), [0, 5]); assert.equal(h.debug().kind, 'post'); assert.equal(h.debug().focusTag, 'ROS 2');
+  assert.match(h.status.textContent, /1 条关联/);
   h.cards.forEach((card, i) => assert.equal(card.tabIndex, [0, 5].includes(i) ? 0 : -1, 'filtered books are removed from keyboard navigation'));
   h.reset.emit('click'); h.drain(); assert.deepEqual(shown(h), [0, 5]);
   h.search('latency'); h.drain(); assert.deepEqual(shown(h), [0], 'summaries are searchable');
+  assert.match(h.status.textContent, /0 条关联/);
   h.kinds.project.emit('click'); h.drain(); assert.deepEqual(shown(h), []); assert.equal(h.empty.hidden, false);
+  assert.equal(h.inspect.hidden, false); assert.equal(h.inspect.textContent, '没有匹配的条目');
   h.clear.emit('click'); h.drain();
+  assert.equal(h.inspect.hidden, true);
   assert.deepEqual(shown(h), [0, 1, 2, 3, 4, 5]); assert.equal(h.q.value, ''); assert.equal(h.debug().focusTag, null);
   assert.equal(h.debug().kind, 'all'); assert.equal(h.empty.hidden, true);
 });
@@ -329,6 +339,22 @@ test('touch vertical movement stays a page scroll and never starts pulling a boo
   const event = h.pointer(h.window, 'pointermove', {pointerType: 'touch', clientX: 403, clientY: 390});
   assert.equal(!!event.defaultPrevented, false); assert.equal(h.debug().grabbing, null); assert.equal(h.debug().captured, false);
   h.pointer(h.window, 'pointerup', {pointerType: 'touch'}); h.drain(); close(h.debug().yaw, before);
+});
+
+test('horizontal touch keeps dragging when implicit capture transfers from a cover to the stage', () => {
+  const h = harness(); h.drain();
+  const touch = {pointerType: 'touch'};
+  const cover = h.cards[0];
+  h.pointer(cover, 'pointerdown', touch);
+  h.pointer(h.window, 'pointermove', {...touch, clientX: 411});
+  h.pointer(cover, 'lostpointercapture', touch);
+  h.pointer(h.window, 'pointermove', {...touch, clientX: 460});
+  h.drain();
+  assert.equal(h.debug().dragging, true);
+  assert.ok(h.debug().yaw > .15);
+  h.pointer(h.stage, 'lostpointercapture', touch);
+  assert.equal(h.debug().dragging, false);
+  h.drain();
 });
 
 test('drag suppresses only its accidental click, leaving subsequent taps and keyboard links usable', () => {
@@ -435,6 +461,247 @@ test('nebula at normal zoom fits complete billboard books plus hover space on de
     // Intentional magnification may crop; resetting restores the complete scene.
     h.reset.emit('click'); h.drain(); checkBounds(h);
   }
+});
+
+test('nebula separates all sixteen articles and projects on desktop and phone, and zoom magnifies the nodes', () => {
+  const items = Array.from({length: 16}, (_, i) => ({...DATA[i % DATA.length], title: 'Book ' + i}));
+  for (const [width, height] of [[1180, 548], [348, 490], [286, 420]]) {
+    const h = harness({items, width, height, cardWidth: 210, cardHeight: width <= 700 ? 78 : 98});
+    h.drain(); h.layouts.nebula.emit('click'); h.drain();
+    const view = h.debug();
+    assert.equal(view.cards.length, 16);
+    const bounds = [];
+    for (const card of view.cards) {
+      assert.ok(Number(card.opacity) > .8);
+      const x = card.x * card.k;
+      const y = (card.y * Math.cos(view.pitch) - card.z * Math.sin(view.pitch)) * card.k;
+      for (const other of bounds) {
+        const k = (other.k + card.k) / 2;
+        assert.ok(Math.abs(x - other.x) > view.cardW * k || Math.abs(y - other.y) > view.cardH * k,
+          width + 'px: ' + card.title + ' and ' + other.title + ' overlap');
+      }
+      bounds.push({x, y, k: card.k, title: card.title});
+    }
+    if (width <= 700) {
+      assert.equal(h.inspect.hidden, false); assert.equal(h.inspect.textContent, items[0].title);
+    }
+    h.zoomIn.emit('click'); h.drain();
+    assert.ok(h.debug().cards.every((card, i) => card.k > view.cards[i].k * 1.09));
+    assert.equal(h.inspect.hidden, true, 'zoomed books are not obscured by the preview');
+  }
+});
+
+// Compare physical rotation across a wrap at ±π or 2π without requiring a
+// particular representation of the accumulated camera angle.
+const angleDelta = (to, from) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
+test('nebula clusters primary domains in 3D and combines the legend with search without leaking filters to the shelf', () => {
+  const tags = ['运动控制','MuJoCo','机械臂','ROS 2','C++'];
+  const items = Array.from({length:20}, (_, i) => ({...DATA[i%5], title:'Item '+i, tags:[tags[i%5],'Python']}));
+  const h = harness({items, cardWidth:210, cardHeight:98, reduced:true});
+  h.drain(); h.layouts.nebula.emit('click'); h.drain();
+  const {cards} = h.debug();
+  assert.equal(h.domains.hidden,false); assert.equal(h.domains.children.length,5);
+  const dist = (a, b) => Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+  const same = [], other = [];
+  cards.forEach((a,i) => cards.slice(0,i).forEach(b => (a.domain === b.domain ? same : other).push(dist(a,b))));
+  const mean = list => list.reduce((a,b)=>a+b,0) / list.length;
+  assert.ok(mean(same) < mean(other), 'members of a cluster are physically closer on average');
+  h.domains.children[3].emit('click'); h.drain();
+  assert.deepEqual(shown(h),[3,8,13,18]);
+  h.search('Item 13'); h.drain(); assert.deepEqual(shown(h),[13]);
+  h.search(''); h.layouts.shelf.emit('click'); h.drain();
+  assert.equal(h.debug().domain,null); assert.equal(h.domains.hidden,true); assert.equal(h.debug().visible,20);
+});
+
+test('nebula click flies to the selected point while retaining direct and modified link activation', () => {
+  for (const reduced of [false, true]) {
+    const h = harness({reduced, cardWidth:210, cardHeight:98});
+    h.drain(); h.layouts.nebula.emit('click'); h.drain();
+    h.key(h.stage, 'ArrowLeft'); h.zoomIn.emit('click'); h.drain();
+    const before = h.debug(), el = h.cards[2];
+    for (const event of [{detail:1,ctrlKey:true},{detail:1,metaKey:true},{detail:0}]) {
+      assert.equal(!!el.emit('click',event).defaultPrevented,false);
+    }
+    assert.equal(el.emit('click',{detail:1}).defaultPrevented,true);
+    h.tick(); if (!reduced) assert.ok(h.debug().zoom < 1.5);
+    h.drain();
+    const s = h.debug(), c = s.cards[2];
+    close(c.x*Math.cos(s.yaw)+c.z*Math.sin(s.yaw),0,.001);
+    close(c.y*Math.cos(s.pitch)-Math.hypot(c.x,c.z)*Math.sin(s.pitch),0,.001);
+    assert.equal(h.flybar.hidden,false); assert.equal(h.open.href,el.href); assert.equal(h.target.textContent,c.title);
+    assert.equal(!!el.emit('click',{detail:1}).defaultPrevented,false);
+    h.leave.emit('click'); h.drain();
+    assert.equal(h.flybar.hidden,true); close(angleDelta(h.debug().yaw,before.yaw),0); close(h.debug().zoom,before.zoom);
+    el.emit('click',{detail:1}); h.drain(); h.key(h.stage,'Escape'); h.drain();
+    assert.equal(h.debug().pinned,null); assertFinite(h);
+  }
+});
+
+test('only completed articles light up, and pinning a node never marks it read', () => {
+  const items = DATA.map((node,i) => ({...node, progress:i===1?'complete':i===2?'reading':'unread'}));
+  const h = harness({items,reduced:true}); h.drain();
+  assert.equal(h.debug().completed,1);
+  assert.match(h.cards[1].getAttribute('aria-label'),/已读/);
+  h.layouts.nebula.emit('click'); h.cards[2].emit('click',{detail:1}); h.drain();
+  assert.equal(h.debug().completed,1); assert.equal(h.debug().cards[2].read,false);
+  assert.match(h.status.textContent,/已读 1/);
+});
+
+function flickNebula(h, {hold = 0, end = 'pointerup'} = {}) {
+  h.drain(); h.layouts.nebula.emit('click'); h.drain();
+  h.pointer(h.stage, 'pointerdown');
+  h.tick(20); h.pointer(h.window, 'pointermove', {clientX: 452, clientY: 308});
+  h.tick(20); h.pointer(h.window, 'pointermove', {clientX: 492, clientY: 316});
+  if (hold) h.tick(hold);
+  h.pointer(h.window, end);
+}
+
+test('nebula release coasts by elapsed time with bounded travel and then puts the renderer to sleep', () => {
+  const results = [30, 60, 120].map(hz => {
+    const h = harness({width: 1120, height: 580, cardWidth: 210, cardHeight: 98});
+    flickNebula(h);
+    assert.equal(h.debug().coasting, true);
+    for (let n = 0; n < hz / 5; n++) h.tick(1000 / hz);
+    const partial = h.debug();
+    h.drain();
+    const settled = h.debug();
+    assert.equal(settled.coasting, false);
+    assert.ok(settled.yaw > partial.yaw && settled.pitch < partial.pitch);
+    assert.ok(settled.yaw > 92 * .0052 && settled.yaw < 92 * .0052 + .38);
+    assertFinite(h);
+    return [partial.yaw, partial.pitch, settled.yaw, settled.pitch];
+  });
+  for (const row of results.slice(1)) row.forEach((v, i) => close(v, results[0][i], i < 2 ? .0001 : .002));
+});
+
+test('nebula discards stale or cancelled drags and stops momentum on interruption or reduced motion', () => {
+  for (const options of [{hold: 150}, {end: 'pointercancel'}]) {
+    const h = harness();
+    flickNebula(h, options); h.drain();
+    close(h.debug().yaw, 92 * .0052);
+  }
+  const quiet = harness({reduced: true});
+  flickNebula(quiet); quiet.drain(); close(quiet.debug().yaw, 92 * .0052);
+  const h = harness(); flickNebula(h); h.tick(); h.reset.emit('click');
+  assert.equal(h.debug().coasting, false); h.drain(); close(h.debug().yaw, 0);
+  flickNebula(h); h.reduced(true); h.drain(); assert.equal(h.debug().coasting, false);
+  h.reduced(false); flickNebula(h); h.visible(false);
+  assert.equal(h.debug().coasting, false); assert.equal(h.frames.size, 0);
+  h.visible(true); h.drain(); assertFinite(h);
+});
+
+test('a focused nebula node rises along its sight line, with a stable projected centre and a sharp title', () => {
+  const h = harness({width: 1180, height: 548, cardWidth: 210, cardHeight: 98});
+  h.drain(); h.layouts.nebula.emit('click'); h.drain();
+  const view = h.debug();
+  const far = view.cards.findIndex(c => c.cls.includes('is-distant'));
+  assert.ok(far >= 0);
+  const card = view.cards[far], el = h.cards[far];
+  el.focus(); h.tick(); const initial = el.style.transform;
+  h.drain(); assert.notEqual(el.style.transform, initial);
+  assert.ok(el.classList.contains('is-hot')); close(Number(el.style.opacity), 1);
+  const offsets = [...el.style.transform.matchAll(/translate3d\(([-.\d]+)px,([-.\d]+)px,([-.\d]+)px\)/g)];
+  assert.equal(offsets.length, 2);
+  const [dx, dy, dz] = offsets[1].slice(1).map(Number);
+  const k = view.f / (view.f - view.dist - card.z - dz);
+  assert.ok(dz > 0);
+  close((card.x + dx) * k, card.x * card.k, .01);
+  close((card.y + dy) * k, card.y * card.k, .01);
+  h.outside.focus(); h.drain(); assert.ok(!el.classList.contains('is-hot'));
+  assertFinite(h);
+});
+
+test('portrait nebula refits the projected slots after extending camera distance for a growing catalogue', () => {
+  for (const count of [16, 18, 20, 24, 32]) {
+    const items = Array.from({length: count}, (_, i) => ({...DATA[i % DATA.length], title: 'Book ' + i}));
+    const h = harness({items, width: 296, height: 548, cardWidth: 210, cardHeight: 78, reduced: true});
+    h.drain(); h.layouts.nebula.emit('click'); h.drain();
+    const view = h.debug();
+    assert.equal(view.cards.length, count);
+    view.cards.forEach((a, i) => {
+      for (const b of view.cards.slice(0, i)) {
+        const k = (a.k + b.k) / 2;
+        assert.ok(Math.abs(a.x * a.k - b.x * b.k) >= view.cardW * k ||
+          Math.abs(a.y * a.k - b.y * b.k) >= view.cardH * k, count + ' articles, including ' + a.title + ' and ' + b.title);
+      }
+    });
+  }
+});
+
+test('nebula has substantial depth and the near and far nodes exchange places after half a turn', () => {
+  const items = Array.from({length: 16}, (_, i) => ({...DATA[i % DATA.length], title: 'Book ' + i}));
+  const h = harness({items, width: 1180, height: 548, cardWidth: 210, cardHeight: 98, motion: 'off'});
+  h.drain(); h.layouts.nebula.emit('click'); h.drain();
+  const front = h.debug();
+  const extent = axis => {
+    const coords = front.cards.map(c => c[axis]);
+    return Math.max(...coords) - Math.min(...coords);
+  };
+  assert.ok(extent('z') >= extent('x') * .5, 'nebula must occupy real depth, even before dragging');
+  const sorted = [...front.cards].sort((a, b) => a.k - b.k);
+  const far = sorted[0], near = sorted.at(-1);
+  assert.ok(near.k / far.k >= 1.4, 'perspective must distinguish the foreground from the background');
+  for (let i = 0; i < 32 && Math.abs(angleDelta(h.debug().yaw, front.yaw)) < Math.PI - .2; i++) {
+    h.key(h.stage, 'ArrowLeft'); h.drain();
+  }
+  const back = h.debug();
+  assert.ok(Math.abs(angleDelta(back.yaw, front.yaw)) >= Math.PI - .2, 'keyboard reaches the back of the scene');
+  const scale = id => back.cards.find(c => c.id === id).k;
+  assert.ok(scale(far.id) > scale(near.id), 'rotating the scene reverses near and far perspective');
+  assertFinite(h);
+});
+
+test('nebula can orbit continuously in either direction, tilt to both poles and return to the limited shelf', () => {
+  const h = harness({motion: 'off'}); h.drain();
+  const shelf = h.debug();
+  h.layouts.nebula.emit('click'); h.drain();
+  const home = h.debug();
+  const drag = (dx, dy) => {
+    h.pointer(h.stage, 'pointerdown');
+    h.pointer(h.window, 'pointermove', {clientX: 400 + dx, clientY: 300 + dy});
+    h.pointer(h.window, 'pointerup'); h.drain();
+  };
+  for (const sign of [1, -1]) {
+    let swept = 0;
+    for (let i = 0; i < 30 && swept < 2 * Math.PI; i++) {
+      const before = h.debug().yaw;
+      drag(150 * sign, 0);
+      const step = sign * angleDelta(h.debug().yaw, before);
+      assert.ok(step > 0, 'orbit must not stop or reverse at an angle limit');
+      swept += step;
+    }
+    assert.ok(swept >= 2 * Math.PI, 'horizontal drag completes a full turn');
+    for (let i = 0; i < 5; i++) drag(0, -150 * sign);
+    assert.ok(sign * h.debug().pitch >= 1.4, 'vertical drag reaches a near-polar view');
+    assertFinite(h);
+    h.zoomIn.emit('click'); h.drain();
+    h.reset.emit('click'); h.drain();
+    const reset = h.debug();
+    close(angleDelta(reset.yaw, home.yaw), 0); close(reset.pitch, home.pitch); close(reset.zoom, 1);
+  }
+  for (let i = 0; i < 5; i++) drag(150, -150);
+  h.layouts.shelf.emit('click'); h.drain();
+  close(angleDelta(h.debug().yaw, shelf.yaw), 0); close(h.debug().pitch, shelf.pitch);
+  for (let i = 0; i < 5; i++) drag(150, -150);
+  assert.ok(Math.abs(h.debug().yaw) < Math.PI / 2 && Math.abs(h.debug().pitch) < Math.PI / 2,
+    'the shelf must not rotate around to an empty back wall');
+  assertFinite(h);
+});
+
+test('nebula cruise completes a full orbit rather than rocking between the shelf stops', () => {
+  const h = harness({count: 4, cardWidth: 210, cardHeight: 98}); h.drain();
+  h.layouts.nebula.emit('click'); h.drain();
+  let previous = h.debug().yaw, swept = 0;
+  h.auto.emit('click');
+  for (let i = 0; i < 3000 && Math.abs(swept) < 2 * Math.PI; i++) {
+    h.tick(50);
+    const current = h.debug().yaw;
+    swept += angleDelta(current, previous);
+    previous = current;
+  }
+  assert.ok(Math.abs(swept) >= 2 * Math.PI, 'cruise visits all sides of the nebula');
+  h.auto.emit('click'); h.drain(); assertFinite(h);
 });
 
 test('sixteen books form a complete four-row shelf on phone stages without clipping any transformed corner', () => {

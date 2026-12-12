@@ -39,6 +39,7 @@
   color: var(--text-3); letter-spacing: .02em;
 }
 .demo-actions { margin-left: auto; display: flex; align-items: center; gap: 7px; }
+.demo [hidden] { display: none; }
 
 .demo-run, .demo-reset, .demo-toggle, .demo .code-copy {
   display: inline-flex; align-items: center; gap: 5px;
@@ -130,10 +131,15 @@ html[data-mode="light"] .demo .code-pre {
 /* ---------- 移动端 ---------- */
 @media (max-width: 640px) {
   .demo-head { padding: 8px 12px 8px 14px; }
-  .demo-actions { gap: 5px; }
+  .demo-actions { gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
   .demo-lang { display: none; }
-  .demo-run, .demo-reset, .demo .code-copy { padding: .34em .6em; font-size: .74rem; }
+  .demo-run, .demo-reset, .demo-toggle, .demo .code-copy {
+    gap: 3px; justify-content: center; padding: .34em .5em; font-size: .74rem; white-space: nowrap;
+  }
   .demo .code-pre { padding: 12px 13px 12px 15px; font-size: .78rem; }
+}
+@media (max-width: 370px) {
+  .demo-actions:has(.demo-reset:not([hidden])) { display: grid; width: 100%; grid-template-columns: 3fr 2fr; }
 }
 
 /* 打印时把结果区裁掉，只留源码 */

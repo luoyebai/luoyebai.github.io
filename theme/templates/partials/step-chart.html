@@ -1,0 +1,30 @@
+  <div class="step-lab" data-step-lab hidden>
+    <div class="step-readout">
+      <label for="damping">阻尼比 ζ</label>
+      <output id="step-value" for="damping"></output>
+    </div>
+    <input type="range" id="damping" min="0.1" max="1.5" step="0.05" value="0.35">
+    <svg role="img" viewBox="-7 -18 407 156" aria-labelledby="step-title" aria-describedby="step-value">
+      <title id="step-title">二阶系统阶跃响应，固有角频率 6 弧度每秒</title>
+      <defs>
+        <linearGradient id="step-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="var(--accent)" stop-opacity=".28"/>
+          <stop offset="1" stop-color="var(--accent)" stop-opacity=".015"/>
+        </linearGradient>
+      </defs>
+      <path class="plot-lines" d="M32 1V113H392M152 1V113M272 1V113M392 1V113"/>
+      <path class="response-area"/>
+      <path class="target-line" d="M32 53H392" stroke-dasharray="4 5"/>
+      <g text-anchor="end"><text x="24" y="57">1 m</text><text x="24" y="117">0</text></g>
+      <g text-anchor="middle">
+        <text x="32" y="134">0 s</text><text x="152" y="134">1 s</text>
+        <text x="272" y="134">2 s</text><text x="392" y="134" text-anchor="end">3 s</text>
+      </g>
+      <path class="response-line" d="M32 113"/>
+      <g class="response-peak">
+        <circle r="7" opacity=".18"/>
+        <circle r="3.5" stroke="var(--surface)" stroke-width="1.5"/>
+        <text x="9" y="-7"></text>
+      </g>
+    </svg>
+  </div>

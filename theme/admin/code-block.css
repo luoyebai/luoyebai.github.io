@@ -1,0 +1,68 @@
+/* Code typography and syntax colors follow components.css and palette._syntax.
+   Published --tok-* variables take priority when a publication theme is supplied. */
+@font-face{font-family:"FiraCode Nerd";src:url("/assets/vendor/fonts/FiraCodeNerd-Regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"FiraCode Nerd";src:url("/assets/vendor/fonts/FiraCodeNerd-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+.rich-workspace{
+  --rich-code-keyword:#f0a06a;
+  --rich-code-string:#d1dd6c;
+  --rich-code-number:#e57690;
+  --rich-code-builtin:#8bd8d1;
+  --rich-code-function:#e6ca87;
+  --rich-code-type:#dda8a3;
+  --rich-code-variable:#9bdd7e;
+  --rich-code-macro:#e282cc;
+  --rich-code-preproc:#77d289;
+  --rich-code-decorator:#bf8edf;
+  --rich-code-tag:#df8e85;
+  --rich-code-attr:#d9d294;
+  --rich-code-key:#bedc91;
+  --rich-code-comment:#7a685c;
+  --rich-code-operator:#af9483;
+  --rich-code-punct:#938276;
+  --rich-code-plain:inherit;
+}
+[data-admin-theme="paper"] .rich-workspace{
+  --rich-code-keyword:#c36313;
+  --rich-code-string:#8c9f25;
+  --rich-code-number:#b4223d;
+  --rich-code-builtin:#38a8a2;
+  --rich-code-function:#c19b28;
+  --rich-code-type:#b75544;
+  --rich-code-variable:#4ca92d;
+  --rich-code-macro:#b52a8d;
+  --rich-code-preproc:#31934a;
+  --rich-code-decorator:#8833b5;
+  --rich-code-tag:#b0432f;
+  --rich-code-attr:#aca73c;
+  --rich-code-key:#7ab138;
+  --rich-code-comment:#968373;
+  --rich-code-operator:#7c6450;
+  --rich-code-punct:#837467;
+  --rich-code-plain:inherit;
+}
+.rich-workspace{--rich-code-font:"FiraCode Nerd","FiraCode Nerd Font","FiraCode Nerd Font Mono","Fira Code",Consolas,"Cascadia Code","JetBrains Mono","SF Mono","Sarasa Mono SC","Noto Sans Mono CJK SC","Microsoft YaHei",ui-monospace,monospace}
+.rich-prose .rich-code-block{margin:1.8em 0;border-radius:var(--radius,14px);overflow:hidden;position:relative;background:var(--code-bg,color-mix(in oklab,#000 26%,var(--surface)));border:1px solid var(--border);box-shadow:var(--shadow-1,0 1px 2px #0001);white-space:normal;min-width:0}
+[data-admin-theme="paper"] .rich-prose .rich-code-block{background:var(--code-bg,#f6f4ef)}
+.rich-code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 14px;background:color-mix(in oklab,var(--surface-2) 70%,transparent);border-bottom:1px solid var(--border);user-select:none}
+.rich-code-language{font:400 .72rem/1.4 var(--rich-code-font);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);padding:2px 20px 2px 0;border:0;border-radius:4px;background:transparent;max-width:65%;cursor:pointer}
+.rich-code-language:hover{color:var(--accent)}.rich-code-language:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.rich-code-language option{background:var(--surface-2);color:var(--text);font:inherit;text-transform:none;letter-spacing:normal}
+.rich-code-hint{font:400 .71rem/1.4 var(--rich-code-font);color:var(--text-3)}
+.rich-prose .rich-code-pre{margin:0;padding:16px 18px;border:0;border-radius:0;background:transparent;overflow:auto;font:400 .875rem/1.72 var(--rich-code-font);font-variant-ligatures:common-ligatures;font-feature-settings:"calt" 1,"liga" 1;tab-size:4;color:var(--text);white-space:pre;overflow-wrap:normal;word-break:normal}
+.rich-prose .rich-code-pre code{font:inherit;background:none;border:0;padding:0;white-space:inherit;color:inherit;caret-color:var(--text)}
+.rich-code-block .tok-keyword{color:var(--tok-keyword,var(--rich-code-keyword));font-weight:600}
+.rich-code-block .tok-string{color:var(--tok-string,var(--rich-code-string))}
+.rich-code-block .tok-number{color:var(--tok-number,var(--rich-code-number))}
+.rich-code-block .tok-comment{color:var(--tok-comment,var(--rich-code-comment));font-style:italic}
+.rich-code-block .tok-function{color:var(--tok-function,var(--rich-code-function))}
+.rich-code-block .tok-builtin{color:var(--tok-builtin,var(--rich-code-builtin))}
+.rich-code-block .tok-type{color:var(--tok-type,var(--rich-code-type))}
+.rich-code-block .tok-variable{color:var(--tok-variable,var(--rich-code-variable))}
+.rich-code-block .tok-macro{color:var(--tok-macro,var(--rich-code-macro))}
+.rich-code-block .tok-preproc{color:var(--tok-preproc,var(--rich-code-preproc))}
+.rich-code-block .tok-decorator{color:var(--tok-decorator,var(--rich-code-decorator))}
+.rich-code-block .tok-tag{color:var(--tok-tag,var(--rich-code-tag))}
+.rich-code-block .tok-attr{color:var(--tok-attr,var(--rich-code-attr))}
+.rich-code-block .tok-key{color:var(--tok-key,var(--rich-code-key))}
+.rich-code-block .tok-operator{color:var(--tok-operator,var(--rich-code-operator))}
+.rich-code-block .tok-punct{color:var(--tok-punct,var(--rich-code-punct))}

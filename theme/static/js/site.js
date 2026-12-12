@@ -32,6 +32,24 @@
     });
   });
 
+  // Esc dismisses both navigation hints and the longer stat explanations.
+  // A tap must work in browsers that leave buttons unfocused on click.
+  var hints = document.querySelectorAll('[data-hint], .hero-stats .stat');
+  hints.forEach(function (item) {
+    function restore() { item.classList.remove('hint-dismissed'); }
+    item.addEventListener('pointerenter', restore);
+    item.addEventListener('focusin', restore);
+    var trigger = item.querySelector('.stat-trigger');
+    if (trigger) trigger.addEventListener('click', function () { restore(); trigger.focus({preventScroll:true}); });
+    else item.addEventListener('click', function () { item.classList.add('hint-dismissed'); });
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    hints.forEach(function (item) {
+      if (item.matches(':hover,:focus-within')) item.classList.add('hint-dismissed');
+    });
+  });
+
   /* 代码块：滚动到横向溢出时加提示 */
   document.querySelectorAll('.code-pre').forEach(function (pre) {
     if (pre.scrollWidth > pre.clientWidth + 4) pre.classList.add('is-scrollable');
@@ -334,7 +352,8 @@
       var t = document.getElementById(id);
       if (!t) return;
       ev.preventDefault();
-      var smooth = document.documentElement.getAttribute('data-motion') !== 'off';
+      var smooth = document.documentElement.getAttribute('data-motion') !== 'off' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       t.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
       history.replaceState(null, '', '#' + id);
     });

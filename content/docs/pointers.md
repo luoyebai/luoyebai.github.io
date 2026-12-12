@@ -1,8 +1,11 @@
 ---
-title: 从指针来理解程序的执行
+title: 指针、数组边界与对象生命周期
 slug: pointers
 tags: [C, 指针, 内存, 视觉组教程]
-summary: 从地址与生命周期出发，正确理解数组、指针运算、动态内存和函数参数，避开未定义行为。
+summary: 用一个三元素数组练习指针移动，看清尾后位置与越界的区别，再追踪对象何时失效、谁负责释放内存。
+featured: false
+draft: false
+archived: false
 order: 3
 collection: windows-to-linux
 origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windows到Linux/从指针来理解程序的执行/main.md"
@@ -13,12 +16,16 @@ origin: "https://github.com/luoyebai/doc_html/blob/HEAD/视觉组教程/从Windo
 
 --
 
-环境：C17，GCC 或 Clang；示例使用标准 C，工具命令以 Linux 为例。
+数组里只有三个元素。指针向后走第三步时，还能比较位置吗？还能读取数据吗？试着先在纸上画四个刻度，再看结果。
 
 
 --
 
-目标：知道一个指针指向什么、可访问多大范围、对象什么时候失效。
+练习沿用 [上一课](/docs/linux-c/) 的 C17 编译环境。每次解引用前都要确认三件事，指向哪个对象、当前位置是否有效、对象是否仍然存活。
+
+--
+
+![尾后指针有门牌，敲门可没人。](assets/docs/memes/cat-empty.webp "三花猫盯着空纸箱")
 
 ----
 ## 取地址与解引用
@@ -41,8 +48,7 @@ int main(void) {
 
 --
 
-`&value` 得到地址，`*p` 访问对应对象。`int *` 还告诉编译器如何解释访问的类型。
-指针的位数不等于所指对象的大小；不要假定所有平台都使用 64 位指针。
+把代码存为 `example.c`。第一行输出 `43`，因为 `*p` 和 `value` 访问同一个对象。第二行用 `%p` 打印转换成 `void *` 的地址，格式和数值都可能随环境改变。
 
 ----
 ## 内存布局是帮助理解的模型
@@ -88,12 +94,12 @@ size_t bytes = sizeof a; /* 3 * sizeof(int) */
 --
 
 在 `sizeof a` 和 `&a` 等语境中，数组不会转换为首元素指针。
-`&a` 的类型是“指向含 3 个 int 的数组的指针”，不是 `int *`。
+`&a` 的类型是 `int (*)[3]`，读作“指向含三个 int 的数组的指针”。`a + 1` 跨过一个元素，`&a + 1` 跨过整个数组。
 
 
 --
 
-使用 `size_t` 时包含 `<stddef.h>`，或提供它的其他标准头。
+给上面的片段包含 `<stddef.h>` 以声明 `size_t`。若一个 `int` 占 4 字节，数组占 12 字节。`sizeof p` 只告诉你指针本身有多大。
 
 ----
 ## 指针运算必须留在同一个数组范围
@@ -119,15 +125,56 @@ for (; p != end; ++p) {
 --
 
 尾后指针可用于比较与循环终止，**不能解引用**。`a + 4` 本身就越过允许的运算范围。
-对独立 `int x`，`&x + 1` 可形成尾后指针，但 `*(&x + 1)` 不合法。
+这个循环只读取 10、20、30，停在 `p == end` 的位置。
 
 ----
-## 越界不是“没碰到保护页就没事”
+## 移动指针，哪一步不能再读？
+
+拖动滑块，依次看 `a + 2`、`a + 3`、`a + 4`。这是位置示意图，不会构造或读取真实内存地址。
+
+```js run
+const root = demo.root;
+root.innerHTML = '<label>偏移量 <input type="range" min="0" max="4" value="2"><output></output></label>' +
+  '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0"></div>' +
+  '<div role="status"></div>';
+const values = [10, 20, 30];
+const cells = root.querySelector('div');
+const range = root.querySelector('input');
+const status = root.querySelector('[role=status]');
+['10', '20', '30', '尾后', '越界'].forEach((text, i) => {
+  const cell = document.createElement('div');
+  cell.textContent = text;
+  cell.style.cssText = 'padding:10px 0;text-align:center;border-radius:7px;' +
+    'border:1px ' + (i < values.length ? 'solid' : 'dashed') + ' var(--border-2)';
+  cells.append(cell);
+});
+function draw() {
+  const n = range.valueAsNumber;
+  root.querySelector('output').textContent = 'a + ' + n;
+  [...cells.children].forEach((cell, i) => {
+    cell.style.background = i === n ? 'var(--accent-softer)' : 'transparent';
+    cell.style.outline = i === n ? '2px solid var(--accent)' : '';
+  });
+  status.textContent = n < values.length
+    ? '可读元素，*(a + ' + n + ') 的值是 ' + values[n] + '。'
+    : n === values.length ? '尾后指针可比较，到这里应停止循环。'
+    : '已超出允许范围。即使不解引用，也不能计算这个指针。';
+}
+range.oninput = draw;
+draw();
+```
+
+--
+
+图中只有三个实线框代表数组元素。虚线框用于说明边界，尾后没有第四个元素。
+
+----
+## 越界时，为什么有时看不出错误
 
 
 --
 
-数组越界属于未定义行为：语言不规定程序此后必须怎样运行。
+越界读取属于未定义行为。即使这次输出恰好符合预期，C 语言也不保证下一次仍有相同结果。
 
 
 --
@@ -156,6 +203,10 @@ cc -std=c17 -Wall -Wextra -g -O1 \
 
 这些工具不能发现所有错误，仍需检查长度和生命周期。
 
+--
+
+![越界居然没崩？这次的运气可不写进标准。](assets/docs/memes/cat-smoke.webp "三花猫惊恐地看着冒烟的电脑")
+
 ----
 ## 指针有效性依赖对象生命周期
 
@@ -173,13 +224,17 @@ int *bad(void) {
 
 --
 
-函数结束后，该对象的生命周期结束，保存的地址不能继续解引用。
+`temporary` 在函数返回时结束生命周期。只需要结果时，直接写 `int answer(void) { return 7; }`。返回值由调用者接收，无需保存已经失效的地址。
 
 
 --
 
 其他常见失效：`free` 后使用、释放两次、`realloc` 成功后继续使用旧地址。
 把一个变量赋成 `NULL`，不会自动清除其他别名中的旧地址。
+
+--
+
+![对象下班了，指针还在打卡。](assets/docs/memes/cat-ghost.webp "三花猫追着幽灵跑")
 
 ----
 ## 动态分配：检查失败，明确归还
@@ -207,7 +262,7 @@ int main(void) {
 
 --
 
-当长度来自外部时，还要校验上限；用 `malloc(n * sizeof *a)` 前检查乘法溢出。
+这段代码固定申请 4 个元素。如果 `n` 来自外部，访问 `a[0]` 前还需确认 `n > 0`。改用 `malloc(n * sizeof *a)` 时，先检查 `n <= SIZE_MAX / sizeof *a`，`SIZE_MAX` 由 `<stdint.h>` 提供。
 
 ----
 ## 传数组时同时传长度
@@ -233,7 +288,7 @@ void zero(int *values, size_t count) {
 
 --
 
-函数只读数据时使用 `const int *`，并清楚说明是否保存传入的地址。
+在数组定义处调用 `zero(a, sizeof a / sizeof a[0])`，长度在数组还保留完整类型的位置算好，再传入函数。只读接口可用 `const int *`。
 
 ----
 ## 二级指针与函数指针
@@ -255,8 +310,20 @@ int apply(int (*operation)(int), int x) {
 
 --
 
-`int **` 可以修改调用者保存的指针；函数指针可传递行为。
-类型签名必须匹配，不应通过强制转换掩盖接口不一致。
+把以下代码接在这几个定义后面，在文件头加入 `#include <stddef.h>`。
+
+```c
+int main(void) {
+    int value = 7;
+    int *p = NULL;
+    point_to(&p, &value);
+    return p == &value && apply(twice, *p) == 14 ? 0 : 1;
+}
+```
+
+--
+
+`&p` 让 `point_to` 能改写调用者的指针。`twice` 交给 `apply` 后，函数会取出 `*p` 的值 7，把它作为参数传给 `twice`。
 
 ----
 ## 练习与参考
@@ -279,4 +346,4 @@ int apply(int (*operation)(int), int x) {
 
 --
 
-参考：[C11 委员会草案 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)，6.2.4 生命周期、6.5.6 指针运算、6.7.6.3 参数调整。
+相关条款可查 [C11 委员会草案 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)，6.2.4 生命周期、6.5.6 指针运算、6.7.6.3 参数调整。

@@ -1,25 +1,13 @@
 {{> partials/head.html}}
 
-<section class="list-head">
-  {{#if back_href}}<a class="back" href="{{build.basePath}}{{back_href}}">{{back_label}}</a>{{/if}}
-  <h1 class="reveal">{{heading}}</h1>
-  <p class="reveal">{{subheading}}</p>
-</section>
+{{> partials/catalog-head.html}}
 
-{{#if all_tags}}
-<div class="filter-bar reveal">
-  <span class="filter-label">按标签筛选</span>
-  <div class="filter-chips">
-    {{#each all_tags}}
-    <a class="chip" href="{{build.basePath}}/tags/{{slug}}/">{{name}}<b>{{count}}</b></a>
-    {{/each}}
-  </div>
-</div>
-{{/if}}
-
-<section class="section">
+<section class="section library" aria-label="{{heading}}">
   {{#if posts}}
-  <div class="grid grid-3">
+  {{#unless back_href}}
+  {{> partials/catalog-tools.html}}
+  {{/unless}}
+  <div class="grid grid-3" data-library-grid>
     {{#each posts}}{{> partials/card-post.html}}{{/each}}
   </div>
   {{/if}}

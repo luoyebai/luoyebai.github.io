@@ -1,23 +1,30 @@
 ---
 title: 仿真
 slug: ros-sim
-collection: vision
-order: 3
 tags: [仿真, Gazebo, MuJoCo, URDF, sim2real, 视觉组教程]
-summary: 从模型、时钟和控制周期建立可信的仿真实验，再用实测数据评估 sim2real 差距。
+summary: 把仿真步长减半，观察控制频率会不会翻倍。再核算 URDF 里的立方体惯量，用三组对照分清步长与控制周期的影响。
+featured: false
+draft: false
+archived: false
+order: 3
+collection: vision
 ---
 
-# 仿真：把结论的边界说清楚
+# 物理步长减半，控制器也变快了吗？
 
 
 --
 
-目标：选择适合任务的仿真工具，检查机器人模型，并建立可重复的验证方法。
+两次实验使用同一个控制器，第二次把仿真步长从 1 ms 调到 0.5 ms。跟踪误差变小了，能把改善归给积分精度吗？
 
 
 --
 
-仿真能加快迭代，但模型误差、数值求解和硬件差异仍需要量化。
+先检查控制器多久更新一次，再核对模型参数与记录方式。只有知道两次实验具体改了什么，结果才有可比性。
+
+--
+
+![物理引擎多走了一步，控制器也要跟着加班吗？](assets/docs/memes/bot-ruler.webp "机器人拿着尺子量步长")
 
 ----
 ## 先定义要验证的事情
@@ -60,8 +67,7 @@ summary: 从模型、时钟和控制周期建立可信的仿真实验，再用�
 
 --
 
-不能脱离模型和硬件给“精度高低”或“几千环境速度”统一排名。
-Jazzy 官方配对可使用 Gazebo Harmonic，按对应版本文档安装。
+本课使用 ROS 2 Jazzy，可搭配 Gazebo Harmonic。比较不同工具的速度时，记录机器人数量、接触数量、硬件和渲染设置。
 
 ----
 ## 三种时间要分清楚
@@ -79,13 +85,57 @@ Jazzy 官方配对可使用 Gazebo Harmonic，按对应版本文档安装。
 
 --
 
-多数机器人实时仿真实验优先采用固定物理步长，以方便复现和调参；数值积分也存在自适应方法，不能说物理仿真普遍“必须定步长”。
-步长应通过减半实验检查结果是否明显变化。
+固定步长下，控制周期等于物理步长乘以相邻控制更新之间的步数。每 10 步更新一次，物理步长减半，控制周期也会减半。若使用自适应积分，应按实际仿真时间调度。
 
 
 --
 
 ROS 节点需要仿真时间时设置 `use_sim_time=true`，并确认 `/clock` 确实发布。
+
+----
+## 40 ms 内更新了几次？
+
+--
+
+每个点代表一次控制更新，计入 0 ms，截止到 40 ms 之前。先把物理步长调成 0.5 ms，再勾选固定控制周期。
+
+--
+
+```js run
+const root = demo.root;
+root.innerHTML = `
+  <label>物理步长
+    <select aria-label="物理步长，毫秒">
+      <option>1</option><option>0.5</option><option>0.25</option>
+    </select> ms
+  </label>
+  <p><label><input type="checkbox">把控制周期固定为 10 ms</label></p>
+  <svg viewBox="0 0 360 46" role="img" aria-label="40 毫秒内每次控制更新的位置"></svg>
+  <output aria-live="polite"></output>`;
+function redraw() {
+  const step = Number(root.querySelector('select').value);
+  const n = root.querySelector('input').checked ? 10 / step : 10;
+  const period = n * step;
+  const svg = root.querySelector('svg');
+  svg.innerHTML = '<path d="M8 24H352" stroke="currentColor" opacity=".3"/>';
+  for (let t = 0; t < 40; t += period) {
+    const dot = document.createElementNS(svg.namespaceURI, "circle");
+    dot.setAttribute("cx", 8 + t * 8.6);
+    dot.setAttribute("cy", 24);
+    dot.setAttribute("r", 4);
+    dot.setAttribute("fill", "var(--accent)");
+    svg.append(dot);
+  }
+  root.querySelector('output').textContent =
+    `每 ${n} 步更新，周期 ${period} ms，频率 ${1000 / period} Hz`;
+}
+root.addEventListener('change', redraw);
+redraw();
+```
+
+--
+
+每 10 步更新时，点数由 4 个变成 8 个。每 20 步更新才会恢复到 4 个。这里计算的是仿真时间内的频率，电脑实际花了多少时间要另行测量。
 
 ----
 ## URDF 描述结构
@@ -143,7 +193,7 @@ link 描述刚体；joint 描述父子关系与运动约束。模型一般组织
 
 --
 
-这不是完整仿真世界或控制配置。URDF 长度使用米、质量使用千克；惯量单位为 kg·m²。
+三个对角项为什么相同？均匀立方体绕过质心且平行于棱的任一轴，惯量均为 `m × (a² + a²) / 12`。代入 `m = 1 kg` 和 `a = 0.2 m`，得到约 `0.006667 kg·m²`。
 
 ----
 ## origin 与 axis 各在哪个坐标系
@@ -202,6 +252,10 @@ RViz 展示模型与数据，不执行刚体动力学，不能用“在 RViz 中
 
 4. 逐个加入执行器、传感器和控制器，观察何时开始异常。
 
+--
+
+![在 RViz 里站得稳，是因为重力没来上班。](assets/docs/memes/bot-gravity.webp "机器人一头栽倒在地")
+
 ----
 ## sim2real 差距来自具体机制
 
@@ -218,8 +272,7 @@ RViz 展示模型与数据，不执行刚体动力学，不能用“在 RViz 中
 
 --
 
-不能统一假设所有真机电机都是 5–20 ms 延迟；应测量自己的链路。
-仿真执行器也可以包含延迟与带宽模型，关键是是否正确配置。
+把“慢半拍”写成可验证的假设。若测得链路延迟约 20 ms，在 10 ms 的控制周期下，相当于两次更新。可以在仿真里加入这段延迟，观察响应相位能否对上。
 
 ----
 ## 系统辨识与域随机化
@@ -257,13 +310,24 @@ RViz 展示模型与数据，不执行刚体动力学，不能用“在 RViz 中
 
 --
 
-在相同初始条件下，将物理步长减半，比较跟踪误差、能量趋势与接触状态。
+把开头的问题做成三组实验。保持初始状态、输入轨迹、随机种子和仿真时长相同。用相同的仿真时间点比较跟踪误差、能量趋势和接触状态。
+
+--
+
+| 组别 | 物理步长 | 每次更新的步数 | 控制周期 |
+|---|---|---|---|
+| A | 1 ms | 10 | 10 ms |
+| B | 0.5 ms | 10 | 5 ms |
+| C | 0.5 ms | 20 | 10 ms |
 
 
 --
 
-**参考解释**：结果显著改变时，应调查积分误差、接触求解与控制离散化，不能直接归因“控制器坏了”。
-仿真与实测出现相位或幅值差异，只提供诊断线索，无法唯一确定是延迟还是摩擦。
+比较 A 和 C 可以考察物理步长的影响，比较 B 和 C 可以考察控制更新频率。A 和 B 同时改变了两项条件，单靠这组对照无法解释误差改善。
+
+--
+
+在 [并联踝实验台](/lab/ankle/) 观察两台电机与足端姿态的关系，把看到的运动方向和模型中的 `axis` 对照。
 
 
 --
