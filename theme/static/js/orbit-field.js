@@ -63,7 +63,7 @@
   var flowCtx = null;
   try { flowCtx = flowCanvas && flowCanvas.getContext ? flowCanvas.getContext('2d', {alpha: true}) : null; } catch (ignore) {}
   var flowW = 0, flowH = 0, flowDpr = 1;
-  var flowVisible = false, flowChapters = [], flowCards = [], flowRows = [];
+  var flowVisible = false, flowChapters = [], flowCards = [];
   var flowDots = {x: 0, y: 0}, flowBridge = null;
   /* 正文那层场自己的指针偏移。为什么不复用 hero 的 px/py：那对变量是
      「鼠标在雕塑画框里的位置」，读者在正文里移动鼠标时它不该动 ——
@@ -81,7 +81,6 @@
       .filter(function (el) { return !el.hidden && el.offsetParent !== null; });
     flowCards = [].slice.call(document.querySelectorAll(
       '.home-flow .card'));
-    flowRows = [].slice.call(document.querySelectorAll('.home-flow .latest-entry'));
     flowBridge = document.querySelector('.page-home .flow-bridge a');
     /* 标签那一把 pill 用「一路扫过去」的方式到场：每颗按序号分到一点延迟写进
        --d，CSS 再从 --rv 里减掉它。放在这里是因为只需要量一次序号，
@@ -212,7 +211,7 @@
          站台标的是「哪一章」，刻度标的是「哪一排」。刻度本身也是 hero 地面
          圆环上那 32 道刻度的画法（`drawGround()`），所以读者认得出它是同一支笔。 */
       if (enter > .2) {
-        var bands = el.querySelectorAll('.direction-card, .lab-invitation, .card, .latest-entry, .tag-cloud');
+        var bands = el.querySelectorAll('.direction-card, .lab-invitation, .card, .tag-cloud');
         var bandTops = [];
         for (var bi = 0; bi < bands.length; bi++) {
           var bandRect = bands[bi].getBoundingClientRect();
@@ -317,24 +316,6 @@
       flowDot(context2, glowX, glowY, 9, colors.warm, .12);
       flowDot(context2, glowX, glowY, 3.4, colors.warm, .42);
       flowDot(context2, glowX, glowY, 1.5, colors.text, .95);
-    }
-
-    /* ---- 行式条目：「最近更新」那种没有外框，但有一条上边框 ——
-       信号就沿着那条边框从左走到右，和卡片描边是同一门语言。 ---- */
-    for (var ri = 0; ri < flowRows.length; ri++) {
-      var row = flowRows[ri];
-      var rrv = readStep(row, '--rv');
-      if (!(rrv > .05 && rrv < .995)) continue;
-      var rr = row.getBoundingClientRect();
-      if (rr.bottom < -20 || rr.top > vh + 20 || rr.width < 80) continue;
-      var hx = rr.left + rr.width * rrv, hy = rr.top;
-      context2.globalAlpha = .26 * (1 - rrv * .35);
-      context2.strokeStyle = colors.accent; context2.lineWidth = 1.2;
-      context2.beginPath();
-      context2.moveTo(Math.max(rr.left, hx - Math.min(120, rr.width * .3)), hy);
-      context2.lineTo(hx, hy); context2.stroke();
-      flowDot(context2, hx, hy, 7, colors.accent, .10);
-      flowDot(context2, hx, hy, 2.2, colors.text, .8);
     }
 
     /* ---- 连接段：从雕塑下缘弯进第一条导轨（滚出首屏的那一小段） ---- */

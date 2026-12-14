@@ -215,22 +215,8 @@ html.reveal-driven .page-home .home-flow .card :is(.card-meta, .card-tags) {
   transform: translate3d(0, calc((1 - var(--p-meta)) * 7px), 0);
 }
 
-/* 最近更新那种行：时间 → 标题 → 摘要 → 时长 */
-html.reveal-driven .page-home .home-flow .latest-entry :is(time, strong) {
-  opacity: var(--p-title);
-  transform: translate3d(0, calc((1 - var(--p-title)) * 8px), 0);
-}
-html.reveal-driven .page-home .home-flow .latest-entry .latest-summary {
-  opacity: var(--p-sum);
-  transform: translate3d(0, calc((1 - var(--p-sum)) * 8px), 0);
-}
-html.reveal-driven .page-home .home-flow .latest-entry .latest-time {
-  opacity: var(--p-meta);
-  transform: translate3d(0, calc((1 - var(--p-meta)) * 6px), 0);
-}
-
-/* 标签那一把：不是整块淡入，是从第一颗开始一路扫过去 —— 和行条目上那条
-   「信号从左走到右」是同一门语言。--d 由 orbit-field.js 按序号量好写进去
+/* 标签那一把：不是整块淡入，是从第一颗开始一路扫过去。
+   --d 由 orbit-field.js 按序号量好写进去
    （只写 opacity：pill 的 transform 属于 hover 上浮，两个会互相覆盖）。 */
 html.reveal-driven .page-home .home-flow .tag-cloud .tag-pill {
   --pd: clamp(0, calc((var(--rv, 1) - .10 - var(--d, 0)) * 3.2), 1);
@@ -246,14 +232,14 @@ html.reveal-driven .page-home .home-flow .section-head.reveal {
 /* 键盘聚焦进来、或者关掉动效：所有分层一次到位（可读性优先） */
 html.reveal-driven .page-home .home-flow .reveal:focus-within :is(
   .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-  strong, time, .latest-summary, .latest-time, .tag-pill) {
+  .tag-pill) {
   opacity: 1 !important;
   transform: none !important;
   clip-path: none !important;
 }
 html[data-motion="off"] .page-home .home-flow .reveal :is(
   .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-  strong, time, .latest-summary, .latest-time, .tag-pill) {
+  .tag-pill) {
   opacity: 1 !important;
   transform: none !important;
   clip-path: none !important;
@@ -264,7 +250,7 @@ html[data-motion="off"] .page-home .home-flow .reveal :is(
   }
   html.reveal-driven .page-home .home-flow .reveal :is(
     .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-    strong, time, .latest-summary, .latest-time, .tag-pill) {
+    .tag-pill) {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;

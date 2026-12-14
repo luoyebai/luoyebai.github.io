@@ -22,7 +22,18 @@
 @media (max-width: 600px) {
   .post-layout { padding-inline: 16px; gap: 24px; }
   .post-main .prose { font-size: 1rem; line-height: 1.85; }
-  .post-main .prose table { min-width: 480px; }
+  /* 简短对照表就地换行，多列表保留容器内的横向滚动。 */
+  .page-post .prose table { font-size: .86rem; }
+  .page-post .prose th { text-wrap: balance; }
+  .page-post .prose table:has(tr > :nth-child(4)) { min-width: 480px; }
+  .page-post .prose table:not(:has(tr > :nth-child(4))) :is(th, td) {
+    padding: .66em .52em; line-height: 1.6; white-space: normal; overflow-wrap: anywhere;
+  }
+  .page-post .prose .code-pre { padding-inline: 12px; }
+  /* 单行说明允许折行，目录树、多行代码等仍保持原有缩进和横向滚动。 */
+  .page-post .code-block[data-lang="text"][data-lines="1"] .code-pre {
+    white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+  }
   .post-main .prose :not(pre) > code { overflow-wrap: anywhere; }
   .phero-title { overflow-wrap: anywhere; }
 }

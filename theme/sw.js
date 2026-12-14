@@ -16,7 +16,12 @@ const asset = url => url.href.startsWith(prefix) &&
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    await cache.addAll([offline,...core].map(url => new Request(url,{cache:'reload'})));
+    // Reuse the page's versioned bundles on first install. Pages and search
+    // indexes can change independently and must still be refreshed.
+    await cache.addAll([offline,...core].map(url => {
+      const versioned = url.startsWith(prefix) && new URL(url).searchParams.has('v');
+      return new Request(url, {cache: versioned ? 'force-cache' : 'reload'});
+    }));
     await self.skipWaiting();
   })());
 });

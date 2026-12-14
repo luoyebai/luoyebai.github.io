@@ -73,31 +73,66 @@
       .finally(function () { loading = null; });
     return loading;
   }
-  // A complete phrase outranks scattered words. All words must occur, but they
-  // can live in different fields (e.g. a course name and a slide heading).
+  // 输入法打出的全角符号和半角符号等价。保留原文长度，标亮时仍按原文切片。
+  function fold(value) {
+    return text(value).replace(/[！-～]/g, function (c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0xfee0);
+    }).toLowerCase();
+  }
+  function normalize(value) {
+    return fold(value).replace(/\bros\s+(?=[12]\b)/g, 'ros').replace(/\bc\+\+\s+(?=\d{2}\b)/g, 'c++');
+  }
+  function keywords(phrase) {
+    var split = phrase.replace(/([a-z0-9+#])(\p{Script=Han})/gu, '$1 $2')
+      .replace(/(\p{Script=Han})([a-z0-9])/gu, '$1 $2');
+    return Array.from(new Set(split.split(/\s+/).filter(Boolean)));
+  }
+  // Only try a second reading of an unbroken Chinese query if no document
+  // contains it. Use actual tags, keeping at least two characters per term.
+  function splitTopic(phrase, sources) {
+    if (!/^\p{Script=Han}{4,}$/u.test(phrase)) return null;
+    var best = '';
+    sources.forEach(function (doc) {
+      if (!Array.isArray(doc.tags)) return;
+      doc.tags.forEach(function (tag) {
+        if (typeof tag !== 'string' || tag.length < 2 || tag.length <= best.length || tag.length > phrase.length - 2) return;
+        if (phrase.startsWith(tag) || phrase.endsWith(tag)) best = tag;
+      });
+    });
+    if (!best) return null;
+    var at = phrase.startsWith(best) ? best.length : phrase.length - best.length;
+    return [phrase.slice(0, at), phrase.slice(at)];
+  }
+  // All terms must occur, possibly in different fields. Compact title
+  // matches rank first regardless of spaces between Chinese and Latin text.
   function classify(doc, terms, phrase) {
-    var title = text(doc.title).toLowerCase(), summary = text(doc.summary).toLowerCase();
-    var tags = (Array.isArray(doc.tags) ? doc.tags : []).join(' ').toLowerCase();
-    var source = text(doc.text), body = source.toLowerCase(), score = 0, needsBody = false;
+    var title = normalize(doc.title), summary = normalize(doc.summary);
+    var tags = (Array.isArray(doc.tags) ? doc.tags : []).map(normalize);
+    var source = text(doc.text), body = normalize(source), score = 0, focus = [], tag = '';
     for (var term of terms) {
-      var inTitle = title.includes(term), inTags = tags.includes(term), inBody = body.includes(term);
-      var weight = 12 * inTitle + 6 * inTags + 4 * summary.includes(term) + 1 * inBody;
+      var inTitle = title.includes(term), inBody = body.includes(term);
+      var tagIndex = tags.findIndex(function (value) { return value.includes(term); });
+      var tagScore = tags.includes(term) ? 6 : tagIndex !== -1 ? 2 : 0;
+      // A version tag on the corresponding title (e.g. ROS2 on 初识 ROS).
+      if (terms.length === 1 && tagScore && !inTitle && /\D\d+$/.test(term) && title.includes(term.replace(/\d+$/, ''))) score += 5;
+      if (tagScore && !inTitle && !summary.includes(term)) tag = doc.tags[tagIndex];
+      var weight = 12 * inTitle + tagScore + 4 * summary.includes(term) + 1 * inBody;
       if (!weight) return null;
-      if (inBody && !inTitle && !inTags) needsBody = true;
+      if (inBody && !inTitle && !tagScore) focus.push(term);
       score += weight;
     }
-    if (title.includes(phrase)) score += 18;
-    if (body.includes(phrase)) score += 4;
+    if (phrase && title.replace(/\s/g,'').includes(phrase.replace(/\s/g,''))) score += 18;
+    if (phrase && body.includes(phrase)) score += 4;
     var best = 0, jump = '', label = '', section = source;
-    if (needsBody && Array.isArray(doc.jumps)) {
+    if (focus.length && Array.isArray(doc.jumps)) {
       doc.jumps.forEach(function (row, i) {
         var next = doc.jumps[i + 1], segment = source.slice(row[0], next ? next[0] : undefined);
-        var lower = segment.toLowerCase(), heading = text(row[2]).toLowerCase();
+        var lower = normalize(segment), heading = normalize(row[2]);
         var relevance = lower.includes(phrase) ? 5 : 0;
         var specific = false;
         for (var term of terms) {
           if (!lower.includes(term)) continue;
-          if (!title.includes(term) && !tags.includes(term)) specific = true;
+          if (focus.includes(term)) specific = true;
           relevance += heading.includes(term) ? 5 : 2;
         }
         if (specific && relevance > best) {
@@ -107,12 +142,17 @@
     }
     var url = safeUrl(doc.url);
     if (jump) url += '#' + encodeURIComponent(jump);
-    return {doc:doc, url:url, score:score + Math.min(best, 5), label:label, section:section};
+    return {doc:doc, url:url, score:score + Math.min(best, 5), label:label, section:section, focus:focus, tag:tag};
   }
 
   // Highlight plain text before HTML escaping, with no user-provided regex.
+  function spellings(terms) {
+    var variants = new Set(terms);
+    terms.forEach(function (term) { variants.add(term.replace(/^(ros|c\+\+)(?=\d)/, '$1 ')); });
+    return Array.from(variants);
+  }
   function mark(value, terms) {
-    var raw = text(value), lower = raw.toLowerCase(), out = '', i = 0;
+    var raw = text(value), lower = fold(raw), out = '', i = 0;
     while (i < raw.length && terms.length) {
       var at = -1, length = 0;
       for (var term of terms) {
@@ -128,17 +168,26 @@
     return out + escapeHtml(raw.slice(i));
   }
   function snippet(result, terms, phrase) {
-    var body = result.section, summary = text(result.doc.summary), lower = body.toLowerCase();
-    var raw = terms.some(function (term) { return lower.includes(term); }) ? body : summary || body;
-    raw = raw.replace(/\s+/g, ' ').trim();
-    var haystack = raw.toLowerCase(), at = phrase ? haystack.indexOf(phrase) : 0;
+    var body = result.section, summary = text(result.doc.summary);
+    if (!result.focus.length && summary) return summary;
+    var raw = body.replace(/\s+/g, ' ').trim();
+    var haystack = fold(raw), at = phrase ? haystack.indexOf(phrase) : 0;
     if (at < 0) {
-      var first = terms.filter(function (term) { return haystack.includes(term); })
+      var targets = result.focus.length ? spellings(result.focus) : terms;
+      var first = targets.filter(function (term) { return haystack.includes(term); })
         .sort(function (a, b) { return b.length - a.length; })[0];
       at = first ? haystack.indexOf(first) : 0;
     }
-    var start = Math.max(0, at - 32), end = Math.min(raw.length, start + Math.max(150, phrase.length + 64));
-    return (start ? '…' : '') + raw.slice(start, end) + (end < raw.length ? '…' : '');
+    var start = Math.max(0, at - 16);
+    if (start) {
+      var boundary = raw.slice(start, at).search(/[。！？；，]/);
+      if (boundary >= 0) start += boundary + 1;
+      else {
+        while (start > 0 && start > at - 32 && /[a-z0-9_]/i.test(raw[start - 1])) start--;
+      }
+    }
+    var end = Math.min(raw.length, start + Math.max(150, phrase.length + 64));
+    return (start ? '…' : '') + raw.slice(start, end).trim() + (end < raw.length ? '…' : '');
   }
   function renderLoading() {
     resetResults();
@@ -151,43 +200,72 @@
     docs.filter(byType).forEach(function (doc) {
       if (!Array.isArray(doc.tags)) return;
       doc.tags.forEach(function (tag) {
-        if (typeof tag === 'string' && tag.trim() && tag.length <= 16) counts.set(tag, (counts.get(tag) || 0) + 1);
+        if (typeof tag !== 'string' || !tag.trim() || tag.length > 16) return;
+        var key = normalize(tag);
+        if (!counts.has(key)) counts.set(key, { label: tag, types: new Set(), count: 0 });
+        var topic = counts.get(key);
+        topic.types.add(doc.t); topic.count++;
       });
     });
-    var tags = Array.from(counts.keys()).sort(function (a,b) { return counts.get(b) - counts.get(a); }).slice(0,6);
-    if (!tags.length) { box.innerHTML = '<p class="search-hint">输入关键词开始搜索</p>'; return; }
-    box.innerHTML = '<p class="search-count">常用标签</p><div class="search-topics">' + tags.map(function (tag) {
-      return '<button type="button" class="pill" data-search-topic>' + escapeHtml(tag) + '</button>';
+    // Prefer topics connecting articles, lessons and labs over category names.
+    var topics = Array.from(counts.values()).sort(function (a,b) {
+      return b.types.size - a.types.size || b.count - a.count;
+    }).slice(0,6);
+    if (!topics.length) return '';
+    return '<p class="search-count">常用标签</p><div class="search-topics">' + topics.map(function (topic) {
+      return '<button type="button" class="pill" data-search-topic>' + escapeHtml(topic.label) + '</button>';
     }).join('') + '</div>';
   }
+  function matches(terms, phrase) {
+    return docs.map(function (doc) { return classify(doc, terms, phrase); }).filter(Boolean);
+  }
   function search(query) {
-    var q = query.trim().toLowerCase().replace(/\s+/g,' '); resetResults();
+    window.clearTimeout(timer); timer = null;
+    var q = normalize(query.trim()).replace(/\s+/g,' '); resetResults();
     if (loadError && !docs) {
       announce('暂时无法载入搜索索引，请重新加载。');
       box.innerHTML = '<p class="search-hint">暂时无法载入搜索索引。<button type="button" class="btn ghost" data-search-retry>重新加载</button></p>'; return;
     }
     if (!docs) { renderLoading(); return; }
-    if (!q && !offline) { announce('输入关键词开始搜索'); suggestions(); return; }
-    var terms = q ? Array.from(new Set(q.split(' '))) : [];
-    var prefix = offline ? '离线可读 · ' : '';
-    var matched = docs.filter(byType)
-      .map(function (d) { return classify(d, terms, q); })
-      .filter(Boolean).sort(function (a, b) { return b.score - a.score; });
-    results = matched.slice(0, 40);
-    announce(prefix + (matched.length ? matched.length + ' 条结果' : '没有匹配的结果'));
-    if (!results.length) {
-      var hint = offline ? '本机没有符合条件的离线内容，联网后可搜索全站。'
-        : '没有匹配的' + (selectedType === 'all' ? '结果' : labels[selectedType]) + '，试试其他关键词或内容类型。';
-      box.innerHTML = '<p class="search-hint">' + hint + '</p>'; return;
+    if (!q && !offline) {
+      announce('输入关键词开始搜索');
+      box.innerHTML = suggestions() || '<p class="search-hint">输入关键词开始搜索</p>'; return;
     }
-    var html = '<div class="search-count" aria-hidden="true">' + prefix + matched.length + ' 条结果' + (matched.length > 40 ? ' · 显示前 40 条' : '') + '</div>';
+    var terms = q ? keywords(q) : [];
+    var prefix = offline ? '离线可读 · ' : '';
+    var phrase = terms.join(' '), matched = matches(terms, phrase), parts;
+    if (!matched.length) {
+      parts = splitTopic(q, docs);
+      if (parts) { terms = parts; phrase = terms.join(' '); matched = matches(terms, phrase); }
+    }
+    results = matched.filter(function (item) { return byType(item.doc); })
+      .sort(function (a, b) { return b.score - a.score; });
+    if (!results.length) {
+      var hint = '没有匹配的' + (selectedType === 'all' ? '结果' : labels[selectedType]);
+      if (matched.length) {
+        var action = '查看全部 ' + matched.length + ' 条结果';
+        announce(prefix + hint + '，' + action);
+        box.innerHTML = '<div class="search-hint">' + prefix + hint +
+          '<button class="btn ghost" type="button" data-search-show-all>' + action + '</button></div>';
+      } else {
+        hint = offline ? '本机没有符合条件的离线内容，联网后可搜索全站。' : hint + '，试试更短的关键词。';
+        announce(hint);
+        box.innerHTML = '<p class="search-hint">' + hint + '</p>' + (offline ? '' : suggestions());
+      }
+      return;
+    }
+    var count = prefix + results.length + ' 条结果' + (parts ? ' · ' + parts.join(' + ') : '');
+    announce(count);
+    var html = '<div class="search-count" aria-hidden="true">' + escapeHtml(count) + '</div>';
+    var variants = spellings(terms);
     results.forEach(function (result) {
       var d = result.doc;
       html += '<a class="search-item" href="' + escapeHtml(result.url) + '">'
-        + '<span class="st">' + (labels[d.t] || '内容') + (d.date ? ' · ' + escapeHtml(d.date) : '') + '</span>'
-        + '<span class="sname">' + mark(d.title, terms) + '</span>'
-        + (result.label ? '<span class="search-section">' + mark(result.label, terms) + '</span>' : '')
-        + '<span class="ssum">' + mark(snippet(result, terms, q), terms) + '</span></a>';
+        + '<span class="st">' + (labels[d.t] || '内容') + (d.date ? ' · ' + escapeHtml(d.date) : '')
+        + (result.tag ? ' · ' + escapeHtml(result.tag) : '') + '</span>'
+        + '<span class="sname">' + mark(d.title, variants) + '</span>'
+        + (result.label ? '<span class="search-section">' + mark(result.label, variants) + '</span>' : '')
+        + '<span class="ssum">' + mark(snippet(result, variants, phrase), variants) + '</span></a>';
     });
     box.innerHTML = html;
     box.setAttribute('role', 'listbox');
@@ -207,6 +285,12 @@
   window.addEventListener('online', refreshIndex);
   window.addEventListener('offline', refreshIndex);
   window.addEventListener('pageshow', function (e) { if (e.persisted) refreshIndex(); });
+  function selectType(type) {
+    selectedType = type;
+    filters.querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-search-type') === type));
+    });
+  }
   function open() {
     if (document.querySelector('dialog[open],.lightbox.is-open')) return;
     if (window.BlogPanels) window.BlogPanels.show(panel, input);
@@ -236,9 +320,9 @@
       input.value = topic ? topic.textContent : ''; input.focus();
       search(input.value); return;
     }
-    var button = ev.target.closest('[data-search-type]'); if (!button) return;
-    selectedType = button.getAttribute('data-search-type');
-    filters.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
+    var button = ev.target.closest('[data-search-type],[data-search-show-all]'); if (!button) return;
+    selectType(button.getAttribute('data-search-type') || 'all');
+    if (ev.pointerType !== 'touch') input.focus({ preventScroll: true });
     search(input.value);
   });
   box.addEventListener('pointermove', function (ev) {
@@ -277,4 +361,13 @@
     if (k === '/' && panel.hidden && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { ev.preventDefault(); open(); }
   });
   window.__openSearch = open;
+  // 目录共用分词，但仍只查卡片。用户选择搜全站时才加载正文与课件索引。
+  window.BlogSearch = {
+    normalize: normalize, keywords: keywords, splitTopic: splitTopic,
+    searchAll: function (query) {
+      input.value = query;
+      selectType('all');
+      open();
+    }
+  };
 })();

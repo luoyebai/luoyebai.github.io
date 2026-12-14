@@ -17,8 +17,8 @@ html.js :is(.library, .page-post .related) .card.reveal {
 /* 长文头图与阅读栏。正文保留读者选择的字体及列宽。 */
 .page-post .post { padding: 26px 24px 0; }
 .page-post .phero {
-  min-height: clamp(300px, 32vw, 410px); margin: 0; align-items: center;
-  padding: clamp(24px, 3vw, 44px); box-shadow: var(--shadow-1);
+  min-height: clamp(264px, 27vw, 360px); margin: 0; align-items: center;
+  padding: clamp(24px, 2.5vw, 36px); box-shadow: var(--shadow-1);
 }
 .page-post .phero-inner { max-width: var(--prose-max); }
 .page-post .phero.has-media .phero-media { inset-inline-start: 43%; }
@@ -37,7 +37,7 @@ html[data-focus="on"] .page-post .phero.has-media .phero-inner { max-width: var(
 .page-post .post-layout:has(.post-aside) .post-main { max-width: var(--prose-max); }
 .page-post .related { border-top: 1px solid var(--border); margin-top: 0; padding-top: 32px; }
 .page-post .post-nav { padding-inline: 0; }
-.page-post .reading-tools { padding: 0 0 16px; border-top: none; }
+.page-post .reading-tools { padding: 0 0 12px; border-top: none; }
 .page-post .reading-tools .btn { border-radius: 9px; padding: .46em .85em; }
 .page-post .reading-actions { gap: 12px; }
 .page-post .post-main .prose :is(h2, h3, h4) { scroll-margin-top: 8px; }
@@ -70,10 +70,10 @@ html:not(.js) .page-post :is(.toc-node, .toc-head) { display: none; }
   .library-search input { flex: 1; width: 100%; }
   .library-filters button { min-height: 54px; }
   .page-post .mobile-toc {
-    z-index: 12; margin-bottom: 20px; border: none;
+    z-index: 12; margin-bottom: 10px; border: none;
     border-radius: 12px;
   }
-  html.js .page-post .mobile-toc { position: sticky; top: calc(var(--header-h) + 8px); }
+  html.js .page-post .mobile-toc { position: sticky; top: var(--header-h); }
   .page-post .mobile-toc summary {
     display: flex; align-items: center; gap: 10px;
     padding: 11px 14px; border: 1px solid var(--border-2); border-radius: 12px;
@@ -98,18 +98,25 @@ html:not(.js) .page-post :is(.toc-node, .toc-head) { display: none; }
 }
 @media (max-width: 760px) {
   .page-post .post { padding: 14px 16px 0; }
-  .page-post .post-layout { padding-top: 20px; }
-  .page-post .phero { border-radius: 16px; padding: 20px; }
+  .page-post .post-layout { padding-top: 14px; }
+  .page-post .phero { min-height: 0; border-radius: 16px; padding: 16px; }
   .page-post .phero.has-media .phero-inner { max-width: none; }
-  .page-post .phero.has-media { padding-top: clamp(94px, 30vw, 184px); }
-  html .page-post .phero.has-media .phero-scrim {
-    background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--bg) 84%, transparent) 24%, var(--bg) 66%);
+  /* 封面渐变跟随图高，长标题或大号字体不会再将图片冲淡。 */
+  .page-post .phero.has-media {
+    --cover-h: clamp(80px, 25vw, 148px);
+    padding-top: var(--cover-h); background: var(--bg);
   }
-  .page-post .phero.has-media .phero-media { inset-inline-start: 0; height: 70%; }
+  .page-post .phero.has-media .phero-media { overflow: hidden; }
+  .page-post .phero.has-media :is(.phero-media, .phero-scrim) { inset-inline-start: 0; height: calc(var(--cover-h) + 54px); }
+  html .page-post .phero.has-media .phero-scrim {
+    background: linear-gradient(180deg, transparent 30%, var(--bg) 100%);
+  }
   .page-post .phero .crumbs { display: none; }
+  .page-post .phero .post-tags, .page-post .phero-title { margin-bottom: 8px; }
   .page-post .phero-title { font-size: 1.55rem; }
-  .page-post .phero-lede { font-size: .93rem; }
-  .page-post .phero-meta { gap: 6px 12px; font-size: .75rem; }
+  .page-post .phero-lede { font-size: .93rem; line-height: 1.65; margin-bottom: 12px; }
+  .page-post .phero-meta { gap: 6px clamp(7px, 9vw - 22px, 12px); font-size: .75rem; }
+  .page-post .phero-meta .meta-item { gap: 5px; }
   .library .is-list .card-cover { display: none; }
   .library .is-list .card-tilt .card-body { padding: 0; }
   .library .is-list .card-title { font-size: 1rem; }

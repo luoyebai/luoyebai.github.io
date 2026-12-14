@@ -671,19 +671,20 @@ def build_themes_css(cfg: dict):
 # ---------------------------------------------------------------- 构建器
 
 def asset_version(cfg: dict, themes_css: str = "") -> str:
-    """Version the page bundle, generated palette and physics-tool code/model metadata."""
+    """Version the page bundles, generated palette, shared UI and tool code/model metadata."""
     checksum = zlib.crc32(json.dumps(cfg, sort_keys=True, ensure_ascii=False).encode("utf-8"))
     checksum = zlib.crc32(themes_css.encode("utf-8"), checksum)
+    checksum = zlib.crc32(json.dumps(site_assets.SHARED, sort_keys=True).encode("utf-8"), checksum)
     paths = []
     for folder in ("css", "js"):
         directory = os.path.join(STATIC, folder)
         paths.extend(os.path.join(directory, name) for name in sorted(os.listdir(directory))
                      if os.path.isfile(os.path.join(directory, name)))
-    tools_directory = os.path.join(ROOT, "assets", "tools")
-    for directory, dirs, names in os.walk(tools_directory):
-        dirs.sort()
-        paths.extend(os.path.join(directory, name) for name in sorted(names)
-                     if os.path.splitext(name)[1].lower() in {".js", ".css", ".json", ".xml"})
+    for folder in ("tools", "ui"):
+        for directory, dirs, names in os.walk(os.path.join(ROOT, "assets", folder)):
+            dirs.sort()
+            paths.extend(os.path.join(directory, name) for name in sorted(names)
+                         if os.path.splitext(name)[1].lower() in {".js", ".css", ".json", ".xml"})
     for path in paths:
         checksum = zlib.crc32(os.path.relpath(path, ROOT).replace("\\", "/").encode("utf-8"), checksum)
         with open(path, "rb") as asset:

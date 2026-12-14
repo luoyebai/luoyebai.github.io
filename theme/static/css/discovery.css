@@ -119,13 +119,6 @@ html[data-mode="light"] .direction-card { --ink: color-mix(in oklab, var(--route
   .lab-links .more { padding-inline: 0; }
 }
 
-.latest-entry { display: grid; grid-template-columns: 145px minmax(0,1fr) 100px; align-items: start; gap: 24px; padding: 24px 4px; border-top: 1px solid var(--border); transition: background .2s; }
-.latest-entry:hover { background: var(--accent-softer); }
-.latest-entry time, .latest-time { font-size: .75rem; color: var(--text-3); padding-top: 4px; }
-.latest-time { text-align: right; white-space: nowrap; }
-.latest-time b { color: var(--accent); margin-left: 8px; }
-.latest-entry strong { display: block; font-size: 1.04rem; font-weight: 600; }
-.latest-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text-2); font-size: .85rem; line-height: 1.7; margin-top: 8px; }
 .page-learning .post-layout { display: block; max-width: 1160px; margin: 0 auto; }
 .page-learning .post-main > .prose { max-width: none; }
 .learning-intro { max-width: 780px; margin-bottom: 32px; }
@@ -160,5 +153,5 @@ html[data-motion="off"] .learning-path { animation: none; }
 .path-result strong { color: var(--text); font-weight: 500; }
 .path-result span { margin-left: auto; color: var(--accent); }
 .learning-outro { border-top: 1px solid var(--border); padding-top: 20px; }
-@media (max-width: 960px) { .prose .path-steps { grid-template-columns: repeat(2,minmax(0,1fr)); } .latest-entry { grid-template-columns: 118px minmax(0,1fr); gap: 16px; } .latest-time { display: none; } }
-@media (max-width: 600px) { .prose .path-steps { grid-template-columns: 1fr; } .latest-entry { grid-template-columns: 1fr; gap: 8px; } .prose .path-result { flex-wrap: wrap; gap: 8px; } .route-controls button { padding: 9px 12px; } }
+@media (max-width: 960px) { .prose .path-steps { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .prose .path-steps { grid-template-columns: 1fr; } .prose .path-result { flex-wrap: wrap; gap: 8px; } .route-controls button { padding: 9px 12px; } }

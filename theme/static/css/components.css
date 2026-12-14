@@ -1272,6 +1272,8 @@ html[data-motion="off"] .lightbox-stage img, html[data-motion="off"] .code-pre {
   overscroll-behavior: contain; scroll-padding: 8px; scrollbar-width: thin;
 }
 .search-hint { margin: 0; padding: 26px 14px; text-align: center; color: var(--text-2); font-size: .86rem; }
+.search-hint:has(button) { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.search-hint + .search-count { border-top: 1px solid var(--border); padding-top: 14px; }
 .search-item {
   display: block; padding: 11px 13px; border-radius: 11px; overflow-wrap: anywhere;
   transition: background .18s;
@@ -1300,7 +1302,7 @@ html[data-motion="off"] .lightbox-stage img, html[data-motion="off"] .code-pre {
   background: var(--accent-soft); color: color-mix(in oklab, var(--accent) 60%,var(--text));
   border-radius: 3px; padding: 0 2px;
 }
-.search-count { padding: 6px 14px; font-size: .76rem; color: var(--text-2); margin: 0; }
+.search-count { padding: 6px 14px; font-size: .76rem; color: var(--text-2); margin: 0; overflow-wrap: anywhere; }
 .search-keys {
   display: flex; flex: none; justify-content: end; gap: 18px; padding: 10px 20px;
   border-top: 1px solid var(--border); color: var(--text-2); font-size: .74rem;

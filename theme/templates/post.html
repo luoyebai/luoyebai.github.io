@@ -35,7 +35,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
           </svg>
-          <time datetime="{{post.date}}">{{post.date_text}}</time>
+          <time datetime="{{post.date}}" title="{{post.date_text}}">{{post.date}}</time>
         </span>
         <span class="meta-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -44,7 +44,7 @@
           {{post.minutes}} 分钟
         </span>
         {{#if post.updated_text}}
-        <span class="meta-item muted">更新于 {{post.updated_text}}</span>
+        <span class="meta-item muted">更新于 <time datetime="{{post.updated}}" title="{{post.updated_text}}">{{post.updated}}</time></span>
         {{/if}}
       </div>
     </div>
@@ -91,9 +91,9 @@
 
       {{#if study.sections}}
       <section class="study-guide" aria-label="阅读导览">
-        {{#if study.primer}}<p><strong>读前准备</strong>{{study.primer}}</p>{{/if}}
         <details>
-          <summary>章节提要 <span>约 {{post.minutes}} 分钟</span></summary>
+          <summary>{{#if study.primer}}读前准备与{{/if}}章节提要</summary>
+          {{#if study.primer}}<p><strong>读前准备</strong>{{study.primer}}</p>{{/if}}
           <ol>
             {{#each study.sections}}
             <li><a href="#{{anchor}}">

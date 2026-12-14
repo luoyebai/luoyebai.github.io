@@ -61,18 +61,18 @@
   /* ---------------- 正文视频 ---------------- */
   function wireVideo(box, vid) {
     function done(failed) {
-      box.classList.remove('is-armed');
+      box.classList.remove('is-armed', 'is-ready', 'is-failed');
       box.classList.add(failed ? 'is-failed' : 'is-ready');
       box.removeAttribute('aria-busy');
     }
-    /* `preload="metadata"` 只拉头部，readyState >= 1 就说明海报帧能出来了 */
-    if (vid.readyState >= 1) {
-      done(false);
+    /* 按需播放时海报可独立显示，等 loadedmetadata 会让骨架屏一直扫光。 */
+    vid.addEventListener('error', function () { done(true); }, { once: true });
+    if (vid.error || vid.preload === 'none' || vid.readyState >= 1) {
+      done(!!vid.error);
     } else {
       box.classList.add('is-armed');
       box.setAttribute('aria-busy', 'true');
       vid.addEventListener('loadedmetadata', function () { done(false); }, { once: true });
-      vid.addEventListener('error', function () { done(true); }, { once: true });
     }
 
     var btn = box.querySelector('.docvideo-play');

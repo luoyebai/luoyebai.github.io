@@ -121,13 +121,21 @@ async function searchTests() {
         jumps:[[0,'1','Start'],[12,'2','Document <Part>']] },
       { t: 'project', title: 'Linux project', url: '/projects/linux/', text: 'Linux' },
       { t: 'lab', title: '阻尼与振荡', url: '/lab/#challenge', tags: ['调参挑战'] },
+      { t: 'post', title: 'ROS 2 通信', url: '/posts/ros/', tags: ['ROS 2'], text: 'ROS 2 通信性能' },
+      { t: 'doc', title: '初识 ROS', url: '/docs/ros/', tags: ['ROS2'], text: 'ROS2 节点通信' },
+      { t: 'doc', title: 'ROS 入门', url: '/docs/ros1/', text: '第 2 课' },
+      { t: 'doc', title: 'C++ 入门', url: '/docs/cpp/', text: 'C++ 17 介绍 指针 & 数组',
+        jumps:[[0,'1','简介'],[10,'2','指针 <范围>']] },
+      ...Array.from({length: 42}, (_, i) => ({
+        t: 'post', title: '运动控制 ' + i, url: '/posts/motion-' + i + '/', tags: ['机器人']
+      })),
       { t: 'doc', title: 'Linux evil', url: 'javascript:alert(1)' },
     ] };
   };
   h.run('search'); input.value = 'Linux'; h.window.__openSearch(); await settle();
   assert.match(box.innerHTML, /重新加载/);
   h.window.__openSearch(); await settle(); assert.equal(requests, 2); assert.match(box.innerHTML, /3 条结果/);
-  assert.match(box.innerHTML, /<span class="st">文档/); assert.match(box.innerHTML, /deep body match/);
+  assert.match(box.innerHTML, /<span class="st">文档/); assert.match(box.innerHTML, /short/);
   assert.doesNotMatch(box.innerHTML, /javascript:|Linux evil/);
   assert.equal(status.textContent, '3 条结果');
   assert.equal(input.getAttribute('aria-activedescendant'), 'search-result-0');
@@ -140,8 +148,24 @@ async function searchTests() {
   assert.match(box.innerHTML, /调参挑战/);
   assert.equal(clear.hidden, true);
   assert.equal(input.getAttribute('aria-activedescendant'), null);
+  function query(value) { input.value = value; input.emit('input'); h.tick(); return box.innerHTML; }
+  assert.match(query('deep'), /<mark>deep<\/mark> body match/);
+  const ros = query('ROS2通信');
+  assert.equal(ros, query('ＲＯＳ　２ 通信'));
+  assert.match(ros, /<mark>ROS 2<\/mark> <mark>通信<\/mark>/);
+  assert.match(ros, /href="\/docs\/ros\/"/);
+  assert.doesNotMatch(query('ROS 2'), /ROS 入门/);
+  assert.equal(query('Ｃ＋＋指针'), query('c++ 指针'));
+  assert.match(box.innerHTML, /href="\/docs\/cpp\/#2"/);
+  assert.match(box.innerHTML, /<mark>指针<\/mark> &lt;范围&gt;/);
+  assert.match(query('C++17'), /<mark>C\+\+ 17<\/mark>/);
+  assert.match(query('机器人运动控制'), /机器人 \+ 运动控制/);
+  assert.equal(box.children.length, 42);
+  input.emit('keydown', { key: 'ArrowUp' });
+  assert.equal(input.getAttribute('aria-activedescendant'), 'search-result-41');
   input.value = 'Linux'; input.emit('input'); h.tick();
-  const docFilter = panel.querySelector('[data-search-type="doc"]'); panel.emit('click', { target: docFilter });
+  const docFilter = panel.querySelector('[data-search-type="doc"]');
+  input.focused = false; panel.emit('click', { target: docFilter }); assert.ok(input.focused);
   assert.match(box.innerHTML, /1 条结果/); assert.doesNotMatch(box.innerHTML, /Linux article/);
   input.emit('keydown', { key: 'ArrowDown' }); input.emit('keydown', { key: 'Enter' });
   assert.equal(h.location.pathname, '/docs/linux/');
@@ -156,6 +180,11 @@ async function searchTests() {
   h.window.__openSearch();
   input.value = 'no-match'; input.emit('input'); h.tick(); assert.match(box.innerHTML, /没有匹配的文档/);
   panel.emit('click', {target: panel.querySelector('[data-search-type="lab"]')});
+  assert.match(query('ROS2'), /查看全部 2 条结果/);
+  panel.emit('click', {target: new Element('button', {'data-search-show-all': ''})});
+  assert.equal(panel.querySelector('[data-search-type="all"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(input.value, 'ROS2'); assert.equal(box.children.length, 2);
+  panel.emit('click', {target: panel.querySelector('[data-search-type="lab"]')});
   input.value = '调参'; input.emit('input'); h.tick();
   assert.match(box.innerHTML, /阻尼与振荡/);
   assert.match(box.innerHTML, /href="\/lab\/#challenge"/);
@@ -163,7 +192,7 @@ async function searchTests() {
   input.emit('keydown', {key:'Enter'});
   assert.equal(panel.hidden, false, 'Enter must not navigate to stale results while typing');
   h.document.emit('keydown', { key: 'Escape' }); assert.equal(panel.hidden, true);
-  console.log('✓ search: retry, type filters, body excerpts, safe URLs and keyboard');
+  console.log('✓ search: mixed-language queries, excerpts, filters, safe URLs, retry and keyboard');
 }
 function readingTests() {
   const h = harness(); const { prose } = article(h);

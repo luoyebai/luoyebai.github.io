@@ -1,12 +1,36 @@
 """页面资源、插画回退和子路径部署的回归测试。"""
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import build
+import mdparse
 import site_assets
 
 
 class PageAssets(unittest.TestCase):
+    def test_cache_version_tracks_ui_and_bundle_order(self):
+        with tempfile.TemporaryDirectory() as root, patch.multiple(build, ROOT=root, STATIC=Path(root, "theme/static")):
+            for folder in ("js", "css"):
+                (build.STATIC / folder).mkdir(parents=True)
+            css = Path(root, "assets/ui/select.css")
+            css.parent.mkdir(parents=True)
+            css.write_text(".select{color:red}")
+            first = build.asset_version({})
+            css.write_text(".select{color:blue}")
+            second = build.asset_version({})
+            self.assertNotEqual(first, second)
+            with patch.dict(site_assets.SHARED, {"site.js": site_assets.SHARED["site.js"][::-1]}):
+                self.assertNotEqual(second, build.asset_version({}))
+
+    def test_video_keeps_poster_and_native_controls_without_preloading(self):
+        html, _ = mdparse.render("![演示](/assets/demo.mp4)")
+        self.assertIn('preload="none"', html)
+        self.assertIn('poster="/assets/demo.jpg"', html)
+        self.assertIn('src="/assets/demo.mp4"', html)
+        self.assertIn(' controls ', html)
+
     def test_bundles_and_page_dependencies(self):
         bundles = dict(site_assets.bundles(build.STATIC))
         css, js = site_assets.for_page("page-post page-list",

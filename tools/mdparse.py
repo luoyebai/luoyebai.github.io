@@ -846,7 +846,7 @@ def render_video(src: str, alt: str, title: str = "") -> str:
     """独占一行的视频引用渲染成 `<figure>`。
 
     海报帧按「同名 .jpg」约定取（`video-01.mp4` -> `video-01.jpg`），由迁移脚本抽首帧；
-    缺了也不致命，只是要先黑一下等 metadata。
+    阅读时只请求海报，点播放后才下载视频，避免不支持 Range 的服务器提前传输整段演示。
 
     `muted` + `loop` 是刻意的：这批素材全是屏幕录制、本来就没音轨，
     不静音的话浏览器会直接拒绝自动播放，点了也没反应；循环则是因为演示只有几秒，
@@ -858,7 +858,7 @@ def render_video(src: str, alt: str, title: str = "") -> str:
     label = html.escape(title or cap or "演示视频", quote=True)
     return (
         '<figure class="docvideo media-shim">'
-        f'<video src="{src_e}" poster="{poster}" preload="metadata" '
+        f'<video src="{src_e}" poster="{poster}" preload="none" '
         f'muted loop playsinline controls aria-label="{label}"></video>'
         '<button class="docvideo-play" type="button" aria-label="播放视频">'
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '

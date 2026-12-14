@@ -3,6 +3,7 @@
   'use strict';
   if (window.parent !== window) return; // 后台预览及嵌入演示不读写阅读记录。
   var KEY = 'blog.reading.v1';
+  var RESUME = '#@resume';
   function pathFor(value) {
     try {
       var url = new URL(value, location.href);
@@ -36,7 +37,7 @@
       if (label) label.textContent = status(entry);
       var marker = el.querySelector('[data-card-progress]');
       if (!marker) return;
-      var link = el.querySelector('.card-link');
+      var link = el.tagName === 'A' ? el : el.querySelector('.card-link');
       var show = entry && entry.kind === 'post' && (entry.complete || Number.isFinite(entry.ratio));
       marker.hidden = !show;
       if (!show) {
@@ -62,7 +63,7 @@
         .sort(function (a, b) { return entries[b].updated - entries[a].updated; }).slice(0, 3)
         .forEach(function (key) {
           var entry = entries[key], a = document.createElement('a');
-          a.className = 'reading-recent-link'; a.href = key;
+          a.className = 'reading-recent-link'; a.href = key + RESUME;
           var title = document.createElement('strong'), detail = document.createElement('small');
           title.textContent = entry.title || '继续阅读'; detail.textContent = status(entry);
           a.append(title, detail); list.appendChild(a);
@@ -156,7 +157,21 @@
       else window.scrollTo({ top: Math.max(0, scrollY + prose.getBoundingClientRect().top - 120), behavior: 'auto' });
       suppress = false; changed();
     }
-    if (saved && saved.kind === kind && !location.hash) {
+    // 首页的续读链接是一次明确的恢复请求。片段不会发给服务器，也不改变离线缓存键。
+    // 普通链接仍让读者自己选，正文锚点与课件页码优先。
+    var requested = location.hash === RESUME;
+    if (requested) {
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    }
+    if (requested && saved && saved.kind === kind && !saved.complete) {
+      var startY = window.scrollY;
+      var restore = function () {
+        if (window.scrollY === startY && !dirty && (!location.hash || location.hash === RESUME)) resumeReading();
+      };
+      // 等字形参与排版后再计算段落偏移，期间如果读者已滚动或翻页，就保留当前位置。
+      if (document.fonts) document.fonts.ready.then(restore);
+      else restore();
+    } else if (saved && saved.kind === kind && !location.hash) {
       var message = document.createElement('p');
       message.textContent = saved.complete ? '这篇内容上次已读完，可以从头再看。' : '上次' + status(saved) + (isDoc && saved.step ? ' · 已展开 ' + saved.step + ' 步' : '') + '。';
       resume.appendChild(message);

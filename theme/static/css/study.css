@@ -1,14 +1,14 @@
 /* Post-only reading guide, annotated source and local notebook. */
 .study-guide, .study-route { max-width: var(--prose-max); font-family: var(--font-body); }
-.study-guide { margin: 0 0 18px; font-size: .875rem; line-height: 1.75; color: var(--text-2); }
+.study-guide { margin: 0 0 10px; font-size: .875rem; line-height: 1.75; color: var(--text-2); }
 .study-guide p { margin: 0 0 12px; }
 .study-guide strong { color: var(--text); margin-right: .85em; }
-.study-guide details { border-block: 1px solid var(--border); }
+.study-guide details { border-bottom: 1px solid var(--border); }
 .study-guide summary {
   display: flex; align-items: center; gap: 12px; cursor: pointer;
-  padding: 12px 0; font-weight: 650; color: var(--text); list-style: none;
+  padding: 8px 0; font-weight: 650; color: var(--text); list-style: none;
 }
-.study-guide summary span, .study-time { color: var(--text-3); font-size: .78rem; font-weight: 400; }
+.study-time { color: var(--text-3); font-size: .78rem; font-weight: 400; }
 .study-guide summary::after {
   content: ''; width: 8px; height: 8px; border: solid var(--accent); border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg); margin: -3px 6px 0 auto;
@@ -247,7 +247,8 @@ mark[data-study-mark][data-style=strike] { background: none; text-decoration: li
   .study-guide summary { min-height: 44px; }
   .page-post .prose .code-head { flex-wrap: wrap; gap: 4px; }
   .page-post .code-tools { margin-left: auto; flex-wrap: wrap; }
-  .page-post .reading-actions { gap: 8px; }
+  .page-post .reading-actions { width: 100%; gap: 4px; }
+  .page-post .reading-actions .btn { flex: 1; padding: 6px 3px; min-height: 44px; font-size: .83rem; }
   .page-post .reading-note { flex-basis: 100%; font-size: .8rem; }
 }
 /* Keep formula controls off the following character on touch screens. */

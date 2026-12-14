@@ -29,6 +29,7 @@
   </div>
   <div class="catalog-feedback">
     <span id="{{controls.name}}-matches" data-results role="status"></span>
+    {{#unless graph}}<button type="button" data-search-all hidden>搜全站</button>{{/unless}}
     <button type="button" data-clear id="{{controls.name}}-clear" hidden>清除筛选</button>
   </div>
 </div>
