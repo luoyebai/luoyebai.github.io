@@ -4,7 +4,7 @@
 
    做四件事：
      1. 逐页 / 分步 / 通读（默认显示完整一页，无 JS 时退化成通读）
-     2. 键盘翻页：←/→（也吃 ↑/↓、空格、PgUp/PgDn、Home/End）
+     2. 键盘翻页：←/→、↑/↓、Shift+空格/空格、PgUp/PgDn、Home/End
      3. 目录抽屉 + 进度条 + 章节名 + 页码
      4. 全屏演示（F），Esc 退出
 
@@ -284,8 +284,10 @@
     var hint = deck.querySelector('.deck-hint');
     if (hint) {
       var touch = matchMedia('(hover: none)').matches;
-      hint.textContent = (touch ? '左右滑动' : '← → ') + (stepped ? '逐步展开或收起，展开完翻页' : '翻页') +
-        (touch ? ' · 目录可跳转' : ' · F 全屏 · Esc 退出');
+      hint.textContent = touch
+        ? '左右滑动' + (stepped ? '逐步展开或收起，展开完翻页' : '翻页') + ' · 目录可跳转'
+        : '← 或 Shift+空格 ' + (stepped ? '上一步' : '上一页') +
+          ' · → 或空格 ' + (stepped ? '下一步' : '下一页') + ' · F 全屏 · Esc 退出';
     }
     var btns = deck.querySelectorAll('[data-deck-mode]');
     for (var i = 0; i < btns.length; i++) {
@@ -308,9 +310,13 @@
     var next = closest(t, '[data-deck-next]');
     var modeBtn = closest(t, '[data-deck-mode]');
     var goto = closest(t, '[data-deck-goto]');
-    if (prev) { advance(-1); return; }
-    if (next) { advance(1); return; }
-    if (modeBtn) { setMode(modeBtn.getAttribute('data-deck-mode')); return; }
+    if (prev || next || modeBtn) {
+      if (modeBtn) setMode(modeBtn.getAttribute('data-deck-mode'));
+      else advance(prev ? -1 : 1);
+      // 鼠标点过工具栏后，空格应继续控制幻灯片。键盘激活按钮时保留原有焦点。
+      if (e.detail > 0 && mode === 'paged') stage.focus({preventScroll:true});
+      return;
+    }
     if (goto) {
       go(Number(goto.getAttribute('data-deck-goto')), true);
       toggleOutline(false);
@@ -353,7 +359,7 @@
 
   /* 键盘。只在「焦点不在输入框」时接管，翻页键才不会被抢走 */
   document.addEventListener('keydown', function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
     var tag = (e.target && e.target.tagName) || '';
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
     if (closest(e.target, 'dialog, [role="dialog"]')) return;
@@ -371,7 +377,9 @@
     if (k === 'o' || k === 'O') { e.preventDefault(); toggleOutline(outline && outline.hidden); return; }
     if (mode === 'scroll') return;                 /* 通读模式把滚动留给浏览器 */
 
-    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ') {
+    if (k === ' ') {
+      e.preventDefault(); advance(e.shiftKey ? -1 : 1);
+    } else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') {
       e.preventDefault(); advance(1);
     } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
       e.preventDefault(); advance(-1);

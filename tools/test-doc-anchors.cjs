@@ -57,8 +57,15 @@ async function check(browser, mode, viewport) {
     await verify('open', 3);
     if (mode === 'paged') {
       assert.equal(await page.locator('.slide.is-current .deck-fragment.is-pending').count(), 0);
+      await page.locator('.deck-nav [data-deck-next]').click();
+      await page.keyboard.press('Shift+Space');
+      assert.equal(await page.evaluate(() => __deck.state().current), 2);
       await page.locator('[data-deck-mode="steps"]').click();
       assert.equal(await page.locator('.slide.is-current .deck-fragment.is-pending').count() > 0, true);
+      await page.keyboard.press('Space');
+      assert.equal(await page.evaluate(() => __deck.state().step), 1);
+      await page.keyboard.press('Shift+Space');
+      assert.equal(await page.evaluate(() => __deck.state().step), 0);
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.evaluate(() => __deck.state().step), 1);
       assert.equal(await page.evaluate(() => __deck.state().current), 2);

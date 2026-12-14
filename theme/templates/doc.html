@@ -28,12 +28,12 @@
     </noscript>
     <div class="deck-bar">
       <div class="deck-nav">
-        <button type="button" class="deck-btn" data-deck-prev aria-label="上一页" title="上一页  ←">
+        <button type="button" class="deck-btn" data-deck-prev aria-label="上一页" title="上一页  ← 或 Shift+空格">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5 8 12l7 7"/>
           </svg>
         </button>
-        <button type="button" class="deck-btn" data-deck-next aria-label="下一页" title="下一页  →">
+        <button type="button" class="deck-btn" data-deck-next aria-label="下一页" title="下一页  → 或空格">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m9 5 7 7-7 7"/>
           </svg>
@@ -75,7 +75,7 @@
     </nav>
 
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
-         aria-label="幻灯片内容，用左右方向键翻页">
+         aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       {{#each doc.slides}}
       <section class="slide{{#if is_section}} slide--section{{/if}}" data-slide="{{index}}"
                data-title="{{title}}"{{#if is_section}} data-section="1"{{/if}}>
@@ -85,7 +85,7 @@
     </div>
 
     <p class="deck-hint">
-      <kbd>←</kbd><kbd>→</kbd> 翻页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
+      <kbd>←</kbd> 或 <kbd>Shift+空格</kbd> 上一页 · <kbd>→</kbd> 或 <kbd>空格</kbd> 下一页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
     </p>
 
     {{! 左右两侧的翻页热区：只有在逐页模式、鼠标移到舞台上时才浮出来 }}

@@ -255,11 +255,35 @@ function appearanceTests() {
 function deckTests() {
   const h = harness('http://localhost/docs/test/'), deck = h.add('section', { id: 'deck' });
   const stage = h.add('div', { 'data-deck-stage': '' }, deck);
+  const hint = h.add('p', { class: 'deck-hint' }, deck);
   for (let i = 0; i < 3; i++) {
     const slide = h.add('section', { class: 'slide', 'data-title': 'Page ' + (i + 1) }, stage);
     for (let j = 0; j < 2; j++) h.add('div', { class: 'deck-fragment' }, slide);
   }
   h.run('docs'); const api = h.window.__deck;
+  const space = (shiftKey, options = {}) => {
+    let handled = false;
+    h.document.emit('keydown', {key: ' ', shiftKey, target: stage, preventDefault() { handled = true; }, ...options});
+    return handled;
+  };
+  assert.match(hint.textContent, /Shift\+空格/);
+  assert.ok(space(false)); assert.equal(api.state().current, 1);
+  for (const options of [{ctrlKey: true}, {altKey: true}, {metaKey: true}, {isComposing: true},
+    {defaultPrevented: true}, ...['input','textarea','select','button','a','dialog'].map(tag => ({target: new Element(tag)})),
+    {target: {isContentEditable: true}}]) {
+    assert.equal(space(true, options), false);
+  }
+  assert.equal(api.state().current, 1);
+  assert.ok(space(true)); assert.equal(api.state().current, 0);
+  assert.ok(space(true)); assert.equal(api.state().current, 0, 'first slide has no predecessor');
+  api.mode('steps'); api.go(1);
+  space(false); assert.equal(api.state().step, 1);
+  space(true); assert.equal(api.state().step, 0); assert.equal(api.state().current, 1);
+  space(true); assert.equal(api.state().current, 0); assert.equal(api.state().step, 2);
+  api.mode('scroll');
+  assert.equal(space(true), false); assert.equal(space(false), false);
+  console.log('✓ PPT Space and Shift+Space navigate pages and steps, preserving form controls and continuous scrolling');
+  h.location.hash = '';
   api.restore({ page: 1, step: 1, mode: 'paged' });
   assert.equal(api.state().current, 1); assert.equal(api.state().step, 1);
   assert.equal(deck.querySelectorAll('.slide')[1].querySelectorAll('.is-pending').length, 1);
