@@ -1875,7 +1875,8 @@
     point = position && {top:position.clientY, bottom:position.clientY, right:position.clientX};
     get('[data-open]').href = get('[data-tab]').href = link.href;
     get('h2').textContent = card.querySelector('.card-title').textContent;
-    get('p').textContent = card.querySelector('.card-summary').textContent;
+    const summary = card.querySelector('.card-summary');
+    get('p').textContent = summary.dataset.previewSummary || summary.textContent;
     get('.card-preview-meta').textContent = [
       card.querySelector('time')?.textContent,
       card.dataset.minutes && card.dataset.minutes + ' 分钟阅读'
