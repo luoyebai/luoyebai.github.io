@@ -2,6 +2,7 @@
 title: C++ 工程工具链：构建、调试、依赖与代码质量
 slug: cpp-toolchain
 date: 2025-09-08
+updated: 2026-12-13
 tags: [工具, C++, 系统工程]
 summary: 从最小 CMake 工程开始，按问题选调试工具、管理依赖，再配好 clang-tidy 和 clang-format。
 cover: assets/bg/paper.webp
@@ -12,7 +13,7 @@ archived: false
 
 在电脑上能编译，换到机器人的 ARM 板子就找不到库。好不容易跑起来，问题又只偶尔出现一次。机器人项目常常要同时处理 DDS、Eigen、OpenCV 和厂商 SDK，工具链直接决定「改一行代码到看见结果」要多久。
 
-刚建仓库可以从 [最小 CMake 工程](#cmake) 和 [依赖管理](#依赖管理) 开始。遇到崩溃、性能或并发问题，直接查 [调试工具对照表](#调试与分析)。准备提交代码时，可以把 [静态检查与格式配置](#代码质量) 和 [十条自检](/posts/cpp-python-code-style/#提交前的-10-条速查) 放在一起用。示例工程压缩包未随原文导出，配置示例均在正文中。
+刚建仓库可以从 [最小 CMake 工程](#cmake) 和 [依赖管理](#依赖管理) 开始。遇到崩溃、性能或并发问题，直接查 [调试工具对照表](#调试与分析)。准备提交代码时，可以把 [静态检查与格式配置](#代码质量) 和 [十条自检](/posts/cpp-python-code-style/#提交前的-10-条速查) 放在一起用。正文包含完整配置示例。想先跑通构建和测试，可以下载课件里的 [clamp 练习工程（ZIP）](/assets/docs/cpp-build-packages/starter.zip)。
 
 ## 构建工具
 

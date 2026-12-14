@@ -2,7 +2,7 @@
 title: 可运行示例：让文章里的代码真的跑起来
 slug: runnable-demos
 date: 2026-09-24
-updated: 2026-10-02
+updated: 2026-12-13
 tags: [本站, 工具]
 summary: 从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。
 cover: assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp

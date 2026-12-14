@@ -2,6 +2,7 @@
 title: 小型人形机器人 0→1：从 URDF 到真机部署的工具链
 slug: humanoid-0-to-1-toolchain
 date: 2026-02-14
+updated: 2026-12-13
 tags: [人形, 工具链, DDS, 仿真]
 summary: 一份 SDK 怎么同时接仿真和真机？从 URDF 检查、Fast DDS 通信到 MuJoCo 验证和后台分层。
 cover: assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp

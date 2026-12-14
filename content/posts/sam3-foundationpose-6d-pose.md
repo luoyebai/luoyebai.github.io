@@ -2,7 +2,8 @@
 title: 用 SAM3 与 FoundationPose 做工件 6D 姿态估计
 slug: sam3-foundationpose-6d-pose
 date: 2025-12-26
-tags: [机器视觉, 机械臂, ROS2]
+updated: 2026-12-13
+tags: [机器视觉, 机械臂, ROS 2]
 summary: 用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。
 cover: assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp
 featured: false
@@ -155,9 +156,11 @@ def make_rotation_grid(self, min_n_views=40, inplane_step=60):
 
 若近距离确有改善，再评估手部加装 RealSense 的方案。头部相机给出大致位置，手部相机补拍局部细节。比较两次估计前，先用手眼标定和对应时刻的关节状态，把结果转换到同一个机器人基坐标系。
 
-### VL 方案
+<span id="vl-方案"></span>
 
-视觉语言模型（VL）可以先在离线录像上尝试选择下一步观察动作，例如继续跟踪、重新分割或请求另一视角。单独统计遮挡、误分割和跟踪丢失时的选择是否合理。定位置信度不足时回到观测步骤，保留失败帧供复查。
+### VLM 方案
+
+视觉语言模型（VLM）可以先在离线录像上尝试选择下一步观察动作，例如继续跟踪、重新分割或请求另一视角。单独统计遮挡、误分割和跟踪丢失时的选择是否合理。定位置信度不足时回到观测步骤，保留失败帧供复查。
 
 <div hidden data-study>
 <!-- 前置：知道像素坐标、深度和相机内参怎样关联。读代码时用到矩阵乘法和求逆。 -->

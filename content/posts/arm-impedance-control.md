@@ -2,7 +2,7 @@
 title: 机械臂运控：阻抗控制与力位混合
 slug: arm-impedance-control
 date: 2026-01-22
-updated: 2026-10-02
+updated: 2026-12-13
 tags: [机械臂, 运动控制, 力控]
 summary: 从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。
 cover: assets/bg/cyber.jpg

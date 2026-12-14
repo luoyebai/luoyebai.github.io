@@ -2,7 +2,7 @@
 title: C++ / Python 代码规范
 slug: cpp-python-code-style
 date: 2025-10-12
-updated: 2026-10-02
+updated: 2026-12-15
 tags: [C++, Python, 系统工程]
 summary: 提交前先过十条自检，再按问题查 C++ 所有权与接口设计、Python 类型与异常，以及跨平台注意事项。
 cover: assets/uploads/w5opq7-w5opq7-d521b09390.webp
@@ -49,7 +49,7 @@ archived: false
 - **团队约定。** 文件后缀、命名和行宽按本项目统一。接入其他工程时先看其贡献指南。
 - **有条件的优化。** 复用缓存、调整对象布局或并行执行前，先写明目标平台、输入规模和验收指标。
 
-资料可对照 [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines)、[Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) 和 [PEP 8](https://peps.python.org/pep-0008/)。已有中文译文包括 [C++ 核心准则](https://github.isocpp.org.cn/CppCoreGuidelines/CppCoreGuidelines#S-tools)、[Google C++ 风格指南](https://zh-google-styleguide.readthedocs.io/en/latest/google-cpp-styleguide/index.html) 和 [PEP 8 中文版](https://peps.pythonlang.cn/pep-0008/)。
+资料可对照 [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines)、[Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) 和 [PEP 8](https://peps.python.org/pep-0008/)。已有中文译文包括 [C++ 核心准则社区译本](https://lynnboy.github.io/CppCoreGuidelines-zh-CN/CppCoreGuidelines-zh-CN.html)、[Google C++ 风格指南](https://zh-google-styleguide.readthedocs.io/en/latest/google-cpp-styleguide/index.html) 和 [PEP 8 中文版](https://peps.pythonlang.cn/pep-0008/)。
 
 ---
 
@@ -85,9 +85,9 @@ Eigen::VectorXd CreateEigen(const std::vector<int>& values);
 #pragma once
 ```
 
-- 我们使用 `#pragma once` 而不是 `#define` 防护符来防止重复导入。因为它需要命名，可能宏冲突。
+- 本项目用 `#pragma once` 避免同一头文件在一个翻译单元中被重复包含。传统的 `#ifndef` / `#define` 写法需要给每个头文件取一个唯一的宏名。两个头文件误用同一个宏名时，后包含的文件可能被跳过。
 
-- 这仅仅是为了统一命名规范（无需考虑头文件路径），当然，`#pragma once` 并非 ISO 标准。然而主流编译器都支持 `#pragma once`，因此在工程实践中它几乎可以视为“事实标准”。
+- `#pragma once` 属于编译器扩展。需要严格遵循 ISO C++ 或兼容不支持该指令的工具链时，改用防护宏。两种写法选一种即可。
 
 #### 前向声明
 
@@ -103,7 +103,7 @@ extern int variable_in_b;
 ABSL_DECLARE_FLAG(flag_in_b);
 ```
 
-使用前向声明能节约编译时间，不需要重复编译头文件，缺点是隐藏了依赖关系, 可能会让人忽略头文件变化后必要的重新编译过程，同时对自动分析工具不太友好，编译器也可能因为前向声明导致行为发生变化。
+前向声明可以缩短编译时间，但也会隐藏依赖关系，增加自动分析的难度。下面的例子说明，前向声明还可能改变重载选择。
 
 ```cpp
 // b.h:
@@ -119,15 +119,15 @@ void test(D* x) {
 }  // 调用 f(B*)
 ```
 
-若用 `B` 和 `D` 的前向声明替代 `#include`, `test()` 会调用 `f(void*)` 。
+若用 `B` 和 `D` 的前向声明替代 `#include`，`test()` 会调用 `f(void*)`。
 
 尽量避免使用前向声明，应该直接引入你需要的头文件。如果用 PImpl 把实现细节藏到源文件里，可以在接口中前向声明实现类。
 
 #### `#include` 的路径及顺序
 
-头文件的路径应相对于项目源码目录, 不能出现 UNIX 目录别名 (alias) `.` (当前目录) 或 `..` (上级目录). 例如, 应该按如下方式导入 `project/include/xxx/xxx.hpp`，理想情况下，只应该出现 `xxx/xxx.hpp`。
+头文件的包含路径应相对于项目配置的头文件搜索目录，避免使用 `.` 或 `..`。例如，将 `project/include` 加入搜索路径后，包含 `xxx/xxx.hpp` 即可。
 
-有时平台相关的 (system-specific) 代码需要有条件地导入 (conditional include)，此时可以在其他导入语句后放置条件导入语句. 当然, 尽量保持平台相关的代码简洁且影响范围小。
+需要按平台选择头文件时，把条件包含语句集中放在常规包含语句之后，尽量缩小平台差异影响的范围。
 
 示例：
 
@@ -156,7 +156,7 @@ void test(D* x) {
 
 命名空间让不同模块保留简短的局部名称，同时减少全局名字冲突。
 
-举例来说, 若两个项目的全局作用域中都有一个叫 `Foo` 的类 (class), 这两个符号 (symbol) 会在编译或运行时发生冲突. 如果每个项目在不同的命名空间中放置代码, `project1::Foo` 和 `project2::Foo` 就是截然不同的符号, 不会冲突。
+如果两个项目在全局作用域中各定义一个同名类 `Foo`，合用时可能发生冲突。为项目划分命名空间后，`project1::Foo` 和 `project2::Foo` 就有了各自的名字。
 
 **示例**：内联命名空间会自动把其中的标识符置入外层作用域
 
@@ -168,7 +168,7 @@ inline namespace inner {
 }  // namespace outer
 ```
 
-部分情景下, 我们必须多次使用完全限定名称 (fully-qualified name) 来引用符号. 此时多层嵌套的命名空间会让代码冗长。
+有时需要反复写出符号的完全限定名。命名空间嵌套过深会让代码变得冗长。
 
 - 禁止使用 *using 指令* 引入命名空间的所有符号。
 
@@ -177,7 +177,7 @@ inline namespace inner {
     using namespace foo;
     ```
 
-- 除了在明显标注为内部使用的命名空间内, 不要让头文件引入命名空间别名 (namespace alias)。这是因为头文件的命名空间中引入的任何东西都是该文件的公开 API。
+- 除了明确标注为内部使用的命名空间，避免在头文件中引入命名空间别名。使用这个头文件的代码也会看到这些别名。
 
     ```cpp
     // 在 .cpp 中，用别名缩略常用的名称
@@ -329,7 +329,7 @@ Func(Foo{42, 3.14});  // 直接构造后再传入
 
 如果可以给成员起一个有意义的名字，应该用结构体而不是数对 (pair) 或元组 (tuple)。
 
-虽然使用数对和元组可以免于定义自定义类型，从而节省编写代码的时间, 但是有意义的成员名称通常比 `.first`， `.second` 和 `std::get<X>` 更可读。 C++14 引入了 `std::get<Type>`， 只要某类型的元素唯一， 就可以根据类型而非下标来访问元组元素。 这在一定程度上缓解了问题， 但成员名称通常比类型名称更清晰、更有信息量。
+使用数对和元组可以省去定义类型的步骤，但有意义的成员名通常比 `.first`、`.second` 和 `std::get<X>` 更易读。C++14 引入的 `std::get<Type>` 允许按类型取值，前提是该类型只出现一次。两个成员类型相同时，用名字更容易分清各自的用途。
 
 数对和元组适合通用代码， 因为其中的元素没有特定含义。 与现有代码或 API 交互时也可能需要它们。
 
@@ -632,7 +632,7 @@ thread_pool.queue_work([local] { process(local); });
 
 #### 代码中直接表达思想
 
-**原因**：编译器不会阅读评论(或设计文档),许多程序员(通常)也不会阅读。 代码中表达的内容定义了语义,原则上可以由编译器和其他工具进行检查。
+**原因**　编译器不会读取注释或设计文档，读者也可能跳过它们。把约束写进代码，编译器和分析工具才有机会检查。
 
 示例：
 
@@ -1198,7 +1198,7 @@ void Infoout(const std::string& fmt, const Args&... args) {
 
 ### CMake 相关模板
 
-原项目模板包含目录结构、基础 `CMakeLists.txt`、常用 CMake 函数和测试模板。压缩包未随原文导出，需要起步示例可以直接看 [最小 CMake 工程](/posts/cpp-toolchain/#cmake)。
+搭建项目时，可以先看[最小 CMake 工程](/posts/cpp-toolchain/#cmake)。需要动手练习时，下载 [clamp 练习工程（ZIP）](/assets/docs/cpp-build-packages/starter.zip)，跟着[构建与包管理课件](/docs/cpp-build-packages/)完成编译和测试。
 
 > 原项目的 `examples` 链接已安装的库，默认位置为 `/opt/little_robot`。改过库实现后要重新安装，或者在 `cmake/option.cmake` 里关闭示例构建。这里只描述原项目结构，前面链接的最小工程可以直接测试。
 

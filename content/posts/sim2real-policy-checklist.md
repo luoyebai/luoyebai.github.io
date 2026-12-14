@@ -2,6 +2,7 @@
 title: 强化学习从训练到实机部署，先回放一帧
 slug: sim2real-policy-checklist
 date: 2026-12-13
+updated: 2026-12-15
 tags: [强化学习, Sim2Real, 仿真, Python]
 summary: 用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。
 cover: assets/bg/neon.webp
@@ -39,7 +40,9 @@ $$
 
 当前角度为 $(0.7,0.4)$，归一化后是 $(1,-0.5)$，动作是 $(0.8,-0.4)$，对应的目标角为 $(0.7,0.4)$。这是特意选择的自检样本。把左侧输入换成 0.9，输出会碰到限幅，目标只到 0.75。输入输出相同只是第一组样本的巧合。
 
-动作处理顺序属于模型接口的一部分。这里约定先裁剪再缩放。实际项目要回到所用动作类逐行核对，例如 [Isaac Lab 关节动作实现](https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/envs/mdp/actions/joint_actions.py)中的缩放、偏置和裁剪顺序。
+这里有两次缩放。先把归一化输入 $z$ 乘以 $0.8$，再将结果限制在 $[-1,1]$ 内，得到动作 $a$。最后把 $a$ 乘以 $0.25$，加上参考角 $0.5$，得到目标角 $q^*$。
+
+实际项目要按训练时的动作接口核对缩放、偏置和限幅的先后顺序。使用 Isaac Lab 时，可以对照[关节动作实现](https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/envs/mdp/actions/joint_actions.py)。
 
 ## 找到第一个不同的数
 

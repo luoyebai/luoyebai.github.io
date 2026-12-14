@@ -2,8 +2,8 @@
 title: 运控回路的实时性：1 kHz 到底能不能跑满
 slug: realtime-control-loop
 date: 2025-12-18
-updated: 2026-09-24
-tags: [实时系统, ROS2, 运控]
+updated: 2026-12-13
+tags: [实时系统, ROS 2, 运控]
 summary: 计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。
 cover: assets/bg/void.jpg
 featured: false

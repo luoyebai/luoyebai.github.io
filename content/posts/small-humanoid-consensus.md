@@ -2,6 +2,7 @@
 title: 小型人形机器人的结构、硬件与算法共识
 slug: small-humanoid-consensus
 date: 2026-02-20
+updated: 2026-12-13
 tags: [人形, 强化学习, 系统工程]
 summary: 对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。
 cover: assets/uploads/gpzko7-gpzko7-996c03172c.webp
@@ -16,7 +17,7 @@ archived: false
 
 ## 市面上常见的人形机器人产品
 
-本文对照 [宇树 G1](https://www.unitree.com/cn/g1)、[众擎 PM01](https://www.engineai.com.cn/product-pm01.html)、[加速进化 T1](https://www.booster.tech/cn/booster-t1/) 和 [智元灵犀 X2](https://www.agibot.com.cn/products/X2)。同名产品也有多个版本。部署前先确定机型、版本和选配件，再选对应的模型与 SDK。
+本文对照 [宇树 G1](https://www.unitree.com/cn/g1)、[众擎 PM01](https://www.engineai.com.cn/product-pm01.html)、[加速进化 T1](https://docs.booster.tech/docs/product-manual/t1/getting-started/overview/) 和 [智元灵犀 X2](https://www.agibot.com.cn/products/X2)。同名产品也有多个版本。部署前先确定机型、版本和选配件，再选对应的模型与 SDK。
 
 ![宇树 G1](/assets/feishu/small-humanoid-consensus/fig-01.webp) ![众擎 PM01](/assets/feishu/small-humanoid-consensus/fig-02.webp) ![加速进化 T1](/assets/feishu/small-humanoid-consensus/fig-03.webp) ![智元灵犀 X2](/assets/feishu/small-humanoid-consensus/fig-04.webp)
 
@@ -63,7 +64,7 @@ archived: false
 | --- | --- |
 | [G1 与 G1 EDU](https://www.unitree.com/cn/g1) | G1 基础款列 23 路。EDU 可增配腰部、手腕和手部关节，整机宣传的上限不能直接当作基础款的控制维数。 |
 | [PM01 教育版](https://www.engineai.com.cn/open/docs/pm01/pm01/01?entry=home) | 文档列出 24 个自由度和约 43 kg 的带电重量。原表的约 42 kg 没有注明是否含电池，称重条件应单独记录。 |
-| [T1](https://www.booster.tech/booster-t1/) | 先按具体配置核对 23 路版本。选配手臂或手部模组后，重新检查模型和状态数组。 |
+| [T1（23 自由度模型）](https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.xml) | 先按具体配置核对 23 路版本。选配手臂或手部模组后，重新检查模型和状态数组。 |
 | [X2 焕新版](https://www.agibot.com.cn/products/X2) | 青春焕新版与旗舰焕新版分别为 30、31 个本体自由度。单臂均为 7、腰部 3、单腿 6，头部的 1 或 2 解释了总数之差。末端灵巧手另计。 |
 
 原表中整机约重 30～42 kg。早期把 40 kg 作为目标的想法不能当成四款产品的共同上限。做结构设计时应先冻结关节名称、顺序、方向和可控范围。模型、SDK 和策略都从这份清单核对，脚底接触形状再单独检查。

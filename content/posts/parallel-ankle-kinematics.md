@@ -2,6 +2,7 @@
 title: 脚踝并联机构：正逆运动学与静力学解算
 slug: parallel-ankle-kinematics
 date: 2025-07-20
+updated: 2026-12-13
 tags: [运动控制, 运动学, 人形]
 summary: 在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。
 cover: assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp
@@ -41,7 +42,7 @@ archived: false
 ParallelCal::CalOutData ParallelCal::calculate(const ParallelCal::Euler& euler, const ParallelCal::Q& q, const ParallelCal::Dq& dq) const {
     ParallelCal::Q q_c = this->iKCal(euler);
     ParallelCal::Euler e_c = this->fKCal(q);
-    ParallelCal::Gyro gyro = this->dqToGryo(e_c, q, dq);
+    ParallelCal::Gyro gyro = this->dqToGyro(e_c, q, dq);
 
     return ParallelCal::CalOutData{q_c, e_c, gyro};
 }
@@ -399,7 +400,7 @@ $$
 <!-- 摘要@通过采集数据进行函数拟合：按列名读取采样，先核对量纲与范围，再用留出数据和残差图评估拟合。 -->
 <!-- 摘要@通过正逆运动学解算得到答案：从两根连杆的定长约束推导正逆解、速度和力矩映射，检查装配分支与奇异位形。 -->
 <!-- 符号：θ=脚底姿态向量，按 roll、pitch 排列；ψ=绕 x 轴的 roll 角；ϕ=绕 y 轴的 pitch 角；φ=绕 y 轴的 pitch 角；R=描述脚底姿态的旋转矩阵；q=电机角，计算时用弧度；O=固定坐标系原点，带下标 w 时表示脚底两轴交点；B=摇臂末端在固定坐标系中的位置；C=脚底安装点在固定坐标系中的位置；c=脚底安装点的局部坐标；ℓ=定长连杆的长度；a=摇臂长度；F=连杆长度的闭环约束残差；ρ=电机转动平面内的投影长度；β=由投影分量计算的基准角；α=正解迭代时的线搜索步长；J=从姿态角速率映射到电机角速率的雅可比；τ=广义力矩，下标区分电机与脚底；ω=三维空间角速度；E=从欧拉角速率映射到空间角速度的矩阵 -->
-<!-- 讲解@dqToGryo：1=传入目标姿态、当前电机角和当前电机角速度。；2=根据目标姿态做逆解，计算两台电机的目标角。；3=由实际电机角做正解，恢复脚底当前姿态。；4=速度映射需要当前姿态，因此这里使用第三行算出的 e_c。；6-7=打包三种结果，避免把目标值与实际姿态混在一起。 -->
+<!-- 讲解@dqToGyro：1=传入目标姿态、当前电机角和当前电机角速度。；2=根据目标姿态做逆解，计算两台电机的目标角。；3=由实际电机角做正解，恢复脚底当前姿态。；4=速度映射需要当前姿态，因此这里使用第三行算出的 e_c。；6-7=打包三种结果，避免把目标值与实际姿态混在一起。 -->
 <!-- 讲解@csv.DictReader：1-2=分别导入 CSV 解析和有限数值检查工具。；4=把两列电机角放在前面，明确规定输出次序。；5=按 UTF-8 打开文件，并允许文件头有 BOM。；6=按字段名逐列读取，不依赖文件里原来的列顺序。；7-8=空数据和非有限数值不能用于拟合，应先修正来源。；9=转置后让同一字段的所有样本排到一起。；10=输出各列最小值和最大值，用来核对范围与单位。 -->
 <!-- 对比@csv.DictReader："pitch", "roll"⇒"roll", "pitch" -->
 </div>
