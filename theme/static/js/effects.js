@@ -34,6 +34,28 @@
     toTop.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
     });
+    if (window.IntersectionObserver && document.body.classList.contains('page-home')) {
+      var controls = document.querySelectorAll(
+        'main .card-options, main .more, main .card-tags a, .lab-invitation :is(input,button,a)');
+      var corner;
+      function watchCorner() {
+        if (corner) corner.disconnect();
+        // 用未受进场动画影响的固定按钮位置裁出右下角。只在控件进出时更新。
+        var margin = (4 - toTop.offsetTop) + 'px 0px 0px ' + (4 - toTop.offsetLeft) + 'px';
+        var overlaps = new Set();
+        corner = new IntersectionObserver(function (entries, observer) {
+          if (observer !== corner) return;
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) overlaps.add(entry.target);
+            else overlaps.delete(entry.target);
+          });
+          toTop.classList.toggle('is-yielding', overlaps.size > 0);
+        }, {rootMargin: margin});
+        controls.forEach(function (control) { corner.observe(control); });
+      }
+      watchCorner();
+      window.addEventListener('resize', watchCorner, { passive: true });
+    }
   }
 
   /* ---------- 显现、倾斜、光斑共用一个按需动画时钟 ----------

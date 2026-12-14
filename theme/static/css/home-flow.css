@@ -14,14 +14,14 @@
 html[data-motion="off"] .page-home .flow-field { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .page-home .flow-field { opacity: 0; } }
 
-.page-home .flow-bridge { max-width: var(--content-max); margin: 0 auto; padding: 0 24px 12px 56px; }
+.page-home .flow-bridge { max-width: var(--content-max); margin: 0 auto; padding: 0 24px 4px 56px; }
 .page-home .flow-bridge a {
   display: inline-flex;
   align-items: center;
   gap: 13px;
   min-height: 40px;
-  color: var(--text-3);
-  font-size: .72rem;
+  color: var(--text-2);
+  font-size: .76rem;
   letter-spacing: .04em;
   text-decoration: none;
 }
@@ -40,7 +40,7 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
   position: relative;
   max-width: none;
   margin: 0;
-  padding: 36px 24px 44px 56px;
+  padding: 32px 24px 28px 56px;
 }
 .page-home .home-flow [data-scroll-chapter][hidden] { display: none !important; }
 .page-home .home-flow [data-scroll-chapter]::before,
@@ -68,13 +68,26 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
 .page-home .home-flow [data-scroll-chapter]:first-child::after { top: 35px; }
 .page-home .home-flow [data-scroll-chapter]:last-child::before,
 .page-home .home-flow [data-scroll-chapter]:last-child::after { bottom: 44px; }
-.page-home .home-flow .section-head { position: relative; margin-bottom: 27px; gap: 20px; }
+.page-home .home-flow .section-head { position: relative; margin-bottom: 21px; gap: 20px; isolation: isolate; }
+/* 给有壁纸的标题区做局部衬底，保留卡片间的原始背景。 */
+html[data-bg="on"] .home-flow .section-head::before {
+  content: ""; position: absolute; inset: -61px auto -56px max(-40%, -188px);
+  width: min(145%, 620px); z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50%, color-mix(in oklab, var(--bg) 75%, transparent) 18%, transparent);
+}
+.home-flow .section-head .more {
+  margin-bottom: 3px; min-height: 36px; gap: 7px; padding: 6px 13px;
+  background: color-mix(in oklab, var(--surface) 83%, transparent);
+  border: 1px solid var(--border-2); color: var(--text); font: 570 .84rem/1.5 var(--font-sans);
+}
+.home-flow .section-head .more .ui-icon { color: var(--accent); width: 16px; height: 16px; }
+.home-flow .section-head .more:hover { background: var(--surface); border-color: var(--accent); }
 .page-home .home-flow .section-head .flow-caption {
   position: relative;
-  margin: 0 0 11px;
-  color: var(--accent);
-  font: 500 .61rem/1.5 var(--font-mono);
-  letter-spacing: .18em;
+  margin: 0 0 7px;
+  color: color-mix(in oklab, var(--accent) 78%, var(--text));
+  font: 600 .69rem/1.5 var(--font-mono);
+  letter-spacing: .14em;
 }
 .page-home .home-flow .flow-caption::before {
   content: '';
@@ -99,24 +112,30 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
 .page-home .home-flow .flow-caption::after {
   content: '/ ' counter(flow-chapter, decimal-leading-zero);
   margin-left: .7em;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .page-home .home-flow .section-head h2 { font-size: clamp(1.35rem, 2.3vw, 1.75rem); line-height: 1.4; }
 .page-home .home-flow .section-head p:not(.flow-caption) { max-width: 58ch; font-size: .84rem; line-height: 1.75; }
 
 
-/* 项目卡保持整行对齐，静态图例和正文随时可读。 */
-.project-section { container: projects / inline-size; }
-.project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.project-grid .project-card {
+/* 同一列沿用同一组图例色，项目状态独立着色。 */
+.home-flow :is(.direction-card,.project-card) {
   --tone: var(--accent);
   --ink: color-mix(in oklab, var(--tone) 76%, var(--text));
   font-family: var(--font-sans);
 }
-.project-grid .project-branches { --tone: var(--accent-2); }
-.project-grid .project-messages { --tone: color-mix(in oklab, var(--accent) 22%, #aa8cf4); }
+.home-flow :is(.route-motion,.project-branches) { --tone: var(--accent-2); }
+html[data-theme="sakura"] .home-flow :is(.route-motion,.project-branches) { --tone: #62d9d4; }
+.home-flow :is(.route-rl,.project-messages) { --tone: color-mix(in oklab, var(--accent) 22%, #aa8cf4); }
 .project-grid .project-force { --tone: #e7ac61; }
-html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab, var(--tone) 53%, var(--text)); }
+html[data-mode="light"] .home-flow :is(.direction-card,.project-card) { --ink: color-mix(in oklab, var(--tone) 53%, var(--text)); }
+.home-flow .direction-card {
+  background-image: radial-gradient(ellipse 75% 135% at 94% 8%,
+    color-mix(in oklab, var(--ink) 15%, transparent), transparent);
+  border-color: color-mix(in oklab, var(--ink) 12%, var(--border));
+}
+.project-section { container: projects / inline-size; }
+.project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .project-grid .card-tilt {
   container: project-card / inline-size;
   background: color-mix(in oklab, var(--surface-glass-strong) 62%, var(--surface));
@@ -137,10 +156,14 @@ html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab,
 .project-grid .card-title .ui-icon { width: .8em; height: .8em; margin-left: 8px; color: var(--ink); }
 .project-grid .project-card:is(:hover,:focus-within) .card-title { color: var(--ink); }
 .project-grid .card-summary { font-size: .9rem; line-height: 1.8; display: block; text-wrap: balance; }
-.project-grid .card-meta { gap: 8px 16px; padding-top: 12px; flex-wrap: nowrap; }
-.project-grid .card-tags { gap: 10px; align-items: center; margin: 0; }
-.project-grid .card-tags a { display: inline-flex; align-items: center; min-height: 28px; color: var(--text-2); }
-.project-grid .card-tags a:is(:hover,:focus-visible) { color: var(--ink); text-decoration: underline; }
+.project-grid .card-meta { gap: 8px 14px; padding-top: 12px; flex-wrap: nowrap; }
+.project-grid .card-tags { gap: 5px; align-items: center; margin: 0; }
+.project-grid .card-tags a {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 1px 7px; border-radius: 6px;
+  color: var(--text-2); background: color-mix(in oklab, var(--text) 5%, transparent);
+}
+.project-grid .card-tags a:is(:hover,:focus-visible) { color: var(--ink); background: var(--accent-softer); }
+.has-card-actions .project-grid .card-options { margin: 0; }
 .project-grid .pin:not(.pin-muted) { display: none; }
 
 @container projects (max-width: 1030px) {
@@ -148,7 +171,8 @@ html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab,
   .project-grid .card-body { padding: 12px 17px 14px; }
   .project-grid .card-summary { font-size: .85rem; }
   .project-grid .card-meta { gap: 8px; }
-  .project-grid .card-tags { gap: 7px; }
+  .project-grid .card-tags { gap: 4px; }
+  .project-grid .card-tags a { padding-inline: 5px; }
 }
 @container projects (max-width: 51rem) {
   .project-grid { grid-template-columns: 1fr; }
@@ -158,13 +182,21 @@ html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab,
   .project-sketch { position: absolute; right: 18px; top: 10px; width: min(31%, 132px); }
   .project-grid .card-title { max-width: 66%; margin-bottom: 5px; font-size: 1.08rem; }
   .project-grid .card-summary { margin-bottom: 12px; }
-  .project-grid .card-meta { gap: 8px 14px; padding-top: 9px; }
+  .project-grid .card-meta { gap: 8px; padding-top: 9px; }
 }
 @container project-card (max-width: 20rem) {
   .project-grid .card-body { padding-inline: 14px; }
   .project-grid .card-meta time { display: none; }
   .project-grid .card-title .ui-icon { display: none; }
   .project-sketch { right: 12px; top: 13px; }
+}
+@container project-card (max-width: 17rem) {
+  .project-figure { min-height: 40px; }
+  .project-grid .card-title { max-width: none; }
+}
+@media (pointer: coarse) {
+  .has-card-actions .project-grid .card-options { width: 40px; height: 40px; }
+  .project-grid .card-tags a { min-height: 32px; }
 }
 
 /* 首页的条目只在入场时运动，结束后由原来的卡片接管悬停和点击。 */
@@ -202,11 +234,13 @@ html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab,
   html:not([data-motion="off"]) .lab-invitation .step-lab.is-in :is(.response-line,.response-area) {
     animation: home-plot .95s cubic-bezier(.24,.52,.34,1) .13s backwards;
   }
-  html:not([data-motion="off"]) .lab-invitation .step-lab.is-in .response-peak {
+  html:not([data-motion="off"]) .lab-invitation .step-lab.is-in :is(.response-peak,.step-probe) {
     animation: home-peak .24s ease-out .48s backwards;
   }
+  html:not([data-motion="off"]) .lab-invitation .step-lab.is-in .step-probe { animation-delay: .86s; }
   .page-home .home-entry:focus-within,
-  .page-home .home-entry:focus-within :is(.response-line,.response-area,.response-peak,.route-sketch,.project-sketch) {
+  .lab-invitation:focus-within :is(.response-line,.response-area,.response-peak,.step-probe),
+  .page-home .home-entry:focus-within :is(.route-sketch,.project-sketch) {
     animation: none !important;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -274,10 +308,11 @@ html[data-motion="off"] .page-home .home-flow [data-scroll-chapter]::after { tra
   .page-home .home-flow [data-scroll-chapter]::after,
   .page-home .home-flow .flow-caption::before { display: none; }
   .page-home .home-flow .section-head { flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
-  .page-home .home-flow .section-head .flow-caption { margin-bottom: 8px; font-size: .58rem; }
+  .page-home .home-flow .section-head .flow-caption { margin-bottom: 6px; font-size: .65rem; }
   .page-home .home-flow .section-head .more { font-size: .78rem; }
   .page-home :is(.discovery-section, .project-section) .section-head { align-items: end; gap: 6px; }
-  .page-home :is(.discovery-section, .project-section) .section-head .more { padding-inline: 0; }
+  .page-home .home-flow .section-head .more { padding-inline: 9px; gap: 4px; }
+  .page-home .home-flow .section-head h2 { font-size: min(1.35rem, 5.65vw); }
 }
 @media (prefers-reduced-motion: reduce) {
   html.reveal-driven .page-home .home-flow .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }

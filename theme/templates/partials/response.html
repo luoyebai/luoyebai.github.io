@@ -1,16 +1,19 @@
 <section class="ui-panel lab-invitation" aria-labelledby="response-title">
   <div class="lab-brief">
-    <span class="lab-caption">
-      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v6L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3l-6-9V3M7 14h10"/></svg>
-      交互实验
-    </span>
-    <h3 id="response-title">把控制环调稳</h3>
-    <p>让执行器从静止移到 1 米处。<span data-step-guide hidden></span></p>
+    <div class="lab-intro">
+      <span class="lab-caption">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v6L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3l-6-9V3M7 14h10"/></svg>
+        交互实验
+      </span>
+      <h3 id="response-title">把控制环调稳</h3>
+      <p>让执行器停在 1 米处。<span data-step-guide hidden></span></p>
+    </div>
     <div class="ui-segment step-presets" role="group" aria-label="选择阻尼预设">
       <button type="button" data-step-preset="0.35">欠阻尼</button>
       <button type="button" data-step-preset="1">临界阻尼</button>
       <button type="button" data-step-preset="1.4">过阻尼</button>
     </div>
+    {{> partials/step-controls.html}}
   </div>
   {{> partials/step-chart.html}}
   <div class="lab-links">

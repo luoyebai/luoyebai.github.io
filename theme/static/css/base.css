@@ -565,8 +565,9 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
   transition: opacity .3s var(--ease), transform .3s var(--ease), border-color .2s;
 }
 .to-top svg { width: 19px; height: 19px; }
-.to-top.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.to-top.is-on, .to-top:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
 .to-top:hover { border-color: var(--accent); transform: translateY(-3px); }
+.to-top.is-yielding:not(:focus) { opacity: 0; pointer-events: none; transition-duration: .1s; }
 
 /* =========================================================================
    通用元素

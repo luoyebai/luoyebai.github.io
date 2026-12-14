@@ -6,7 +6,6 @@
 .direction-number { display: block; font: 11px var(--font-mono); letter-spacing: .08em; color: var(--accent); }
 .direction-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
-  counter-reset: route;
 }
 .discovery-section .ui-panel {
   --panel: color-mix(in oklab, var(--surface-glass-strong) 62%, var(--surface));
@@ -14,38 +13,26 @@
   background-color: var(--panel);
 }
 .direction-card {
-  --route: var(--accent);
-  --ink: color-mix(in oklab, var(--route) 76%, var(--text));
-  counter-increment: route;
   position: relative; isolation: isolate;
-  padding: 24px clamp(18px, 2.1cqi, 28px);
+  padding: 22px clamp(18px, 2.1cqi, 28px);
   display: flex; flex-direction: column;
-  transition: transform .25s var(--ease), border-color .25s;
+  transition: transform .25s var(--ease), border-color .25s, box-shadow .3s;
 }
-.route-motion { --route: var(--accent-2); }
-.route-rl { --route: color-mix(in oklab, var(--accent) 22%, #aa8cf4); }
-html[data-mode="light"] .direction-card { --ink: color-mix(in oklab, var(--route) 53%, var(--text)); }
-.direction-card:is(:hover,:focus-visible) { border-color: var(--route); color: var(--text); }
+.direction-card:is(:hover,:focus-visible) { border-color: var(--ink); color: var(--text); box-shadow: var(--shadow-2); }
 .direction-go, .lab-caption {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: .86rem; line-height: 1.6; font-weight: 600;
 }
 .direction-go { align-self: flex-start; color: var(--ink); }
-.direction-go::before {
-  content: counter(route, decimal-leading-zero);
-  font: 500 .79rem var(--font-mono); letter-spacing: .04em;
-  padding-right: 10px; margin-right: 2px;
-  border-right: 1px solid color-mix(in oklab, currentColor 42%, transparent);
-}
-.direction-go .ui-icon { width: 15px; height: 15px; }
+.direction-go .ui-icon { width: 16px; height: 16px; }
 .route-sketch {
   position: absolute; z-index: -1; top: 10px; right: 5%;
-  width: min(36%, 130px); height: auto;
+  width: min(31%, 116px); height: 65px;
   color: var(--ink); fill: none; stroke: currentColor; stroke-width: 2.4;
   stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
 }
 .direction-card h3 {
-  margin: 48px 0 7px; font-size: clamp(1.07rem, 1.68cqi, 1.35rem);
+  margin: 33px 0 5px; font-size: clamp(1.07rem, 1.72cqi, 1.35rem);
   font-weight: 660; letter-spacing: .01em; line-height: 1.45;
 }
 .direction-card p, .lab-invitation p {
@@ -53,18 +40,24 @@ html[data-mode="light"] .direction-card { --ink: color-mix(in oklab, var(--route
 }
 .direction-card p { text-wrap: balance; }
 .lab-invitation {
-  display: grid; grid-template-columns: 1fr minmax(0, 48%); grid-template-rows: auto auto;
-  align-items: center; gap: 24px 5%;
-  padding: 26px clamp(22px, 3.2cqi, 42px); margin-top: 18px;
-  background-image: radial-gradient(ellipse 70% 135% at 0% 0%, var(--accent-softer), transparent);
+  display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); grid-template-rows: auto auto;
+  align-items: center; gap: 16px 4%;
+  padding: 24px 24px 24px clamp(24px, 3.2cqi, 42px); margin-top: 18px;
+  background-image: radial-gradient(ellipse 62% 145% at 0% 0%, var(--accent-softer), transparent);
 }
 .lab-caption { color: color-mix(in oklab, var(--accent) 78%, var(--text)); }
-.lab-brief { align-self: end; min-width: 0; }
-.lab-brief [data-step-guide]:not([hidden]) { display: inline-block; }
-.lab-invitation h3 { margin: 10px 0 7px; font-size: clamp(1.32rem, 2.1cqi, 1.65rem); line-height: 1.4; }
-.lab-invitation .step-lab { grid-column: 2; grid-row: 1 / 3; }
+.lab-brief { align-self: end; min-width: 0; --control-width: min(100%, 322px); }
+.lab-brief p { text-wrap: pretty; }
+.lab-invitation h3 { margin: 7px 0 6px; font-size: clamp(1.32rem, 2.1cqi, 1.65rem); line-height: 1.4; }
+.lab-invitation .step-lab {
+  grid-column: 2; grid-row: 1 / 3; padding: 16px clamp(14px, 2.1cqi, 26px);
+  background: color-mix(in oklab, var(--panel), var(--bg) 58%);
+  border: 1px solid var(--border); border-radius: 14px;
+}
+.lab-brief .step-controls { width: var(--control-width); margin-top: 14px; }
+.lab-brief .step-readout output { font: 650 .96rem var(--font-mono); }
 .lab-invitation .step-presets {
-  margin-top: 19px; width: min(100%, 322px); font-size: .85rem;
+  margin-top: 16px; width: var(--control-width); font-size: .85rem;
   background: color-mix(in oklab, var(--bg) 52%, var(--panel));
 }
 .step-presets button { flex: 1; padding: 0 6px; font-weight: 550; }
@@ -73,42 +66,55 @@ html[data-mode="light"] .direction-card { --ink: color-mix(in oklab, var(--route
 .lab-links .more { font-size: .86rem; color: var(--text-2); }
 .lab-links .more:hover { color: var(--accent); }
 .lab-invitation:has([data-step-lab][hidden]) { grid-template: auto / minmax(0, 1fr); }
-.lab-invitation:has([data-step-lab][hidden]) .step-presets { display: none; }
+.lab-invitation:has([data-step-lab][hidden]) :is(.step-presets,.step-controls) { display: none; }
+@media (pointer: coarse) {
+  .lab-invitation .step-presets { height: 48px; }
+  .lab-invitation .step-play { min-width: 42px; min-height: 42px; }
+}
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   html:not([data-motion="off"]) .direction-card:hover { transform: translateY(-3px); }
   html:not([data-motion="off"]) .route-sketch { transition: transform .35s var(--ease); }
   html:not([data-motion="off"]) .direction-card:hover .route-sketch { transform: scale(1.05) translateY(-2px); }
 }
+@container explore (max-width: 66rem) {
+  .lab-brief [data-step-guide]:not([hidden]) { display: block; }
+}
 @container explore (max-width: 1030px) {
   .direction-grid { gap: 12px; }
   .direction-card { padding: 20px 17px; }
-  .direction-card h3 { margin-top: 39px; }
+  .direction-card h3 { margin-top: 31px; }
   .direction-card p { font-size: .85rem; }
-  .route-sketch { width: 34%; }
-  .lab-invitation { gap: 20px 4%; margin-top: 12px; }
+  .route-sketch { width: 34%; height: 56px; }
+  .lab-invitation { gap: 12px 3%; margin-top: 12px; padding: 20px; }
   .lab-links { column-gap: 7px; }
 }
 @container explore (max-width: 51rem) {
   .direction-grid { grid-template-columns: 1fr; }
   .direction-card { padding: 19px 22px; }
   .direction-card h3 { margin: 12px 0 4px; font-size: 1.15rem; }
-  .route-sketch { width: min(27%, 145px); top: 50%; translate: 0 -50%; }
+  .route-sketch { width: min(27%, 145px); height: auto; top: 50%; translate: 0 -50%; }
   .direction-card p { max-width: 70%; }
 }
-@container explore (max-width: 43rem) {
-  .lab-invitation { grid-template: auto / minmax(0, 1fr); gap: 22px; padding: 22px; }
+@container explore (max-width: 42rem) {
+  .lab-invitation { grid-template: auto / minmax(0, 1fr); gap: 16px; padding: 22px; }
   .lab-invitation .step-lab { grid-area: auto; }
-  .lab-invitation .step-presets { width: 100%; }
+  .lab-brief { --control-width: 100%; }
+  .lab-brief .step-controls { margin-bottom: -8px; }
   .lab-links { gap: 8px 16px; }
+}
+@container explore (min-width: 33rem) and (max-width: 42rem) {
+  .lab-brief { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 16px; }
+  .lab-intro { grid-row: span 2; }
+  .lab-brief .step-presets, .lab-brief .step-controls { margin-top: 0; }
 }
 @container explore (max-width: 29rem) {
   .direction-card, .lab-invitation { padding: 18px; }
-  .route-sketch { top: 5px; translate: none; width: min(31%, 96px); stroke-width: 2.8; }
+  .route-sketch { top: 5px; translate: none; width: min(31%, 96px); height: 53px; stroke-width: 2.8; }
   .direction-card p { max-width: none; }
   .direction-card h3 { margin-top: 20px; font-size: 1.08rem; }
   .direction-go, .lab-caption, .step-presets button { font-size: .8rem; }
-  .lab-invitation { gap: 16px; }
+  .lab-invitation .step-lab { padding: 13px 10px 10px; }
   .lab-invitation p { font-size: .86rem; }
   .lab-links :is(.btn.small, .more) { font-size: .8rem; gap: 4px; padding-inline: .64em; }
 }
@@ -116,6 +122,8 @@ html[data-mode="light"] .direction-card { --ink: color-mix(in oklab, var(--route
   .direction-card, .lab-invitation { padding-inline: 14px; }
   .direction-go { gap: 5px; }
   .lab-links .more { padding-inline: 0; }
+  .lab-links { column-gap: 10px; justify-content: space-between; }
+  .lab-links :is(.btn.small, .more) { font-size: min(.8rem, 4.6cqi); }
 }
 
 .page-learning .post-layout { display: block; max-width: 1160px; margin: 0 auto; }

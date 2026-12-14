@@ -248,3 +248,80 @@ test('catalog queries share full-site spelling and keep context across search', 
     }
   } finally { await browser.close(); }
 });
+
+test('step response plays, pauses, resumes and stops on manual seek', { skip: !base }, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:1366,height:850}, reducedMotion:'no-preference'});
+    page.setDefaultTimeout(9000);
+    await page.goto(base + '/?motion=on');
+    const play = page.locator('#explore [data-step-play]');
+    const time = page.locator('#explore [data-step-time]');
+    await play.scrollIntoViewIfNeeded();
+    assert.equal(await time.inputValue(), '3');
+    const advancing = from => page.waitForFunction(start => {
+      const t = document.querySelector('#explore [data-step-time]').valueAsNumber;
+      return t > start && t < 3;
+    }, from);
+    const checkStill = async value => {
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.equal(await time.inputValue(), value);
+    };
+    await play.click();
+    await advancing(.1);
+    await play.click();
+    const paused = await time.inputValue();
+    assert.ok(+paused > 0 && +paused < 3);
+    await checkStill(paused);
+    await play.click();
+    await advancing(+paused);
+    await time.fill('0.56');
+    await checkStill('0.56');
+    assert.match(await page.locator('#explore [data-step-position]').textContent(), /1\.31/);
+    await time.press('ArrowRight');
+    assert.equal(await time.inputValue(), '0.57');
+    await time.press('Home');
+    assert.equal(await time.inputValue(), '0');
+    await time.press('End');
+    assert.equal(await time.inputValue(), '3');
+    await play.click();
+    await advancing(.1);
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+    await page.waitForFunction(() => !document.querySelector('[data-step-play]').classList.contains('is-playing'));
+    const offscreen = await time.inputValue();
+    assert.ok(+offscreen < 3, 'leaving the experiment pauses playback');
+    await checkStill(offscreen);
+  } finally { await browser.close(); }
+});
+
+test('touch scrubbing and changing damping preserve the sample time and transfer the chosen ratio', { skip: !base }, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true});
+    page.setDefaultTimeout(9000);
+    await page.goto(base + '/');
+    const lab = page.locator('#explore');
+    const time = lab.locator('[data-step-time]');
+    await time.tap();
+    assert.ok(Math.abs(Number(await time.inputValue()) - 1.5) < .1, 'midpoint tap on the plot selects 1.5 s');
+    await time.fill('1');
+    await lab.locator('[data-step-preset="1"]').tap();
+    assert.equal(await time.inputValue(), '1');
+    assert.match(await lab.locator('[data-step-position]').textContent(), /0\.98/);
+    await lab.locator('#damping').fill('0.35');
+    assert.equal(await time.inputValue(), '1');
+    assert.match(await lab.locator('[data-step-position]').textContent(), /0\.93/);
+    const damping = lab.locator('#damping');
+    const measure = () => damping.evaluate(el => el.getBoundingClientRect().top - el.closest('.lab-invitation').getBoundingClientRect().top);
+    const top = await measure();
+    await damping.fill('0.95');
+    assert.equal(await measure(), top, 'the small overshoot readout must not move the slider');
+    await lab.locator('[data-step-preset="1.4"]').tap();
+    await lab.locator('[data-step-transfer]').tap();
+    await page.waitForURL(url => url.pathname.endsWith('/lab/') && url.searchParams.get('zeta') === '1.40');
+    await page.locator('[data-step-lab]').waitFor({state:'visible'});
+    assert.equal(await page.locator('#damping').inputValue(), '1.4');
+    assert.match(await page.locator('#step-value').innerText(), /过阻尼/);
+    assert.equal(await page.locator('[data-step-time]').count(), 0);
+  } finally { await browser.close(); }
+});

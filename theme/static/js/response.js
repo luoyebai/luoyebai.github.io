@@ -1,10 +1,11 @@
-/* 归一化二阶系统的单位阶跃。只在输入时更新，页面静止时没有动画循环。 */
+/* 归一化二阶系统的单位阶跃。曲线只在调参时计算，播放时单独更新取样点。 */
 (function () {
   'use strict';
   const lab = document.querySelector('[data-step-lab]');
   if (!lab) return;
-  const slider = lab.querySelector('input');
-  const output = lab.querySelector('output');
+  const controls = document.querySelector('[data-step-controls]') || lab;
+  const slider = controls.querySelector('input');
+  const output = controls.querySelector('output');
   const line = lab.querySelector('.response-line');
   const area = lab.querySelector('.response-area');
   const marker = lab.querySelector('.response-peak');
@@ -12,6 +13,9 @@
   const presets = document.querySelectorAll('[data-step-preset]');
   const guide = document.querySelector('[data-step-guide]');
   const transfer = document.querySelector('[data-step-transfer]');
+  const playhead = lab.querySelector('[data-step-time]');
+  const overshoot = lab.querySelector('[data-step-overshoot]');
+  const refreshSample = playhead ? bindPlayback(playhead) : null;
   if (transfer && typeof location !== 'undefined') {
     const incoming = Number(new URLSearchParams(location.search).get('zeta'));
     if (incoming >= .1 && incoming <= 1.5) slider.value = incoming;
@@ -27,6 +31,58 @@
     return 1 - Math.exp(-damping * u) * wave;
   }
 
+  function bindPlayback(time) {
+    const play = lab.querySelector('[data-step-play]');
+    const label = play.querySelector('span');
+    const clock = lab.querySelector('[data-step-clock]');
+    const distance = lab.querySelector('[data-step-position]');
+    const probe = lab.querySelector('.step-probe');
+    const dots = probe.querySelectorAll('circle');
+    const end = Number(time.max);
+    let frame = 0, start = 0;
+
+    function sample() {
+      const t = time.valueAsNumber;
+      const meters = position(t, slider.valueAsNumber);
+      clock.textContent = t.toFixed(2) + ' s';
+      distance.textContent = meters.toFixed(2) + ' m';
+      time.setAttribute('aria-valuetext', t.toFixed(2) + ' 秒，位移 ' + meters.toFixed(2) + ' 米');
+      probe.setAttribute('transform', 'translate(' + (32 + 120 * t) + ' 0)');
+      dots.forEach(dot => dot.setAttribute('cy', (113 - 60 * meters).toFixed(2)));
+      if (!frame) label.textContent = t === end ? '重播' : t === 0 ? '播放' : '继续';
+    }
+
+    function stop() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      play.classList.remove('is-playing');
+      sample();
+    }
+
+    function advance(now) {
+      time.valueAsNumber = Math.min(end, Math.max(0, (now - start) / 1000));
+      if (time.valueAsNumber >= end) { stop(); return; }
+      sample();
+      frame = requestAnimationFrame(advance);
+    }
+    play.addEventListener('click', () => {
+      if (frame) { stop(); return; }
+      if (time.valueAsNumber >= end) time.valueAsNumber = 0;
+      start = performance.now() - time.valueAsNumber * 1000;
+      play.classList.add('is-playing');
+      label.textContent = '暂停';
+      frame = requestAnimationFrame(advance);
+      sample();
+    });
+    time.addEventListener('pointerdown', stop);
+    time.addEventListener('input', stop);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(([entry]) => { if (!entry.isIntersecting && frame) stop(); }).observe(lab);
+    }
+    return sample;
+  }
+
   function plot() {
     const z = slider.valueAsNumber;
     if (transfer) {
@@ -39,12 +95,14 @@
     const peak = z < 1 ? 100 * Math.exp(-Math.PI * z / Math.sqrt(1 - z * z)) : 0;
     const label = z < 1 ? '欠阻尼' : z === 1 ? '临界阻尼' : '过阻尼';
     if (guide) {
-      guide.textContent = z < 1 ? '越过目标后又折返，试着加大阻尼。'
-        : z === 1 ? '刚好不越过目标，比过阻尼时更快。' : '它没有越过目标，但靠近目标更慢。';
+      guide.textContent = z < 1 ? (peak < .1 ? '接近临界阻尼，超调很小。' : '越过目标后折返，可加大阻尼。')
+        : z === 1 ? '刚好不越过目标，收敛较快。' : '没有超调，靠近目标更慢。';
     }
     const percent = peak > 0 && peak < .1 ? '<0.1' : peak.toFixed(1);
-    output.value = z.toFixed(2) + ' · ' + label + ' · 超调 ' + percent + '%';
-    slider.setAttribute('aria-valuetext', output.value);
+    const description = z.toFixed(2) + ' · ' + label + ' · 超调 ' + percent + '%';
+    output.value = overshoot ? z.toFixed(2) : description;
+    if (overshoot) overshoot.textContent = percent + '%';
+    slider.setAttribute('aria-valuetext', description);
     const progress = (z - slider.min) / (slider.max - slider.min);
     slider.style.setProperty('--step-progress', (progress * 100).toFixed(2) + '%');
     presets.forEach(button => {
@@ -65,6 +123,7 @@
       marker.setAttribute('transform', 'translate(' + (32 + 120 * time) + ' ' + (113 - 60 * height) + ')');
       peakLabel.textContent = '峰值 ' + height.toFixed(2) + ' m';
     }
+    if (refreshSample) refreshSample();
   }
   slider.addEventListener('input', plot);
   presets.forEach(button => button.addEventListener('click', () => {
