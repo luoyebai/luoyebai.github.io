@@ -42,7 +42,7 @@ DOXYFILE_ENCODING      = UTF-8
 # 大多数生成的页面和其他一些地方的标题。
 # 默认值为：我的项目。
 
-PROJECT_NAME           = "EVENT_MANGER"
+PROJECT_NAME           = "sum"
 
 # PROJECT_NUMBER 标签可用于输入项目或修订号。
 # 这可以方便地归档生成的文档或某些版本
@@ -54,7 +54,7 @@ PROJECT_NUMBER         =
 # 对于出现在每个页面顶部的项目，应该给观众一个
 # 快速了解该项目的目的。保持描述简短。
 
-PROJECT_BRIEF          = "这是一个简单的订阅者发布者"
+PROJECT_BRIEF          = "C 语言求和库与调用示例"
 
 # 使用 PROJECT_LOGO 标签可以指定包含的徽标或图标
 # 在文档中。标志的最大高度不应超过55
@@ -74,7 +74,7 @@ PROJECT_ICON           =
 # 输入，它将相对于 doxygen 启动的位置。如果
 # 留空将使用当前目录。
 
-OUTPUT_DIRECTORY       = ./
+OUTPUT_DIRECTORY       = docs
 
 # 如果 CREATE_SUBDIRS 标记设置为 YES 那么 doxygen 将创建最多 4096 个
 # 每种输出格式的输出目录下的子目录（2级）
@@ -298,7 +298,7 @@ ALIASES                =
 # members will be omitted, etc.
 # The default value is: NO.
 
-OPTIMIZE_OUTPUT_FOR_C  = NO
+OPTIMIZE_OUTPUT_FOR_C  = YES
 
 # Set the OPTIMIZE_OUTPUT_JAVA tag to YES if your project consists of Java or
 # Python sources only. Doxygen will then generate output that is more tailored
@@ -950,7 +950,7 @@ WARN_LOGFILE           =
 # spaces. See also FILE_PATTERNS and EXTENSION_MAPPING
 # Note: If this tag is empty the current directory is searched.
 
-INPUT                  = ../
+INPUT                  = include src
 
 # This tag can be used to specify the character encoding of the source files
 # that doxygen parses. Internally doxygen uses the UTF-8 encoding. Doxygen uses
@@ -2503,7 +2503,7 @@ HIDE_UNDOC_RELATIONS   = YES
 # set to NO
 # The default value is: NO.
 
-HAVE_DOT               = YES
+HAVE_DOT               = NO
 
 # The DOT_NUM_THREADS specifies the number of dot invocations doxygen is allowed
 # to run in parallel. When set to 0 doxygen will base this on the number of

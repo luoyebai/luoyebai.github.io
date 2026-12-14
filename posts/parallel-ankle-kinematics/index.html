@@ -31,17 +31,17 @@
 <meta name="twitter:title" content="脚踝并联机构：正逆运动学与静力学解算">
 <meta name="twitter:description" content="在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"脚踝并联机构：正逆运动学与静力学解算","url":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","inLanguage":"zh-CN","description":"在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。","image":"https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"脚踝并联机构：正逆运动学与静力学解算","mainEntityOfPage":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","keywords":["运动控制","运动学","人形"],"timeRequired":"PT16M","datePublished":"2025-07-20"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"脚踝并联机构：正逆运动学与静力学解算","url":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","inLanguage":"zh-CN","description":"在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。","image":"https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"脚踝并联机构：正逆运动学与静力学解算","mainEntityOfPage":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","keywords":["运动控制","运动学","人形"],"timeRequired":"PT16M","datePublished":"2025-07-20","dateModified":"2026-12-13"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/parallel-ankle-kinematics/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/site.css?v=4d7bdd41">
+<link rel="stylesheet" href="/assets/themes.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/site.css?v=5fc9f4c5">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/study.css?v=4d7bdd41">
+<link rel="stylesheet" href="/assets/library.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/study.css?v=5fc9f4c5">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -232,6 +232,8 @@
           16 分钟
         </span>
         
+        <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
+        
       </div>
     </div>
   </header>
@@ -325,7 +327,7 @@
 <div class="code-block" data-lang="cpp" data-lines="7"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">CalOutData</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-function">calculate</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Euler</span><span class="tok-operator">&amp;</span> euler<span class="tok-punct">,</span> <span class="tok-keyword">const</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Q</span><span class="tok-operator">&amp;</span> q<span class="tok-punct">,</span> <span class="tok-keyword">const</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Dq</span><span class="tok-operator">&amp;</span> dq<span class="tok-punct">)</span> <span class="tok-keyword">const</span> <span class="tok-punct">{</span>
     <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Q</span> q_c <span class="tok-operator">=</span> <span class="tok-keyword">this</span><span class="tok-operator">-&gt;</span><span class="tok-function">iKCal</span><span class="tok-punct">(</span>euler<span class="tok-punct">)</span><span class="tok-punct">;</span>
     <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Euler</span> e_c <span class="tok-operator">=</span> <span class="tok-keyword">this</span><span class="tok-operator">-&gt;</span><span class="tok-function">fKCal</span><span class="tok-punct">(</span>q<span class="tok-punct">)</span><span class="tok-punct">;</span>
-    <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Gyro</span> gyro <span class="tok-operator">=</span> <span class="tok-keyword">this</span><span class="tok-operator">-&gt;</span><span class="tok-function">dqToGryo</span><span class="tok-punct">(</span>e_c<span class="tok-punct">,</span> q<span class="tok-punct">,</span> dq<span class="tok-punct">)</span><span class="tok-punct">;</span>
+    <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">Gyro</span> gyro <span class="tok-operator">=</span> <span class="tok-keyword">this</span><span class="tok-operator">-&gt;</span><span class="tok-function">dqToGyro</span><span class="tok-punct">(</span>e_c<span class="tok-punct">,</span> q<span class="tok-punct">,</span> dq<span class="tok-punct">)</span><span class="tok-punct">;</span>
 
     <span class="tok-keyword">return</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">CalOutData</span><span class="tok-punct">{</span>q_c<span class="tok-punct">,</span> e_c<span class="tok-punct">,</span> gyro<span class="tok-punct">}</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
@@ -871,7 +873,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-12-14">2026-12-14</time></span>
+      <span>构建于 <time datetime="2026-12-15">2026-12-15</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -1252,14 +1254,14 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=4d7bdd41" defer></script>
-<script src="/assets/library.js?v=4d7bdd41" defer></script>
-<script src="/assets/annotation-sync.js?v=4d7bdd41" defer></script>
-<script src="/assets/study.js?v=4d7bdd41" defer></script>
-<script src="/assets/mujoco-embed.js?v=4d7bdd41" defer></script>
-<script src="/assets/math.js?v=4d7bdd41" defer></script>
+<script src="/assets/site.js?v=5fc9f4c5" defer></script>
+<script src="/assets/library.js?v=5fc9f4c5" defer></script>
+<script src="/assets/annotation-sync.js?v=5fc9f4c5" defer></script>
+<script src="/assets/study.js?v=5fc9f4c5" defer></script>
+<script src="/assets/mujoco-embed.js?v=5fc9f4c5" defer></script>
+<script src="/assets/math.js?v=5fc9f4c5" defer></script>
 
-<script src="/assets/reading.js?v=4d7bdd41" defer></script>
+<script src="/assets/reading.js?v=5fc9f4c5" defer></script>
 </body>
 </html>
 

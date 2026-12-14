@@ -31,18 +31,18 @@
 <meta name="twitter:title" content="四足运控：MPC 代价函数推导与腿部正逆运动学">
 <meta name="twitter:description" content="拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"四足运控：MPC 代价函数推导与腿部正逆运动学","url":"https://luoyebai.github.io/posts/quadruped-mpc-kinematics/","inLanguage":"zh-CN","description":"拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。","image":"https://luoyebai.github.io/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"四足运控：MPC 代价函数推导与腿部正逆运动学","mainEntityOfPage":"https://luoyebai.github.io/posts/quadruped-mpc-kinematics/","keywords":["四足","运动控制","MPC","运动学"],"timeRequired":"PT26M","datePublished":"2026-03-08","dateModified":"2026-09-30"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"四足运控：MPC 代价函数推导与腿部正逆运动学","url":"https://luoyebai.github.io/posts/quadruped-mpc-kinematics/","inLanguage":"zh-CN","description":"拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。","image":"https://luoyebai.github.io/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"四足运控：MPC 代价函数推导与腿部正逆运动学","mainEntityOfPage":"https://luoyebai.github.io/posts/quadruped-mpc-kinematics/","keywords":["四足","运动控制","MPC","运动学"],"timeRequired":"PT26M","datePublished":"2026-03-08","dateModified":"2026-12-13"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/quadruped-mpc-kinematics/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/site.css?v=4d7bdd41">
+<link rel="stylesheet" href="/assets/themes.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/site.css?v=5fc9f4c5">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/study.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/notebook.css?v=4d7bdd41">
+<link rel="stylesheet" href="/assets/library.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/study.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/notebook.css?v=5fc9f4c5">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -235,7 +235,7 @@
           26 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-09-30" title="2026 年 9 月 30 日">2026-09-30</time></span>
+        <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
         
       </div>
     </div>
@@ -500,8 +500,8 @@ R
 <h2 id="机器狗运动学建模">机器狗运动学建模<a class="heading-anchor" href="#机器狗运动学建模" aria-label="锚点">#</a></h2>
 <p><img src="/assets/feishu/quadruped-mpc-kinematics/fig-05.webp" alt="四足机器人模型的站立姿态" loading="lazy" decoding="async"></p>
 <h3 id="参考来源与约定">参考来源与约定<a class="heading-anchor" href="#参考来源与约定" aria-label="锚点">#</a></h3>
-<p>下面的推导沿用 <a href="https://www.robotsfan.com/posts/311d50f4.html" target="_blank" rel="noopener">robotsfan 的四足运动学笔记</a>
-的坐标系约定：从机身往外依次编号 <span class="math-wrap"><span class="math-inline" data-tex="\{0\}">\{0\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 到 <span class="math-wrap"><span class="math-inline" data-tex="\{3\}">\{3\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="\{0\}">\{0\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 固定在机身上，
+<p>下面的推导沿用 robotsfan 四足运动学笔记中的坐标系约定。
+从机身往外依次编号 <span class="math-wrap"><span class="math-inline" data-tex="\{0\}">\{0\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 到 <span class="math-wrap"><span class="math-inline" data-tex="\{3\}">\{3\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="\{0\}">\{0\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 固定在机身上，
 <span class="math-wrap"><span class="math-inline" data-tex="\{3\}">\{3\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 随小腿转动，足端 <span class="math-wrap"><span class="math-inline" data-tex="P">P</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 在 <span class="math-wrap"><span class="math-inline" data-tex="\{3\}">\{3\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 下的坐标恒为 <span class="math-wrap"><span class="math-inline" data-tex="[0,0,l_3]^\top">[0,0,l_3]^\top</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。
 旋转方向按<strong>右手定则</strong>确定。下文选择膝关节弯曲时角度为负的装配分支（<span class="math-wrap"><span class="math-inline" data-tex="\theta_3 &lt; 0">\theta_3 &lt; 0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>）——
 这一点在写代码时最容易搞反，反了之后正运动学看着还挺正常，逆运动学就会解到机械限位外面去。</p>
@@ -1434,7 +1434,7 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-12-14">2026-12-14</time></span>
+      <span>构建于 <time datetime="2026-12-15">2026-12-15</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -1815,16 +1815,16 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=4d7bdd41" defer></script>
-<script src="/assets/library.js?v=4d7bdd41" defer></script>
-<script src="/assets/annotation-sync.js?v=4d7bdd41" defer></script>
-<script src="/assets/study.js?v=4d7bdd41" defer></script>
-<script src="/assets/demo.js?v=4d7bdd41" defer></script>
-<script src="/assets/lab-embed.js?v=4d7bdd41" defer></script>
-<script src="/assets/math.js?v=4d7bdd41" defer></script>
-<script src="/assets/notebook.js?v=4d7bdd41" defer></script>
+<script src="/assets/site.js?v=5fc9f4c5" defer></script>
+<script src="/assets/library.js?v=5fc9f4c5" defer></script>
+<script src="/assets/annotation-sync.js?v=5fc9f4c5" defer></script>
+<script src="/assets/study.js?v=5fc9f4c5" defer></script>
+<script src="/assets/demo.js?v=5fc9f4c5" defer></script>
+<script src="/assets/lab-embed.js?v=5fc9f4c5" defer></script>
+<script src="/assets/math.js?v=5fc9f4c5" defer></script>
+<script src="/assets/notebook.js?v=5fc9f4c5" defer></script>
 
-<script src="/assets/reading.js?v=4d7bdd41" defer></script>
+<script src="/assets/reading.js?v=5fc9f4c5" defer></script>
 </body>
 </html>
 

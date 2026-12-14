@@ -31,17 +31,17 @@
 <meta name="twitter:title" content="强化学习从训练到实机部署，先回放一帧">
 <meta name="twitter:description" content="用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/neon.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"强化学习从训练到实机部署，先回放一帧","url":"https://luoyebai.github.io/posts/sim2real-policy-checklist/","inLanguage":"zh-CN","description":"用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。","image":"https://luoyebai.github.io/assets/bg/neon.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"强化学习从训练到实机部署，先回放一帧","mainEntityOfPage":"https://luoyebai.github.io/posts/sim2real-policy-checklist/","keywords":["强化学习","Sim2Real","仿真","Python"],"timeRequired":"PT5M","datePublished":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"强化学习从训练到实机部署，先回放一帧","url":"https://luoyebai.github.io/posts/sim2real-policy-checklist/","inLanguage":"zh-CN","description":"用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。","image":"https://luoyebai.github.io/assets/bg/neon.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"强化学习从训练到实机部署，先回放一帧","mainEntityOfPage":"https://luoyebai.github.io/posts/sim2real-policy-checklist/","keywords":["强化学习","Sim2Real","仿真","Python"],"timeRequired":"PT5M","datePublished":"2026-12-13","dateModified":"2026-12-15"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/sim2real-policy-checklist/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/site.css?v=4d7bdd41">
+<link rel="stylesheet" href="/assets/themes.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/site.css?v=5fc9f4c5">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/study.css?v=4d7bdd41">
+<link rel="stylesheet" href="/assets/library.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/study.css?v=5fc9f4c5">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -234,6 +234,8 @@
           5 分钟
         </span>
         
+        <span class="meta-item muted">更新于 <time datetime="2026-12-15" title="2026 年 12 月 15 日">2026-12-15</time></span>
+        
       </div>
     </div>
   </header>
@@ -304,7 +306,7 @@
             
             <li><a href="#用-onnx-runtime-核对推理">
               <span class="study-num" aria-hidden="true">04</span>
-              <span class="study-topic">用 ONNX Runtime 核对推理</span><span class="study-time">约 2 分钟</span>
+              <span class="study-topic">用 ONNX Runtime 核对推理</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">对三帧输入逐元素核对输出，再主动交换两列验证测试能够失败。</span>
             </a></li>
             
@@ -340,7 +342,8 @@ q^*=0.5+0.25a">$$z=\frac{q-0.5}{0.2},\qquad
 a=\operatorname{clip}(0.8z,-1,1),\qquad
 q^*=0.5+0.25a$$</div></div>
 <p>当前角度为 <span class="math-wrap"><span class="math-inline" data-tex="(0.7,0.4)">(0.7,0.4)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，归一化后是 <span class="math-wrap"><span class="math-inline" data-tex="(1,-0.5)">(1,-0.5)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，动作是 <span class="math-wrap"><span class="math-inline" data-tex="(0.8,-0.4)">(0.8,-0.4)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，对应的目标角为 <span class="math-wrap"><span class="math-inline" data-tex="(0.7,0.4)">(0.7,0.4)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这是特意选择的自检样本。把左侧输入换成 0.9，输出会碰到限幅，目标只到 0.75。输入输出相同只是第一组样本的巧合。</p>
-<p>动作处理顺序属于模型接口的一部分。这里约定先裁剪再缩放。实际项目要回到所用动作类逐行核对，例如 <a href="https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/envs/mdp/actions/joint_actions.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Isaac Lab 关节动作实现</a>中的缩放、偏置和裁剪顺序。</p>
+<p>这里有两次缩放。先把归一化输入 <span class="math-wrap"><span class="math-inline" data-tex="z">z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 乘以 <span class="math-wrap"><span class="math-inline" data-tex="0.8">0.8</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，再将结果限制在 <span class="math-wrap"><span class="math-inline" data-tex="[-1,1]">[-1,1]</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 内，得到动作 <span class="math-wrap"><span class="math-inline" data-tex="a">a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。最后把 <span class="math-wrap"><span class="math-inline" data-tex="a">a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 乘以 <span class="math-wrap"><span class="math-inline" data-tex="0.25">0.25</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，加上参考角 <span class="math-wrap"><span class="math-inline" data-tex="0.5">0.5</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，得到目标角 <span class="math-wrap"><span class="math-inline" data-tex="q^*">q^*</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+<p>实际项目要按训练时的动作接口核对缩放、偏置和限幅的先后顺序。使用 Isaac Lab 时，可以对照<a href="https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/envs/mdp/actions/joint_actions.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>关节动作实现</a>。</p>
 <h2 id="找到第一个不同的数">找到第一个不同的数<a class="heading-anchor" href="#找到第一个不同的数" aria-label="锚点">#</a></h2>
 <p>运行后只打开一个开关。换序时总长度仍为 2，使用旧帧时数据类型也完全正确。比较每一行，找到第一个发生变化的阶段。旧帧来自人为设定的上一组角度，页面只在本地算数，不连接控制器。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js">demo<span class="tok-punct">.</span>root<span class="tok-punct">.</span>innerHTML<span class="tok-operator">=</span><span class="tok-string">`
@@ -738,7 +741,7 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-12-14">2026-12-14</time></span>
+      <span>构建于 <time datetime="2026-12-15">2026-12-15</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -1119,14 +1122,14 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=4d7bdd41" defer></script>
-<script src="/assets/library.js?v=4d7bdd41" defer></script>
-<script src="/assets/annotation-sync.js?v=4d7bdd41" defer></script>
-<script src="/assets/study.js?v=4d7bdd41" defer></script>
-<script src="/assets/demo.js?v=4d7bdd41" defer></script>
-<script src="/assets/math.js?v=4d7bdd41" defer></script>
+<script src="/assets/site.js?v=5fc9f4c5" defer></script>
+<script src="/assets/library.js?v=5fc9f4c5" defer></script>
+<script src="/assets/annotation-sync.js?v=5fc9f4c5" defer></script>
+<script src="/assets/study.js?v=5fc9f4c5" defer></script>
+<script src="/assets/demo.js?v=5fc9f4c5" defer></script>
+<script src="/assets/math.js?v=5fc9f4c5" defer></script>
 
-<script src="/assets/reading.js?v=4d7bdd41" defer></script>
+<script src="/assets/reading.js?v=5fc9f4c5" defer></script>
 </body>
 </html>
 

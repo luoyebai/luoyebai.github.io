@@ -328,8 +328,15 @@
     });
   }
   var revealables = [].slice.call(document.querySelectorAll('.reveal'));
+  var entries = document.querySelectorAll('.home-journal .latest-entry, .featured-notes .post-card, ' +
+    '.home-flow .direction-card, .home-flow .project-card, .home-flow .lab-invitation, .home-flow .step-lab');
+  entries.forEach(function (el) {
+    el.classList.add('home-entry');
+    if (!el.classList.contains('reveal')) revealables.push(el);
+  });
   var reveals = revealables.map(function (el) {
-    return {el: el, top: 0, lag: 0, target: 0, home: !!(el.closest && el.closest('[data-home-flow]'))};
+    return {el: el, top: 0, lag: 0, target: 0, entry: el.classList.contains('home-entry'),
+      home: !!(el.closest && el.closest('[data-home-flow]'))};
   });
   var chapters = [].slice.call(document.querySelectorAll('[data-scroll-chapter]')).map(function (el) {
     return {el: el, top: 0, height: 1, enter: null, progress: null, enterTarget: 0, progressTarget: 0};
@@ -414,6 +421,7 @@
         return el.classList.contains('reveal');
       }) : [];
       item.top = docTop(item.el);
+      if (item.entry && item.el.classList.contains('step-lab')) item.top += item.el.offsetHeight * .48;
       item.lag = item.home
         ? (window.innerWidth <= 700 ? 0 : clamp(siblings.indexOf(item.el), 0, 2) * .085)
         : clamp(siblings.indexOf(item.el), 0, 5) * .07;
@@ -426,6 +434,12 @@
     var y = window.pageYOffset || 0, vh = window.innerHeight || 800;
     var atBottom = y + vh >= HTML.scrollHeight - 2;
     reveals.forEach(function (item) {
+      if (item.entry) {
+        var distance = y + vh - item.top;
+        if (atBottom || distance >= 0 || item.el.contains(document.activeElement)) item.target = 1;
+        else if (distance < -32) item.target = 0;
+        return;
+      }
       if (!item.home) { item.target = clamp((y + vh * .88 - item.top) / (vh * .44) - item.lag, 0, 1); return; }
       item.target = atBottom || (document.activeElement && item.el.contains(document.activeElement))
         ? 1 : clamp((y + vh * .98 - item.top) / (vh * .52) - item.lag, 0, 1);
@@ -500,7 +514,7 @@
     var revealChanged = false, revealActive = false;
     reveals.forEach(function (item) {
       var value = Number.isFinite(item.el.__rv) ? item.el.__rv : 0;
-      value = item.home ? item.target : follow(value, item.target, 10, dt, .0001);
+      value = item.home || item.entry ? item.target : follow(value, item.target, 10, dt, .0001);
       revealChanged = paintReveal(item.el, value) || revealChanged;
       revealActive = revealActive || value !== item.target;
     });

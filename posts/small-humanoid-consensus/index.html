@@ -31,17 +31,17 @@
 <meta name="twitter:title" content="小型人形机器人的结构、硬件与算法共识">
 <meta name="twitter:description" content="对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"小型人形机器人的结构、硬件与算法共识","url":"https://luoyebai.github.io/posts/small-humanoid-consensus/","inLanguage":"zh-CN","description":"对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。","image":"https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"小型人形机器人的结构、硬件与算法共识","mainEntityOfPage":"https://luoyebai.github.io/posts/small-humanoid-consensus/","keywords":["人形","强化学习","系统工程"],"timeRequired":"PT13M","datePublished":"2026-02-20"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"小型人形机器人的结构、硬件与算法共识","url":"https://luoyebai.github.io/posts/small-humanoid-consensus/","inLanguage":"zh-CN","description":"对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。","image":"https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"小型人形机器人的结构、硬件与算法共识","mainEntityOfPage":"https://luoyebai.github.io/posts/small-humanoid-consensus/","keywords":["人形","强化学习","系统工程"],"timeRequired":"PT13M","datePublished":"2026-02-20","dateModified":"2026-12-13"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/small-humanoid-consensus/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/site.css?v=4d7bdd41">
+<link rel="stylesheet" href="/assets/themes.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/site.css?v=5fc9f4c5">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=4d7bdd41">
-<link rel="stylesheet" href="/assets/study.css?v=4d7bdd41">
+<link rel="stylesheet" href="/assets/library.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/study.css?v=5fc9f4c5">
 
 
 
@@ -229,6 +229,8 @@
           13 分钟
         </span>
         
+        <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
+        
       </div>
     </div>
   </header>
@@ -310,7 +312,7 @@
 
       <div class="prose"><aside class="callout callout-note"><div class="callout-title">怎么看这几张表</div><div class="callout-body"><p>想把现有步态代码移到另一台机器人上，先问三个问题。能控制的关节有几路？每一帧状态从哪里来？切到目标模式后，谁持有控制权？下面依次看 <a href="#结构上的共同点">关节布局</a>、<a href="#硬件上的共同点">硬件配置</a> 和 <a href="#sdk接口的共同点">SDK 接口</a>。原始对照表记录的是当时查到或接触到的配置，厂商后续改版单独注明。最后一节将开源代码可验证的内容与实机算法推测分开。</p></div></aside>
 <h2 id="市面上常见的人形机器人产品">市面上常见的人形机器人产品<a class="heading-anchor" href="#市面上常见的人形机器人产品" aria-label="锚点">#</a></h2>
-<p>本文对照 <a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">宇树 G1</a>、<a href="https://www.engineai.com.cn/product-pm01.html" target="_blank" rel="noopener">众擎 PM01</a>、<a href="https://www.booster.tech/cn/booster-t1/" target="_blank" rel="noopener">加速进化 T1</a> 和 <a href="https://www.agibot.com.cn/products/X2" target="_blank" rel="noopener">智元灵犀 X2</a>。同名产品也有多个版本。部署前先确定机型、版本和选配件，再选对应的模型与 SDK。</p>
+<p>本文对照 <a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">宇树 G1</a>、<a href="https://www.engineai.com.cn/product-pm01.html" target="_blank" rel="noopener">众擎 PM01</a>、<a href="https://docs.booster.tech/docs/product-manual/t1/getting-started/overview/" target="_blank" rel="noopener">加速进化 T1</a> 和 <a href="https://www.agibot.com.cn/products/X2" target="_blank" rel="noopener">智元灵犀 X2</a>。同名产品也有多个版本。部署前先确定机型、版本和选配件，再选对应的模型与 SDK。</p>
 <div class="media-row" data-cols="4" style="--cols:4"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-01.webp" alt="宇树 G1" loading="lazy" decoding="async"></div><figcaption>宇树 G1</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-02.webp" alt="众擎 PM01" loading="lazy" decoding="async"></div><figcaption>众擎 PM01</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-03.webp" alt="加速进化 T1" loading="lazy" decoding="async"></div><figcaption>加速进化 T1</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-04.webp" alt="智元灵犀 X2" loading="lazy" decoding="async"></div><figcaption>智元灵犀 X2</figcaption></figure></div>
 <hr>
 <h2 id="结构上的共同点">结构上的共同点<a class="heading-anchor" href="#结构上的共同点" aria-label="锚点">#</a></h2>
@@ -345,7 +347,7 @@
 <tbody>
 <tr><td><a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">G1 与 G1 EDU</a></td><td>G1 基础款列 23 路。EDU 可增配腰部、手腕和手部关节，整机宣传的上限不能直接当作基础款的控制维数。</td></tr>
 <tr><td><a href="https://www.engineai.com.cn/open/docs/pm01/pm01/01?entry=home" target="_blank" rel="noopener">PM01 教育版</a></td><td>文档列出 24 个自由度和约 43 kg 的带电重量。原表的约 42 kg 没有注明是否含电池，称重条件应单独记录。</td></tr>
-<tr><td><a href="https://www.booster.tech/booster-t1/" target="_blank" rel="noopener">T1</a></td><td>先按具体配置核对 23 路版本。选配手臂或手部模组后，重新检查模型和状态数组。</td></tr>
+<tr><td><a href="https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.xml" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>T1（23 自由度模型）</a></td><td>先按具体配置核对 23 路版本。选配手臂或手部模组后，重新检查模型和状态数组。</td></tr>
 <tr><td><a href="https://www.agibot.com.cn/products/X2" target="_blank" rel="noopener">X2 焕新版</a></td><td>青春焕新版与旗舰焕新版分别为 30、31 个本体自由度。单臂均为 7、腰部 3、单腿 6，头部的 1 或 2 解释了总数之差。末端灵巧手另计。</td></tr>
 </tbody></table></div>
 <p>原表中整机约重 30～42 kg。早期把 40 kg 作为目标的想法不能当成四款产品的共同上限。做结构设计时应先冻结关节名称、顺序、方向和可控范围。模型、SDK 和策略都从这份清单核对，脚底接触形状再单独检查。</p>
@@ -734,7 +736,7 @@
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-12-14">2026-12-14</time></span>
+      <span>构建于 <time datetime="2026-12-15">2026-12-15</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -1111,12 +1113,12 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=4d7bdd41" defer></script>
-<script src="/assets/library.js?v=4d7bdd41" defer></script>
-<script src="/assets/annotation-sync.js?v=4d7bdd41" defer></script>
-<script src="/assets/study.js?v=4d7bdd41" defer></script>
+<script src="/assets/site.js?v=5fc9f4c5" defer></script>
+<script src="/assets/library.js?v=5fc9f4c5" defer></script>
+<script src="/assets/annotation-sync.js?v=5fc9f4c5" defer></script>
+<script src="/assets/study.js?v=5fc9f4c5" defer></script>
 
-<script src="/assets/reading.js?v=4d7bdd41" defer></script>
+<script src="/assets/reading.js?v=5fc9f4c5" defer></script>
 </body>
 </html>
 

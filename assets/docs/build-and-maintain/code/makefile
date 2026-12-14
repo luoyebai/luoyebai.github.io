@@ -1,21 +1,18 @@
-TARGET=main
-OBJS = sum.o
-CC = g++
-INCLUDE_DIR=include
-SRC_DIR=src
-BUILD_DIR=build
-CFLAGS=-I$(INCLUDE_DIR) -O2 -o
+# 在工程根目录运行 make，然后运行 ./build/app。
+CC = cc
+CFLAGS = -std=c17 -Wall -Wextra -g
 
+.PHONY: all clean
+all: build/app
 
-main: $(OBJS) $(SRC_DIR)/main.c
-	$(CC) $(BUILD_DIR)/*.o $(SRC_DIR)/main.c $(CFLAGS) $(BUILD_DIR)/$(TARGET)
+build/app: build/main.o build/sum.o
+	$(CC) $^ -o $@
 
-sum.o: $(SRC_DIR)/sum.c
-	$(CC) -c $(SRC_DIR)/sum.c $(CFLAGS) $(BUILD_DIR)/sum.o
+build/%.o: src/%.c include/sum.h | build
+	$(CC) -Iinclude $(CFLAGS) -c $< -o $@
 
+build:
+	mkdir -p build
 
-.PHONY : clean
-clean :
-	rm -rf $(BUILD_DIR)/*
-
-
+clean:
+	$(RM) build/app build/main.o build/sum.o

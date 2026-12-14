@@ -119,11 +119,13 @@
     var context2 = flowCtx;
     context2.setTransform(flowDpr, 0, 0, flowDpr, 0, 0);
     context2.clearRect(0, 0, flowW, flowH);
-    if (staticMode() || !flowVisible || document.hidden) return;
+    if (staticMode() || document.hidden) return;
     var vh = flowH;
     context2.lineCap = 'round'; context2.lineJoin = 'round';
-    var ambient = bounds ? clamp((vh * .60 - bounds.bottom) / (vh * .70), 0, 1) : 0;
-    if (ambient > .01) drawAmbient(ambient * (colors.light ? .12 : .19));
+    var blend = bounds ? clamp((vh * .60 - bounds.bottom) / (vh * .70), 0, 1) : 0;
+    var minimum = showingOrbit ? .38 : .8;
+    drawAmbient((minimum + (1 - minimum) * blend) * (colors.light ? .14 : .19));
+    if (!flowVisible) return;
     if (flowW <= 700) return;
     var bridgeRect = flowBridge ? flowBridge.getBoundingClientRect() : null;
     var bridgeMid = bridgeRect && bridgeRect.height > 0 ? bridgeRect.top + bridgeRect.height / 2 : null;
@@ -267,7 +269,7 @@
   }
   function ease(v, target, rate, dt) { return dt ? target + (v - target) * Math.exp(-rate * dt) : v; }
   function staticMode() { return paused || reduce.matches || root.getAttribute('data-motion') === 'off'; }
-  function unavailable() { return staticMode() || document.hidden || (!(visible && showingOrbit) && !flowVisible); }
+  function unavailable() { return staticMode() || document.hidden || (!flowCtx && !(visible && showingOrbit)); }
   function palette() {
     var style = getComputedStyle(root);
     function color(name, fallback) { return style.getPropertyValue(name).trim() || fallback; }
@@ -611,6 +613,9 @@
   }
   function frame(now) {
     raf = 0; if (unavailable()) { stop(); return; }
+    if (!flowVisible && !(visible && showingOrbit) && last !== null && now - last < 32) {
+      raf = requestAnimationFrame(frame); return;
+    }
     var raw = last === null ? 0 : (now - last) / 1000, dt = clamp(raw, 0, .05); last = now;
     if (pendingPointer) {
       var e = pendingPointer; pendingPointer = null;
@@ -700,7 +705,7 @@
   window.addEventListener('resize', measureFlow, {passive:true});
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType && e.pointerType !== 'mouse') return;
-    if (!bounds || bounds.bottom > 0 || staticMode()) { leanTX = leanTY = 0; return; }
+    if (!flowW || !flowH || (showingOrbit && visible) || staticMode()) { leanTX = leanTY = 0; return; }
     leanTX = clamp(e.clientX / flowW * 2 - 1, -1, 1);
     leanTY = clamp(e.clientY / flowH * 2 - 1, -1, 1);
   }, {passive:true});
