@@ -29,21 +29,24 @@
   const sort = tools.querySelector('[data-sort]');
   const results = tools.querySelector('[data-results]');
   const clear = tools.querySelector('[data-clear]');
+  const searchAll = tools.querySelector('[data-search-all]');
+  const search = window.BlogSearch;
+  const normalize = search?.normalize || (text => text.toLowerCase());
   const filters = tools.querySelectorAll('[data-filter]');
   const views = tools.querySelectorAll('[data-view]');
   const isLab = tools.dataset.catalog === 'lab';
   const stateKey = isLab ? 'lab' : 'library';
   function readCards(root) {
     if (isLab) return Array.from(root.querySelectorAll('[data-group]'), card => ({
-      card, group: card.dataset.group, text: (card.dataset.group + ' ' + card.textContent).toLowerCase()
+      card, group: card.dataset.group, text: normalize(card.dataset.group + ' ' + card.textContent)
     }));
     return Array.from(root.querySelectorAll('article.post-card'), card => ({
       card,
       featured: card.dataset.featured === 'true',
       minutes: Number(card.dataset.minutes),
       date: card.querySelector('time').dateTime,
-      text: Array.from(card.querySelectorAll('.card-title, .card-summary, .pill'), el => el.textContent)
-        .join(' ').toLowerCase()
+      tags: Array.from(card.querySelectorAll('.pill'), el => el.textContent.trim()),
+      text: normalize(Array.from(card.querySelectorAll('.card-title, .card-summary, .pill'), el => el.textContent).join(' '))
     }));
   }
   const page = readCards(grid);
@@ -76,7 +79,8 @@
     render();
   }
   function render(requestIndex = false) {
-    const keywords = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const phrase = normalize(query.value.trim());
+    const keywords = search ? search.keywords(phrase) : phrase.split(/\s+/).filter(Boolean);
     const active = Boolean(keywords.length || filter !== 'all' || (sort && sort.value !== 'default'));
     if (active && !all && !pending && requestIndex) loadIndex();
     filters.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === filter)));
@@ -84,9 +88,16 @@
     grid.classList.toggle('is-list', view === 'list');
     clear.hidden = !active;
     if (pager) pager.hidden = active && !!all;
-    const items = active ? (all || page).filter(item =>
+    const source = all || page;
+    const find = words => source.filter(item =>
       (isLab ? (filter === 'all' || filter === item.group) : matches[filter](item)) &&
-      keywords.every(word => item.text.includes(word))) : page;
+      words.every(word => item.text.includes(word)));
+    let items = active ? find(keywords) : page;
+    if (!items.length && !isLab && search) {
+      const parts = search.splitTopic(phrase, source);
+      if (parts) items = find(parts);
+    }
+    if (searchAll) searchAll.hidden = !search || pending || !keywords.length || !!items.length;
     if (sort && compare[sort.value]) items.sort(compare[sort.value]);
     if (items.length !== grid.children.length || items.some((item, i) => grid.children[i] !== item.card)) {
       grid.replaceChildren(...items.map(item => item.card));
@@ -103,6 +114,7 @@
   filters.forEach(btn => btn.addEventListener('click', () => { filter = btn.dataset.filter; update(); }));
   views.forEach(btn => btn.addEventListener('click', () => { view = btn.dataset.view; update(); }));
   query.addEventListener('input', update);
+  searchAll?.addEventListener('click', () => search.searchAll(query.value));
   if (sort) sort.addEventListener('change', update);
   clear.addEventListener('click', () => {
     query.value = '';

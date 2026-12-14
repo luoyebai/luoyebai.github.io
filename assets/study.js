@@ -754,7 +754,7 @@
     document.addEventListener('focusin', e => {
       if (immersive && e.target.closest('.nav,.mobile-toc,.toc,.study-rail')) document.body.classList.remove('study-scrolling');
     });
-    if (helper) helper.textContent = '拖选文字或长按选中后批注，笔记默认保存在本机。';
+    if (helper) helper.textContent = '拖选或长按文字即可批注，笔记默认保存在本机。';
     function visit(entry) {
       if (entry.path !== path) {
         if (!articlePath(entry.path, base)) return;

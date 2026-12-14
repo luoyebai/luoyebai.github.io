@@ -38,7 +38,7 @@
   var flowCtx = null;
   try { flowCtx = flowCanvas && flowCanvas.getContext ? flowCanvas.getContext('2d', {alpha: true}) : null; } catch (ignore) {}
   var flowW = 0, flowH = 0, flowDpr = 1;
-  var flowVisible = false, flowChapters = [], flowCards = [], flowRows = [];
+  var flowVisible = false, flowChapters = [], flowCards = [];
   var flowDots = {x: 0, y: 0}, flowBridge = null;
   var leanX = 0, leanY = 0, leanTX = 0, leanTY = 0;
   function readStep(el, name) {
@@ -51,7 +51,6 @@
       .filter(function (el) { return !el.hidden && el.offsetParent !== null; });
     flowCards = [].slice.call(document.querySelectorAll(
       '.home-flow .card'));
-    flowRows = [].slice.call(document.querySelectorAll('.home-flow .latest-entry'));
     flowBridge = document.querySelector('.page-home .flow-bridge a');
     var pills = [].slice.call(document.querySelectorAll('.home-flow .tag-cloud .tag-pill'));
     pills.forEach(function (pill, index) {
@@ -141,7 +140,7 @@
       var headY = r.top + (r.bottom - r.top) * progress;
       var headClamped = clamp(headY, top, bottom);
       if (enter > .2) {
-        var bands = el.querySelectorAll('.direction-card, .lab-invitation, .card, .latest-entry, .tag-cloud');
+        var bands = el.querySelectorAll('.direction-card, .lab-invitation, .card, .tag-cloud');
         var bandTops = [];
         for (var bi = 0; bi < bands.length; bi++) {
           var bandRect = bands[bi].getBoundingClientRect();
@@ -228,21 +227,6 @@
       flowDot(context2, glowX, glowY, 9, colors.warm, .12);
       flowDot(context2, glowX, glowY, 3.4, colors.warm, .42);
       flowDot(context2, glowX, glowY, 1.5, colors.text, .95);
-    }
-    for (var ri = 0; ri < flowRows.length; ri++) {
-      var row = flowRows[ri];
-      var rrv = readStep(row, '--rv');
-      if (!(rrv > .05 && rrv < .995)) continue;
-      var rr = row.getBoundingClientRect();
-      if (rr.bottom < -20 || rr.top > vh + 20 || rr.width < 80) continue;
-      var hx = rr.left + rr.width * rrv, hy = rr.top;
-      context2.globalAlpha = .26 * (1 - rrv * .35);
-      context2.strokeStyle = colors.accent; context2.lineWidth = 1.2;
-      context2.beginPath();
-      context2.moveTo(Math.max(rr.left, hx - Math.min(120, rr.width * .3)), hy);
-      context2.lineTo(hx, hy); context2.stroke();
-      flowDot(context2, hx, hy, 7, colors.accent, .10);
-      flowDot(context2, hx, hy, 2.2, colors.text, .8);
     }
     if (bounds && flowChapters.length) {
       var first = flowChapters[0].getBoundingClientRect();

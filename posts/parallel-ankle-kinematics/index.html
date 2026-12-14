@@ -36,12 +36,12 @@
 <link rel="canonical" href="https://luoyebai.github.io/posts/parallel-ankle-kinematics/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
-<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/themes.css?v=93650b53">
+<link rel="stylesheet" href="/assets/site.css?v=93650b53">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=376bee4c">
-<link rel="stylesheet" href="/assets/study.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/library.css?v=93650b53">
+<link rel="stylesheet" href="/assets/study.css?v=93650b53">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -223,7 +223,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
           </svg>
-          <time datetime="2025-07-20">2025 年 7 月 20 日</time>
+          <time datetime="2025-07-20" title="2025 年 7 月 20 日">2025-07-20</time>
         </span>
         <span class="meta-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -277,9 +277,9 @@
 
       
       <section class="study-guide" aria-label="阅读导览">
-        <p><strong>读前准备</strong>先确认角度单位、右手坐标系和旋转顺序。数值检查用到三角函数与矩阵求解。</p>
         <details>
-          <summary>章节提要 <span>约 16 分钟</span></summary>
+          <summary>读前准备与章节提要</summary>
+          <p><strong>读前准备</strong>先确认角度单位、右手坐标系和旋转顺序。数值检查用到三角函数与矩阵求解。</p>
           <ol>
             
             <li><a href="#脚踝并联解算需求">
@@ -351,7 +351,7 @@ keys <span class="tok-operator">=</span> <span class="tok-punct">(</span><span c
 <span class="tok-keyword">for</span> key<span class="tok-punct">,</span> values <span class="tok-keyword">in</span> <span class="tok-builtin">zip</span><span class="tok-punct">(</span>keys<span class="tok-punct">,</span> <span class="tok-builtin">zip</span><span class="tok-punct">(</span><span class="tok-operator">*</span>rows<span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
     <span class="tok-builtin">print</span><span class="tok-punct">(</span>key<span class="tok-punct">,</span> <span class="tok-builtin">min</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-builtin">max</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
 <p>如果读出的范围超出历史配置中的 <code>min_max</code>，先检查正负方向、零位和角度单位。不要直接把超出范围的数据裁掉。</p>
-<figure class="docvideo media-shim"><video src="/assets/feishu/parallel-ankle-kinematics/video-01.mp4" poster="/assets/feishu/parallel-ankle-kinematics/video-01.jpg" preload="metadata" muted loop playsinline controls aria-label="符号回归拟合出的函数与评估结果"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>符号回归拟合出的函数与评估结果</figcaption></figure>
+<figure class="docvideo media-shim"><video src="/assets/feishu/parallel-ankle-kinematics/video-01.mp4" poster="/assets/feishu/parallel-ankle-kinematics/video-01.jpg" preload="none" muted loop playsinline controls aria-label="符号回归拟合出的函数与评估结果"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>符号回归拟合出的函数与评估结果</figcaption></figure>
 <p><strong>历史脚本所用的依赖</strong></p>
 <div class="code-block" data-lang="bash" data-lines="1"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">pip install pysr sympy pandas numpy matplotlib scikit-learn</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
 <p><strong>拟合配置</strong></p>
@@ -615,7 +615,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <p class="card-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
-        <time datetime="2026-12-13">2026 年 12 月 13 日</time>
+        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
         <span>4 分钟</span>
         <span class="card-meta-end">
@@ -661,7 +661,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <p class="card-summary">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
-        <time datetime="2026-12-13">2026 年 12 月 13 日</time>
+        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
         <span>4 分钟</span>
         <span class="card-meta-end">
@@ -707,7 +707,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <p class="card-summary">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
-        <time datetime="2026-03-08">2026 年 3 月 8 日</time>
+        <time datetime="2026-03-08" title="2026 年 3 月 8 日">2026-03-08</time>
         <span class="sep" aria-hidden="true"></span>
         <span>26 分钟</span>
         <span class="card-meta-end">
@@ -871,7 +871,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
+      <span>构建于 <time datetime="2026-12-14">2026-12-14</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -1252,14 +1252,14 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=376bee4c" defer></script>
-<script src="/assets/library.js?v=376bee4c" defer></script>
-<script src="/assets/annotation-sync.js?v=376bee4c" defer></script>
-<script src="/assets/study.js?v=376bee4c" defer></script>
-<script src="/assets/mujoco-embed.js?v=376bee4c" defer></script>
-<script src="/assets/math.js?v=376bee4c" defer></script>
+<script src="/assets/site.js?v=93650b53" defer></script>
+<script src="/assets/library.js?v=93650b53" defer></script>
+<script src="/assets/annotation-sync.js?v=93650b53" defer></script>
+<script src="/assets/study.js?v=93650b53" defer></script>
+<script src="/assets/mujoco-embed.js?v=93650b53" defer></script>
+<script src="/assets/math.js?v=93650b53" defer></script>
 
-<script src="/assets/reading.js?v=376bee4c" defer></script>
+<script src="/assets/reading.js?v=93650b53" defer></script>
 </body>
 </html>
 

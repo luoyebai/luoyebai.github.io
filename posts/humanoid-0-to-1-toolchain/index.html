@@ -36,12 +36,12 @@
 <link rel="canonical" href="https://luoyebai.github.io/posts/humanoid-0-to-1-toolchain/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=376bee4c">
-<link rel="stylesheet" href="/assets/site.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/themes.css?v=93650b53">
+<link rel="stylesheet" href="/assets/site.css?v=93650b53">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=376bee4c">
-<link rel="stylesheet" href="/assets/study.css?v=376bee4c">
+<link rel="stylesheet" href="/assets/library.css?v=93650b53">
+<link rel="stylesheet" href="/assets/study.css?v=93650b53">
 
 
 
@@ -222,7 +222,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
           </svg>
-          <time datetime="2026-02-14">2026 年 2 月 14 日</time>
+          <time datetime="2026-02-14" title="2026 年 2 月 14 日">2026-02-14</time>
         </span>
         <span class="meta-item">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -276,9 +276,9 @@
 
       
       <section class="study-guide" aria-label="阅读导览">
-        <p><strong>读前准备</strong>熟悉关节和坐标系，知道发布者会把一组状态打包发给订阅者。</p>
         <details>
-          <summary>章节提要 <span>约 17 分钟</span></summary>
+          <summary>读前准备与章节提要</summary>
+          <p><strong>读前准备</strong>熟悉关节和坐标系，知道发布者会把一组状态打包发给订阅者。</p>
           <ol>
             
             <li><a href="#小型人形机器人研发0到1方案介绍">
@@ -474,7 +474,7 @@ py<span class="tok-operator">::</span>class_<span class="tok-operator">&lt;</spa
 <span class="tok-function">redraw</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"demo.root.innerHTML = `\n\u003csection style=\"font:14px/1.6 system-ui\">\n  \u003cdiv class=\"demo-controls\">\n    \u003clabel>IMU 采样频率\n      \u003cselect id=\"imu-rate\">\n        \u003coption value=\"400\">400 Hz\u003c/option>\n        \u003coption value=\"50\">50 Hz\u003c/option>\n        \u003coption value=\"45\">45 Hz\u003c/option>\n      \u003c/select>\n    \u003c/label>\n    \u003clabel for=\"imu-packet\">状态包时刻 \u003coutput id=\"imu-time\">\u003c/output>\u003c/label>\n  \u003c/div>\n  \u003cinput type=\"range\" id=\"imu-packet\" style=\"width:100%\" min=\"0\" max=\"50\" step=\"2\" value=\"20\">\n  \u003cdiv id=\"imu-timeline\" aria-hidden=\"true\">\u003c/div>\n  \u003coutput id=\"imu-reading\" style=\"display:block\" aria-live=\"polite\">\u003c/output>\n\u003c/section>`;\nconst ui = id => demo.root.querySelector('#imu-' + id);\nfunction redraw() {\n  const rate = Number(ui('rate').value), t = Number(ui('packet').value);\n  // 比较整数乘积，避免在两个时刻恰好重合时受浮点舍入影响。\n  const k = Math.floor(t * rate / 1000);\n  const sample = k * 1000 / rate;\n  const repeat = t > 0 && Math.floor((t - 2) * rate / 1000) === k;\n  const x = ms => 56 + ms * 5.2;\n  const row = (label, hz, y, active) => {\n    let svg = '\u003ctext x=\"0\" y=\"' + (y + 4) + '\">' + label + '\u003c/text>';\n    for (let i = 0; i * 1000 \u003c= 50 * hz; ++i) {\n      svg += '\u003ccircle cx=\"' + x(i * 1000 / hz) + '\" cy=\"' + y +\n        '\" r=\"' + (i === active ? 5 : 2.4) + '\" opacity=\"' + (i === active ? 1 : .36) + '\"/>';\n    }\n    return svg;\n  };\n  ui('time').textContent = t + ' ms';\n  ui('timeline').innerHTML = '\u003csvg viewBox=\"0 0 328 98\" width=\"100%\" fill=\"currentColor\" font-size=\"12\">' +\n    '\u003cpath d=\"M' + x(sample) + ' 20 L' + x(t) + ' 58\" stroke=\"var(--accent)\" stroke-width=\"2\"/>' +\n    row('IMU', rate, 20, k) + row('DDS', 500, 58, t / 2) +\n    '\u003ctext x=\"56\" y=\"87\">0 ms\u003c/text>\u003ctext x=\"316\" y=\"87\" text-anchor=\"end\">50 ms\u003c/text>\u003c/svg>';\n  ui('reading').textContent = '采样 ' + sample.toFixed(2) + ' ms · 年龄 ' +\n    (t - sample).toFixed(2) + ' ms · ' + (repeat ? '沿用上包读数' : '新采样');\n}\nui('rate').onchange = ui('packet').oninput = redraw;\nredraw();"</script></div>
 <p>50 Hz 时，20 ms 恰好产生下一次采样。45 Hz 时，要到约 22.22 ms 才有新读数，最早由 24 ms 的包带走。实际部署还要叠加时钟偏移、网络延迟和调度抖动。可以接着做 <a href="/posts/dds-qos-tuning/#小实验消息到了为什么还是旧的">接收队列实验</a>，看缓冲如何进一步改变数据年龄。</p>
 <p><strong>再用完整的部署代码验证响应。</strong> 让控制程序和 MuJoCo 异步通信，一次只改变一种更新频率。保留同一组初始条件和参考动作，对照每轮输入的时间戳、跟踪误差和力矩曲线。</p>
-<figure class="docvideo media-shim"><video src="/assets/feishu/humanoid-0-to-1-toolchain/video-01.mp4" poster="/assets/feishu/humanoid-0-to-1-toolchain/video-01.jpg" preload="metadata" muted loop playsinline controls aria-label="仿真里跑部署代码：完全异步的控制回路"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>仿真里跑部署代码：完全异步的控制回路</figcaption></figure>
+<figure class="docvideo media-shim"><video src="/assets/feishu/humanoid-0-to-1-toolchain/video-01.mp4" poster="/assets/feishu/humanoid-0-to-1-toolchain/video-01.jpg" preload="none" muted loop playsinline controls aria-label="仿真里跑部署代码：完全异步的控制回路"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>仿真里跑部署代码：完全异步的控制回路</figcaption></figure>
 <p>把这段回放中的峰值和持续负载分开看。若某个关节长时间超过额定力矩，回查模型参数与负载假设，再评估是否需要换电机。如果不同控制参数下都无法完成相同的目标动作，还要回到机构行程和算法假设查原因。</p>
 <hr>
 <h3 id="小机器人真机后台程序">小机器人真机后台程序<a class="heading-anchor" href="#小机器人真机后台程序" aria-label="锚点">#</a></h3>
@@ -629,7 +629,7 @@ config
 <hr>
 <h3 id="最终效果">最终效果<a class="heading-anchor" href="#最终效果" aria-label="锚点">#</a></h3>
 <p>这次演示中，仿真和真机使用同一套 SDK 通信，切换时部署代码保持不变。实际调试时还要分别核对两端的数据更新频率、关节方向和限位。</p>
-<figure class="docvideo media-shim"><video src="/assets/feishu/humanoid-0-to-1-toolchain/video-02.mp4" poster="/assets/feishu/humanoid-0-to-1-toolchain/video-02.jpg" preload="metadata" muted loop playsinline controls aria-label="同一份 SDK 通讯，仿真直接切真机"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>同一份 SDK 通讯，仿真直接切真机</figcaption></figure>
+<figure class="docvideo media-shim"><video src="/assets/feishu/humanoid-0-to-1-toolchain/video-02.mp4" poster="/assets/feishu/humanoid-0-to-1-toolchain/video-02.jpg" preload="none" muted loop playsinline controls aria-label="同一份 SDK 通讯，仿真直接切真机"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>同一份 SDK 通讯，仿真直接切真机</figcaption></figure>
 <hr>
 </div>
       <script type="application/json" id="study-data">{"examples":{"2":{"steps":[{"start":1,"end":1,"text":"每秒发布 500 个状态包，相邻两包相隔 2 毫秒。"},{"start":2,"end":2,"text":"IMU 每 2.5 毫秒更新一次，因此部分状态包会重复同一读数。"},{"start":3,"end":3,"text":"电机控制频率与发包频率相同，仍需要分别核对时刻。"}],"variant":["400","500"]},"1":{"steps":[{"start":1,"end":3,"text":"订阅器实例由共享指针管理，C++ 与 Python 需要约定好所有权。"},{"start":4,"end":5,"text":"构造函数接收并保存 Python 回调，消息到达后才需要调用它。"},{"start":6,"end":11,"text":"打开与关闭通信通道是两个独立动作。省略号处需要实际实现。"},{"start":12,"end":14,"text":"私有数据成员没有在这段接口示例里展开。"},{"start":16,"end":18,"text":"为 C++ 的订阅器绑定 Python 类名及共享指针持有方式。"},{"start":19,"end":21,"text":"向 Python 暴露以 handler 为参数的构造函数。"},{"start":22,"end":22,"text":"绑定打开通道的方法。"},{"start":23,"end":24,"text":"绑定关闭通道的方法，使调用者可以主动停止订阅。"}]}},"symbols":{},"anchors":["小型人形机器人研发0到1方案介绍","小机器人导出urdf展示","小机器人通讯sdk","小机器人mujoco仿真","小机器人真机后台程序","小机器人部署调试代码","小机器人客户端","最终效果"]}</script>
@@ -694,7 +694,7 @@ config
       <p class="card-summary">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
-        <time datetime="2026-12-13">2026 年 12 月 13 日</time>
+        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
         <span>4 分钟</span>
         <span class="card-meta-end">
@@ -740,7 +740,7 @@ config
       <p class="card-summary">采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
-        <time datetime="2026-12-13">2026 年 12 月 13 日</time>
+        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
         <span>4 分钟</span>
         <span class="card-meta-end">
@@ -786,7 +786,7 @@ config
       <p class="card-summary">用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
-        <time datetime="2026-12-13">2026 年 12 月 13 日</time>
+        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
         <span>5 分钟</span>
         <span class="card-meta-end">
@@ -950,7 +950,7 @@ config
       <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-12-13">2026-12-13</time></span>
+      <span>构建于 <time datetime="2026-12-14">2026-12-14</time></span>
     </p>
     <p class="footer-meta">
       <span class="footer-meta-label">字体</span>
@@ -1327,13 +1327,13 @@ config
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=376bee4c" defer></script>
-<script src="/assets/library.js?v=376bee4c" defer></script>
-<script src="/assets/annotation-sync.js?v=376bee4c" defer></script>
-<script src="/assets/study.js?v=376bee4c" defer></script>
-<script src="/assets/demo.js?v=376bee4c" defer></script>
+<script src="/assets/site.js?v=93650b53" defer></script>
+<script src="/assets/library.js?v=93650b53" defer></script>
+<script src="/assets/annotation-sync.js?v=93650b53" defer></script>
+<script src="/assets/study.js?v=93650b53" defer></script>
+<script src="/assets/demo.js?v=93650b53" defer></script>
 
-<script src="/assets/reading.js?v=376bee4c" defer></script>
+<script src="/assets/reading.js?v=93650b53" defer></script>
 </body>
 </html>
 

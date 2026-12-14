@@ -5,9 +5,9 @@ const cacheName = 'blog-reading-v1:' + base.pathname;
 const absolute = path => new URL(path,base).href;
 const pages = new Set(["", "docs/", "docs/attributes-and-reasons/", "docs/be-a-detective/", "docs/build-and-maintain/", "docs/c-to-cpp/", "docs/camera-handeye-calibration/", "docs/cpp-build-packages/", "docs/cpp/", "docs/face-recognition/", "docs/learning/", "docs/linux-c/", "docs/linux-intro/", "docs/mini-linux/", "docs/mini-sh/", "docs/pointers/", "docs/python-first/", "docs/ros-intro/", "docs/ros-sim/", "docs/ros-tools/", "docs/shell-and-languages/", "docs/slam-intro/", "docs/vision/", "docs/what-is-programming/", "docs/windows-to-linux/", "learning/", "posts/", "posts/arm-impedance-control/", "posts/cpp-python-code-style/", "posts/cpp-toolchain/", "posts/dds-qos-tuning/", "posts/humanoid-0-to-1-toolchain/", "posts/legacy-gait-tuning/", "posts/mpc-qp-workshop/", "posts/mujoco-dynamics-viewer/", "posts/page/2/", "posts/parallel-ankle-kinematics/", "posts/quadruped-mpc-kinematics/", "posts/realtime-control-loop/", "posts/ros2-latency-benchmark/", "posts/runnable-demos/", "posts/sam3-foundationpose-6d-pose/", "posts/sim2real-policy-checklist/", "posts/small-humanoid-consensus/", "projects/", "projects/arm-impedance-ctrl/", "projects/cordis-cpp/", "projects/git-vis/", "projects/joysonrobot_comm/"].map(absolute));
 const offline = absolute('offline.html');
-const indexes = new Set(Object.keys({"search-index.json": "cc855ae6bb1e371a", "posts/library.html": "4c8d023b97226cfb"}).map(absolute));
+const indexes = new Set(Object.keys({"search-index.json": "cc855ae6bb1e371a", "posts/library.html": "62b93ced44998d40"}).map(absolute));
 const searchIndex = absolute('search-index.json');
-const core = [...["assets/images/favicon.svg", "posts/", "assets/themes.css?v=376bee4c", "assets/site.css?v=376bee4c", "assets/site.js?v=376bee4c", "assets/reading.js?v=376bee4c", "assets/catalog.css?v=376bee4c", "assets/library.css?v=376bee4c", "assets/library.js?v=376bee4c", "assets/ui/select.css?v=376bee4c"].map(absolute), ...indexes];
+const core = [...["assets/images/favicon.svg", "posts/", "assets/themes.css?v=93650b53", "assets/site.css?v=93650b53", "assets/site.js?v=93650b53", "assets/reading.js?v=93650b53", "assets/catalog.css?v=93650b53", "assets/library.css?v=93650b53", "assets/library.js?v=93650b53", "assets/ui/select.css?v=93650b53"].map(absolute), ...indexes];
 const prefix = absolute('assets/');
 const asset = url => url.href.startsWith(prefix) &&
   !/\/(?:vendor\/mujoco|tools|files)\//.test(url.pathname) &&
@@ -16,7 +16,12 @@ const asset = url => url.href.startsWith(prefix) &&
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    await cache.addAll([offline,...core].map(url => new Request(url,{cache:'reload'})));
+    // Reuse the page's versioned bundles on first install. Pages and search
+    // indexes can change independently and must still be refreshed.
+    await cache.addAll([offline,...core].map(url => {
+      const versioned = url.startsWith(prefix) && new URL(url).searchParams.has('v');
+      return new Request(url, {cache: versioned ? 'force-cache' : 'reload'});
+    }));
     await self.skipWaiting();
   })());
 });
