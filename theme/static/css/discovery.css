@@ -20,7 +20,6 @@
   position: relative; isolation: isolate;
   padding: 24px clamp(18px, 2.1cqi, 28px);
   display: flex; flex-direction: column;
-  background-image: radial-gradient(ellipse 76% 115% at 90% 0%, color-mix(in oklab, var(--route) 14%, transparent), transparent);
   transition: transform .25s var(--ease), border-color .25s;
 }
 .route-motion { --route: var(--accent-2); }
@@ -40,9 +39,9 @@ html[data-mode="light"] .direction-card { --ink: color-mix(in oklab, var(--route
 }
 .direction-go .ui-icon { width: 15px; height: 15px; }
 .route-sketch {
-  position: absolute; z-index: -1; top: 6px; right: 4%;
-  width: min(38%, 139px); height: auto;
-  color: var(--ink); fill: none; stroke: currentColor; stroke-width: 1.55;
+  position: absolute; z-index: -1; top: 10px; right: 5%;
+  width: min(36%, 130px); height: auto;
+  color: var(--ink); fill: none; stroke: currentColor; stroke-width: 2.4;
   stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
 }
 .direction-card h3 {
@@ -105,7 +104,7 @@ html[data-mode="light"] .direction-card { --ink: color-mix(in oklab, var(--route
 }
 @container explore (max-width: 29rem) {
   .direction-card, .lab-invitation { padding: 18px; }
-  .route-sketch { top: 6px; translate: none; width: min(31%, 96px); }
+  .route-sketch { top: 5px; translate: none; width: min(31%, 96px); stroke-width: 2.8; }
   .direction-card p { max-width: none; }
   .direction-card h3 { margin-top: 20px; font-size: 1.08rem; }
   .direction-go, .lab-caption, .step-presets button { font-size: .8rem; }

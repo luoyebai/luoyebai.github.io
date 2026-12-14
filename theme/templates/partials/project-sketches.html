@@ -1,0 +1,51 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    {{! 插件接入同一段运行时，分出两个依赖。 }}
+    <g id="project-plugins">
+      <path d="M17 43h12m16 0h15m55 0h7q11 0 11-11t10-11h5m-26 22q11 0 11 11t10 11h5"/>
+      <circle cx="37" cy="43" r="8"/>
+      <path d="M60 26q0-5 5-5 19-1 44 0 6 0 6 6v32q0 6-6 6-22 1-44 0-5 0-5-5Z"/>
+      <path d="m79 36-8 7 8 7m17-14 8 7-8 7m-6-19-6 24M75 13v8m13-8v8m13-8v8M75 65v8m13-8v8m13-8v8"/>
+      <rect x="148" y="13" width="16" height="16" rx="4"/>
+      <rect x="148" y="57" width="16" height="16" rx="4"/>
+      <path d="M7 43h2m154-4 7-2m-8 9 5 2" opacity=".65"/>
+    </g>
+    {{! 分支从左下方的提交分出，在右侧合入主线。 }}
+    <g id="project-branches">
+      <path d="M9 59q7-1 16 0m18 0h37m18 0h32m18 0h23m-9-8 10 8-10 8"/>
+      <path d="M34 50q0-27 25-27h5m16 0h21m16 0q22 1 22 27"/>
+      <circle cx="34" cy="59" r="9"/>
+      <circle cx="89" cy="59" r="9"/>
+      <circle cx="139" cy="59" r="9"/>
+      <circle cx="139" cy="59" r="3" fill="currentColor" stroke="none"/>
+      <circle cx="72" cy="23" r="8"/>
+      <circle cx="109" cy="23" r="8"/>
+      <path d="M17 34 11 32m15-5-2-7m122 11 5-5m-13-4 1-6" opacity=".65"/>
+    </g>
+    {{! 相机话题经消息总线送到机器人。 }}
+    <g id="project-messages">
+      <path d="M10 36q0-5 5-5h6l4-7q8-1 15 0l4 7h7q5 0 5 5v23q0 5-5 5-17 1-36 0-5 0-5-5ZM17 38h3"/>
+      <circle cx="33" cy="47" r="10"/>
+      <path d="M64 35q4-5 9-7m39 0q6 2 11 9m-7-1 8 3 1-8" stroke-width="2.4"/>
+      <path d="M79 22q0-3 3-3h21q3 0 3 3v15q0 3-3 3H82q-3 0-3-3Zm1-1 13 10 12-10"/>
+      <path d="M130 44q0-5 5-5 12-1 26 0 5 0 5 5v16q0 5-5 5h-26q-5 0-5-5Zm18-5v-8m-24 18v7m48-7v7"/>
+      <circle cx="148" cy="27" r="4"/>
+      <path d="M141 50v5m14-5v5" stroke-width="4"/>
+      <path d="M67 54q26 16 51 1" stroke-dasharray="4 7" opacity=".65"/>
+    </g>
+    {{! 机械臂压缩弹簧，力的方向用箭头标出。 }}
+    <g id="project-force">
+      <path d="M18 70h142m-134 0 5-10h31l5 10M39 60l15-32m-3 32 15-28"/>
+      <circle cx="63" cy="23" r="9"/>
+      <path d="M72 19l40 10M71 30l38 9"/>
+      <circle cx="117" cy="36" r="8"/>
+      <path d="M117 44v4m-16 0h32m-16 0v4l-10 3 20 4-20 4 10 4v3"/>
+      <path d="M145 17v24m-7-6 7 7 7-7M40 20q-3 4-3 11m-7-17q-5 6-5 14"/>
+    </g>
+    {{! 新项目统一显示代码窗口。 }}
+    <g id="project-code">
+      <path d="M40 20q0-7 7-7 43-1 86 0 7 0 7 7v44q0 7-7 7H47q-7 0-7-7ZM40 30h100m-89-8h1m8 0h1m8 0h1"/>
+      <path d="m77 42-10 8 10 8m26-16 10 8-10 8m-9-19-8 22M20 35l7 3m-8 11 8-2m126-9 7-3m-7 12 8 2"/>
+    </g>
+  </defs>
+</svg>

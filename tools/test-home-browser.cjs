@@ -60,6 +60,49 @@ test('orbit controls stay under the canvas and clear of the reading shelf at eve
   } finally { await browser.close(); }
 });
 
+test('mobile policy scene distinguishes horizontal rotation, tap pulses and native vertical scrolling', { skip: !base }, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true, serviceWorkers:'block'});
+    page.setDefaultTimeout(9000);
+    await page.goto(base + '/?motion=on');
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('[data-scene-toggle]').click();
+    await page.locator('[data-orbit-mode="policy"]').click();
+    const canvas = page.locator('#hero-orbit');
+    await canvas.scrollIntoViewIfNeeded();
+    const box = await canvas.boundingBox();
+    const x = Math.round(box.x + box.width / 2), y = Math.round(box.y + box.height * .65);
+    const top = await page.evaluate(() => scrollY);
+
+    // Real touch input lets the browser arbitrate pan-y and issue pointercancel.
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, dx = 0, dy = 0) => cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{x:x + dx, y:y + dy}]
+    });
+    await touch('touchStart');
+    for (let dx = 20; dx <= 100; dx += 20) await touch('touchMove', dx);
+    await page.waitForFunction(() => Math.abs(window.__orbitField.info().rotation[0]) > .3);
+    await touch('touchEnd');
+    assert.equal(await page.evaluate(() => scrollY), top);
+    assert.equal(await page.evaluate(() => window.__orbitField.info().interaction.kind), 'idle');
+
+    await page.touchscreen.tap(x, y);
+    await page.waitForFunction(() => {
+      const {interaction} = window.__orbitField.info();
+      return interaction.kind === 'pulse' && interaction.strength > .01;
+    });
+    await page.waitForFunction(() => window.__orbitField.info().interaction.kind === 'idle');
+    await touch('touchStart');
+    for (let dy = 20; dy <= 100; dy += 20) await touch('touchMove', 0, -dy);
+    await touch('touchEnd');
+    await page.waitForFunction(start => scrollY > start + 30, top);
+    const state = await page.evaluate(() => window.__orbitField.info());
+    assert.equal(state.interaction.kind, 'idle');
+    assert.ok(Math.abs(state.rotation[1]) < .001, 'scrolling through the scene must not tilt it');
+  } finally { await browser.close(); }
+});
+
 test('home exposes stories without scrolling and resumes only on explicit request', { skip: !base }, async () => {
   const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
   try {

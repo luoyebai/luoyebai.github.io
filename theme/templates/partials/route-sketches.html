@@ -1,53 +1,38 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <g id="packet-node">
-      <path d="M-18 0v7L0 17 18 7V0" fill="currentColor" fill-opacity=".18"/>
-      <path d="M0-10 18 0 0 10-18 0Z" fill="var(--surface)"/>
-      <path d="M0-10 18 0 0 10-18 0Z" fill="currentColor" fill-opacity=".28"/>
-      <path d="M0 10v7" opacity=".6"/>
-      <ellipse rx="4" ry="2.3" fill="currentColor" stroke="none"/>
-    </g>
+    {{! 消息和时延。纸飞机的航迹绕过时钟。 }}
     <g id="sketch-middleware">
-      <path d="M9 63 65 31 135 70M26 71 83 39 127 63M68 86 132 49" opacity=".2"/>
-      <path d="m31 52 40-23 42 24M31 52l40 23 42-22" stroke-dasharray="3 4"/>
-      <path d="M31 52 71 75 113 53" opacity=".45"/>
-      <use href="#packet-node" x="71" y="24"/>
-      <use href="#packet-node" x="29" y="48"/>
-      <use href="#packet-node" x="113" y="48"/>
-      <g fill="currentColor" stroke="none">
-        <circle cx="45" cy="44" r="3"/><circle cx="96" cy="43" r="3"/>
-        <circle cx="71" cy="75" r="4"/><circle cx="71" cy="75" r="9" opacity=".2"/>
-      </g>
+      <path d="M13 68c15 14 55 7 48-7-5-10-19 1-7 12 8 7 22 2 26-9"
+            stroke-dasharray="4 6" stroke-width="2" opacity=".8"/>
+      <path d="M34 21c-10 0-17 7-16 17s8 16 17 16c9-1 16-8 16-17-1-10-7-16-17-16Z"/>
+      <path d="M34 28v10l8 4M30 14h8m-4 0v6m13 4 4-4"/>
+      <path d="M65 40Q94 26 132 14q-5 24-21 54L91 52l-6 9-3-16Z"/>
+      <path d="M82 45q24-16 50-31L91 52"/>
     </g>
+    {{! 髋、膝、踝三个关节。虚线只标足端经过的路径。 }}
     <g id="sketch-motion">
-      <path d="M13 73 52 53 93 74 54 94Z" opacity=".25"/>
-      <path d="M26 71v5q23 15 46 0v-5" fill="currentColor" fill-opacity=".18"/>
-      <ellipse cx="49" cy="70" rx="23" ry="8" fill="currentColor" fill-opacity=".22"/>
-      <path d="M18 49C25 1 98-8 123 33M79 74q26 8 45-16" stroke-dasharray="3 4" opacity=".65"/>
-      <path d="M38 68V55h22v13q-11 6-22 0Z" fill="var(--surface)"/>
-      <path d="m41 49 18-30 14 9-16 32Z" fill="var(--surface)"/>
-      <path d="m41 49 18-30 14 9-16 32Z" fill="currentColor" fill-opacity=".45"/>
-      <path d="m69 15 33 13-5 13-36-9Z" fill="var(--surface)"/>
-      <path d="m69 15 33 13-5 13-36-9Z" fill="currentColor" fill-opacity=".22"/>
-      <g fill="var(--surface)" stroke-width="2">
-        <circle cx="49" cy="55" r="10"/><circle cx="66" cy="24" r="9"/><circle cx="100" cy="35" r="7"/>
-      </g>
-      <g fill="currentColor" stroke="none">
-        <circle cx="49" cy="55" r="4"/><circle cx="66" cy="24" r="3.5"/><circle cx="100" cy="35" r="2.5"/>
-      </g>
-      <path d="m105 40 6 7m-10 9 1-7 10-4 6 5" stroke-width="3"/>
-      <path d="M104 63h10m-5-5v10" stroke-width="2"/>
+      <path d="M46 82h38m16 0h27" opacity=".55"/>
+      <path d="M76 65C89 42 109 48 116 71" stroke-width="2.2" stroke-dasharray="4 6"/>
+      <path d="m107 67 10 6 3-11"/>
+      <path d="M48 11q15 2 33 0m-16 2v5"/>
+      <path d="M58 25 36 40m27-8L43 46M39 53l18 16m-13-23 19 16"/>
+      <circle cx="65" cy="25" r="7"/>
+      <circle cx="37" cy="47" r="7"/>
+      <circle cx="63" cy="68" r="6"/>
+      <path d="M63 74v3l15-2M23 32q-8 10-5 21m-5-5 6 7 5-8"/>
+    </g>
+    {{! 同一台小机器人从仿真窗口走到桌面。 }}
+    <g id="sketch-bot">
+      <path d="M-15-3q0-5 5-5h20q5 0 5 5v12q0 5-5 5h-20q-5 0-5-5Zm14-5v-6"/>
+      <circle cx="-1" cy="-16" r="2"/>
+      <path d="M-6 1v4M6 1v4" stroke-width="3.5"/>
     </g>
     <g id="sketch-rl">
-      <path d="m5 65 32 18 32-18-32-18ZM75 65l32 18 32-18-32-18Z" opacity=".3"/>
-      <path d="m13 34 24-13 24 13v27L37 74 13 61Zm0 0 24 13 24-13M37 47v27"/>
-      <path d="M37 21v27L13 61m24-13 24 13M13 47l24 13 24-13M25 28l24 13v26M49 28 25 41v26" stroke-dasharray="3 3" opacity=".48"/>
-      <path d="m83 34 24-13 24 13v27l-24 13-24-13Z" fill="currentColor" fill-opacity=".17"/>
-      <path d="m83 34 24 13 24-13-24-13Z" fill="currentColor" fill-opacity=".52"/>
-      <path d="M107 47v27l24-13V34Z" fill="currentColor" fill-opacity=".24"/>
-      <path d="m69 42 5 5-5 5" stroke-width="2.5"/>
-      <path d="M51 17Q71 4 92 17" stroke-dasharray="3 4" opacity=".55"/>
-      <path d="m94 11 1 8-8 1"/>
+      <path d="M11 31q0-5 5-5 22-1 45 0 5 0 5 5v30q0 5-5 5-23 1-45 0-5 0-5-5Zm27 36v8m-12 1q12-1 24 0"/>
+      <use href="#sketch-bot" transform="translate(38 47) scale(.87)"/>
+      <path d="M70 21q17-12 33 2m-1-9 3 10-11-1"/>
+      <use href="#sketch-bot" x="108" y="47"/>
+      <path d="M94 52q-9 2-12 10m41-11q8-1 9-9M101 62l-3 12h-6m23-12 3 11 6 1"/>
     </g>
   </defs>
 </svg>

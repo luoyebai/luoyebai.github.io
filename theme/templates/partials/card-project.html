@@ -1,23 +1,37 @@
-<article class="card project-card reveal" data-tiltable>
+<article class="card project-card {{#if home_sketch}}project-{{home_sketch}}{{else}}reveal{{/if}}"{{#unless home_sketch}} data-tiltable{{/unless}}>
   {{! 命中层：绝对定位铺满整张卡片，永不参与变形，所以点击永远可靠。
       标签要单独可点，所以不能把内容包进这个 <a>（<a> 不能嵌套）。 }}
   <a class="card-link" href="{{build.basePath}}{{url}}"><span class="sr-only">{{title}}</span></a>
   <div class="card-tilt">
-    {{> partials/card-cover.html}}
+    {{#unless home_sketch}}{{> partials/card-cover.html}}{{/unless}}
     <div class="card-body">
+      {{#if home_sketch}}
+      <div class="project-figure">
+        {{#if status}}<span class="project-state">{{status}}</span>{{/if}}
+        <svg class="project-sketch" viewBox="0 0 180 84" aria-hidden="true"><use href="#project-{{home_sketch}}"/></svg>
+      </div>
+      {{else}}
       <div class="card-tags">
         {{#if status}}<span class="pill pill-accent">{{status}}</span>{{/if}}
         {{#each tag_links}}<a class="pill" href="{{build.basePath}}/tags/{{slug}}/">{{name}}</a>{{/each}}
       </div>
-      <h3 class="card-title">{{title}}</h3>
+      {{/if}}
+      <h3 class="card-title">{{title}}{{#if home_sketch}}{{> partials/catalog-arrow.html}}{{/if}}</h3>
+      {{#if home_sketch}}
+      <p class="card-summary" data-preview-summary="{{summary}}">{{#if tagline}}{{tagline}}{{else}}{{summary}}{{/if}}</p>
+      {{else}}
       <p class="card-summary">{{summary}}</p>
       {{#if stack}}
       <div class="stack">
         {{#each stack}}<span class="chip">{{.}}</span>{{/each}}
       </div>
       {{/if}}
+      {{/if}}
       <div class="card-meta">
         <time datetime="{{date}}" title="{{date_text}}">{{date}}</time>
+        {{#if home_sketch}}
+        <div class="card-tags">{{#each tag_links}}<a href="{{build.basePath}}/tags/{{slug}}/">{{name}}</a>{{/each}}</div>
+        {{/if}}
         {{> partials/card-meta-end.html}}
       </div>
     </div>

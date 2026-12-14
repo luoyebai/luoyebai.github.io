@@ -258,6 +258,100 @@ test('a quick click between animation frames still produces a visible finite res
   }
 });
 
+test('small mouse movements preserve clicks, but dragging rotates and eases home without a click', () => {
+  const click = harness(); click.tick();
+  click.event('pointerdown');
+  click.event('pointermove', {clientX: 754, clientY: 353});
+  click.event('pointerup', {buttons: 0}, click.window);
+  click.tick(8);
+  assert.equal(interaction(click).kind, 'attract');
+  assert.ok(interaction(click).strength > .01);
+  close(Math.hypot(...click.info.rotation), 0);
+
+  const h = harness(); h.click('policy'); h.tick();
+  h.event('pointerdown');
+  assert.equal(h.stage.capture, 1);
+  h.event('pointermove', {clientX: 550, clientY: 450});
+  h.tick(12);
+  const [yaw, pitch] = h.info.rotation;
+  assert.ok(Math.abs(yaw) > .5 && Math.abs(pitch) > .25);
+  assert.equal(interaction(h).held, false);
+  h.event('pointerup', {buttons: 0}, h.window);
+  assert.equal(h.stage.capture, null);
+  h.tick(8);
+  close(interaction(h).strength, 0, 1e-6);
+  h.info.rotation.forEach((value, i) => {
+    const before = [yaw, pitch][i];
+    assert.ok(value * before > 0 && Math.abs(value) < Math.abs(before), 'return gradually on both axes');
+  });
+  h.tick(180);
+  close(Math.hypot(...h.info.rotation), 0, .002);
+});
+
+test('vertical touch movement yields to page scroll without rotating or pulsing before cancellation', () => {
+  const h = harness({compact: true}); h.tick();
+  const touch = {pointerType: 'touch', pointerId: 3};
+  h.event('pointerdown', touch);
+  for (const [clientX, clientY] of [[753, 325], [756, 295]]) {
+    assert.ok(!h.event('pointermove', {...touch, clientX, clientY}).defaultPrevented);
+    h.tick(3);
+    close(Math.hypot(...h.info.rotation), 0);
+  }
+  h.event('pointercancel', {...touch, buttons: 0}, h.window);
+  h.tick(5);
+  assert.equal(interaction(h).kind, 'idle');
+});
+
+test('only a completed primary touch tap pulses, never a swipe or cancelled touch', () => {
+  const h = harness({compact: true}); h.tick();
+  const touch = {pointerType: 'touch', pointerId: 3};
+  h.event('pointerdown', touch);
+  h.event('pointercancel', {...touch, buttons: 0}, h.window);
+  assert.equal(interaction(h).kind, 'idle');
+  h.event('pointerdown', {...touch, isPrimary: false});
+  h.event('pointerup', {...touch, buttons: 0, isPrimary: false}, h.window);
+  assert.equal(interaction(h).kind, 'idle');
+  h.event('pointerdown', touch);
+  h.event('pointermove', {...touch, clientX: 570});
+  h.tick(8);
+  assert.ok(Math.abs(h.info.rotation[0]) > .5);
+  close(h.info.rotation[1], 0);
+  h.event('pointerup', {...touch, buttons: 0}, h.window);
+  h.tick(8);
+  assert.equal(interaction(h).kind, 'idle');
+  h.event('pointerdown', touch);
+  h.event('pointermove', {...touch, clientX: 748});
+  assert.equal(interaction(h).kind, 'idle');
+  h.event('pointerup', {...touch, buttons: 0}, h.window);
+  h.tick(15);
+  assert.equal(interaction(h).kind, 'pulse');
+  assert.ok(interaction(h).strength > .01);
+});
+
+test('paused and reduced-motion stages ignore taps and drags without replaying them on resume', () => {
+  for (const setting of ['pause', 'reduce', 'off']) {
+    const h = harness(); h.tick();
+    const disable = value => setting === 'pause' ? h.pauseToggle() : setting === 'reduce' ? h.reduced(value) :
+      h.root.setAttribute('data-motion', value ? 'off' : 'on');
+    disable(true);
+    assert.ok(!h.stage.classList.contains('is-interactive'));
+    for (const pointerType of ['mouse', 'touch']) {
+      for (const drag of [false, true]) {
+        assert.ok(!h.event('pointerdown', {pointerType}).defaultPrevented);
+        if (drag) h.event('pointermove', {pointerType, clientX: 550});
+        h.event('pointerup', {pointerType, buttons: 0}, h.window);
+        assert.equal(h.stage.capture, null);
+        assert.equal(interaction(h).kind, 'idle');
+        assert.equal(h.frames.size, 0);
+      }
+    }
+    disable(false); h.tick(12);
+    assert.equal(h.info.running, true);
+    assert.equal(interaction(h).kind, 'idle');
+    close(Math.hypot(...h.info.rotation), 0);
+  }
+});
+
 test('reversing attraction into spreading preserves geometry until time advances', () => {
   const h = harness(); h.tick(); h.event('pointerdown', {button: 0}); h.tick(40);
   assert.ok(interaction(h).strength > .9);
@@ -356,6 +450,8 @@ test('changing performance preference at DPR 1 rebuilds the advertised curve res
 test('steady animation avoids random regeneration, gradient churn and unbounded drawing work', () => {
   const h = harness(); h.tick(2); const initialRandom = h.randomCalls, gradients = h.gradients;
   for (let i = 0; i < 180; i++) {
+    if (i === 40) h.click('signal');
+    if (i === 95) h.click('policy');
     const before = h.operations; h.tick();
     assert.ok(h.operations - before < 4000, `frame ${i}: ${h.operations - before} canvas calls`);
   }

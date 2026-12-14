@@ -105,114 +105,70 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
 .page-home .home-flow .section-head p:not(.flow-caption) { max-width: 58ch; font-size: .84rem; line-height: 1.75; }
 
 
-/* ---------------------------------------------------------------------------
-   下面能点的那一块：随滚轮「先成形、再显字」
+/* 项目卡保持整行对齐，静态图例和正文随时可读。 */
+.project-section { container: projects / inline-size; }
+.project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.project-grid .project-card {
+  --tone: var(--accent);
+  --ink: color-mix(in oklab, var(--tone) 76%, var(--text));
+  font-family: var(--font-sans);
+}
+.project-grid .project-branches { --tone: var(--accent-2); }
+.project-grid .project-messages { --tone: color-mix(in oklab, var(--accent) 22%, #aa8cf4); }
+.project-grid .project-force { --tone: #e7ac61; }
+html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab, var(--tone) 53%, var(--text)); }
+.project-grid .card-tilt {
+  container: project-card / inline-size;
+  background: color-mix(in oklab, var(--surface-glass-strong) 62%, var(--surface));
+}
+.project-grid .card-tilt::before, .project-grid .card-tilt::after { content: none; }
+.project-grid .project-card:is(:hover,:focus-within) .card-tilt { border-color: var(--ink); }
+.project-grid .card-body { padding: 14px clamp(18px, 6.5cqi, 28px) 16px; }
+.project-figure {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  margin-bottom: 9px; color: var(--ink);
+}
+.project-state {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
+  font-size: .82rem; font-weight: 600;
+}
+.project-state::before { content: ""; width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
+.project-sketch {
+  width: min(52%, 180px); height: auto; margin-left: auto; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.project-grid .card-title { font-size: clamp(1.08rem, 5.25cqi, 1.32rem); text-wrap: initial; }
+.project-grid .card-title .ui-icon { width: .8em; height: .8em; margin-left: 8px; color: var(--ink); }
+.project-grid .project-card:is(:hover,:focus-within) .card-title { color: var(--ink); }
+.project-grid .card-summary { font-size: .9rem; line-height: 1.8; display: block; text-wrap: balance; }
+.project-grid .card-meta { gap: 8px 16px; padding-top: 12px; flex-wrap: nowrap; }
+.project-grid .card-tags { gap: 10px; align-items: center; margin: 0; }
+.project-grid .card-tags a { display: inline-flex; align-items: center; min-height: 28px; color: var(--text-2); }
+.project-grid .card-tags a:is(:hover,:focus-visible) { color: var(--ink); text-decoration: underline; }
+.project-grid .pin:not(.pin-muted) { display: none; }
 
-   四层效果全部从**同一个** --rv 派生（相位在 CSS 里用 clamp(calc()) 算，
-   不再加第二个 JS 时钟），顺序是刻意的：
-
-     B 景深      封面卡从远处推进（桌面）
-     A 描边      1px 强调色沿「上→右→下→左」依次画完，再淡出交给真实边框
-     C 遮罩      封面从顶部一条缝向下展开（像被扫描线扫出来）
-     D 分层落位  封面 / 标题 / 摘要 / meta 依次到位，不是整块一起淡入
-
-   为什么容器自己的 opacity 用一条**更陡**的曲线：描边要抢在内容前面被看见，
-   而 opacity 是父子相乘的，容器一直停在 0.2 的话描边也永远亮不起来。
---------------------------------------------------------------------------- */
-.page-home .home-flow .reveal {
-  --p-box: clamp(0, calc((var(--rv, 1) - .05) * 6), 1);
-  --p-edge1: clamp(0, calc((var(--rv, 1) - .03) * 5), 1);
-  --p-edge2: clamp(0, calc((var(--rv, 1) - .22) * 5), 1);
-  --p-edge3: clamp(0, calc((var(--rv, 1) - .41) * 5), 1);
-  --p-edge4: clamp(0, calc((var(--rv, 1) - .60) * 5), 1);
-  --p-trace: clamp(0, calc((var(--rv, 1) - .02) * 9), 1);
-  --p-trace-out: clamp(0, calc((var(--rv, 1) - .80) * 5), 1);
-  --p-cover: clamp(0, calc((var(--rv, 1) - .10) * 2.6), 1);
-  --p-title: clamp(0, calc((var(--rv, 1) - .22) * 2.4), 1);
-  --p-sum: clamp(0, calc((var(--rv, 1) - .34) * 2.4), 1);
-  --p-meta: clamp(0, calc((var(--rv, 1) - .46) * 2.6), 1);
-  /* 进场用的 3D：--p-tilt 从 1 退到 0 */
-  --p-tilt: clamp(0, calc(1 - var(--rv, 1) * 1.35), 1);
-  /* 描边的笔宽：跑线时 2px 才看得清，落定之后收成 1px —— 剩下的是「余温」而不是描边 */
-  --edge-w: calc(2px - var(--p-trace-out) * 1px);
+@container projects (max-width: 1030px) {
+  .project-grid { gap: 12px; }
+  .project-grid .card-body { padding: 12px 17px 14px; }
+  .project-grid .card-summary { font-size: .85rem; }
+  .project-grid .card-meta { gap: 8px; }
+  .project-grid .card-tags { gap: 7px; }
 }
-
-/* ---- 容器：快速成形（边框先立起来），而不是整体慢慢淡入 ---- */
-html.reveal-driven .page-home .home-flow .card.reveal {
-  opacity: var(--p-box);
-  transform: translate3d(0, calc((1 - var(--p-box)) * 10px), 0);
-  backface-visibility: hidden;
+@container projects (max-width: 51rem) {
+  .project-grid { grid-template-columns: 1fr; }
+  .project-grid .card-body { position: relative; padding: 17px 20px 13px; }
+  .project-figure { min-height: 1.35rem; margin-bottom: 8px; }
+  .project-state { margin-top: 0; }
+  .project-sketch { position: absolute; right: 18px; top: 10px; width: min(31%, 132px); }
+  .project-grid .card-title { max-width: 66%; margin-bottom: 5px; font-size: 1.08rem; }
+  .project-grid .card-summary { margin-bottom: 12px; }
+  .project-grid .card-meta { gap: 8px 14px; padding-top: 9px; }
 }
-
-/* 封面卡在桌面上从远处推进。 */
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  html.reveal-driven .page-home .home-flow .card.reveal {
-    transform:
-      perspective(1500px)
-      translate3d(0, calc(var(--p-tilt) * 26px), calc(var(--p-tilt) * -120px));
-    transform-origin: 50% 60%;
-  }
-}
-
-/* ---- A：沿四条边依次描出来（单伪元素 + 四层渐变，不用 canvas） ---- */
-html.reveal-driven .page-home .home-flow .card::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  z-index: 4;
-  border-radius: inherit;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--accent), var(--accent)),
-    linear-gradient(var(--accent), var(--accent)),
-    linear-gradient(var(--accent), var(--accent)),
-    linear-gradient(var(--accent), var(--accent));
-  background-repeat: no-repeat;
-  background-size:
-    calc(var(--p-edge1) * 100%) var(--edge-w),
-    var(--edge-w) calc(var(--p-edge2) * 100%),
-    calc(var(--p-edge3) * 100%) var(--edge-w),
-    var(--edge-w) calc(var(--p-edge4) * 100%);
-  background-position: left top, right top, right bottom, left bottom;
-  /* 跑完不归零：留下 20% 的「余温」（笔宽同时收成 1px）。
-     于是进场那条亮线不是凭空长出来又凭空消失 —— 它把这条边点亮，人走了还留着。
-     hover 时边框变满强调色，是同一件事的第三个亮度。 */
-  opacity: calc(var(--p-trace) * (1 - var(--p-trace-out) * .8));
-}
-html.reveal-driven .page-home .home-flow .card:focus-within::before,
-html[data-motion="off"] .page-home .home-flow .card::before {
-  /* 键盘聚焦 / 关掉动效：不跑线，但保留余温那一档（和落定后的样子一致） */
-  opacity: .2;
-}
-/* 指针压上去：场把那块边再点亮一档（第三档亮度，不是另一件东西） */
-html.reveal-driven .page-home .home-flow .card.is-in:hover::before,
-html.reveal-driven .page-home .home-flow .card.is-in:focus-within::before {
-  opacity: .46;
-}
-
-/* ---- C：封面「落位」而不是「被裁出来」 ----
-   第一版用 `clip-path: inset()` 让一条硬边从上往下扫，两个问题：
-   一是硬边扫过一张照片，视觉上就像一格一格地爬（读者反馈"看着很卡顿"）；
-   二是每帧都要重绘那块图 + 卡片上的毛玻璃背景，成本压不住。
-   现在用位移 + 轻微缩放 + 淡入（三个都是合成器属性，不触发重绘）。 */
-html.reveal-driven .page-home .home-flow .card .card-cover img {
-  opacity: var(--p-cover);
-  transform: translate3d(0, calc((1 - var(--p-cover)) * 10px), 0)
-             scale(calc(1.025 - var(--p-cover) * .025));
-}
-
-/* ---- D：卡内元素依次到位（封面 → 标题 → 摘要 → meta） ---- */
-html.reveal-driven .page-home .home-flow .card .card-title {
-  opacity: var(--p-title);
-  transform: translate3d(0, calc((1 - var(--p-title)) * 9px), 0);
-}
-html.reveal-driven .page-home .home-flow .card .card-summary {
-  opacity: var(--p-sum);
-  transform: translate3d(0, calc((1 - var(--p-sum)) * 9px), 0);
-}
-html.reveal-driven .page-home .home-flow .card :is(.card-meta, .card-tags) {
-  opacity: var(--p-meta);
-  transform: translate3d(0, calc((1 - var(--p-meta)) * 7px), 0);
+@container project-card (max-width: 20rem) {
+  .project-grid .card-body { padding-inline: 14px; }
+  .project-grid .card-meta time { display: none; }
+  .project-grid .card-title .ui-icon { display: none; }
+  .project-sketch { right: 12px; top: 13px; }
 }
 
 /* 标签那一把：不是整块淡入，是从第一颗开始一路扫过去。
@@ -225,40 +181,18 @@ html.reveal-driven .page-home .home-flow .tag-cloud .tag-pill {
 
 /* 标题一进入视口即能阅读，避免滚动停下后只有章节号亮着。 */
 html.reveal-driven .page-home .home-flow .section-head.reveal {
+  --p-box: clamp(0, calc((var(--rv, 1) - .05) * 6), 1);
   opacity: 1;
   transform: translateY(calc((1 - var(--p-box)) * 6px));
 }
 
-/* 键盘聚焦进来、或者关掉动效：所有分层一次到位（可读性优先） */
-html.reveal-driven .page-home .home-flow .reveal:focus-within :is(
-  .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-  .tag-pill) {
-  opacity: 1 !important;
-  transform: none !important;
-  clip-path: none !important;
+/* 标签获得焦点或动效关闭时立即显示。 */
+html.reveal-driven .page-home .home-flow .tag-cloud:focus-within .tag-pill,
+html[data-motion="off"] .page-home .home-flow .tag-cloud .tag-pill {
+  opacity: 1;
 }
-html[data-motion="off"] .page-home .home-flow .reveal :is(
-  .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-  .tag-pill) {
-  opacity: 1 !important;
-  transform: none !important;
-  clip-path: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  html.reveal-driven .page-home .home-flow .card.reveal {
-    transform: none;
-  }
-  html.reveal-driven .page-home .home-flow .reveal :is(
-    .card-cover img, .card-title, .card-summary, .card-meta, .card-tags,
-    .tag-pill) {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-  }
-}
-@media print {
-  html.reveal-driven .page-home .home-flow .card::before { display: none !important; }
-  html.reveal-driven .page-home .home-flow .card .card-cover img { opacity: 1 !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce), print {
+  html.reveal-driven .page-home .home-flow .tag-cloud .tag-pill { opacity: 1; }
 }
 
 /* Content is readable if scripting or initialization fails. Only the initialized
@@ -294,8 +228,8 @@ html[data-motion="off"] .page-home .home-flow [data-scroll-chapter]::after { tra
   .page-home .home-flow .section-head { flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 22px; }
   .page-home .home-flow .section-head .flow-caption { margin-bottom: 8px; font-size: .58rem; }
   .page-home .home-flow .section-head .more { font-size: .78rem; }
-  .page-home .discovery-section .section-head { align-items: end; gap: 6px; }
-  .page-home .discovery-section .section-head .more { padding-inline: 0; }
+  .page-home :is(.discovery-section, .project-section) .section-head { align-items: end; gap: 6px; }
+  .page-home :is(.discovery-section, .project-section) .section-head .more { padding-inline: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.reveal-driven .page-home .home-flow .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }

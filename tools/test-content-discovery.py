@@ -126,6 +126,14 @@ class DiscoveryTests(unittest.TestCase):
             if i == 1:
                 self.assertNotIn('第一段', segment)
 
+    def test_home_projects_choose_sketch_after_featured_selection(self):
+        builder = object.__new__(build.Builder)
+        builder.projects = [dict(slug='git-vis', order=1), dict(slug='arm-impedance-ctrl', order=4, featured=True),
+                            dict(slug='future', order=2, featured=True)]
+        self.assertEqual([p['home_sketch'] for p in builder.home_projects(2)], ['code', 'force'])
+        self.assertEqual([p['home_sketch'] for p in builder.home_projects(3)], ['code', 'force', 'branches'])
+        self.assertTrue(all('home_sketch' not in p for p in builder.projects))
+
     def test_home_latest_excludes_featured_and_orders_by_update(self):
         builder = object.__new__(build.Builder)
         builder.cfg = dict(home={'featuredCount': 1, 'latestCount': 5}, hero={'stats': []}, site={'description': ''})

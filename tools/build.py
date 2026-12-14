@@ -928,6 +928,13 @@ class Builder:
                 chosen.add(id(p))
         return picks
 
+    def home_projects(self, count: int) -> list[dict]:
+        """首页按项目选择示意图。保留项目列表、标签页和详情页的封面。"""
+        sketches = {"cordis-cpp": "plugins", "git-vis": "branches",
+                    "joysonrobot_comm": "messages", "arm-impedance-ctrl": "force"}
+        projects = self.pick_featured(sorted(self.projects, key=lambda p: p.get("order", 999)), count)
+        return [dict(p, home_sketch=sketches.get(p["slug"], "code")) for p in projects]
+
     def build_home(self) -> None:
         cfg = self.cfg
         listed = self.listed_posts
@@ -955,8 +962,7 @@ class Builder:
         ctx.update(
             hero=hero, home=cfg["home"], routes=catalog.LEARNING_ROUTES,
             posts=latest, featured=featured,
-            projects=self.pick_featured(
-                sorted(self.projects, key=lambda p: p.get("order", 999)), count),
+            projects=self.home_projects(count),
             tags=self.tag_entries()[:14],
             total_posts=len(listed), total_projects=len(self.projects),
         )
