@@ -7,7 +7,7 @@ const pages = new Set(["", "docs/", "docs/attributes-and-reasons/", "docs/be-a-d
 const offline = absolute('offline.html');
 const indexes = new Set(Object.keys({"search-index.json": "4a04e2c0502f955b", "posts/library.html": "cdc3b2c01d9a41d5"}).map(absolute));
 const searchIndex = absolute('search-index.json');
-const core = [...["assets/images/favicon.svg", "posts/", "assets/themes.css?v=5fc9f4c5", "assets/site.css?v=5fc9f4c5", "assets/site.js?v=5fc9f4c5", "assets/reading.js?v=5fc9f4c5", "assets/catalog.css?v=5fc9f4c5", "assets/library.css?v=5fc9f4c5", "assets/library.js?v=5fc9f4c5", "assets/ui/select.css?v=5fc9f4c5"].map(absolute), ...indexes];
+const core = [...["assets/images/favicon.svg", "posts/", "assets/themes.css?v=89afba4c", "assets/site.css?v=89afba4c", "assets/site.js?v=89afba4c", "assets/reading.js?v=89afba4c", "assets/catalog.css?v=89afba4c", "assets/library.css?v=89afba4c", "assets/library.js?v=89afba4c", "assets/ui/select.css?v=89afba4c"].map(absolute), ...indexes];
 const prefix = absolute('assets/');
 const asset = url => url.href.startsWith(prefix) &&
   !/\/(?:vendor\/mujoco|tools|files)\//.test(url.pathname) &&

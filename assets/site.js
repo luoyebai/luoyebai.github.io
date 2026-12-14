@@ -326,6 +326,27 @@
     toTop.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
     });
+    if (window.IntersectionObserver && document.body.classList.contains('page-home')) {
+      var controls = document.querySelectorAll(
+        'main .card-options, main .more, main .card-tags a, .lab-invitation :is(input,button,a)');
+      var corner;
+      function watchCorner() {
+        if (corner) corner.disconnect();
+        var margin = (4 - toTop.offsetTop) + 'px 0px 0px ' + (4 - toTop.offsetLeft) + 'px';
+        var overlaps = new Set();
+        corner = new IntersectionObserver(function (entries, observer) {
+          if (observer !== corner) return;
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) overlaps.add(entry.target);
+            else overlaps.delete(entry.target);
+          });
+          toTop.classList.toggle('is-yielding', overlaps.size > 0);
+        }, {rootMargin: margin});
+        controls.forEach(function (control) { corner.observe(control); });
+      }
+      watchCorner();
+      window.addEventListener('resize', watchCorner, { passive: true });
+    }
   }
   var revealables = [].slice.call(document.querySelectorAll('.reveal'));
   var entries = document.querySelectorAll('.home-journal .latest-entry, .featured-notes .post-card, ' +

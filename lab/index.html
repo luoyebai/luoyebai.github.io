@@ -36,15 +36,15 @@
 <link rel="canonical" href="https://luoyebai.github.io/lab/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/site.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/themes.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/site.css?v=89afba4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/ankle-sketch.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/step-chart.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/lab.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/notebook.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/catalog.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/ankle-sketch.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/step-chart.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/lab.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/notebook.css?v=89afba4c">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -316,11 +316,17 @@
       </div>
       <div class="lab-figure">
           <div class="step-lab" data-step-lab hidden>
-    <div class="step-readout">
-      <label for="damping">阻尼比 ζ</label>
-      <output id="step-value" for="damping"></output>
-    </div>
-    <input type="range" id="damping" min="0.1" max="1.5" step="0.05" value="0.35">
+    
+    <div class="step-controls" data-step-controls>
+  <div class="step-readout">
+    <label for="damping">阻尼比 ζ</label>
+    <output id="step-value" for="damping"></output>
+  </div>
+  <input type="range" id="damping" min="0.1" max="1.5" step="0.05" value="0.35">
+</div>
+
+    
+    <div class="step-plot">
     <svg role="img" viewBox="-7 -18 407 156" aria-labelledby="step-title" aria-describedby="step-value">
       <title id="step-title">二阶系统阶跃响应，固有角频率 6 弧度每秒</title>
       <defs>
@@ -343,7 +349,11 @@
         <circle r="3.5" stroke="var(--surface)" stroke-width="1.5"/>
         <text x="9" y="-7"></text>
       </g>
+      
     </svg>
+    
+    </div>
+    
   </div>
 
         <noscript>启用 JavaScript 后可在这里拖动滑块，比较响应曲线。</noscript>
@@ -1505,14 +1515,14 @@ controlK<span class="tok-punct">.</span>oninput <span class="tok-operator">=</sp
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=5fc9f4c5" defer></script>
-<script src="/assets/library.js?v=5fc9f4c5" defer></script>
-<script src="/assets/response.js?v=5fc9f4c5" defer></script>
-<script src="/assets/demo.js?v=5fc9f4c5" defer></script>
-<script src="/assets/math.js?v=5fc9f4c5" defer></script>
-<script src="/assets/notebook.js?v=5fc9f4c5" defer></script>
+<script src="/assets/site.js?v=89afba4c" defer></script>
+<script src="/assets/library.js?v=89afba4c" defer></script>
+<script src="/assets/response.js?v=89afba4c" defer></script>
+<script src="/assets/demo.js?v=89afba4c" defer></script>
+<script src="/assets/math.js?v=89afba4c" defer></script>
+<script src="/assets/notebook.js?v=89afba4c" defer></script>
 
-<script src="/assets/reading.js?v=5fc9f4c5" defer></script>
+<script src="/assets/reading.js?v=89afba4c" defer></script>
 </body>
 </html>
 

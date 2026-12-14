@@ -36,15 +36,15 @@
 <link rel="canonical" href="https://luoyebai.github.io/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/site.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/themes.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/site.css?v=89afba4c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/discovery.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/step-chart.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/orbit-hero.css?v=5fc9f4c5">
-<link rel="stylesheet" href="/assets/home-flow.css?v=5fc9f4c5">
+<link rel="stylesheet" href="/assets/catalog.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/discovery.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/step-chart.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/orbit-hero.css?v=89afba4c">
+<link rel="stylesheet" href="/assets/home-flow.css?v=89afba4c">
 
 
 
@@ -593,25 +593,47 @@
   </div>
   <section class="ui-panel lab-invitation" aria-labelledby="response-title">
   <div class="lab-brief">
-    <span class="lab-caption">
-      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v6L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3l-6-9V3M7 14h10"/></svg>
-      交互实验
-    </span>
-    <h3 id="response-title">把控制环调稳</h3>
-    <p>让执行器从静止移到 1 米处。<span data-step-guide hidden></span></p>
+    <div class="lab-intro">
+      <span class="lab-caption">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v6L4 18a2 2 0 0 0 1.7 3h12.6a2 2 0 0 0 1.7-3l-6-9V3M7 14h10"/></svg>
+        交互实验
+      </span>
+      <h3 id="response-title">把控制环调稳</h3>
+      <p>让执行器停在 1 米处。<span data-step-guide hidden></span></p>
+    </div>
     <div class="ui-segment step-presets" role="group" aria-label="选择阻尼预设">
       <button type="button" data-step-preset="0.35">欠阻尼</button>
       <button type="button" data-step-preset="1">临界阻尼</button>
       <button type="button" data-step-preset="1.4">过阻尼</button>
     </div>
+    <div class="step-controls" data-step-controls>
+  <div class="step-readout">
+    <label for="damping">阻尼比 ζ</label>
+    <output id="step-value" for="damping"></output>
+  </div>
+  <input type="range" id="damping" min="0.1" max="1.5" step="0.05" value="0.35">
+</div>
+
   </div>
     <div class="step-lab" data-step-lab hidden>
-    <div class="step-readout">
-      <label for="damping">阻尼比 ζ</label>
-      <output id="step-value" for="damping"></output>
+    
+    <div class="step-monitor">
+      <dl>
+        <div><dt>时间</dt><dd data-step-clock>3.00 s</dd></div>
+        <div><dt>位移</dt><dd data-step-position></dd></div>
+        <div><dt>超调量</dt><dd data-step-overshoot></dd></div>
+      </dl>
+      <button type="button" class="ui-action step-play" data-step-play aria-controls="step-time">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="play-symbol" d="M6 5Q6 3 8 4L20 11Q21.5 12 20 13L8 20Q6 21 6 19Z"/>
+          <path class="pause-symbol" d="M8 5v14M16 5v14" stroke-width="3.5"/>
+        </svg>
+        <span>重播</span>
+      </button>
     </div>
-    <input type="range" id="damping" min="0.1" max="1.5" step="0.05" value="0.35">
-    <svg role="img" viewBox="-7 -18 407 156" aria-labelledby="step-title" aria-describedby="step-value">
+    
+    <div class="step-plot">
+    <svg role="img" viewBox="-17 -24 423 172" aria-labelledby="step-title" aria-describedby="step-value">
       <title id="step-title">二阶系统阶跃响应，固有角频率 6 弧度每秒</title>
       <defs>
         <linearGradient id="step-shade" x1="0" y1="0" x2="0" y2="1">
@@ -633,7 +655,22 @@
         <circle r="3.5" stroke="var(--surface)" stroke-width="1.5"/>
         <text x="9" y="-7"></text>
       </g>
+      
+      <g class="step-probe" aria-hidden="true">
+        <path d="M0 1V113" stroke-dasharray="2 3"/>
+        <circle r="8" opacity=".2"/>
+        <circle r="4" stroke="var(--surface)" stroke-width="1.7"/>
+      </g>
+      
     </svg>
+    
+      <input id="step-time" type="range" data-step-time min="0" max="3" value="3" step="0.01"
+             aria-label="取样时间（秒）" aria-describedby="step-help">
+    
+    </div>
+    
+    <p id="step-help">在图上拖动，查看对应时刻的位移</p>
+    
   </div>
 
   <div class="lab-links">
@@ -1435,11 +1472,11 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=5fc9f4c5" defer></script>
-<script src="/assets/orbit-field.js?v=5fc9f4c5" defer></script>
-<script src="/assets/response.js?v=5fc9f4c5" defer></script>
+<script src="/assets/site.js?v=89afba4c" defer></script>
+<script src="/assets/orbit-field.js?v=89afba4c" defer></script>
+<script src="/assets/response.js?v=89afba4c" defer></script>
 
-<script src="/assets/reading.js?v=5fc9f4c5" defer></script>
+<script src="/assets/reading.js?v=89afba4c" defer></script>
 </body>
 </html>
 
