@@ -65,16 +65,26 @@
       <span>轨迹演示</span>
     </button>
     {{/if}}
-    <div class="orbit-controls" data-orbit-controls hidden>
-      <div class="orbit-modes" role="group" aria-label="运动轨道模式">
-        <button type="button" data-orbit-mode="signal" aria-pressed="false">信号</button>
-        <button type="button" data-orbit-mode="motion" aria-pressed="true">轨迹</button>
-        <button type="button" data-orbit-mode="policy" aria-pressed="false">策略</button>
+    <figcaption class="orbit-controls" data-orbit-controls hidden>
+      <div class="orbit-toolbar">
+        <div class="ui-segment orbit-modes" role="group" aria-label="运动轨道模式">
+          <button type="button" data-orbit-mode="signal" aria-pressed="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>信号
+          </button>
+          <button type="button" data-orbit-mode="motion" aria-pressed="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="5.5" transform="rotate(-38 12 12)"/><circle cx="12" cy="12" r="1.5"/><circle cx="20" cy="6" r="1.7" fill="currentColor"/></svg>轨迹
+          </button>
+          <button type="button" data-orbit-mode="policy" aria-pressed="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.5 12h1A3.5 3.5 0 0 0 12 8.5 3.5 3.5 0 0 1 15.5 5M8.5 12a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 0 3.5 3.5"/></svg>策略
+          </button>
+        </div>
+        <button class="ui-action orbit-pause" type="button" data-orbit-pause aria-label="暂停演示" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14" stroke-width="3"/><path class="play-icon" d="M6 4 19 12 6 20Z" fill="currentColor"/></svg>
+          <span>暂停</span>
+        </button>
       </div>
-      <button class="orbit-pause" type="button" data-orbit-pause aria-pressed="false">暂停</button>
-    </div>
-    <p class="orbit-status" data-orbit-status role="status" aria-live="polite" aria-atomic="true">运动轨道 · 交互加载后可用</p>
-    <p class="orbit-hint"><span class="orbit-pointer-hint">左键聚合 · 右键展开 · 中键脉冲</span><span class="orbit-touch-hint">轻点模式按钮，切换观察方式。</span></p>
+      <p class="orbit-status" data-orbit-status role="status" aria-atomic="true"></p>
+    </figcaption>
   </figure>
 </section>
 

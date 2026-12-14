@@ -19,8 +19,9 @@
   var scene = visual.querySelector('[data-scene-toggle]');
   var showingOrbit = !scene;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mouseInput = window.matchMedia('(pointer: fine)');
   var modes = ['signal', 'motion', 'policy'], mode = 'motion', weights = [0, 1, 0];
-  var descriptions = ['信号相连 · 沿轨道传递每一次变化', '循迹而动 · 在空间中描绘动作', '探索与收敛 · 从变化中寻找秩序'];
+  var descriptions = ['信号沿三层平行轨道传递', '三条环形轨迹在空间交错', '三条曲线交织成结'];
   var colors = {}, glow, W = 0, H = 0, DPR = 1, radius = 1, cx = 0, cy = 0;
   var compact = false, segments = 144, paths = [[], [], []], ground = [];
   var time = 0, last = null, raf = 0, draws = 0, paused = false, visible = true;
@@ -405,7 +406,7 @@
     if (width === W && height === H && ratio === DPR && segments === nextSegments) return;
     W = width; H = height; DPR = ratio;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    radius = Math.min(W * .335, H * .35); cx = W * .5; cy = H * .475;
+    radius = Math.min(W * .34, H * .36); cx = W * .5; cy = H * .45;
     segments = nextSegments;
     paths.forEach(function (path) {
       path.length = 0;
@@ -454,7 +455,12 @@
         context.lineTo(p.x, p.y); started = true;
       } else started = false;
     }
-    context.strokeStyle = color; context.globalAlpha = alpha; context.lineWidth = width; context.stroke();
+    context.strokeStyle = color;
+    if (side > 0 && !compact) {
+      context.globalAlpha = colors.light ? .055 : .075;
+      context.lineWidth = width + 4; context.stroke();
+    }
+    context.globalAlpha = alpha; context.lineWidth = width; context.stroke();
   }
   function dot(x, y, r, color, alpha) {
     context.globalAlpha = alpha; context.fillStyle = color;
@@ -486,33 +492,33 @@
       if (Math.floor(a / 2) === Math.floor(b / 2)) continue;
       context.moveTo(p[a].x, p[a].y); context.lineTo(p[b].x, p[b].y);
     }
-    context.globalAlpha = .46; context.stroke();
+    context.globalAlpha = .62; context.stroke();
     var center = project(0, 0, 0, temp);
-    dot(center.x, center.y, 5.4, colors.accent, .13);
-    dot(center.x, center.y, 2.2, colors.text, .95);
+    dot(center.x, center.y, 9, colors.accent, .16);
+    dot(center.x, center.y, 4, colors.accent, .95);
+    dot(center.x, center.y, 1.6, colors.bg, 1);
   }
   function drawTraveller(index, a, front) {
     point(index, a, temp); if ((temp.z < 0) !== front) return;
-    var color = pathColor(index), opacity = front ? 1 : .48;
+    var color = pathColor(index), opacity = front ? 1 : .66;
     // Small comet-like strokes convey direction, not random flickering particles.
     context.beginPath();
     for (var j = 0; j <= 18; j++) {
       point(index, a - .52 + j / 18 * .52, temp);
       if (j === 0) context.moveTo(temp.x, temp.y); else context.lineTo(temp.x, temp.y);
     }
-    context.strokeStyle = color; context.lineWidth = front ? 1.8 : 1.1;
-    context.globalAlpha = opacity * .68; context.stroke();
+    context.strokeStyle = color; context.lineWidth = front ? 2.6 : 1.6;
+    context.globalAlpha = opacity * .82; context.stroke();
     point(index, a, temp);
-    dot(temp.x, temp.y, front ? 8 : 5, color, .09);
-    dot(temp.x, temp.y, front ? 3.3 : 2.4, color, opacity);
-    dot(temp.x, temp.y, 1, colors.bg, .9);
+    dot(temp.x, temp.y, front ? 11 : 7, color, .15);
+    dot(temp.x, temp.y, front ? 4.8 : 3.1, color, opacity);
+    dot(temp.x, temp.y, front ? 2 : 1.2, colors.bg, .95);
   }
-  /* 首屏开始离开时的「让位」。读者的滚轮一动，雕塑就做四件事，全部由同一个
+  /* 首屏开始离开时的「让位」。读者的滚轮一动，雕塑就做三件事，全部由同一个
      `leave` 进度线性给出（跟着滚轮走，不加第二个时钟、不做时间阻尼）：
        转  偏航再转 -0.5rad，像是侧过身去让出门口；
        收  半径收到 93%，从「就在眼前」退成「在门那边」；
        移  往左下挪 14/10px —— 那边正是入口站和导轨的方向；
-       退  标注（SIGNAL / MOTION / POLICY / 轴线）淡到 15%，仪表盘跟着雕塑一起退场。
      `leave` 用 stage 的**上沿**算，不用视口比例：首屏在屏幕里时 bounds.top>0，
      leave 恒等于 0，所以「顶上第一眼」在任何窗口高度下都不会被改动 ——
      用 vh 比例做阈值的话，窗口一高，scrollY=0 时就开始转了。 */
@@ -524,25 +530,6 @@
     heroCamera.dx = -heroLeave * 14;
     heroCamera.dy = heroLeave * 10;
   }
-  function drawAnnotations() {
-    context.font = '10px ui-monospace, SFMono-Regular, Consolas, monospace';
-    context.textBaseline = 'middle'; context.fillStyle = colors.muted;
-    var labels = ['SIGNAL', 'MOTION', 'POLICY'];
-    var positions = [[.09,.23], [.82,.36], [.14,.76]];
-    var life = 1 - heroLeave * .85;
-    context.globalAlpha = .72 * life;
-    for (var i = 0; i < 3; i++) {
-      var x = W * positions[i][0], y = H * positions[i][1];
-      context.textAlign = i === 1 ? 'right' : 'left'; context.fillStyle = i === modes.indexOf(mode) ? pathColor(i) : colors.muted;
-      context.fillText(labels[i], x, y);
-      context.strokeStyle = context.fillStyle; context.lineWidth = .65;
-      var direction = i === 1 ? -1 : 1;
-      context.beginPath(); context.moveTo(x, y + 11); context.lineTo(x + direction * 24, y + 11);
-      context.lineTo(x + direction * 34, y + 20); context.stroke();
-    }
-    context.textAlign = 'center'; context.fillStyle = colors.muted; context.globalAlpha = .55 * life;
-    context.fillText('x', W*.80, H*.79); context.fillText('y', W*.23, H*.86);
-  }
   function drawStage() {
     if (!W || !H) return; draws++;
     updateExit(); camera = heroCamera;
@@ -552,12 +539,12 @@
     drawGround();
     paths.forEach(function (path, index) {
       for (var i = 0; i <= segments; i++) point(index, i / segments * TAU, path[i]);
-      strokePath(path, pathColor(index), colors.light ? .28 : .29, .85, -1);
+      strokePath(path, pathColor(index), colors.light ? .44 : .4, 1.08, -1);
       drawTraveller(index, time * (.23 + index * .045) + index * 2.0 + .5 + heroLeave * .9, false);
     });
     drawCore();
     paths.forEach(function (path, index) {
-      strokePath(path, pathColor(index), index === 2 ? .55 : .78, index === 2 ? .85 : 1.05, 1);
+      strokePath(path, pathColor(index), index === 2 ? .72 : .94, index === 2 ? 1.35 : 1.75, 1);
       drawTraveller(index, time * (.23 + index * .045) + index * 2.0 + .5 + heroLeave * .9, true);
       // Fixed witness marks make the topology visible even when motion is disabled.
       for (var n = 0; n < 4; n++) {
@@ -568,7 +555,7 @@
       context.beginPath(); context.ellipse(cx, cy, radius*(.28+interaction.age*.72), radius*(.14+interaction.age*.35), -.18, 0, TAU);
       context.strokeStyle = colors.accent; context.lineWidth = 1; context.globalAlpha = interaction.strength * .45; context.stroke();
     }
-    drawAnnotations(); context.globalAlpha = 1;
+    context.globalAlpha = 1;
   }
   /* 一帧里两处都画：舞台（hero 在屏内时）+ 正文里的场 */
   function draw() {
@@ -576,14 +563,21 @@
     drawFlow();
   }
   function updateControls() {
+    var disabled = reduce.matches || root.getAttribute('data-motion') === 'off';
     buttons.forEach(function (button) { button.setAttribute('aria-pressed', String(button.getAttribute('data-orbit-mode') === mode)); });
     if (pauseButton) {
+      var label = paused ? '继续' : '暂停', caption = pauseButton.querySelector('span');
       pauseButton.setAttribute('aria-pressed', String(paused));
-      pauseButton.textContent = paused ? '继续' : '暂停';
-      pauseButton.disabled = reduce.matches || root.getAttribute('data-motion') === 'off';
+      pauseButton.setAttribute('aria-label', label + '演示');
+      if (caption) caption.textContent = label;
+      pauseButton.disabled = disabled;
     }
-    if (status) status.textContent = reduce.matches || root.getAttribute('data-motion') === 'off'
-      ? '静态观览 · 可切换不同轨道形态' : paused ? '时间停驻 · 点击继续恢复运动' : descriptions[modes.indexOf(mode)];
+    if (status) {
+      var description = descriptions[modes.indexOf(mode)];
+      var message = disabled ? '静态模式 · ' + description : paused ? '已暂停 · ' + description :
+        mouseInput.matches ? '左键聚合　·　右键展开　·　中键脉冲' : description;
+      if (status.textContent !== message) status.textContent = message;
+    }
   }
   function release(allowTap) {
     if (allowTap && interaction.held && interaction.strength < .06) {
@@ -675,7 +669,16 @@
   }, {passive:true});
   document.addEventListener('visibilitychange', sync);
   if (reduce.addEventListener) reduce.addEventListener('change', sync);
-  if (window.IntersectionObserver) new IntersectionObserver(function(entries) { visible = entries[0].isIntersecting; sync(); }).observe(stage);
+  if (mouseInput.addEventListener) mouseInput.addEventListener('change', updateControls);
+  if (window.IntersectionObserver) new IntersectionObserver(function(entries) {
+    visible = entries[0].isIntersecting;
+    // 离屏调整尺寸时 canvas 会清空，暂停和静态模式没有下一帧来恢复画面。
+    if (visible && showingOrbit && staticMode()) {
+      bounds = stage.getBoundingClientRect();
+      drawStage();
+    }
+    sync();
+  }).observe(stage);
   var flowHost = document.querySelector('.home-flow');
   if (flowHost && window.IntersectionObserver) {
     new IntersectionObserver(function (entries) { flowVisible = entries[0].isIntersecting; sync(); }).observe(flowHost);

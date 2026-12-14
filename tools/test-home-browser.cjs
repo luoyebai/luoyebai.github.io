@@ -4,6 +4,62 @@ const assert = require('node:assert/strict');
 const base = process.env.GOALSITE?.replace(/\/$/, '');
 const key = 'blog.reading.v1';
 
+test('orbit controls stay under the canvas and clear of the reading shelf at every breakpoint', { skip: !base }, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  try {
+    for (const mobile of [false,true]) {
+      const page = await browser.newPage({isMobile:mobile, hasTouch:mobile, serviceWorkers:'block'});
+      page.setDefaultTimeout(10000);
+      await page.addInitScript(key => {
+        const entries = {'/posts/orbit-example/':{kind:'post',title:'测试文章',updated:1,ratio:.3}};
+        localStorage.setItem(key, JSON.stringify({version:1, entries}));
+      }, key);
+      await page.goto(base + '/?mode=light&theme=bocchi&bg=on&motion=on&scale=1.25');
+      await page.evaluate(() => document.fonts.ready);
+      const toggle = page.locator('[data-scene-toggle]');
+      await toggle.click();
+      for (const width of mobile ? [820,441,390,361,320] : [1920,1440,1020,821]) {
+        await page.setViewportSize({width,height:850});
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const checks = await page.evaluate(() => {
+          const rect = s => document.querySelector(s).getBoundingClientRect();
+          const canvas = rect('#hero-orbit'), toolbar = rect('.orbit-toolbar'), hint = rect('.orbit-status');
+          const first = rect('.orbit-modes'), last = rect('.orbit-pause');
+          return {
+            centered: Math.abs((first.left + last.right) - (canvas.left + canvas.right)) < 2,
+            fits: first.left >= canvas.left - 1 && last.right <= canvas.right + 1 && first.right <= last.left,
+            space: canvas.bottom <= toolbar.top && toolbar.bottom <= hint.top && hint.bottom + 16 <= rect('.reading-shelf').top,
+            resolution: Math.abs(window.__orbitField.info().height - canvas.height) <= 1
+          };
+        });
+        for (const [name,value] of Object.entries(checks)) assert.ok(value, name + ' at ' + width);
+      }
+      for (const mode of ['signal','policy','motion']) {
+        const button = page.locator('[data-orbit-mode="' + mode + '"]');
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'), 'true');
+      }
+      const pause = page.locator('[data-orbit-pause]');
+      await pause.click();
+      await page.evaluate(() => scrollTo({top: document.body.scrollHeight, behavior:'instant'}));
+      await page.waitForFunction(() => !window.__orbitField.info().running);
+      await page.setViewportSize({width:mobile ? 390 : 1366,height:850});
+      await page.waitForFunction(() => Math.abs(document.querySelector('#hero-orbit').clientWidth - window.__orbitField.info().width) < 2);
+      await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+      await page.waitForFunction(() => {
+        const canvas = document.getElementById('hero-orbit');
+        return canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(v => v > 0);
+      });
+      assert.equal(await pause.getAttribute('aria-label'), '继续演示');
+      await pause.click();
+      await toggle.click();
+      assert.ok(await page.locator('.hero-illustration').isVisible());
+      assert.ok(await page.locator('.orbit-controls').isHidden());
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
+
 test('home exposes stories without scrolling and resumes only on explicit request', { skip: !base }, async () => {
   const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
   try {

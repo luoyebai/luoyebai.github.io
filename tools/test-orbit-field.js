@@ -304,6 +304,27 @@ test('reduced-motion, explicit motion-off, offscreen and hidden states stop and 
   }
 });
 
+test('paused and static stages redraw once after resizing offscreen, without mouse instructions', () => {
+  for (const options of [{}, {motion: 'off'}, {reduced: true}]) {
+    const h = harness(options);
+    if (!h.pause.disabled) {
+      assert.match(h.status.textContent, /左键/);
+      h.pauseToggle();
+      assert.equal(h.pause.getAttribute('aria-label'), '继续演示');
+    }
+    h.inView(false);
+    h.resize(380, 420);
+    const draws = h.info.draws;
+    h.inView(true);
+    assert.equal(h.info.draws, draws + 1);
+    assert.equal(h.frames.size, 0);
+    assert.doesNotMatch(h.status.textContent, /左键/);
+    h.click('signal');
+    assert.match(h.status.textContent, /信号/);
+    assert.equal(h.frames.size, 0);
+  }
+});
+
 test('a single long frame contributes no more than 50 ms of simulated motion', () => {
   const h = harness(); h.tick(4); const time = h.info.time;
   h.tick(1, 10000); close(h.info.time - time, .05, 1e-10);
