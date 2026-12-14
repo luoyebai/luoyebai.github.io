@@ -233,14 +233,14 @@
 
 /* ---------------------------------------------------------------- 排版 */
 .slide-inner { max-width: 78ch; }
-.slide h1, .slide h2, .slide h3, .slide h4, .slide h5, .slide h6 {
+.slide h2, .slide h3, .slide h4, .slide h5, .slide h6 {
   margin: 0 0 .55em; color: var(--text); font-weight: 600;
   line-height: 1.25; letter-spacing: -.015em; text-align: left;
 }
-.slide h1 { font-size: 1.72em; }
+.slide h2[data-slide-hook] { font-size: 1.72em; }
 /* 原站最显眼的一笔：h2 下面一条粗线。颜色换成主题强调色，
    照抄 #6a005f 在深色主题上几乎看不见。 */
-.slide h2 {
+.slide h2:not([data-slide-hook]) {
   font-size: 1.34em; padding-bottom: .22em;
   border-bottom: 2px solid color-mix(in oklab, var(--accent) 62%, transparent);
 }
@@ -306,7 +306,7 @@
   height: min(4.8em, 166px);
   object-fit: contain;
 }
-.slide:has(h1) .deck-meme img {
+.slide:has([data-slide-hook]) .deck-meme img {
   width: min(6.3em, 210px);
   height: min(6.3em, 210px);
 }
@@ -330,7 +330,7 @@
 .slide .math-inline { font-family: var(--font-mono); }
 .slide .callout { margin: 1em 0; }
 
-/* 幻灯片是「页面」，正文里的 h1 锚点没意义 */
+/* 幻灯片按页码定位。 */
 .slide .heading-anchor { display: none; }
 
 /* ---------------------------------------------------------------- 插图
@@ -516,7 +516,7 @@ a.doc-nav-item:hover .t { color: var(--accent); }
   .deck.is-paged .slide-inner > :last-child, .deck.is-paged .deck-fragment > :last-child { margin-bottom: 0; }
   .deck.is-paged .deck-fragment { display: flow-root; }
   .deck.is-paged .deck-fragment + .deck-fragment { margin-top: .56em; }
-  .deck.is-paged .slide-inner :is(h1,h2) { text-wrap: balance; }
+  .deck.is-paged .slide-inner h2 { text-wrap: balance; }
   .deck.is-paged .slide-inner :is(.code-block,.demo,.docfig-wrap,.table-wrap) { margin: .55em 0; }
   .deck.is-paged .slide-inner .table-wrap table { margin: 0; }
   .deck.is-paged .slide-inner .math-block { font-size: .93em; margin: .55em 0; padding: .5em; }
@@ -546,7 +546,7 @@ a.doc-nav-item:hover .t { color: var(--accent); }
     padding-bottom: clamp(27px,2.6cqw,40px);
   }
   .deck.is-paged .has-long-code .slide-inner { line-height: 1.4; }
-  .deck.is-paged .has-long-code :is(h1,h2,h3) { margin-bottom: .32em; }
+  .deck.is-paged .has-long-code :is(h2,h3) { margin-bottom: .32em; }
   .deck.is-paged .has-long-code .deck-fragment + .deck-fragment { margin-top: .36em; }
   .deck.is-paged .has-long-code .docfig { max-height: 9em; }
   .deck.is-paged .has-long-code .code-head { padding-block: 1px; }

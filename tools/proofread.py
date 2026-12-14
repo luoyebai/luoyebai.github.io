@@ -284,3 +284,21 @@ def scan(root, cfg, current=None):
         out["formulas"].extend(page.math)
         out["demos"].extend(page.demos)
     return out
+
+
+def main():
+    """Scan the published manuscripts without saving, executing code or fetching URLs."""
+    cfg = json.loads((ROOT / "site.config.json").read_text(encoding="utf-8"))
+    report = scan(ROOT, cfg)
+    errors = 0
+    for item in report["issues"]:
+        errors += int(item["level"] == "error")
+        where = f"正文第 {item['line']} 行" if item["line"] else "元数据"
+        print(f"[{item['level']}] {item['kind']}/{item['slug']} {where} · {item['message']}")
+    print(f"检查 {report['count']} 份内容、{report['references']} 条引用，"
+          f"{errors} 处错误，{len(report['issues']) - errors} 条提示。")
+    return int(errors > 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

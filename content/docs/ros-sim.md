@@ -195,7 +195,9 @@ URDF 里，link 表示刚体，joint 约束父子刚体的相对运动。把它�
 
 --
 
-用 Xacro 复用参数和重复结构，检查前先展开成 URDF。
+Ubuntu 24.04 的 `liburdfdom-tools` 提供 `check_urdf`。展开 Xacro 文件还需安装 `ros-jazzy-xacro` 并加载 Jazzy 环境。
+
+上页的立方体可直接存为 `robot.urdf`，只运行第二行。
 
 --
 
@@ -206,7 +208,7 @@ check_urdf robot.urdf
 
 --
 
-`check_urdf` 能检查文件能否解析、树结构是否成立。总质量和惯量还要单独核算。
+`check_urdf` 检查文件解析和树结构。总质量和惯量还要单独核算。
 
 ----
 ## 可视化不等于物理验证

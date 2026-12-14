@@ -33,8 +33,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      # 生成器是纯 Python 标准库实现，不需要 pip install 任何东西。
-      # 壁纸随源码一起提交，所以这里构建出来的站点和本机一致。
+      - name: 校对正文与站内锚点（提示不阻断构建）
+        run: python tools/proofread.py
+
+      - name: 检查文章示例
+        run: python tools/check-articles.py
+
+      # 站点本身只依赖 Python 标准库。下面的 Chromium 仅用于课件演练。
       - name: 构建站点
         run: |
           python tools/build.py --clean ${{ env.BASE_PATH != '' && format('--base {0}', env.BASE_PATH) || '' }}
@@ -42,3 +47,15 @@ jobs:
       - name: 自检（链接 / 静态资源 / 字体字形 / sitemap / 搜索索引）
         run: |
           python tools/check-site.py --dir public ${{ env.BASE_PATH != '' && format('--base {0}', env.BASE_PATH) || '' }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装课件演练浏览器
+        run: |
+          npm install --prefix .cache/ui-review --no-save --no-package-lock playwright-core@1.66.0
+          node .cache/ui-review/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+
+      - name: 检查课件结构、示例与下载文件
+        run: python tools/check-lessons.py

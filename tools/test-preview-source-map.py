@@ -81,6 +81,17 @@ class SourceMapTests(unittest.TestCase):
         self.assertEqual(MappedElements(mapped).elements, [('h1', 1, 1), ('p', 3, 4)])
         self.assertEqual(mdparse.render('', source_map=True), mdparse.render(''))
 
+    def test_deck_hook_preserves_title_anchors_code_and_ordinary_headings(self):
+        body = ('# *First*\n\n--\n\n## Ordinary\n\n---\n\n'
+                '<h1 id="old-anchor" class="raw">Second</h1>\n\n```text\n<h1>Example</h1>\n```')
+        first, second = deck.parse(body)['slides']
+        self.assertEqual((first['title'], first['level']), ('First', 1))
+        self.assertIn('<h2 data-slide-hook><em>First</em></h2>', first['html'])
+        self.assertIn('<div class="deck-fragment"><h2>Ordinary</h2>', first['html'])
+        self.assertIn('<h2 data-slide-hook id="old-anchor" class="raw">Second</h2>', second['html'])
+        self.assertIn('&lt;h1&gt;Example&lt;/h1&gt;', second['html'])
+        self.assertIn('<h1 id="first">', mdparse.render('# First')[0])
+
     def test_deck_page_indices_include_empty_pages(self):
         body = ('# Same\n\n--\n\nSame\n\n---\n\n----\n\n# Same\n'
                 '\n```text\n---\n--\n++++\n```\n\n++++\n\nLast')
@@ -90,9 +101,9 @@ class SourceMapTests(unittest.TestCase):
         self.assertEqual([(s['block_index'], s['source_line'], s['source_end'])
                           for s in mapped['slides']], [(0, 1, 6), (2, 10, 18), (3, 20, 21)])
         self.assertEqual(MappedElements(mapped['slides'][0]['html']).elements,
-                         [('h1', 1, 1), ('div', 4, 5), ('p', 5, 5)])
+                         [('h2', 1, 1), ('div', 4, 5), ('p', 5, 5)])
         self.assertEqual(MappedElements(mapped['slides'][1]['html']).elements,
-                         [('h1', 11, 11), ('div', 13, 17)])
+                         [('h2', 11, 11), ('div', 13, 17)])
         for current, original in zip(mapped['slides'], normal['slides']):
             self.assertEqual(SOURCE_ATTRS.sub('', current['html']), original['html'])
 
@@ -121,7 +132,7 @@ class SourceMapTests(unittest.TestCase):
         mapped = deck.parse(body, source_map=True)
         self.assertIn(literal, mapped['slides'][1]['html'])
         self.assertEqual(MappedElements(mapped['slides'][1]['html']).elements,
-                         [('h1', 5, 5), ('p', 7, 7), ('div', 9, 11)])
+                         [('h2', 5, 5), ('p', 7, 7), ('div', 9, 11)])
 
     def test_real_decks_keep_public_rendering_after_figure_expansion(self):
         root = Path(__file__).resolve().parents[1]
@@ -132,6 +143,7 @@ class SourceMapTests(unittest.TestCase):
             mapped = deck.parse(body, source_map=True, expand_figures=True)
             self.assertEqual(mapped['count'], normal['count'], str(path))
             for source, preview in zip(normal['slides'], mapped['slides']):
+                self.assertNotIn('h1', [tag for tag, _, _ in MappedElements(preview['html']).elements], str(path))
                 self.assertEqual(SOURCE_ATTRS.sub('', preview['html']), source['html'], str(path))
 
     def test_real_content_mapping_keeps_html_and_toc(self):

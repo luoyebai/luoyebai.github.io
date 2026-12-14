@@ -71,7 +71,7 @@ ROS 提供通信接口、开发工具和约定。调度进程、管理内存的�
 
 --
 
-安装好示例包后，先在终端一启动发布者，再在终端二启动订阅者。
+[Jazzy Desktop](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) 已含这两个示例。先在终端一启动发布者，再在终端二启动订阅者。
 
 --
 
@@ -91,7 +91,7 @@ ros2 run demo_nodes_py listener
 
 终端二应连续打印编号递增的 `Hello World`。先让两个程序继续运行，下一页会用到它们。
 
-如果找不到包，按 [Jazzy 安装文档](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) 核对环境和示例包。
+只装了 ROS Base 时，先确认已补装 `demo_nodes_cpp` 和 `demo_nodes_py`。
 
 ----
 ## 让通信可观察

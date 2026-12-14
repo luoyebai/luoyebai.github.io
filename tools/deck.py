@@ -46,8 +46,11 @@ def _clean_heading(text: str) -> str:
     return text.strip(" ·—-")
 
 
-def _remap_source_lines(markup: str, source_lines: list[int]) -> str:
-    """只映射 HTML 属性，避免误改代码示例里同名属性的字面文本。"""
+def _slide_markup(markup: str, source_lines: list[int] | None = None) -> str:
+    """课件页的 h1 留给文档标题。只改真实标签，不改代码、实验脚本或标题文字。"""
+    if not source_lines and "<h1" not in markup.lower():
+        return markup
+
     class Positions(HTMLParser):
         def __init__(self):
             super().__init__(convert_charrefs=False)
@@ -55,15 +58,24 @@ def _remap_source_lines(markup: str, source_lines: list[int]) -> str:
             self.offsets = [0] + [match.end() for match in re.finditer('\n', markup)]
 
         def handle_starttag(self, tag, attrs):
-            original = self.get_starttag_text()
-            mapped = re.sub(r'(\bdata-source-(?:line|end)=")([0-9]+)(")',
-                            lambda m: m.group(1) + str(source_lines[min(
-                                len(source_lines) - 1, int(m.group(2)) - 1)]) + m.group(3), original)
+            original = mapped = self.get_starttag_text()
+            if source_lines:
+                mapped = re.sub(r'(\bdata-source-(?:line|end)=")([0-9]+)(")',
+                                lambda m: m.group(1) + str(source_lines[min(
+                                    len(source_lines) - 1, int(m.group(2)) - 1)]) + m.group(3), original)
+            if tag == "h1":
+                mapped = "<h2 data-slide-hook" + mapped[3:]
             if original != mapped:
                 row, col = self.getpos()
                 self.edits.append((self.offsets[row - 1] + col, len(original), mapped))
 
         handle_startendtag = handle_starttag
+
+        def handle_endtag(self, tag):
+            if tag == "h1":
+                row, col = self.getpos()
+                pos = self.offsets[row - 1] + col
+                self.edits.append((pos, markup.index(">", pos) + 1 - pos, "</h2>"))
 
     parser = Positions()
     parser.feed(markup)
@@ -149,8 +161,7 @@ def parse(body: str, *, source_map: bool = False, expand_figures: bool = False) 
             render_text = '\n'.join(render_lines)
             expanded_texts.append(render_text)
             part, _toc = mdparse.render(render_text, heading_ids=False, source_map=source_map)
-            if source_map and source_lines:
-                part = _remap_source_lines(part, source_lines)
+            part = _slide_markup(part, source_lines if source_map else None)
             if index and part.strip():
                 attrs = (f' data-source-line="{source_lines[0]}"'
                          f' data-source-end="{source_lines[-1]}"') if source_map and source_lines else ''

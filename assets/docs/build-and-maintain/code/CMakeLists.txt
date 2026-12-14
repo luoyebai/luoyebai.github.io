@@ -1,34 +1,18 @@
-# ====================================####
-# ====set project basic properties====####
-# ====================================####
-cmake_minimum_required(VERSION 3.8)
-project(main)
+cmake_minimum_required(VERSION 3.20)
+project(example LANGUAGES C)
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
-# c++17
-set(CMAKE_CXX_STANDARD 17)
-# no compiler extension
-set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-#set flags
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0") 
+add_library(sum src/sum.c)
+target_include_directories(sum PUBLIC include)
+add_executable(app src/main.c)
+target_link_libraries(app PRIVATE sum)
 
-# ####=====================####
-# ####====set src files====####
-# ####=====================####
-file(GLOB src_files src/*.c src/*.cpp)
-include_directories(include)
-add_executable(${PROJECT_NAME} ${src_files})
-
-# ========================####
-# ====additional links====####
-# ========================####
-# target_link_libraries(${PROJECT_NAME} xxx)
-
-# ==================####
-# ====build test====####
-# ==================####
-
-
-# ================####
-# ==== install====####
-# ================####
+# 完成回归测试一节后，重新运行 cmake -S . -B build-cmake 注册测试。
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sum.c")
+    enable_testing()
+    add_executable(test_sum tests/test_sum.c)
+    target_link_libraries(test_sum PRIVATE sum)
+    add_test(NAME arithmetic COMMAND test_sum)
+endif()
