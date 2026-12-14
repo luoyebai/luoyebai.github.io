@@ -7,12 +7,12 @@
     <div class="card-body">
       {{#if home_sketch}}
       <div class="project-figure">
-        {{#if status}}<span class="project-state">{{status}}</span>{{/if}}
+        {{> partials/project-state.html}}
         <svg class="project-sketch" viewBox="0 0 180 84" aria-hidden="true"><use href="#project-{{home_sketch}}"/></svg>
       </div>
       {{else}}
       <div class="card-tags">
-        {{#if status}}<span class="pill pill-accent">{{status}}</span>{{/if}}
+        {{> partials/project-state.html}}
         {{#each tag_links}}<a class="pill" href="{{build.basePath}}/tags/{{slug}}/">{{name}}</a>{{/each}}
       </div>
       {{/if}}

@@ -69,6 +69,42 @@ class Outputs(unittest.TestCase):
             data = re.search(r'<script type="application/ld\+json">(.*?)</script>', page)[1]
             self.assertEqual(json.loads(data)["headline"], "二 </script>")
 
+    def test_tag_alias_replaces_old_page_and_keeps_one_searchable_topic(self):
+        with tempfile.TemporaryDirectory(dir=build.ROOT) as root, patch.object(build, "CONTENT", root):
+            out = Path(root, "site")
+            cfg = build.load_config()
+            cfg["build"].update(outDir=str(out), basePath="/blog", enableSitemap=True)
+            for kind, tags in (("posts", "ROS2, ROS 2"), ("projects", "ROS2")):
+                folder = Path(root, kind)
+                folder.mkdir()
+                (folder / "item.md").write_text(
+                    f"---\ntitle: {kind}\ndate: 2026-04-22\ntags: [{tags}]\n---\n正文\n", encoding="utf-8")
+
+            def run(incremental):
+                site = build.Builder(cfg, incremental=incremental)
+                site.build_tags()
+                site.build_redirects()
+                site.build_search()
+                site.build_feeds()
+                site.output.finish()
+                return site
+
+            old = out / "tags/ros2/index.html"
+            with patch.dict(build.TAG_ALIASES, clear=True):
+                run(False)
+                self.assertIn("#ROS2", old.read_text(encoding="utf-8"))
+            for incremental in (True, False):
+                site = run(incremental)
+                self.assertEqual(site.tag_slugs, {"ROS 2": "ros-2"})
+                self.assertEqual(len(site.tag_posts["ROS 2"]), 1)
+                self.assertEqual(len(site.tag_projects["ROS 2"]), 1)
+                self.assertIn('location.replace("/blog/tags/ros-2/"', old.read_text(encoding="utf-8"))
+                sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+                self.assertIn("/blog/tags/ros-2/", sitemap)
+                self.assertNotIn("/blog/tags/ros2/", sitemap)
+                entries = json.loads((out / "search-index.json").read_text(encoding="utf-8"))
+                self.assertEqual([item["tags"] for item in entries], [["ROS 2"], ["ROS 2"]])
+
     def test_sync_compare_and_swap(self):
         with tempfile.TemporaryDirectory() as root:
             db = Path(root, "notes.db")

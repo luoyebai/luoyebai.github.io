@@ -21,7 +21,7 @@
       </nav>
 
       <div class="post-tags">
-        {{#if project.status}}<span class="pill pill-accent">{{project.status}}</span>{{/if}}
+        {{> partials/project-state.html}}
         {{#each project.tag_links}}
         <a class="pill" href="{{build.basePath}}/tags/{{slug}}/">{{name}}</a>
         {{/each}}

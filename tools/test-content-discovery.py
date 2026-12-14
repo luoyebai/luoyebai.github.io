@@ -126,6 +126,35 @@ class DiscoveryTests(unittest.TestCase):
             if i == 1:
                 self.assertNotIn('第一段', segment)
 
+    def test_project_status_is_shared_across_cards_and_details(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(build, 'CONTENT', root):
+            folder = Path(root, 'projects')
+            folder.mkdir()
+            for slug, status in [('dev', '开发中'), ('maint', '维护中'), ('other', '试验阶段'), ('empty', '')]:
+                (folder / (slug + '.md')).write_text(
+                    f'---\ntitle: {slug}\nstatus: {status}\n---\n正文', encoding='utf-8')
+            builder = object.__new__(build.Builder)
+            builder.projects = build.load_collection('projects', build.load_config())
+            builder.engine = build.Engine(build.TEMPLATES)
+            builder.base_ctx = lambda **kw: kw
+            output = {}
+            builder.emit = lambda path, text: output.update({path: text})
+            builder.build_projects()
+            for project in builder.projects:
+                slug = project['slug']
+                badge = builder.engine.render('partials/project-state.html', project).strip()
+                detail = output[f'projects/{slug}/index.html']
+                if slug == 'empty':
+                    self.assertEqual(badge, '')
+                    self.assertNotIn('class="project-state', detail)
+                    continue
+                expected = {'dev': 'is-developing', 'maint': 'is-maintaining', 'other': '<circle'}
+                self.assertIn(expected[slug], badge)
+                self.assertIn(project['status'], badge)
+                self.assertIn(badge, detail)
+                self.assertIn(badge, output['projects/index.html'])
+                self.assertIn(badge, builder.engine.render('partials/card-project.html', dict(project, home_sketch='code')))
+
     def test_home_projects_choose_sketch_after_featured_selection(self):
         builder = object.__new__(build.Builder)
         builder.projects = [dict(slug='git-vis', order=1), dict(slug='arm-impedance-ctrl', order=4, featured=True),

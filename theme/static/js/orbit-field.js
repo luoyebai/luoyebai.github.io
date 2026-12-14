@@ -149,17 +149,16 @@
     var context2 = flowCtx;
     context2.setTransform(flowDpr, 0, 0, flowDpr, 0, 0);
     context2.clearRect(0, 0, flowW, flowH);
-    if (staticMode() || !flowVisible || document.hidden) return;
+    if (staticMode() || document.hidden) return;
 
     var vh = flowH;
     context2.lineCap = 'round'; context2.lineJoin = 'round';
 
-    /* 正文里的「场」。它在雕塑**还没走完**的时候就开始浮上来（bounds.bottom 从
-       六成屏高往下滑的这 70% 屏高里渐显）：因为放大到七八倍之后，那几条弧线
-       已经认不出是上面那台雕塑了，读者看到的是「这片场比首屏大得多」。
-       首屏完全在屏幕里时它是 0 —— 顶上的第一眼不能被改动。 */
-    var ambient = bounds ? clamp((vh * .60 - bounds.bottom) / (vh * .70), 0, 1) : 0;
-    if (ambient > .01) drawAmbient(ambient * (colors.light ? .12 : .19));
+    // 画布固定在视口。首屏插画后保持浅色轨道，演示打开时减弱，进入正文后自然加深。
+    var blend = bounds ? clamp((vh * .60 - bounds.bottom) / (vh * .70), 0, 1) : 0;
+    var minimum = showingOrbit ? .38 : .8;
+    drawAmbient((minimum + (1 - minimum) * blend) * (colors.light ? .14 : .19));
+    if (!flowVisible) return;
 
     /* 窄屏：CSS 把导轨藏了（见 home-flow.css 的 max-width:700px），导轨上那些
        信号跟着不画，否则彗星会悬在左边距上、底下没有线。背景那层场留着。 */
@@ -350,7 +349,7 @@
 
   function ease(v, target, rate, dt) { return dt ? target + (v - target) * Math.exp(-rate * dt) : v; }
   function staticMode() { return paused || reduce.matches || root.getAttribute('data-motion') === 'off'; }
-  function unavailable() { return staticMode() || document.hidden || (!(visible && showingOrbit) && !flowVisible); }
+  function unavailable() { return staticMode() || document.hidden || (!flowCtx && !(visible && showingOrbit)); }
   function palette() {
     var style = getComputedStyle(root);
     function color(name, fallback) { return style.getPropertyValue(name).trim() || fallback; }
@@ -716,6 +715,10 @@
   }
   function frame(now) {
     raf = 0; if (unavailable()) { stop(); return; }
+    // 只有全屏背景在动时限制到约 30 帧，交互演示与章节动画仍跟随屏幕刷新。
+    if (!flowVisible && !(visible && showingOrbit) && last !== null && now - last < 32) {
+      raf = requestAnimationFrame(frame); return;
+    }
     var raw = last === null ? 0 : (now - last) / 1000, dt = clamp(raw, 0, .05); last = now;
     if (pendingPointer) {
       var e = pendingPointer; pendingPointer = null;
@@ -804,11 +807,10 @@
   window.addEventListener('resize', resize, {passive:true});
   window.addEventListener('scroll', function () { bounds = stage.getBoundingClientRect(); updateExit(); }, {passive:true});
   window.addEventListener('resize', measureFlow, {passive:true});
-  /* 正文里的场跟着鼠标偏：只在首屏整块滚出视口之后接管目标值，
-     首屏还在屏幕上时这一对变量保持不动（雕塑的视角仍然只由 stage 自己给）。 */
+  // 插画和正文都响应指针，演示可见时让轨迹独立接管指针。
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType && e.pointerType !== 'mouse') return;
-    if (!bounds || bounds.bottom > 0 || staticMode()) { leanTX = leanTY = 0; return; }
+    if (!flowW || !flowH || (showingOrbit && visible) || staticMode()) { leanTX = leanTY = 0; return; }
     leanTX = clamp(e.clientX / flowW * 2 - 1, -1, 1);
     leanTY = clamp(e.clientY / flowH * 2 - 1, -1, 1);
   }, {passive:true});

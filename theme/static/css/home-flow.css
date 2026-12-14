@@ -128,11 +128,7 @@ html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab,
   display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
   margin-bottom: 9px; color: var(--ink);
 }
-.project-state {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
-  font-size: .82rem; font-weight: 600;
-}
-.project-state::before { content: ""; width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
+.project-figure .project-state { margin-top: 8px; }
 .project-sketch {
   width: min(52%, 180px); height: auto; margin-left: auto; flex: none;
   fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
@@ -158,7 +154,7 @@ html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab,
   .project-grid { grid-template-columns: 1fr; }
   .project-grid .card-body { position: relative; padding: 17px 20px 13px; }
   .project-figure { min-height: 1.35rem; margin-bottom: 8px; }
-  .project-state { margin-top: 0; }
+  .project-figure .project-state { margin-top: 0; }
   .project-sketch { position: absolute; right: 18px; top: 10px; width: min(31%, 132px); }
   .project-grid .card-title { max-width: 66%; margin-bottom: 5px; font-size: 1.08rem; }
   .project-grid .card-summary { margin-bottom: 12px; }
@@ -169,6 +165,58 @@ html[data-mode="light"] .project-grid .project-card { --ink: color-mix(in oklab,
   .project-grid .card-meta time { display: none; }
   .project-grid .card-title .ui-icon { display: none; }
   .project-sketch { right: 12px; top: 13px; }
+}
+
+/* 首页的条目只在入场时运动，结束后由原来的卡片接管悬停和点击。 */
+@keyframes home-arrive {
+  from { translate: 0 var(--entry-rise, 22px); opacity: .76; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes home-ink {
+  from { translate: -9px 4px; scale: .88; opacity: .4; }
+  to { translate: 0 0; scale: 1; opacity: 1; }
+}
+@keyframes home-plot {
+  from { clip-path: inset(-15% 100% -15% -5%); }
+  to { clip-path: inset(-15% -5% -15% -5%); }
+}
+@keyframes home-peak {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.reveal-driven:not([data-motion="off"]) .page-home .home-entry.is-in:not(.step-lab) {
+    animation: home-arrive .52s cubic-bezier(.2,.72,.2,1) var(--entry-delay, 0ms) backwards;
+  }
+  .home-journal .home-entry { --entry-rise: 14px; }
+  @media (max-height: 600px) { .home-journal .home-entry { --entry-rise: 5px; } }
+  .home-journal .home-entry:nth-child(2) { --entry-delay: 45ms; }
+  .home-journal .home-entry:nth-child(n+3) { --entry-delay: 85ms; }
+  @media (min-width: 920px) {
+    .home-flow .home-entry:nth-child(2) { --entry-delay: 70ms; }
+    .home-flow .home-entry:nth-child(3) { --entry-delay: 140ms; }
+  }
+  html:not([data-motion="off"]) .home-entry.is-in :is(.route-sketch,.project-sketch) {
+    animation: home-ink .62s cubic-bezier(.2,.8,.2,1) var(--entry-delay, 0ms) backwards;
+  }
+  html:not([data-motion="off"]) .lab-invitation .step-lab.is-in :is(.response-line,.response-area) {
+    animation: home-plot .95s cubic-bezier(.24,.52,.34,1) .13s backwards;
+  }
+  html:not([data-motion="off"]) .lab-invitation .step-lab.is-in .response-peak {
+    animation: home-peak .24s ease-out .48s backwards;
+  }
+  .page-home .home-entry:focus-within,
+  .page-home .home-entry:focus-within :is(.response-line,.response-area,.response-peak,.route-sketch,.project-sketch) {
+    animation: none !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not([data-motion="off"]) .project-grid .project-sketch {
+      transition: transform .32s var(--ease);
+    }
+    html:not([data-motion="off"]) .project-grid .project-card:hover .project-sketch {
+      transform: translateY(-3px) scale(1.035);
+    }
+  }
 }
 
 /* 标签那一把：不是整块淡入，是从第一颗开始一路扫过去。

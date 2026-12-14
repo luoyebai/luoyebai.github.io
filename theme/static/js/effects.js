@@ -41,8 +41,16 @@
      指数阻尼按经过的秒数计算，60/120 Hz 的速度相同，静止收敛后不再申请帧。
      --rv 就是实际显示进度；首页的章节连线也使用这一个时钟。 */
   var revealables = [].slice.call(document.querySelectorAll('.reveal'));
+  // 首页内容进场只需一个开关。和章节共用位置缓存、滚动事件、焦点处理与时钟。
+  var entries = document.querySelectorAll('.home-journal .latest-entry, .featured-notes .post-card, ' +
+    '.home-flow .direction-card, .home-flow .project-card, .home-flow .lab-invitation, .home-flow .step-lab');
+  entries.forEach(function (el) {
+    el.classList.add('home-entry');
+    if (!el.classList.contains('reveal')) revealables.push(el);
+  });
   var reveals = revealables.map(function (el) {
-    return {el: el, top: 0, lag: 0, target: 0, home: !!(el.closest && el.closest('[data-home-flow]'))};
+    return {el: el, top: 0, lag: 0, target: 0, entry: el.classList.contains('home-entry'),
+      home: !!(el.closest && el.closest('[data-home-flow]'))};
   });
   var chapters = [].slice.call(document.querySelectorAll('[data-scroll-chapter]')).map(function (el) {
     return {el: el, top: 0, height: 1, enter: null, progress: null, enterTarget: 0, progressTarget: 0};
@@ -131,6 +139,8 @@
         return el.classList.contains('reveal');
       }) : [];
       item.top = docTop(item.el);
+      // 窄屏图表排在说明下方，等曲线本身进入视口再开始描线。
+      if (item.entry && item.el.classList.contains('step-lab')) item.top += item.el.offsetHeight * .48;
       // 首页那一列卡片用**跟着滚轮走**的错峰：行程拉长之后，排头与排尾
       // 相隔 .085 的行程才看得出来是「一张张浮起来」；手机上不累加延迟。
       item.lag = item.home
@@ -145,6 +155,13 @@
     var y = window.pageYOffset || 0, vh = window.innerHeight || 800;
     var atBottom = y + vh >= HTML.scrollHeight - 2;
     reveals.forEach(function (item) {
+      if (item.entry) {
+        // 一进入视口就让动画播完。完全退到屏幕下方后才允许下一次进场。
+        var distance = y + vh - item.top;
+        if (atBottom || distance >= 0 || item.el.contains(document.activeElement)) item.target = 1;
+        else if (distance < -32) item.target = 0;
+        return;
+      }
       if (!item.home) { item.target = clamp((y + vh * .88 - item.top) / (vh * .44) - item.lag, 0, 1); return; }
       /* 首页正文：**跟着滚轮一点点浮起来**，而不是「进视野就快速淡入一次」。
          行程 = 半屏多一点（元素顶端从视口 98% 走到 46% 处才走完），所以每滚一格
@@ -227,7 +244,7 @@
          快速滚一下再停下，它还在自己慢慢挪，看起来就像卡片在一格一格地爬。
          滚轮驱动的东西就该跟手：停在哪，卡片就停在哪一步。
          非首页（正文、列表）保留原来的阻尼。 */
-      value = item.home ? item.target : follow(value, item.target, 10, dt, .0001);
+      value = item.home || item.entry ? item.target : follow(value, item.target, 10, dt, .0001);
       revealChanged = paintReveal(item.el, value) || revealChanged;
       revealActive = revealActive || value !== item.target;
     });

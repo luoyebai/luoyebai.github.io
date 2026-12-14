@@ -4,6 +4,47 @@ const assert = require('node:assert/strict');
 const base = process.env.GOALSITE?.replace(/\/$/, '');
 const key = 'blog.reading.v1';
 
+test('homepage background keeps moving at the top and each section settles after entering', { skip: !base }, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:1366,height:768}, reducedMotion:'no-preference'});
+    page.setDefaultTimeout(8500);
+    await page.addInitScript(() => {
+      window.arrivals = new Set();
+      document.addEventListener('animationstart', e => {
+        if (e.animationName.startsWith('home-')) window.arrivals.add(e.target);
+      });
+    });
+    await page.goto(base + '/?motion=on&theme=bocchi&mode=light');
+    await page.evaluate(() => document.fonts.ready);
+    async function checkTop() {
+      await page.waitForFunction(() => scrollY === 0 && window.__orbitField.info().running && !window.__orbitField.info().flow.visible);
+      const moves = await page.evaluate(async () => {
+        const canvas = document.getElementById('flow-field');
+        const snap = () => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        const before = snap();
+        await new Promise(resolve => setTimeout(resolve, 240));
+        const after = snap();
+        return before.some((a, i) => i % 4 === 3 && a && after[i] !== a);
+      });
+      assert.ok(moves, 'background pixels should change behind the illustration at scrollY=0');
+    }
+    await checkTop();
+    for (const selector of ['.latest-entry','.featured-notes .post-card','.direction-card','.response-line','.project-card']) {
+      await page.locator(selector).first().evaluate(el => el.scrollIntoView({behavior:'instant', block:'center'}));
+      await page.waitForFunction(sel => window.arrivals.has(document.querySelector(sel)), selector);
+    }
+    await page.waitForFunction(() => [...window.arrivals].every(el => !el.getAnimations().some(a => a.animationName?.startsWith('home-'))));
+    assert.ok(await page.locator('.project-card').evaluateAll(cards => cards.every(c =>
+      getComputedStyle(c).opacity === '1' && c.getBoundingClientRect().top === cards[0].getBoundingClientRect().top)));
+    await page.evaluate(() => scrollTo({top:0, behavior:'instant'}));
+    await checkTop();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(() => !window.__orbitField.info().running);
+    assert.equal(await page.locator('.project-card').first().evaluate(el => getComputedStyle(el).animationName), 'none');
+  } finally { await browser.close(); }
+});
+
 test('orbit controls stay under the canvas and clear of the reading shelf at every breakpoint', { skip: !base }, async () => {
   const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
   try {

@@ -55,6 +55,9 @@ TEMPLATES = os.path.join(ROOT, "theme", "templates")
 STATIC = os.path.join(ROOT, "theme", "static")
 CONTENT = os.path.join(ROOT, "content")
 
+# 旧标签名（小写）映射到规范名称，保留原有收藏链接。
+TAG_ALIASES = {"ros2": "ROS 2"}
+
 
 # ---------------------------------------------------------------- 基础工具
 
@@ -416,9 +419,12 @@ def load_collection(kind: str, cfg: dict, cache=None) -> list[dict]:
             archived=bool(meta.get("archived")),
             source=os.path.relpath(path, ROOT).replace("\\", "/"),
         )
-        if kind == "projects" and item.get("links"):
-            base = cfg["build"].get("basePath", "").rstrip("/")
-            item["links"] = [dict(link, href=prefix_url(link.get("href", ""), base)) for link in item["links"]]
+        if kind == "projects":
+            label = str(item.get("status") or "").strip()
+            item["project_state"] = dict(label=label, developing=label == "开发中", maintaining=label == "维护中")
+            if item.get("links"):
+                base = cfg["build"].get("basePath", "").rstrip("/")
+                item["links"] = [dict(link, href=prefix_url(link.get("href", ""), base)) for link in item["links"]]
         with_cover_fields(item)
         items.append(item)
     items.sort(key=lambda i: (i.get("order") if isinstance(i.get("order"), int) else 999,
@@ -727,7 +733,11 @@ class Builder:
         # slug 可能撞车（例如 "C++" 与 "C" 都会归一成 "c"），这里统一去重，
         # 并保证卡片链接与标签页目录用的是同一份映射。
         names = set()
+        # 后台仍可录入旧拼法，同一篇文章同时标注新旧标签时只计一次。
+        canonical = {name.casefold(): name for name in TAG_ALIASES.values()}
+        canonical.update(TAG_ALIASES)
         for it in self.posts + self.projects:
+            it["tags"] = list(dict.fromkeys(canonical.get(t.casefold(), t) for t in it["tags"]))
             names.update(it["tags"])
         self.tag_slugs: dict[str, str] = {}
         used: dict[str, str] = {}
@@ -768,7 +778,11 @@ class Builder:
         reserved.update(item["url"] for item in all_items)
         reserved.update(c["url"] for c in self.doc_collections)
         reserved.update(f"/tags/{slug}/" for slug in self.tag_slugs.values())
-        self.redirects = collect_redirects(all_items, reserved)
+        tag_redirects = [
+            dict(url=f"/tags/{self.tag_slugs[name]}/", aliases=[f"/tags/{mdparse.slugify(old)}/"])
+            for old, name in TAG_ALIASES.items() if name in self.tag_slugs
+        ]
+        self.redirects = collect_redirects(all_items + tag_redirects, reserved)
 
         self.footer = self.footer_data()
         cfg["build"]["mathLocal"] = os.path.isfile(
@@ -1033,7 +1047,7 @@ class Builder:
             ctx = self.base_ctx(title=prj["title"], description=prj["summary"],
                                 url=prj["url"], nav_active="/projects/",
                                 body_class="page-project", markup=prj["html"], cover=prj.get("cover"))
-            ctx.update(project=prj, site_icons=prj["site_icons"])
+            ctx.update(project=prj, project_state=prj["project_state"], site_icons=prj["site_icons"])
             self.emit(f"projects/{prj['slug']}/index.html",
                       self.engine.render("project.html", ctx))
 

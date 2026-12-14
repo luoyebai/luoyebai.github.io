@@ -121,6 +121,25 @@
 .card-tags a.pill:is(:hover,:focus-visible) {
   border-color: var(--ring); color: var(--text); background: var(--accent-soft);
 }
+
+/* 项目状态在首页、列表、详情和标签页使用相同的语义色，不跟随插图配色。 */
+.project-state {
+  display: inline-flex; align-items: center; gap: .42em; max-width: 100%;
+  padding: .24em .66em; border-radius: 7px;
+  font: 620 .78rem/1.45 var(--font-sans); letter-spacing: .015em; overflow-wrap: anywhere;
+  color: var(--text-2);
+  background: color-mix(in srgb, currentColor 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, currentColor 28%, var(--surface));
+}
+.project-state svg {
+  width: 1.24em; height: 1.24em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.project-state.is-developing { color: #91c7ff; }
+.project-state.is-maintaining { color: #ffc575; }
+html[data-mode="light"] .project-state.is-developing { color: #185593; }
+html[data-mode="light"] .project-state.is-maintaining { color: #844600; }
+
 .card-title {
   margin: 0 0 8px;
   font: 685 clamp(1.05rem,1.34vw,1.17rem)/1.48 var(--font-sans); letter-spacing: -.01em;
