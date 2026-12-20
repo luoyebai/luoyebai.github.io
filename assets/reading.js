@@ -27,6 +27,11 @@
     if (entry.complete) return '已读完';
     return entry.kind === 'doc' ? '读至第 ' + ((Number(entry.page) || 0) + 1) + ' 页' : '读至 ' + (entry.label || '正文');
   }
+  function progress(entry) {
+    if (entry.complete) return 100;
+    var ratio = entry.kind === 'doc' ? (Number(entry.page) + 1) / Number(entry.total) : entry.ratio;
+    return Number.isFinite(ratio) ? Math.max(0, Math.min(99, Math.round(ratio * 100))) : null;
+  }
   function updateMarkers(root, entries) {
     root.querySelectorAll('[data-reading-url]').forEach(function (el) {
       var entry = entries[pathFor(el.getAttribute('data-reading-url'))];
@@ -44,11 +49,45 @@
         if (link) link.removeAttribute('aria-description');
         return;
       }
-      var percent = entry.complete ? 100 : Math.max(0, Math.min(99, Math.round(entry.ratio * 100)));
+      var percent = progress(entry);
       marker.textContent = entry.complete ? '已读完' : '读至 ' + percent + '%';
       marker.style.setProperty('--card-progress', percent + '%');
       if (link) link.setAttribute('aria-description', marker.textContent);
     });
+  }
+  function rememberList(name, open) {
+    try { history.replaceState({ ...history.state, [name]: open }, ''); } catch (e) {}
+  }
+  function prepareJournal() {
+    var latest = document.querySelector('.latest-list');
+    if (!latest || latest.children.length <= 3) return;
+    var compact = window.matchMedia('(max-width: 920px)');
+    var extra = document.createElement('details');
+    var summary = document.createElement('summary');
+    summary.className = 'home-expand';
+    var moreCount = latest.children.length - 3;
+    extra.className = 'latest-more';
+    extra.appendChild(summary);
+    while (latest.children.length > 3) extra.appendChild(latest.children[3]);
+    latest.appendChild(extra);
+    function labelLatest() {
+      summary.textContent = extra.open ? '收起' : '展开其余 ' + moreCount + ' 篇';
+    }
+    var expandedOnMobile = !!history.state?.latestExpanded;
+    function sizeLatest() {
+      summary.hidden = !compact.matches;
+      extra.open = !compact.matches || expandedOnMobile || extra.contains(document.activeElement);
+      labelLatest();
+    }
+    sizeLatest();
+    extra.addEventListener('toggle', function () {
+      if (compact.matches && expandedOnMobile !== extra.open) {
+        expandedOnMobile = extra.open;
+        rememberList('latestExpanded', extra.open);
+      }
+      labelLatest();
+    });
+    compact.addEventListener('change', sizeLatest);
   }
   function updateDiscovery() {
     var entries = read();
@@ -63,13 +102,39 @@
           var entry = entries[key], a = document.createElement('a');
           a.className = 'reading-recent-link'; a.href = key + RESUME;
           var title = document.createElement('strong'), detail = document.createElement('small');
-          title.textContent = entry.title || '继续阅读'; detail.textContent = status(entry);
+          title.textContent = entry.title || '继续阅读';
+          var percent = progress(entry);
+          if (percent !== null) {
+            var meter = document.createElement('span');
+            meter.className = 'card-progress';
+            meter.style.setProperty('--card-progress', percent + '%');
+            meter.textContent = entry.kind === 'doc' ? '第 ' + (Number(entry.page) + 1) + ' 页 / 共 ' + entry.total + ' 页' : percent + '%';
+            detail.appendChild(meter);
+          }
+          var locationLabel = document.createElement('span');
+          locationLabel.textContent = entry.kind === 'doc' && percent !== null ? entry.label || '' : status(entry);
+          detail.appendChild(locationLabel);
           a.append(title, detail); list.appendChild(a);
         });
       section.hidden = !list.children.length;
+      var toggle = section.querySelector('[data-recent-toggle]');
+      if (toggle) {
+        toggle.hidden = list.children.length <= 1;
+        function expand(open) {
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.textContent = open ? '收起' : '另有 ' + (list.children.length - 1) + ' 篇';
+        }
+        expand(!toggle.hidden && !!history.state?.recentExpanded);
+        toggle.onclick = function () {
+          var open = toggle.getAttribute('aria-expanded') !== 'true';
+          expand(open);
+          rememberList('recentExpanded', open);
+        };
+      }
     });
   }
   function init() {
+    prepareJournal();
     updateDiscovery();
     window.addEventListener('storage', function (event) { if (event.key === KEY || event.key === null) updateDiscovery(); });
     window.addEventListener('pageshow', function (event) { if (event.persisted) updateDiscovery(); });
