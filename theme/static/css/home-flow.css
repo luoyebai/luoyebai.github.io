@@ -68,20 +68,21 @@ html[data-motion="off"] .page-home .flow-field { opacity: 0; }
 .page-home .home-flow [data-scroll-chapter]:first-child::after { top: 35px; }
 .page-home .home-flow [data-scroll-chapter]:last-child::before,
 .page-home .home-flow [data-scroll-chapter]:last-child::after { bottom: 44px; }
-.page-home .home-flow .section-head { position: relative; margin-bottom: 21px; gap: 20px; isolation: isolate; }
+.page-home .section-head { position: relative; }
+.page-home .home-flow .section-head { isolation: isolate; margin-bottom: 21px; gap: 20px; }
 /* 给有壁纸的标题区做局部衬底，保留卡片间的原始背景。 */
-html[data-bg="on"] .home-flow .section-head::before {
+html[data-bg="on"] .page-home .section-head::before {
   content: ""; position: absolute; inset: -61px auto -56px max(-40%, -188px);
   width: min(145%, 620px); z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse 50% 50%, color-mix(in oklab, var(--bg) 75%, transparent) 18%, transparent);
 }
-.home-flow .section-head .more {
+.page-home .section-head .more {
   margin-bottom: 3px; min-height: 36px; gap: 7px; padding: 6px 13px;
   background: color-mix(in oklab, var(--surface) 83%, transparent);
   border: 1px solid var(--border-2); color: var(--text); font: 570 .84rem/1.5 var(--font-sans);
 }
-.home-flow .section-head .more .ui-icon { color: var(--accent); width: 16px; height: 16px; }
-.home-flow .section-head .more:hover { background: var(--surface); border-color: var(--accent); }
+.page-home .section-head .more .ui-icon { color: var(--accent); width: 16px; height: 16px; }
+.page-home .section-head .more:hover { background: var(--surface); border-color: var(--accent); }
 .page-home .home-flow .section-head .flow-caption {
   position: relative;
   margin: 0 0 7px;

@@ -6,6 +6,7 @@ updated: 2026-12-15
 tags: [DDS, 中间件, 系统工程]
 summary: 消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。
 cover: assets/uploads/o5g367-o5g367-7c1a3f136a.webp
+coverPos: "61% 50%"
 featured: true
 draft: false
 archived: false

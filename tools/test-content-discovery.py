@@ -182,6 +182,15 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual([p['url'] for p in builder.engine.ctx['posts']], ['/c/', '/b/'])
         self.assertEqual(builder.engine.ctx['posts'][0]['activity_text'], '10月')
 
+    def test_footer_counts_only_articles_in_the_public_list(self):
+        builder = object.__new__(build.Builder)
+        builder.listed_posts = [dict(url='/a/', title='A', date_text='一月')]
+        builder.posts = builder.listed_posts + [dict(url='/old/', title='Old', archived=True)]
+        builder.projects = builder.docs = builder.doc_collections = builder.all_tag_names = []
+        footer = builder.footer_data()
+        self.assertEqual(footer['stats']['posts'], 1)
+        self.assertEqual([item['url'] for item in footer['latest']], ['/a/'])
+
 
 if __name__ == '__main__':
     unittest.main()

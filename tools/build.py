@@ -819,7 +819,7 @@ class Builder:
         return dict(
             latest=latest,
             courses=courses,
-            stats=dict(posts=len(self.posts), projects=len(self.projects),
+            stats=dict(posts=len(self.listed_posts), projects=len(self.projects),
                        docs=len(self.docs), tags=len(self.all_tag_names),
                        slides=sum(d["slide_count"] for d in self.docs)),
             built=dt.date.today().isoformat(),

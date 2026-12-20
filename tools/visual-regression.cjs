@@ -93,6 +93,16 @@ async function capture(page, base, mode, route, selector) {
   if (!box || box.x < -1 || box.x + box.width > page.viewportSize().width + 1) {
     throw new Error(selector + ' 超出可视宽度');
   }
+  // 首页上方的文章换行会改变控件的亚像素位置，边框和文字可能分别取整。
+  // 截图前将整页内容平移至多半个像素，不改变组件自身尺寸、字形或比对阈值。
+  if (!route) {
+    await target.evaluate(el => {
+      const main = el.closest('main');
+      const { x, y } = el.getBoundingClientRect();
+      main.style.left = (Math.round(x) - x) + 'px';
+      main.style.top = (Math.round(y) - y) + 'px';
+    });
+  }
   return target.screenshot({ type: 'png', animations: 'disabled', scale: 'css' });
 }
 

@@ -35,18 +35,29 @@
   // Esc dismisses both navigation hints and the longer stat explanations.
   // A tap must work in browsers that leave buttons unfocused on click.
   var hints = document.querySelectorAll('[data-hint], .hero-stats .stat');
+  function dismissHint(item) {
+    item.classList.remove('hint-open');
+    item.classList.add('hint-dismissed');
+  }
   hints.forEach(function (item) {
     function restore() { item.classList.remove('hint-dismissed'); }
     item.addEventListener('pointerenter', restore);
     item.addEventListener('focusin', restore);
     var trigger = item.querySelector('.stat-trigger');
-    if (trigger) trigger.addEventListener('click', function () { restore(); trigger.focus({preventScroll:true}); });
-    else item.addEventListener('click', function () { item.classList.add('hint-dismissed'); });
+    if (trigger) {
+      trigger.addEventListener('blur', function () { item.classList.remove('hint-open'); });
+      trigger.addEventListener('click', function () {
+        if (item.classList.contains('hint-open')) return dismissHint(item);
+        restore();
+        trigger.focus({preventScroll:true});
+        item.classList.add('hint-open');
+      });
+    } else item.addEventListener('click', function () { dismissHint(item); });
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
     hints.forEach(function (item) {
-      if (item.matches(':hover,:focus-within')) item.classList.add('hint-dismissed');
+      if (item.matches(':hover,:focus-within')) dismissHint(item);
     });
   });
 

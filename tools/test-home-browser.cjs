@@ -210,6 +210,14 @@ test('home exposes stories without scrolling and resumes only on explicit reques
     await recent.first().waitFor();
     assert.equal(await recent.count(), 2);
     assert.match(await recent.first().innerText(), /第 3 页/);
+    assert.match(await recent.first().innerText(), /共 \d+ 页/);
+    const toggle = page.locator('[data-recent-toggle]');
+    assert.ok(await recent.nth(1).isHidden());
+    await toggle.tap();
+    assert.ok(await recent.nth(1).isVisible());
+    assert.match(await recent.nth(1).innerText(), /\d+%/);
+    await toggle.tap();
+    assert.ok(await recent.nth(1).isHidden());
     await recent.first().click();
     await page.waitForURL(doc);
     await page.waitForFunction(() => window.__deck?.state().current === 2);
@@ -221,6 +229,59 @@ test('home exposes stories without scrolling and resumes only on explicit reques
       if (width >= 980) assert.ok(Math.abs(state.first - state.featured) < 12);
     }
     assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test('home shortcuts, hints and mobile article expansion survive navigation and rotation', { skip: !base }, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  try {
+    const phone = {width:390, height:844};
+    const page = await browser.newPage({viewport:phone, isMobile:true, hasTouch:true, reducedMotion:'reduce'});
+    page.setDefaultTimeout(9000);
+    const home = base + '/?scale=1.25&bg=on';
+    await page.goto(home);
+    await page.evaluate(() => document.fonts.ready);
+    const stat = page.locator('.hero-stats .stat').first();
+    assert.equal(await stat.locator('dt').textContent(), await page.locator('.footer-stats dt').first().textContent());
+    const label = await stat.locator('dd').boundingBox();
+    const tapLabel = () => page.touchscreen.tap(label.x + label.width / 2, label.y + label.height / 2);
+    await tapLabel();
+    await stat.locator('.stat-tip').waitFor();
+    await tapLabel();
+    await stat.locator('.stat-tip').waitFor({state:'hidden'});
+    const experiment = page.locator('.hero-demo');
+    await experiment.tap();
+    await page.waitForURL(url => url.hash === '#experiment');
+    assert.ok(await page.evaluate(() => {
+      const target = document.getElementById('experiment');
+      const top = target.getBoundingClientRect().top;
+      return document.activeElement === target && top >= document.querySelector('.nav').getBoundingClientRect().bottom && top < innerHeight / 2;
+    }));
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#experiment [data-step-preset]:focus').count());
+    await page.goBack();
+
+    const rest = page.locator('.latest-more');
+    const summary = rest.locator('summary');
+    const last = rest.locator('.latest-link').last();
+    assert.equal(await page.locator('.latest-list > .latest-entry').count(), 3);
+    assert.ok(await rest.evaluate(el => !el.open));
+    await summary.press('Enter');
+    await page.waitForFunction(() => history.state?.latestExpanded);
+    await page.setViewportSize({width:1024, height:768});
+    await summary.waitFor({state:'hidden'});
+    await page.setViewportSize(phone);
+    await summary.waitFor();
+    assert.ok(await rest.evaluate(el => el.open));
+    const dest = await last.evaluate(el => el.href);
+    await last.tap();
+    await page.waitForURL(dest);
+    await page.goBack();
+    assert.ok(await rest.evaluate(el => el.open));
+    await summary.tap();
+    await page.waitForFunction(() => history.state?.latestExpanded === false);
+    assert.ok(await rest.evaluate(el => !el.open));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), phone.width);
   } finally { await browser.close(); }
 });
 

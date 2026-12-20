@@ -51,9 +51,10 @@ test('shared card menu keeps its anchor, focus and preview inside the viewport',
           el.scrollWidth <= el.clientWidth;
       });
     };
-    for (const path of ['/', '/#projects', '/posts/', '/projects/']) {
+    for (const path of ['/', '/#featured-title', '/#projects', '/posts/', '/projects/']) {
       const homeProject = path === '/#projects';
-      const card = homeProject ? page.locator('.project-grid .project-card').first() : firstCard;
+      const card = homeProject ? page.locator('.project-grid .project-card').first()
+        : path === '/#featured-title' ? page.locator('.featured-notes .post-card').first() : firstCard;
       const trigger = card.locator('.card-options');
       await page.setViewportSize({width:1280, height:820});
       const mode = path === '/posts/' ? 'light' : 'dark';
@@ -66,6 +67,7 @@ test('shared card menu keeps its anchor, focus and preview inside the viewport',
           root.getPropertyValue('--bg').trim();
       }, mode);
       await page.evaluate(() => document.fonts.ready);
+      if (path === '/') assert.ok(await card.evaluate(el => el.matches('.latest-entry')));
       if (homeProject) {
         assert.equal(await card.locator('.card-cover').count(), 0);
         assert(await card.locator('.project-sketch use').evaluate(el => el.getBBox().width > 0));

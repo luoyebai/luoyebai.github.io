@@ -6,6 +6,7 @@ updated: 2026-12-13
 tags: [四足, 运动控制, MPC, 运动学]
 summary: 拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。
 cover: assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp
+coverPos: "50% 34%"
 featured: true
 draft: false
 archived: false

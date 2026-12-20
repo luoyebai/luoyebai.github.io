@@ -23,6 +23,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg>
         {{hero.secondaryCta.label}}
       </a>
+      <a class="hero-demo" href="#experiment">
+        动手实验
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>
+      </a>
     </div>
 
     <dl class="hero-stats">
@@ -93,27 +97,31 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></svg>
     继续阅读
   </h2>
-  <div data-reading-recent-list></div>
+  <button type="button" class="home-expand" data-recent-toggle aria-controls="recent-list" aria-expanded="false" hidden></button>
+  <div data-reading-recent-list id="recent-list"></div>
 </section>
 
 <div class="section home-journal">
   {{#if posts}}
-  <section aria-labelledby="latest-title">
+  <section class="recent-notes" aria-labelledby="latest-title">
     <header class="section-head">
       <h2 id="latest-title">最近更新</h2>
       <a class="more" href="{{build.basePath}}/posts/">全部文章 {{> partials/catalog-arrow.html}}</a>
     </header>
-    <div class="latest-list">
+    <div class="ui-panel latest-list">
       {{#each posts}}
-      <a class="latest-entry" href="{{build.basePath}}{{url}}" data-reading-url="{{build.basePath}}{{url}}">
-        <strong>{{title}}</strong>
-        <span class="latest-meta">
-          <time datetime="{{activity_date}}" title="{{activity_text}}">{{activity_date}}</time>
-          <span>{{minutes}} 分钟</span>
-          <span class="card-progress" data-card-progress hidden></span>
-        </span>
-        <span class="latest-summary">{{summary}}</span>
-      </a>
+      <article class="latest-entry card" data-reading-url="{{build.basePath}}{{url}}" data-minutes="{{minutes}}">
+        <a class="card-link latest-link" href="{{build.basePath}}{{url}}" aria-label="{{title}}">
+          <strong class="card-title">{{title}}</strong>
+          <span class="latest-meta">
+            <time datetime="{{activity_date}}" title="{{activity_text}}">{{activity_date}}</time>
+            <span class="latest-duration">{{minutes}} 分钟</span>
+            <span class="card-progress" data-card-progress hidden></span>
+          </span>
+          <span class="latest-summary card-summary">{{summary}}</span>
+        </a>
+        {{> partials/card-options.html}}
+      </article>
       {{/each}}
     </div>
   </section>

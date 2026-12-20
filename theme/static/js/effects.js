@@ -36,7 +36,7 @@
     });
     if (window.IntersectionObserver && document.body.classList.contains('page-home')) {
       var controls = document.querySelectorAll(
-        'main .card-options, main .more, main .card-tags a, .lab-invitation :is(input,button,a)');
+        'main .card-options, main .more, main .card-tags a, [data-recent-toggle], .lab-invitation :is(input,button,a)');
       var corner;
       function watchCorner() {
         if (corner) corner.disconnect();
