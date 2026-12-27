@@ -1,21 +1,10 @@
 #!/usr/bin/env python3
-"""首屏与正文「融为一体」的回归探针。
+"""首页动效探针。运行 python tools/probe-fusion.py 检查以下交互。
 
-这一整套效果有个共同点：**坏了页面也照常打开**。参考站那种「内容像长在场里」的
-感觉，全靠一堆很轻的层叠在一起 ——
-
-- 正文卡片背后那层「场」（同一组曲线、放大的相机）；它一旦不画，页面只是变安静；
-- 导轨上的彗星、站台、引线、行刻度；少一条线，读者只会觉得「哪里空」；
-- 描边跑完之后留下的 20% 余温；丢了就是「描边长出来又凭空消失」；
-- 章节标题和实验控件随时可读，停在屏幕下部也不会变成透明状态；
-- 标签那一把的错峰扫入；整块淡入同样「能用」。
-
-所以这里不靠「截图看看」，而是**量**：画布上真的有墨、墨铺在哪些区带、
-`::before` 的透明度和笔宽到底是几档、抬头能否看清、标签的延迟是不是递增、
-鼠标过去之后画布有没有变。首屏在屏幕里的时候还必须**一处都不画** ——
-那是用户自己设计的开场，不能被这套东西污染。
-
-    python tools/probe-fusion.py
+- 首屏背景持续变化，进入正文后再出现章节导轨。
+- 项目卡片和图例错峰出现，结束后内容完整可读。
+- 章节标题、实验控件与标签显示正常。
+- 关闭动效后停帧，窄屏保留背景并收起导轨。
 """
 import functools
 import http.server
@@ -40,7 +29,7 @@ PORT = 4187
 BASE = "http://127.0.0.1:%d/" % PORT
 
 # 滚到某个位置，然后把这套效果需要的东西一次量完：
-# 画布墨量（总量 + 四个横向区带）、卡片描边的档位、章节标题和控件的不透明度、
+# 画布墨量（总量 + 四个横向区带）、卡片入场动画、章节标题和控件的不透明度、
 # 标签的 --d 与不透明度、两块「只可能由画布画出来」的区域有没有墨。
 SNAP = r"""
 (function (target) {
@@ -71,11 +60,10 @@ SNAP = r"""
           out.ink++; out.quarters[q]++; out.hash = (out.hash * 31 + y * w + x) | 0;
         }
       }
-      /* 卡片描边：跑线时 2px / 落定 1px，不透明度 1 → .2 */
-      [].slice.call(document.querySelectorAll('.home-flow .card')).slice(0, 8).forEach(function (el) {
-        var s = getComputedStyle(el, '::before');
-        out.cards.push({rv: Number(el.style.getPropertyValue('--rv')), op: parseFloat(s.opacity),
-                        size: s.backgroundSize, cls: el.className.split(' ')[0]});
+      document.querySelectorAll('.home-flow .project-card').forEach(function (el) {
+        var s = getComputedStyle(el);
+        out.cards.push({entered: el.classList.contains('is-in'), op: parseFloat(s.opacity),
+                        shift: s.translate, delay: parseFloat(s.animationDelay)});
       });
       /* 标题与实验区的可读性 */
       var head = document.querySelector('.home-flow .section-head.reveal');
@@ -181,13 +169,12 @@ YCENTER = r"""
 """
 
 
-def thickness(size):
-    """从 `backgroundSize` 里取出第一条边的笔宽（px）。"""
-    first = (size or "").split(",")[0].strip()
-    for token in first.split():
-        if token.endswith("px"):
-            return float(token[:-2])
-    return -1.0
+# 动画结束后再检查文字，避免把卡片入场过程中的半透明误判成最终样式。
+WAIT_ENTRIES = """
+Promise.all(document.getAnimations()
+  .filter(a => a.animationName && a.animationName.startsWith('home-'))
+  .map(a => a.finished.catch(() => {}))).then(() => true)
+"""
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -239,8 +226,19 @@ def main() -> int:
             top = snap(br, 0)
             vh = top["vh"]
             ok(top["hasField"] and top["running"] is not None, "正文那层场的引擎起来了")
-            ok(top["ink"] == 0, "首屏在屏幕里时场一处都不画（墨迹 %d）" % top["ink"])
-            ok(top["visible"] is False, "首屏时场没有进入「可见」状态（%s）" % top["visible"])
+            second_top = snap(br, 0)
+            ok(top["running"] and top["ink"] > 0 and second_top["ink"] > 0 and top["hash"] != second_top["hash"],
+               "首屏停在顶部时背景仍在运动（像素 %d → %d）" % (top["ink"], second_top["ink"]))
+            ok(top["visible"] is False, "首屏不提前绘制章节导轨")
+            br.evaluate("""
+              window.cardStarts = new Set(); window.inkStarts = new Set();
+              document.addEventListener('animationstart', e => {
+                const card = e.target.closest('.home-flow .project-card');
+                if (!card) return;
+                if (e.animationName === 'home-arrive') cardStarts.add(card);
+                if (e.animationName === 'home-ink') inkStarts.add(card);
+              }); true
+            """)
 
             body = snap(br, int(vh * 2.0))
             ok(body["visible"] is True, "滚到正文后场进入可见状态")
@@ -261,22 +259,20 @@ def main() -> int:
                % (leaving.get("leave", 0), leaving.get("turn", 0),
                   leaving.get("scale", 1), leaving.get("dx", 0)))
 
-            # 描边三档：落定 → 1px / 20%；跑线中 → 2px / 接近满亮。
-            # 位置不用猜：按 effects.js 那条公式（rv = (y + .98vh - top) / .52vh）
-            # 反解出「让某张卡片的 rv 正好等于 0.58」的 scrollY。
-            mid = snap(br, int(br.evaluate(YFOR % ('.home-flow .card', '0.58'))))
-            end = snap(br, int(br.evaluate(YFOR % ('.home-flow .card', '1.1'))))
-            settled = [c for c in end["cards"] if c["rv"] >= 1]
-            if ok(bool(settled), "滚到正文时有卡片已经落定（%d 张）" % len(settled)):
-                rim = settled[0]
-                ok(abs(rim["op"] - 0.2) < 0.02 and abs(thickness(rim["size"]) - 1) < 0.01,
-                   "落定后的卡片留 20%% 余温、笔宽 1px（op=%.2f, w=%.1fpx）"
-                   % (rim["op"], thickness(rim["size"])))
-            moving = [c for c in mid["cards"] if 0.3 <= c["rv"] <= 0.85]
-            if ok(bool(moving), "半路上能量到正在跑描边的卡片（%d 张）" % len(moving)):
-                m = moving[0]
-                ok(m["op"] > 0.8 and abs(thickness(m["size"]) - 2) < 0.01,
-                   "跑线中的卡片是 2px、接近满亮（op=%.2f, w=%.1fpx）" % (m["op"], thickness(m["size"])))
+            # 项目行离开视口后重新进入，验证动画确实播放，而非仅声明了样式。
+            snap(br, 0)
+            y = int(br.evaluate(YCENTER % ('.home-flow .project-card', '0.5')))
+            snap(br, y)
+            br.evaluate(WAIT_ENTRIES)
+            cards = snap(br, y)["cards"]
+            starts = json.loads(br.evaluate("JSON.stringify([cardStarts.size, inkStarts.size])"))
+            ok(len(cards) >= 2 and starts == [len(cards), len(cards)],
+               "项目卡片和图例都播放了入场动画（%s）" % starts)
+            delays = [card["delay"] for card in cards[:3]]
+            ok(len(delays) >= 2 and all(a < b for a, b in zip(delays, delays[1:])),
+               "项目按列依次入场（延迟 %s 秒）" % delays)
+            ok(bool(cards) and all(c["entered"] and c["op"] >= .99 and c["shift"] == "none" for c in cards),
+               "项目卡片结束后恢复原位且不透明")
 
             # 滚动到下方刚好看见标题或控件时，文字不能等待下一次滚动才显现。
             heady = snap(br, int(br.evaluate(YFOR % ('.home-flow .section-head.reveal', '0.3'))))
@@ -285,7 +281,10 @@ def main() -> int:
                   % (None if not heady["head"] else round(heady["head"]["rv"], 2))):
                 h = heady["head"]
                 ok(min(h["cap"], h["h2"], h["more"]) >= .99, "章节标题和路线入口清晰可读（%s）" % h)
-            lab = snap(br, int(br.evaluate(YCENTER % ('.lab-invitation', '0.75'))))["lab"]
+            lab_y = int(br.evaluate(YCENTER % ('.lab-invitation', '0.75')))
+            snap(br, lab_y)
+            br.evaluate(WAIT_ENTRIES)
+            lab = snap(br, lab_y)["lab"]
             ok(min(lab.values()) >= .99, "实验标题、预设和滑块完全可见（%s）" % lab)
 
             # 站台引线 / 入口缺口：这两块只可能由画布画出来（DOM 里没有对应元素）

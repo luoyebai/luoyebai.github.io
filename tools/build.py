@@ -804,32 +804,11 @@ class Builder:
 
     # -- 上下文 -------------------------------------------------------
     def footer_data(self) -> dict:
-        """页脚要用的东西，构建期算一次。
-
-        页脚以前只有「导航 / 联系 / 站点」三列死链接，每页都一模一样，
-        而且不含任何"这座站里有什么"的信息。现在给它：最新几篇、几门课、
-        站点统计、字体与构建方式的出处 —— 全是构建期就知道的真数据，
-        不写死、也不用前端再拉一次接口。
-        """
-        latest = [dict(title=p["title"], url=p["url"], date_text=p["date_text"])
-                  for p in self.listed_posts[:3]]
-        courses = [dict(title=c["title"], url=c["url"], count=c["count"],
-                        slide_total=c["slide_total"])
-                   for c in self.doc_collections if c["docs"]]
+        """推荐与计数只使用公开列表中的文章。"""
         return dict(
-            latest=latest,
-            courses=courses,
-            stats=dict(posts=len(self.listed_posts), projects=len(self.projects),
-                       docs=len(self.docs), tags=len(self.all_tag_names),
-                       slides=sum(d["slide_count"] for d in self.docs)),
-            built=dt.date.today().isoformat(),
-            # 必须是 dict 列表：模板的 {{#each}} 对元组取不到 {{name}}，
-            # 会静默渲染成空标签（页脚右下角那三个空白胶囊就是这么来的）。
-            fonts=[dict(name=n, note=d) for n, d in (
-                ("Noto Serif SC", "正文 · 宋体档"),
-                ("Noto Sans SC", "正文 · 黑体档"),
-                ("FiraCode Nerd", "代码与数学"),
-            )],
+            latest=[dict(title=p["title"], url=p["url"]) for p in self.listed_posts[:3]],
+            nav=[item for item in self.cfg["nav"] if item["href"] not in ("/", "/tags/")],
+            stats=dict(posts=len(self.listed_posts), projects=len(self.projects), docs=len(self.docs)),
         )
 
     def base_ctx(self, *, title: str, description: str, url: str, nav_active: str = "",
@@ -955,8 +934,9 @@ class Builder:
         count = cfg["home"]["featuredCount"]
         featured = self.pick_featured(listed, count)
         chosen = {p["url"] for p in featured}
+        limit = cfg["home"]["latestCount"]
         latest = sorted((p for p in listed if p["url"] not in chosen),
-                        key=lambda p: p.get("updated") or p["date"], reverse=True)[: cfg["home"]["latestCount"]]
+                        key=lambda p: p.get("updated") or p["date"], reverse=True)[:limit + 3]
         latest = [dict(p, activity_date=p.get("updated") or p["date"],
                        activity_text=p.get("updated_text") or p["date_text"]) for p in latest]
 
@@ -973,9 +953,10 @@ class Builder:
 
         ctx = self.base_ctx(title="", description=cfg["site"]["description"], url="/",
                             nav_active="/", body_class="page-home")
+        routes = catalog.learning_routes(self._page_by_slug("lab"))
         ctx.update(
-            hero=hero, home=cfg["home"], routes=catalog.LEARNING_ROUTES,
-            posts=latest, featured=featured,
+            hero=hero, home=cfg["home"], routes=routes, stories=[hero, *routes],
+            posts=latest[:limit], featured=featured, alternates=latest[limit:],
             projects=self.home_projects(count),
             tags=self.tag_entries()[:14],
             total_posts=len(listed), total_projects=len(self.projects),
@@ -1104,7 +1085,7 @@ class Builder:
                                 url=f"/{slug}/", nav_active=f"/{slug}/",
                                 body_class="page-links" if slug == "links" else "page-single page-" + slug,
                                 markup=page["html"], cover=page.get("cover"))
-            ctx.update(content_page=page, is_links=slug == "links",
+            ctx.update(content_page=page, is_links=slug == "links", is_learning=slug == "learning",
                        site_icons=page["site_icons"],
                        show_avatar=(slug == "about" and bool(
                            self.cfg["site"].get("avatar"))))

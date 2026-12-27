@@ -44,14 +44,14 @@
    ------------------------------------------------------------------------- */
 @font-face {
   font-family: "Noto Serif SC Web";
-  src: url("vendor/fonts/NotoSerifSC-VF.woff") format("woff");
+  src: url("vendor/fonts/NotoSerifSC-VF.woff2") format("woff2"), url("vendor/fonts/NotoSerifSC-VF.woff") format("woff");
   font-weight: 200 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Noto Sans SC Web";
-  src: url("vendor/fonts/NotoSansSC-VF.woff") format("woff");
+  src: url("vendor/fonts/NotoSansSC-VF.woff2") format("woff2"), url("vendor/fonts/NotoSansSC-VF.woff") format("woff");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -411,15 +411,13 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
 .footer-corner.tr { right: 14px; border-left: 0; border-bottom: 0; }
 
 .footer-inner {
-  position: relative;
-  max-width: 1240px; margin: 0 auto; padding: 30px 24px 34px;
-  display: grid; grid-template-columns: minmax(240px, 1fr) 2.4fr; gap: 56px;
+  position: relative; max-width: var(--content-max); margin: 0 auto; padding: 34px 24px 30px;
+  display: grid; grid-template-columns: 1.05fr 1.1fr .85fr; gap: clamp(26px,5vw,80px);
 }
-
-/* ---------- 左栏：标识 + 状态 + 社交 + 统计 ---------- */
-.footer-brand { display: flex; flex-direction: column; }
-.footer-brand .brand-mark.lg { width: 38px; height: 38px; }
-.footer-title { margin: 16px 0 3px; font-size: 1.12rem; font-weight: 690; letter-spacing: -.01em; }
+.footer-col { display: flex; flex-direction: column; min-width: 0; align-items: start; }
+.footer-identity { display: flex; align-items: center; gap: 13px; color: var(--text); }
+.footer-brand .brand-mark.lg { width: 40px; height: 40px; flex-shrink: 0; }
+.footer-title { margin: 0 0 1px; font-size: 1.08rem; font-weight: 690; letter-spacing: -.01em; }
 .footer-tag { margin: 0; color: var(--text-3); font-size: .88rem; line-height: 1.7; }
 
 .footer-now {
@@ -455,8 +453,7 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
 
 .footer-stats {
   display: flex; flex-wrap: wrap; gap: 22px;
-  margin: 22px 0 0; padding-top: 18px;
-  border-top: 1px solid var(--border);
+  margin: 13px 0 0;
 }
 .footer-stats div { display: flex; align-items: baseline; gap: 6px; }
 .footer-stats dt {
@@ -466,9 +463,6 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
 }
 .footer-stats dd { margin: 0; font-size: .76rem; color: var(--text-3); }
 
-/* ---------- 右栏：三组链接 ---------- */
-.footer-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .footer-col h4 {
   margin: 0 0 12px; padding-left: 10px; position: relative;
   font-size: .72rem; letter-spacing: .16em;
@@ -479,14 +473,13 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
   width: 3px; height: .82em; border-radius: 2px; background: var(--accent);
   opacity: .8;
 }
-.footer-h4-gap { margin-top: 20px; }
-
-/* 最新文章/课程：标题 + 灰色小字，比一列光秃秃的链接有信息量 */
 .footer-link {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 6px 8px 6px 10px; margin-left: -10px;
-  border-radius: 8px; min-width: 0;
-  transition: background .2s var(--ease);
+  width: 100%; display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  padding: 9px 0; border-bottom: 1px solid var(--border); color: var(--text-3);
+}
+.footer-link svg, .footer-more svg {
+  flex: none; width: 15px; height: 15px; fill: none;
+  stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
 .footer-link .t {
   font-size: .86rem; line-height: 1.5; color: var(--text-2);
@@ -494,20 +487,14 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
   overflow: hidden;
   transition: color .2s var(--ease);
 }
-.footer-link .d { font-family: var(--font-mono); font-size: .68rem; color: var(--text-3); }
-.footer-link:hover { background: var(--accent-softer); }
-.footer-link:hover .t { color: var(--accent); }
-
+.footer-link:is(:hover,:focus-visible), .footer-link:hover .t { color: var(--accent); }
 .footer-more {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin-top: 12px; font-size: .8rem; color: var(--accent);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px;
+  margin-top: 7px; font-size: .84rem; color: var(--accent);
 }
-.footer-more svg { width: 13px; height: 13px; transition: transform .22s var(--ease); }
-.footer-more:hover svg { transform: translateX(3px); }
-
-.footer-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.footer-nav { display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 10px; }
 .footer-nav a {
-  position: relative; font-size: .86rem; color: var(--text-2);
+  position: relative; justify-self: start; padding: 8px 0; font-size: .86rem; color: var(--text-2);
   transition: color .2s var(--ease);
 }
 .footer-nav a::after {
@@ -517,34 +504,16 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
 .footer-nav a:hover { color: var(--text); }
 .footer-nav a:hover::after { right: 0; }
 
-/* ---------- 底栏：版权 + 字体/构建出处 ---------- */
 .footer-bottom {
-  position: relative;
-  max-width: 1240px; margin: 0 auto;
-  padding: 20px 24px 30px;
-  border-top: 1px solid var(--border);
-  display: flex; flex-wrap: wrap; gap: 10px 24px;
-  align-items: center; justify-content: space-between;
+  position: relative; max-width: var(--content-max); margin: 0 auto;
+  padding: 18px 24px 24px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between;
   font-size: .78rem; color: var(--text-3);
 }
-.footer-colophon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
-.footer-colophon .sep { opacity: .45; }
-.footer-colophon a { color: var(--text-2); }
-.footer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 0; }
-.footer-meta-label {
-  font-family: var(--font-mono); font-size: .68rem; letter-spacing: .14em;
-  text-transform: uppercase; color: var(--text-3);
-}
-.footer-meta-item {
-  display: inline-flex; align-items: baseline; gap: 5px;
-  padding: 2px 9px; border-radius: 999px;
-  border: 1px solid var(--border);
-  font-size: .72rem; color: var(--text-2);
-}
-.footer-meta-item i { font-style: normal; font-size: .66rem; color: var(--text-3); }
-.footer-meta-item.is-accent {
-  border-color: color-mix(in oklab, var(--accent) 34%, transparent);
-  color: var(--accent);
+.footer-colophon { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0; }
+@media (max-width: 920px) {
+  .footer-inner { grid-template-columns: 1.15fr 1fr; }
+  .footer-brand { grid-column: 1/-1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -638,8 +607,6 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
    ========================================================================= */
 @media (max-width: 1080px) {
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .footer-inner { grid-template-columns: 1fr; gap: 34px; }
-  .footer-brand { max-width: 520px; }
 }
 @media (max-width: 760px) {
   .nav-links { display: none; }
@@ -648,7 +615,6 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
   .section { padding: 48px 20px; }
   .list-head { padding: 44px 20px 20px; }
   .footer-inner { padding: 24px 20px 28px; }
-  .footer-cols { grid-template-columns: 1fr 1fr; gap: 24px; }
   .footer-bottom { padding: 18px 20px 26px; flex-direction: column; align-items: flex-start; }
   .footer-corner { display: none; }
   .to-top { right: 14px; bottom: 14px; }
@@ -657,8 +623,12 @@ main { position: relative; z-index: 1; display: block; flex: 1 0 auto; }
   .nav-links { display: none; }
   .nav-burger { display: grid; }
 }
+@media (max-width: 620px) {
+  .footer-inner { grid-template-columns: 1fr; gap: 24px; }
+  .footer-nav { padding-right: 28px; }
+  .footer-col h4 { margin-bottom: 6px; }
+}
 @media (max-width: 460px) {
-  .footer-cols { grid-template-columns: 1fr; }
   .footer-stats { gap: 16px; }
   .brand-text i { display: none; }
 }

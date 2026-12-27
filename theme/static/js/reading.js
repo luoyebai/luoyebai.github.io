@@ -61,29 +61,34 @@
   function rememberList(name, open) {
     try { history.replaceState({ ...history.state, [name]: open }, ''); } catch (e) {}
   }
-  // 单栏时给精选文章留出位置。未加载脚本时保留首页全部文章链接。
+  // 沿用原来的文章节点。续读占用的位置由后续文章补上，三个区域不会重复推荐。
   function prepareJournal() {
-    var latest = document.querySelector('.latest-list');
-    if (!latest || latest.children.length <= 3) return;
+    var journal = document.querySelector('.home-journal');
+    if (!journal) return;
+    var notes = journal.querySelector('.recent-notes');
+    var latest = journal.querySelector('.latest-list');
+    var featured = journal.querySelector('.compact-stories');
+    var alternates = document.getElementById('journal-alternates').content;
+    var pool = function (selector) {
+      var main = Array.from(journal.querySelectorAll(selector));
+      return { limit: main.length, cards: main.concat(Array.from(alternates.querySelectorAll(selector))) };
+    };
+    var news = pool('.latest-entry'), picks = pool('.post-card');
     var compact = window.matchMedia('(max-width: 920px)');
     var extra = document.createElement('details');
     var summary = document.createElement('summary');
     summary.className = 'home-expand';
-    var moreCount = latest.children.length - 3;
     extra.className = 'latest-more';
-    extra.appendChild(summary);
-    while (latest.children.length > 3) extra.appendChild(latest.children[3]);
-    latest.appendChild(extra);
+    var moreCount = 0;
+    var expandedOnMobile = !!history.state?.latestExpanded;
     function labelLatest() {
       summary.textContent = extra.open ? '收起' : '展开其余 ' + moreCount + ' 篇';
     }
-    var expandedOnMobile = !!history.state?.latestExpanded;
     function sizeLatest() {
       summary.hidden = !compact.matches;
       extra.open = !compact.matches || expandedOnMobile || extra.contains(document.activeElement);
       labelLatest();
     }
-    sizeLatest();
     extra.addEventListener('toggle', function () {
       if (compact.matches && expandedOnMobile !== extra.open) {
         expandedOnMobile = extra.open;
@@ -92,34 +97,131 @@
       labelLatest();
     });
     compact.addEventListener('change', sizeLatest);
+    // 仅记录是否来过。后退时仍按原来那次访问排列，读过内容则优先续读。
+    var returning = history.state?.homeReturning;
+    if (returning === undefined) {
+      try {
+        returning = localStorage.getItem('blog.home.visited') === '1';
+        if (!returning) localStorage.setItem('blog.home.visited', '1');
+      } catch (_) { returning = false; }
+      rememberList('homeReturning', returning);
+    }
+    function replace(container, children) {
+      if (container.children.length !== children.length || children.some((el,i) => container.children[i] !== el)) {
+        container.replaceChildren(...children);
+      }
+    }
+    return function (recent, hasHistory) {
+      if (notes && (returning || hasHistory) && !journal.classList.contains('is-returning')) {
+        journal.classList.add('is-returning');
+        journal.prepend(notes);
+      }
+      var used = new Set(recent);
+      function choose(group) {
+        var result = [];
+        for (var card of group.cards) {
+          if (result.length >= group.limit) break;
+          var key = pathFor(card.dataset.readingUrl);
+          if (!used.has(key)) { result.push(card); used.add(key); }
+        }
+        return result;
+      }
+      if (latest) {
+        var rows = choose(news);
+        notes.hidden = !rows.length;
+        moreCount = Math.max(0, rows.length - 3);
+        replace(extra, [summary, ...rows.slice(3)]);
+        replace(latest, moreCount ? [...rows.slice(0,3), extra] : rows);
+        sizeLatest();
+      }
+      if (featured) {
+        var selected = choose(picks);
+        featured.closest('.featured-notes').hidden = !selected.length;
+        replace(featured, selected);
+      }
+    };
   }
+
+  // 各方向分别显示上次在读的一步。读完后再推荐顺序中的下一步。
+  function updatePath(path, entries) {
+    var header = path.querySelector('.path-heading');
+    if (!header) return;
+    var steps = Array.from(path.querySelectorAll('.path-steps [data-reading-url]'));
+    var done = 0, latest = null, firstUnread = null;
+    steps.forEach(function (link) {
+      var url = pathFor(link.dataset.readingUrl);
+      var entry = entries[url];
+      if (entry?.complete) { done++; return; }
+      if (!entry) {
+        if (!firstUnread && url) firstUnread = { link, url };
+        return;
+      }
+      if (!latest || entry.updated > latest.updated) latest = { link, url, updated:entry.updated };
+    });
+    var summary = header.querySelector('.path-progress');
+    if (!done && !latest) { summary?.remove(); return; }
+    if (!summary) {
+      summary = document.createElement('div');
+      summary.className = 'path-progress';
+      header.appendChild(summary);
+    }
+    summary.textContent = '已读完 ' + done + ' / ' + steps.length;
+    var target = latest || firstUnread;
+    if (target) {
+      var next = document.createElement('a');
+      next.href = target.url + (latest ? RESUME : '');
+      var title = target.link.querySelector('h3') || target.link;
+      next.textContent = (latest ? '继续阅读' : '下一步') + ' · ' + title.textContent.trim() + ' →';
+      summary.appendChild(next);
+    }
+  }
+
+  var syncJournal;
   function updateDiscovery() {
     var entries = read();
+    var keys = Object.keys(entries);
+    var recent = keys.filter(function (key) { return !entries[key].complete && !entries[key].dismissed; })
+      .sort(function (a, b) { return entries[b].updated - entries[a].updated; }).slice(0, 3);
+    if (syncJournal) syncJournal(recent, keys.length > 0);
     updateMarkers(document, entries);
+    document.querySelectorAll('[data-learning-path]').forEach(path => updatePath(path, entries));
     document.querySelectorAll('[data-reading-recent]').forEach(function (section) {
       var list = section.querySelector('[data-reading-recent-list]');
       if (!list) return;
-      list.replaceChildren();
-      Object.keys(entries).filter(function (key) { return !entries[key].complete; })
-        .sort(function (a, b) { return entries[b].updated - entries[a].updated; }).slice(0, 3)
-        .forEach(function (key) {
-          var entry = entries[key], a = document.createElement('a');
-          a.className = 'reading-recent-link'; a.href = key + RESUME;
-          var title = document.createElement('strong'), detail = document.createElement('small');
-          title.textContent = entry.title || '继续阅读';
-          var percent = progress(entry);
-          if (percent !== null) {
-            var meter = document.createElement('span');
-            meter.className = 'card-progress';
-            meter.style.setProperty('--card-progress', percent + '%');
-            meter.textContent = entry.kind === 'doc' ? '第 ' + (Number(entry.page) + 1) + ' 页 / 共 ' + entry.total + ' 页' : percent + '%';
-            detail.appendChild(meter);
-          }
-          var locationLabel = document.createElement('span');
-          locationLabel.textContent = entry.kind === 'doc' && percent !== null ? entry.label || '' : status(entry);
-          detail.appendChild(locationLabel);
-          a.append(title, detail); list.appendChild(a);
-        });
+      var focused = list.contains(document.activeElement) ? document.activeElement : null;
+      var previous = focused && focused.closest('.recent-item')?.dataset.entry;
+      var items = [];
+      recent.forEach(function (key) {
+        var entry = entries[key], a = document.createElement('a');
+        var item = document.createElement('div');
+        item.className = 'recent-item';
+        item.dataset.entry = key;
+        a.className = 'reading-recent-link'; a.href = key + RESUME;
+        var title = document.createElement('strong'), detail = document.createElement('small');
+        title.textContent = entry.title || '继续阅读';
+        var percent = progress(entry);
+        if (percent !== null) {
+          var meter = document.createElement('span');
+          meter.className = 'card-progress';
+          meter.style.setProperty('--card-progress', percent + '%');
+          meter.textContent = entry.kind === 'doc' ? '第 ' + (Number(entry.page) + 1) + ' 页 / 共 ' + entry.total + ' 页' : percent + '%';
+          detail.appendChild(meter);
+        }
+        var locationLabel = document.createElement('span');
+        locationLabel.textContent = entry.kind === 'doc' && percent !== null ? entry.label || '' : status(entry);
+        detail.appendChild(locationLabel);
+        var options = document.getElementById('recent-options').content.firstElementChild.cloneNode(true);
+        options.setAttribute('aria-label', '管理续读 · ' + title.textContent);
+        options.dataset.hint = '管理续读';
+        a.append(title, detail);
+        item.append(a, options);
+        items.push(item);
+      });
+      list.replaceChildren(...items);
+      if (previous) {
+        var same = items.find(item => item.dataset.entry === previous);
+        if (same) same.querySelector(focused.tagName === 'A' ? 'a' : 'button').focus({preventScroll:true});
+      }
       section.hidden = !list.children.length;
       var toggle = section.querySelector('[data-recent-toggle]');
       if (toggle) {
@@ -137,8 +239,72 @@
       }
     });
   }
+  function bindRecentActions() {
+    var shelf = document.querySelector('[data-reading-recent]');
+    if (!shelf) return;
+    var notice = document.querySelector('.reading-feedback');
+    var undo = notice.querySelector('[data-undo]');
+    var timer;
+    function dismissNotice() {
+      clearTimeout(timer);
+      notice.hidden = true;
+      undo.onclick = null;
+    }
+    function finishSoon() {
+      clearTimeout(timer);
+      timer = setTimeout(dismissNotice, 8000);
+    }
+    notice.querySelector('[data-dismiss]').onclick = dismissNotice;
+    notice.addEventListener('focusin', () => clearTimeout(timer));
+    notice.addEventListener('focusout', finishSoon);
+    notice.addEventListener('pointerenter', () => clearTimeout(timer));
+    notice.addEventListener('pointerleave', finishSoon);
+    function announce(text, revert) {
+      notice.hidden = false;
+      notice.querySelector('[role=status]').textContent = text;
+      undo.hidden = !revert;
+      undo.onclick = revert || null;
+      finishSoon();
+    }
+    function write(entries) {
+      try { localStorage.setItem(KEY, JSON.stringify({ version: 1, entries: entries })); }
+      catch (err) { announce('浏览器未能保存阅读记录'); return false; }
+      updateDiscovery();
+      return true;
+    }
+    shelf.addEventListener('reading:action', function (event) {
+      var item = event.target.closest('.recent-item');
+      if (!item || !['complete', 'dismiss'].includes(event.detail)) return;
+      var keyboard = event.target.matches(':focus-visible');
+      var key = item.dataset.entry;
+      var entries = read(), before = entries[key];
+      if (!before) return;
+      var done = event.detail === 'complete';
+      // 只从首页移除，不清除文章记录。重新阅读时会产生新的进度。
+      var after = { ...before, [done ? 'complete' : 'dismissed']: true };
+      entries[key] = after;
+      if (!write(entries)) return;
+      announce(done ? '已标为已读' : '已移除，进度已保留', function () {
+        var current = read();
+        if (JSON.stringify(current[key]) !== JSON.stringify(after)) {
+          announce('阅读进度已更新，已保留最新记录');
+          return;
+        }
+        current[key] = before;
+        if (write(current)) {
+          dismissNotice();
+          var restored = Array.from(shelf.querySelectorAll('.recent-item')).find(row => row.dataset.entry === key);
+          if (restored) restored.querySelector('a').focus({preventScroll:true});
+        }
+      });
+      var next = shelf.querySelector('.card-options') || (keyboard ? undo : null);
+      next?.focus({preventScroll:true});
+    });
+  }
+
   function init() {
-    prepareJournal();
+    syncJournal = prepareJournal();
+    bindRecentActions();
     updateDiscovery();
     window.addEventListener('storage', function (event) { if (event.key === KEY || event.key === null) updateDiscovery(); });
     window.addEventListener('pageshow', function (event) { if (event.persisted) updateDiscovery(); });
@@ -156,7 +322,8 @@
     var title = titleNode ? titleNode.textContent.trim() : document.title;
     var headings = prose ? Array.from(prose.querySelectorAll('h2[id], h3[id], h4[id]')) : [];
     var saved = read()[route], pending = null, dirty = false, suppress = false;
-    var initialY = window.scrollY, eligible = !saved || !!location.hash;
+    var lastWrite = 0, saveInterval = 1200;
+    var eligible = !saved || !!location.hash;
     var tools = document.createElement('div'); tools.className = 'reading-tools';
     var resume = document.createElement('div'); resume.className = 'reading-resume'; resume.hidden = true;
     var focus = document.createElement('button'); focus.type = 'button'; focus.className = 'btn ghost';
@@ -196,13 +363,16 @@
       var entries = read(); entries[route] = entry;
       var keys = Object.keys(entries).sort(function (a, b) { return entries[b].updated - entries[a].updated; });
       keys.slice(100).forEach(function (key) { delete entries[key]; });
-      try { localStorage.setItem(KEY, JSON.stringify({ version: 1, entries: entries })); } catch (e) { /* 存储不可用时仍能正常阅读 */ }
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ version: 1, entries: entries }));
+        lastWrite = entry.updated;
+      } catch (e) { /* 存储不可用时仍能正常阅读 */ }
     }
     function changed() {
       if (suppress) return;
       dirty = true;
       if (!eligible) return;
-      if (pending === null) pending = window.setTimeout(flush, 1200);
+      if (pending === null) pending = window.setTimeout(flush, saveInterval);
     }
     function resumeReading() {
       dismiss(); suppress = true;
@@ -251,8 +421,13 @@
       dismiss(); changed();
     });
     window.addEventListener('scroll', function () {
-      if (!eligible && Math.abs(scrollY - initialY) > 240) dismiss();
+      // 阅读工具还在视口内时保留选择，避免小屏读者刚滑到按钮就失去入口。
+      if (!eligible && prose && prose.getBoundingClientRect().top <= 120) dismiss();
       changed();
+    }, { passive: true });
+    // 首次停下来就记住正文位置，快速离开也能续读。连续滚动和旧浏览器保留定时保存。
+    if (prose) document.addEventListener('scrollend', function () {
+      if (dirty && Date.now() - lastWrite >= saveInterval) flush();
     }, { passive: true });
     window.addEventListener('hashchange', function () { dismiss(); changed(); });
     window.addEventListener('pagehide', flush);

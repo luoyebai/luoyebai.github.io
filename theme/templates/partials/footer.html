@@ -5,13 +5,11 @@
   <span class="footer-corner tr" aria-hidden="true"></span>
 
   <div class="footer-inner">
-    <div class="footer-brand">
-      <div class="brand-mark lg" aria-hidden="true">
-        {{> partials/mark.html}}
-      </div>
-      <p class="footer-title">{{site.title}}</p>
-      <p class="footer-tag">{{site.tagline}}</p>
-
+    <div class="footer-col footer-brand">
+      <a class="footer-identity" aria-label="{{site.title}}首页" href="{{build.basePath}}/">
+        <div class="brand-mark lg" aria-hidden="true">{{> partials/mark.html}}</div>
+        <div><p class="footer-title">{{site.title}}</p><p class="footer-tag">{{site.tagline}}</p></div>
+      </a>
       {{#if site.nowDoing}}
       <p class="footer-now"><span class="pulse" aria-hidden="true"></span>{{site.nowDoing}}</p>
       {{/if}}
@@ -26,71 +24,36 @@
         <div><dt>{{footer.stats.posts}}</dt><dd>篇文章</dd></div>
         <div><dt>{{footer.stats.docs}}</dt><dd>篇文档</dd></div>
         <div><dt>{{footer.stats.projects}}</dt><dd>个项目</dd></div>
-        <div><dt>{{footer.stats.slides}}</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
-    <div class="footer-cols">
-      <div class="footer-col">
-        <h4>最新文章</h4>
-        {{#each footer.latest}}
-        <a class="footer-link" href="{{build.basePath}}{{url}}">
-          <span class="t">{{title}}</span>
-          <span class="d">{{date_text}}</span>
-        </a>
-        {{/each}}
-        <a class="footer-more" href="{{build.basePath}}/posts/">
-          全部文章
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/></svg>
-        </a>
-      </div>
+    <div class="footer-col">
+      <h4>推荐阅读</h4>
+      {{#each footer.latest}}
+      <a class="footer-link" href="{{build.basePath}}{{url}}">
+        <span class="t">{{title}}</span>
+        {{> partials/catalog-arrow.html}}
+      </a>
+      {{/each}}
+      <a class="footer-more" href="{{build.basePath}}/learning/">探索学习路线 {{> partials/catalog-arrow.html}}</a>
+    </div>
 
-      <div class="footer-col">
-        <h4>文档课程</h4>
-        {{#each footer.courses}}
-        <a class="footer-link" href="{{build.basePath}}{{url}}">
-          <span class="t">{{title}}</span>
-          <span class="d">{{count}} 篇 · {{slide_total}} 页</span>
-        </a>
-        {{/each}}
-        <a class="footer-more" href="{{build.basePath}}/docs/">
-          文档总览
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/></svg>
-        </a>
-      </div>
-
-      <div class="footer-col">
-        <h4>导航</h4>
-        <nav class="footer-nav" aria-label="页脚导航">
-          {{#each nav}}<a href="{{build.basePath}}{{href}}">{{label}}</a>{{/each}}
-        </nav>
-
-        <h4 class="footer-h4-gap">站点</h4>
-        <nav class="footer-nav" aria-label="站点资源">
-          <a href="{{build.basePath}}/learning/">学习路线</a>
-          <a href="{{build.basePath}}/tags/">标签</a>
-          <a href="{{build.basePath}}/archive/">归档</a>
-          {{#if build.enableRss}}<a href="{{build.basePath}}/feed.xml">RSS</a>{{/if}}
-          <a href="{{build.basePath}}/sitemap.xml">站点地图</a>
-          <a href="{{build.basePath}}/search-index.json">搜索索引</a>
-        </nav>
-      </div>
+    <div class="footer-col">
+      <h4>站点导航</h4>
+      <nav class="footer-nav" aria-label="页脚导航">
+        {{#each footer.nav}}<a href="{{build.basePath}}{{href}}">{{label}}</a>{{/each}}
+        <a href="{{build.basePath}}/tags/">标签</a>
+        {{#if build.enableRss}}<a href="{{build.basePath}}/feed.xml">RSS</a>{{/if}}
+      </nav>
     </div>
   </div>
 
   <div class="footer-bottom">
     <p class="footer-colophon">
       <span>© {{site.startYear}}–{{page.year}} {{site.author}}</span>
-      <span class="sep" aria-hidden="true">·</span>
       <span>{{site.footerNote}}</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="{{footer.built}}">{{footer.built}}</time></span>
     </p>
-    <p class="footer-meta">
-      <span class="footer-meta-label">字体</span>
-      {{#each footer.fonts}}<span class="footer-meta-item">{{name}}<i>{{note}}</i></span>{{/each}}
-      <span class="footer-meta-item is-accent">无第三方依赖 · 无追踪 · 无 Cookie</span>
-    </p>
+    <span>无追踪 · 无 Cookie</span>
   </div>
 </footer>
 

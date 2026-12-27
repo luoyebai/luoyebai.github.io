@@ -12,10 +12,15 @@ order: 80
 
 <div class="learning-intro"><span class="direction-number">LEARNING PATHS</span><p>选一个手头的问题。先猜结果，再调一次参数，看看曲线是否支持你的判断。阅读进度保存在当前浏览器。</p><a href="/graph/">在知识图谱中探索 ↗</a></div>
 
-<div class="route-controls" data-route-controls role="group" aria-label="选择学习方向" hidden><button type="button" data-route-filter="all" aria-pressed="true">全部路线</button><button type="button" data-route-filter="middleware" aria-pressed="false">中间件</button><button type="button" data-route-filter="motion" aria-pressed="false">运动控制</button><button type="button" data-route-filter="rl" aria-pressed="false">强化学习与部署</button></div>
+<div class="route-controls" data-route-controls role="group" aria-label="选择学习方向" hidden><button type="button" data-route-filter="all" aria-pressed="true">全部</button><button type="button" data-route-filter="middleware" aria-pressed="false">中间件</button><button type="button" data-route-filter="motion" aria-pressed="false">运动控制</button><button type="button" data-route-filter="rl" aria-pressed="false">仿真与部署</button></div>
 
 <section class="learning-path" id="middleware" data-learning-path="middleware">
-<header class="path-heading"><span class="direction-number">01 / MIDDLEWARE</span><h2>消息到了，还来得及用吗？</h2><p>沿一条传感器消息从采样走到控制计算。画出它在哪些地方排队，标出每一段该记录的时间戳。</p></header>
+<header class="path-heading">
+<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-middleware"/></svg>
+<div class="path-tools"><span class="direction-number">01 / ROS 2 &amp; DDS</span><a class="path-demo" href="/?orbit=signal">信号演示</a></div>
+<h2>消息到了，还够快吗？</h2>
+<p>沿一条传感器消息从采样走到控制计算。画出它在哪些地方排队，标出每一段该记录的时间戳。</p>
+</header>
 <ol class="path-steps">
 <li><a href="/docs/linux-intro/" data-reading-url="/docs/linux-intro/"><span class="path-kind">前置 · 课件</span><h3>初识 Linux</h3><p>建立练习环境，熟悉路径、权限与命令行。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/docs/cpp-build-packages/" data-reading-url="/docs/cpp-build-packages/"><span class="path-kind">工具 · 课件</span><h3>C++ 构建与包管理</h3><p>从空目录配置、编译，再运行一次测试。</p><span data-reading-status>未开始</span></a></li>
@@ -28,7 +33,12 @@ order: 80
 </section>
 
 <section class="learning-path" id="motion" data-learning-path="motion">
-<header class="path-heading"><span class="direction-number">02 / MOTION CONTROL</span><h2>电机转了，脚底会怎么动？</h2><p>先理清坐标关系，再看控制器如何把目标分到各个关节。最后换成机械臂，看看碰到工件后该控制什么。</p></header>
+<header class="path-heading">
+<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-motion"/></svg>
+<div class="path-tools"><span class="direction-number">02 / MOTION CONTROL</span><a class="path-demo" href="/?orbit=motion">轨迹演示</a></div>
+<h2>电机转了，脚底怎么动？</h2>
+<p>先理清坐标关系，再看控制器如何把目标分到各个关节。最后换成机械臂，看看碰到工件后该控制什么。</p>
+</header>
 <ol class="path-steps">
 <li><a href="/docs/ros-tools/" data-reading-url="/docs/ros-tools/"><span class="path-kind">前置 · 课件</span><h3>ROS 2 工具与坐标</h3><p>查话题和坐标变换，确认足端位置相对哪个坐标系。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/parallel-ankle-kinematics/" data-reading-url="/posts/parallel-ankle-kinematics/"><span class="path-kind">模型 · 文章与实验</span><h3>并联踝运动学</h3><p>让两台电机先同向、再反向转动，观察脚底姿态。</p><span data-reading-status>未开始</span></a></li>
@@ -41,7 +51,12 @@ order: 80
 </section>
 
 <section class="learning-path" id="rl" data-learning-path="rl">
-<header class="path-heading"><span class="direction-number">03 / SIM2REAL</span><h2>换成真机，哪些条件变了？</h2><p>把仿真里的关节、传感器和更新频率逐项对到真机接口。用同一段状态回放训练端和部署端的输出，找出第一处偏差。</p></header>
+<header class="path-heading">
+<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-rl"/></svg>
+<div class="path-tools"><span class="direction-number">03 / SIM2REAL</span><a class="path-demo" href="/?orbit=policy">策略演示</a></div>
+<h2>仿真跑通了，真机也行吗？</h2>
+<p>把仿真里的关节、传感器和更新频率逐项对到真机接口。用同一段状态回放训练端和部署端的输出，找出第一处偏差。</p>
+</header>
 <ol class="path-steps">
 <li><a href="/docs/python-first/" data-reading-url="/docs/python-first/"><span class="path-kind">前置 · 课件</span><h3>从 Python 入手</h3><p>掌握环境、对象、异常和可执行测试。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/docs/ros-sim/" data-reading-url="/docs/ros-sim/"><span class="path-kind">仿真 · 课件</span><h3>仿真步长与控制周期</h3><p>算一算每次控制更新之间，仿真器推进了几步。</p><span data-reading-status>未开始</span></a></li>

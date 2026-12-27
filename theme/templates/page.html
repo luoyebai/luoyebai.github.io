@@ -54,7 +54,8 @@
       </details>
       {{/if}}
 
-      <div class="prose reveal">{{{content_page.html}}}</div>
+      {{#if is_learning}}{{> partials/route-sketches.html}}{{/if}}
+      <div class="prose{{#unless is_learning}} reveal{{/unless}}">{{{content_page.html}}}</div>
     </div>
   </div>
 </article>

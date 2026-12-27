@@ -169,6 +169,9 @@ class DiscoveryTests(unittest.TestCase):
         base = dict(date='2026-01-01', date_text='1月', updated='', updated_text='')
         builder.listed_posts = [dict(base, url='/a/', featured=True), dict(base, url='/b/'),
                                 dict(base, url='/c/', updated='2026-10-01', updated_text='10月')]
+        builder.pages = [dict(slug='lab', experiments=[
+            dict(title='接收队列', href='/posts/dds-qos-tuning/#接收队列'),
+            dict(title='策略逐帧回放', href='/posts/sim2real-policy-checklist/#回放')])]
         builder.projects = builder.all_tag_names = builder.archived_posts = []
         builder.base_ctx = lambda **kw: {}
         builder.tag_entries = lambda: []
@@ -181,14 +184,20 @@ class DiscoveryTests(unittest.TestCase):
         builder.build_home()
         self.assertEqual([p['url'] for p in builder.engine.ctx['posts']], ['/c/', '/b/'])
         self.assertEqual(builder.engine.ctx['posts'][0]['activity_text'], '10月')
+        routes = builder.engine.ctx['routes']
+        self.assertEqual(builder.engine.ctx['stories'][1:], routes)
+        self.assertEqual([route['demoHref'] for route in routes],
+                         ['/posts/dds-qos-tuning/#接收队列', '/lab/ankle/', '/posts/sim2real-policy-checklist/#回放'])
 
     def test_footer_counts_only_articles_in_the_public_list(self):
         builder = object.__new__(build.Builder)
         builder.listed_posts = [dict(url='/a/', title='A', date_text='一月')]
+        builder.cfg = dict(nav=[dict(href=url) for url in ('/', '/posts/', '/tags/')])
         builder.posts = builder.listed_posts + [dict(url='/old/', title='Old', archived=True)]
         builder.projects = builder.docs = builder.doc_collections = builder.all_tag_names = []
         footer = builder.footer_data()
         self.assertEqual(footer['stats']['posts'], 1)
+        self.assertEqual(footer['nav'], [dict(href='/posts/')])
         self.assertEqual([item['url'] for item in footer['latest']], ['/a/'])
 
 

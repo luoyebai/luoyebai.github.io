@@ -54,6 +54,7 @@ test('shared card menu keeps its anchor, focus and preview inside the viewport',
     for (const path of ['/', '/#featured-title', '/#projects', '/posts/', '/projects/']) {
       const homeProject = path === '/#projects';
       const card = homeProject ? page.locator('.project-grid .project-card').first()
+        : path === '/' ? page.locator('.latest-entry').first()
         : path === '/#featured-title' ? page.locator('.featured-notes .post-card').first() : firstCard;
       const trigger = card.locator('.card-options');
       await page.setViewportSize({width:1280, height:820});

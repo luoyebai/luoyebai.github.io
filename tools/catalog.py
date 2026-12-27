@@ -21,14 +21,38 @@ LINKS = {
 }
 
 
+def _route(slug, mode, label, topic, eyebrow, lines, summary, trial, article, title):
+    """首屏切换、路线卡片与文章入口共用同一个方向。"""
+    return dict(slug=slug, mode=mode, label=label, topic=topic, eyebrow=eyebrow,
+                question="，".join(lines), titleLines=list(lines), summary=summary,
+                subtitle=summary + "\n" + trial,
+                primaryCta=dict(label=topic + "路线", href=f"/learning/#{slug}"),
+                secondaryCta=dict(label=title, href=f"/posts/{article}/"))
+
+
 LEARNING_ROUTES = (
-    dict(slug="middleware", topic="中间件", question="消息能准时到达吗？",
-         summary="追踪 ROS 2 消息，定位通信延迟。"),
-    dict(slug="motion", topic="运动控制", question="动作怎样跟上目标？",
-         summary="从关节角推算足端的运动轨迹。"),
-    dict(slug="rl", topic="仿真与部署", question="策略能在真机上跑吗？",
-         summary="核对仿真与真机的时延和动作范围。"),
+    _route("middleware", "signal", "信号", "中间件", "01 / ROS 2 & DDS",
+           ("消息到了", "还够快吗？"), "追踪一条 ROS 2 消息，找出延迟。",
+           "加长 DDS 队列，消息更新鲜吗？",
+           "dds-qos-tuning", "DDS 与 QoS"),
+    _route("motion", "motion", "轨迹", "运动控制", "02 / MOTION CONTROL",
+           ("电机转了", "脚底怎么动？"), "从关节角推算足端的运动轨迹。",
+           "让电机反向转，看看脚底往哪偏。",
+           "parallel-ankle-kinematics", "并联踝运动学"),
+    _route("rl", "policy", "策略", "仿真与部署", "03 / SIM2REAL",
+           ("仿真跑通了", "真机也行吗？"), "对照训练和部署时的关节数据。",
+           "回放同一帧，找出第一处偏差。",
+           "sim2real-policy-checklist", "策略部署清单"),
 )
+
+
+def learning_routes(lab):
+    """沿用实验室的文章锚点，章节改名时不用再单独更新首屏。"""
+    index = experiments(lab or {})
+    demos = {item["href"].split("#")[0]: item["href"] for item in index["experiments"]}
+    demos["/posts/parallel-ankle-kinematics/"] = index["ankle"]["href"]
+    return [dict(route, demoHref=demos.get(route["secondaryCta"]["href"], "/lab/"))
+            for route in LEARNING_ROUTES]
 
 
 def links(*names):

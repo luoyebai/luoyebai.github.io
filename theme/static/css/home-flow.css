@@ -119,17 +119,8 @@ html[data-bg="on"] .page-home .section-head::before {
 .page-home .home-flow .section-head p:not(.flow-caption) { max-width: 58ch; font-size: .84rem; line-height: 1.75; }
 
 
-/* 同一列沿用同一组图例色，项目状态独立着色。 */
-.home-flow :is(.direction-card,.project-card) {
-  --tone: var(--accent);
-  --ink: color-mix(in oklab, var(--tone) 76%, var(--text));
-  font-family: var(--font-sans);
-}
-.home-flow :is(.route-motion,.project-branches) { --tone: var(--accent-2); }
-html[data-theme="sakura"] .home-flow :is(.route-motion,.project-branches) { --tone: #62d9d4; }
-.home-flow :is(.route-rl,.project-messages) { --tone: color-mix(in oklab, var(--accent) 22%, #aa8cf4); }
-.project-grid .project-force { --tone: #e7ac61; }
-html[data-mode="light"] .home-flow :is(.direction-card,.project-card) { --ink: color-mix(in oklab, var(--tone) 53%, var(--text)); }
+.home-flow .project-card { font-family: var(--font-sans); }
+.project-grid .project-force { --scene-color: #e7ac61; }
 .home-flow .direction-card {
   background-image: radial-gradient(ellipse 75% 135% at 94% 8%,
     color-mix(in oklab, var(--ink) 15%, transparent), transparent);

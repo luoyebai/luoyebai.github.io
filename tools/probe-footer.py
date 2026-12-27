@@ -115,13 +115,13 @@ FOOT = """
    navs:document.querySelectorAll('.footer-nav a').length,
    chips:document.querySelectorAll('.footer-chip').length,
    stats:document.querySelectorAll('.footer-stats div').length,
-   metas:document.querySelectorAll('.footer-meta-item').length,
+   rawIndex:!!f.querySelector('a[href$=".json"]'),
+   navTargets:new Set(Array.from(f.querySelectorAll('.footer-nav a'), a => a.href)).size,
    latest:[].slice.call(document.querySelectorAll('.footer-link')).map(function(a){
      return a.getAttribute('href');}),
    colophon:document.querySelector('.footer-colophon').textContent.replace(/\\s+/g,' ').trim(),
-   emptyMeta:[].slice.call(document.querySelectorAll('.footer-meta-item')).filter(function(e){
-     return e.textContent.trim().length<5;}).length,
-   topLink:!!document.querySelector('.footer a[href$="/"], .footer-more')};})()
+   emptyLink:Array.from(f.querySelectorAll('a')).filter(a => !a.textContent.trim() || !a.getAttribute('href')).length,
+   topLink:!!f.querySelector('a.footer-identity[href="/"]')};})()
 """
 
 
@@ -151,14 +151,13 @@ def main():
                 ok(m["cols"] == 3 and m["links"] >= 3 and m["navs"] >= 8,
                    "%s：三组链接齐全（列 %d / 条目 %d / 导航 %d）"
                    % (label, m["cols"], m["links"], m["navs"]))
-                ok(m["chips"] == WANT_CHIPS and m["stats"] == 4 and m["metas"] >= 4,
-                   "%s：社交 %d/%d、统计 %d、字体/站点 %d"
-                   % (label, m["chips"], WANT_CHIPS, m["stats"], m["metas"]))
-                ok(m["emptyMeta"] == 0,
-                   "%s：没有渲染成空白的胶囊（空 %d 个）" % (label, m["emptyMeta"]))
+                ok(m["chips"] == WANT_CHIPS and m["stats"] == 3,
+                   "%s：社交 %d/%d、统计 %d" % (label, m["chips"], WANT_CHIPS, m["stats"]))
+                ok(m["topLink"] and not m["emptyLink"] and not m["rawIndex"] and m["navs"] == m["navTargets"],
+                   "%s：标志可回首页，导航无空白、重复项或原始搜索索引" % label)
                 ok(m["gapBelow"] == 0, "%s：页脚下面没有留空（%d px）" % (label, m["gapBelow"]))
                 ok(len(m["colophon"]) > 10 and "©" in m["colophon"],
-                   "%s：底栏有版权与构建信息" % label)
+                   "%s：底栏有版权信息" % label)
 
         # ---------- 1b) 页脚不能把页面的脚本带崩 ----------
         # 页脚是纯静态标记，但它被拼进每一个页面；少一个闭合标签就可能让
@@ -224,7 +223,7 @@ def main():
                 br.evaluate("document.documentElement.setAttribute('data-mode','%s')" % mode)
                 time.sleep(0.7)
                 box = json.loads(br.evaluate(
-                    "(function(){var r=document.querySelector('.footer-col').getBoundingClientRect();"
+                    "(function(){var r=document.querySelector('.footer-col:not(.footer-brand)').getBoundingClientRect();"
                     "return JSON.stringify({top:r.top+window.scrollY,h:r.height,left:r.left,w:r.width});})()"))
                 color = br.evaluate(
                     "getComputedStyle(document.querySelector('.footer-link .t')).color")

@@ -140,8 +140,15 @@ def subset(src: str, dst: str, chars: set, family_old: str, family_new: str) -> 
 
 
 def main() -> int:
+    from fontTools.ttLib.woff2 import compress
     extra = "--extra" in sys.argv
     os.makedirs(OUT_DIR, exist_ok=True)
+
+    if "--compress-only" in sys.argv:
+        for out_name, *_ in FACES:
+            source = os.path.join(OUT_DIR, out_name + ".woff")
+            compress(source, source + "2")
+        return 0
 
     chars = collect_chars(extra)
     cjk = sum(1 for c in chars if "\u4e00" <= c <= "\u9fff")
@@ -156,6 +163,7 @@ def main() -> int:
             continue
         dst = os.path.join(OUT_DIR, out_name + ".woff")
         size = subset(src, dst, chars, family_old, family_new)
+        compress(dst, dst + "2")
         total += size
         print(f"  {out_name}.woff  {os.path.getsize(src) // 1048576}.{os.path.getsize(src) % 1048576 * 10 // 1048576} MB"
               f" -> {size / 1024:.0f} KB")

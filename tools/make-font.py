@@ -1,6 +1,7 @@
 """把本机字体子集化并打包成站点可用的 Web 字体。
 
     python tools/make-font.py            # 默认打包 Fira Code Nerd Font（代码/数学用）
+    python tools/make-font.py --home-only  # 从仓库的 WOFF 生成首页子集，无需系统字体
 
 为什么要子集化：FiraCode Nerd Font 原始 TTF 有 2.5 MB / 12415 个字形，
 其中绝大多数是 Nerd Font 的图标字形（PUA 区），博客代码块根本用不到。
@@ -98,6 +99,22 @@ def build(src: str, dst: str, ranges: str) -> int:
     return os.path.getsize(dst)
 
 
+def home_face(src, dst):
+    """首页只需要字母、数字、标点、希腊字母与图表符号。代码页仍使用原字库。"""
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    options = subset.Options()
+    options.layout_features = ["*"]
+    options.name_IDs = ["*"]
+    picker = subset.Subsetter(options=options)
+    ranges = [(32, 255), (0x370, 0x3ff), (0x2000, 0x206f), (0x2190, 0x22ff)]
+    picker.populate(unicodes=[c for a, b in ranges for c in range(a, b + 1)])
+    with TTFont(src, recalcTimestamp=False) as font:
+        picker.subset(font)
+        font.flavor = "woff2"
+        font.save(dst)
+
+
 def main() -> int:
     os.makedirs(OUT_DIR, exist_ok=True)
     only_core = "--icons" not in sys.argv
@@ -107,15 +124,22 @@ def main() -> int:
 
     total = 0
     for out_name, candidates, _weight, _style in FACES:
+        dst = os.path.join(OUT_DIR, out_name + ".woff")
+        compact = os.path.join(OUT_DIR, out_name + "-ui.woff2")
+        if "--home-only" in sys.argv:
+            home_face(dst, compact)
+            print(f"  {os.path.basename(compact)}   {os.path.getsize(compact)} B")
+            continue
         src = find(candidates)
         if not src:
             print(f"  {out_name}: 找不到源文件 {candidates}")
             continue
-        dst = os.path.join(OUT_DIR, out_name + ".woff")
         size = build(src, dst, ranges)
+        home_face(dst, compact)
         total += size
         print(f"  {out_name}.woff   {os.path.getsize(src) // 1024} KB -> {size // 1024} KB")
-    print(f"\n  合计 {total // 1024} KB")
+    if total:
+        print(f"  合计 {total // 1024} KB")
     return 0
 
 

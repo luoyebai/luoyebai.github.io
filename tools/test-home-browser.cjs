@@ -45,6 +45,202 @@ test('homepage background keeps moving at the top and each section settles after
   } finally { await browser.close(); }
 });
 
+test('the reading shelf deduplicates stories, preserves progress on removal and supports undo', {skip:!base}, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+    page.setDefaultTimeout(9000);
+    await page.goto(base + '/');
+    const journal = page.locator('.home-journal');
+    assert.equal(await journal.locator(':scope > :first-child').getAttribute('class'), 'featured-notes');
+    const latest = await journal.locator('.latest-entry').first().getAttribute('data-reading-url');
+    const featured = await journal.locator('.post-card').first().getAttribute('data-reading-url');
+    const doc = new URL(base + '/docs/pointers/').pathname;
+    const before = {kind:'post', ratio:.43, title:'续读中的文章', label:'实验结果', updated:3};
+    const entries = {
+      [latest]: before, [featured]:{...before, title:'续读中的精选', updated:2},
+      [doc]:{kind:'doc', title:'指针', page:4, total:13, updated:1}
+    };
+    await page.evaluate(([key,entries]) => {
+      localStorage.setItem(key, JSON.stringify({version:1,entries}));
+      dispatchEvent(new StorageEvent('storage',{key}));
+    }, [key,entries]);
+    const assertDistinct = async n => {
+      const urls = await page.evaluate(() => Array.from(document.querySelectorAll(
+        '.home-journal [data-reading-url],.recent-item'), el => el.dataset.readingUrl || el.dataset.entry));
+      assert.equal(urls.length, 9+n);
+      assert.equal(new Set(urls).size, urls.length);
+      assert.equal(await journal.locator('.post-card').count(),3);
+      assert.equal(await journal.locator('.latest-entry').count(),6);
+      assert.equal(await journal.locator('.home-entry').count(),9);
+    };
+    await assertDistinct(3);
+    const recent = page.locator('.recent-item');
+    const sheet = page.locator('.card-actions');
+    const notice = page.locator('.reading-feedback');
+    const read = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)).entries, key);
+    await page.locator('[data-recent-toggle]').tap();
+    assert.equal(await recent.last().locator('.card-progress').textContent(),'第 5 页 / 共 13 页');
+    assert.equal(await recent.first().locator('a').getAttribute('href'),latest+'#@resume');
+    assert.ok(await journal.evaluate(el => el.firstElementChild.classList.contains('recent-notes')));
+    await recent.first().locator('.card-options').tap();
+    assert.equal(await sheet.locator('[data-open]').getAttribute('href'),latest);
+    assert.equal(await sheet.locator('[data-tab]').getAttribute('href'),latest);
+    assert.ok(await sheet.locator('[data-preview]').isHidden());
+    await sheet.locator('[data-reading-action=complete]').tap();
+    assert.equal((await read())[latest].complete,true);
+    await assertDistinct(2);
+    await notice.locator('[data-undo]').tap();
+    assert.deepEqual((await read())[latest],before);
+    await assertDistinct(3);
+    await recent.first().locator('.card-options').tap();
+    await sheet.locator('[data-reading-action=dismiss]').tap();
+    assert.deepEqual((await read())[latest],{...before,dismissed:true});
+    await assertDistinct(2);
+    await page.reload();
+    await assertDistinct(2);
+    assert.equal(await recent.first().getAttribute('data-entry'),featured);
+    assert.ok(await recent.last().isVisible());
+    assert.equal(await journal.locator('.latest-entry').first().getAttribute('data-reading-url'),latest);
+    assert.equal(await journal.locator('.latest-entry .card-progress').first().textContent(),'读至 43%');
+    await recent.first().locator('.card-options').tap();
+    await sheet.locator('[data-reading-action=complete]').tap();
+    // A newer bookmark written in a different tab must win over an old Undo.
+    await page.evaluate(([key,path]) => {
+      const state = JSON.parse(localStorage.getItem(key));
+      state.entries[path] = {kind:'post', updated:42, title:'新记录', ratio:.8};
+      localStorage.setItem(key,JSON.stringify(state));
+      dispatchEvent(new StorageEvent('storage',{key}));
+    },[key,featured]);
+    await notice.locator('[data-undo]').tap();
+    assert.equal((await read())[featured].ratio,.8);
+    assert.match(await notice.innerText(),/已保留最新记录/);
+    await assertDistinct(2);
+  } finally { await browser.close(); }
+});
+
+test('learning paths resume the most recent unfinished step then offer the next unread one', {skip:!base}, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  try {
+    const page = await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    await page.goto(base+'/learning/#motion');
+    const path = page.locator('[data-learning-path=motion]');
+    const urls = await path.locator('[data-reading-url]').evaluateAll(steps => steps.map(a=>a.dataset.readingUrl));
+    const next = path.locator('.path-progress a');
+    const entries = {
+      [urls[0]]:{kind:'doc',updated:1,complete:true},
+      [urls[1]]:{kind:'post',updated:3,ratio:.7},
+      [urls[2]]:{kind:'post',updated:2,ratio:.25}
+    };
+    const refresh = () => page.evaluate(([key,entries]) => {
+      localStorage.setItem(key,JSON.stringify({version:1,entries}));
+      dispatchEvent(new StorageEvent('storage',{key}));
+    }, [key,entries]);
+    await refresh();
+    assert.equal(await next.getAttribute('href'),urls[1]+'#@resume');
+    entries[urls[1]].complete=true;
+    await refresh();
+    assert.equal(await next.getAttribute('href'),urls[2]+'#@resume');
+    entries[urls[2]].complete=true;
+    await refresh();
+    assert.equal(await next.getAttribute('href'),urls[3]);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),320);
+    for(const url of urls) entries[url]={kind:'post',updated:4,complete:true};
+    await refresh();
+    assert.equal(await next.count(),0);
+    assert.equal(await path.locator('.path-progress').textContent(),'已读完 '+urls.length+' / '+urls.length);
+  } finally { await browser.close(); }
+});
+
+test('every orbit opens the matching path, article and experiment and can be shared in both directions', { skip: !base }, async () => {
+  const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
+  const routes = [
+    ['signal','middleware','dds-qos-tuning','#小实验消息到了为什么还是旧的'],
+    ['motion','motion','parallel-ankle-kinematics','/lab/ankle/'],
+    ['policy','rl','sim2real-policy-checklist','#找到第一个不同的数']
+  ];
+  try {
+    for (const width of [390,1366]) {
+      const page = await browser.newPage({viewport:{width,height:844}, isMobile:width<600, hasTouch:width<600,
+        reducedMotion:width<600 ? 'reduce' : 'no-preference', serviceWorkers:'block'});
+      page.setDefaultTimeout(11000);
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(base + '/?orbit=unknown&mode=dark');
+      const current = () => page.locator('.hero').getAttribute('data-scene');
+      assert.equal(await current(), 'art');
+      for (const [mode,slug,article,demo] of routes) {
+        const card = page.locator('.direction-card.route-' + slug);
+        const button = page.locator('[data-orbit-mode="' + mode + '"]');
+        await button.click();
+        assert.equal(await current(), mode);
+        assert.equal(new URL(page.url()).searchParams.get('orbit'), mode);
+        assert.equal(await button.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('.direction-card.is-linked').count(), 1);
+        assert.ok(await card.evaluate(el => el.matches('.is-linked')));
+        const question = (await page.locator('.hero-title .line').allTextContents()).join('，');
+        assert.equal(await card.locator('h3').textContent(), question);
+        const articleUrl = base + '/posts/' + article + '/';
+        assert.equal(await page.locator('.hero-cta .ghost').evaluate(a => a.href), articleUrl);
+        assert.equal(await page.locator('.hero-demo').evaluate(a => decodeURI(a.href)),
+          demo.startsWith('#') ? articleUrl + demo : base + demo);
+        const home = page.url();
+        const route = base + '/learning/#' + slug;
+        assert.equal(await card.locator('.direction-go').evaluate(a => a.href), route);
+        await page.locator('.hero-cta .primary').click();
+        await page.waitForURL(route);
+        await page.evaluate(() => document.fonts.ready);
+        const active = page.locator('[data-learning-path]:visible');
+        assert.equal(await active.count(), 1);
+        assert.equal(await active.getAttribute('id'), slug);
+        assert.equal(await active.locator('h2').textContent(), question);
+        assert.equal(await page.locator('[data-route-filter][aria-pressed=true]').getAttribute('data-route-filter'), slug);
+        await page.waitForFunction(() => {
+          const y = document.querySelector('[data-route-controls]').getBoundingClientRect().top;
+          return y >= parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) && y < 145;
+        });
+        await active.locator('.path-demo').click();
+        await page.waitForURL(url => url.searchParams.get('orbit') === mode);
+        assert.equal(await current(), mode);
+        await page.goBack();
+        await page.waitForURL(route);
+        await page.goBack();
+        await page.waitForURL(home);
+        assert.equal(await current(), mode);
+        await page.locator('[data-scene-toggle]').click();
+        assert.equal(await current(), 'art');
+        assert.equal(new URL(page.url()).searchParams.get('mode'), 'dark');
+        assert.equal(new URL(page.url()).searchParams.has('orbit'), false);
+      }
+      await page.locator('.orbit-overview').click();
+      await page.waitForURL(url => url.hash === '#explore');
+      await page.locator('[data-orbit-jump=motion]').click();
+      await page.waitForFunction(() => scrollY < 2);
+      assert.equal(await current(), 'motion');
+      assert.equal(new URL(page.url()).hash, '');
+      assert.equal(await page.locator('[data-orbit-mode]:focus').getAttribute('data-orbit-mode'), 'motion');
+      await page.reload();
+      assert.equal(await current(), 'motion');
+      // The stretched card link should also work over its description, outside the play button.
+      await page.locator('.route-rl p').evaluate(p => p.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForFunction(() => {
+        const box = document.querySelector('.route-rl p').getBoundingClientRect();
+        return document.elementFromPoint(box.x+8, box.y+8)?.matches('.direction-go');
+      });
+      const box = await page.locator('.route-rl p').boundingBox();
+      await page.mouse.click(box.x+8, box.y+8);
+      await page.waitForURL(base + '/learning/#rl');
+      await page.locator('[data-route-filter=motion]').click();
+      assert.equal(await page.locator('[data-learning-path]:visible').getAttribute('id'), 'motion');
+      await page.locator('[data-route-filter=all]').click();
+      assert.equal(await page.locator('[data-learning-path]:visible').count(), 3);
+      assert.equal(new URL(page.url()).hash, '');
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
+
 test('orbit controls stay under the canvas and clear of the reading shelf at every breakpoint', { skip: !base }, async () => {
   const browser = await require('playwright-core').chromium.launch({channel:'msedge', headless:true});
   try {
@@ -58,7 +254,8 @@ test('orbit controls stay under the canvas and clear of the reading shelf at eve
       await page.goto(base + '/?mode=light&theme=bocchi&bg=on&motion=on&scale=1.25');
       await page.evaluate(() => document.fonts.ready);
       const toggle = page.locator('[data-scene-toggle]');
-      await toggle.click();
+      assert.ok(await toggle.isHidden());
+      await page.locator('[data-orbit-mode="motion"]').click();
       for (const width of mobile ? [820,441,390,361,320] : [1920,1440,1020,821]) {
         await page.setViewportSize({width,height:850});
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -75,10 +272,16 @@ test('orbit controls stay under the canvas and clear of the reading shelf at eve
         });
         for (const [name,value] of Object.entries(checks)) assert.ok(value, name + ' at ' + width);
       }
+      if (mobile) await page.setViewportSize({width:320,height:568});
       for (const mode of ['signal','policy','motion']) {
         const button = page.locator('[data-orbit-mode="' + mode + '"]');
         await button.click();
         assert.equal(await button.getAttribute('aria-pressed'), 'true');
+        if (mobile) {
+          assert.ok(await page.locator('.hero-cta').evaluate(el =>
+            el.getBoundingClientRect().bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1),
+          mode + ' links should fit on a small screen with enlarged text');
+        }
       }
       const pause = page.locator('[data-orbit-pause]');
       await pause.click();
@@ -92,10 +295,17 @@ test('orbit controls stay under the canvas and clear of the reading shelf at eve
         return canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(v => v > 0);
       });
       assert.equal(await pause.getAttribute('aria-label'), '继续演示');
-      await pause.click();
       await toggle.click();
       assert.ok(await page.locator('.hero-illustration').isVisible());
-      assert.ok(await page.locator('.orbit-controls').isHidden());
+      await page.waitForFunction(() => window.__orbitField.info().running);
+      assert.ok(await page.locator('.orbit-overview').isVisible());
+      assert.ok(await page.locator('.orbit-modes').isVisible());
+      assert.ok(await pause.isHidden() && await page.locator('.orbit-status').isHidden());
+      assert.equal(await page.locator('[data-orbit-mode][aria-pressed=true]').count(), 0);
+      await page.locator('[data-orbit-mode="motion"]').click();
+      assert.equal(await pause.getAttribute('aria-label'), '继续演示');
+      await pause.click();
+      await page.waitForFunction(() => window.__orbitField.info().running);
       await page.close();
     }
   } finally { await browser.close(); }
@@ -108,7 +318,6 @@ test('mobile policy scene distinguishes horizontal rotation, tap pulses and nati
     page.setDefaultTimeout(9000);
     await page.goto(base + '/?motion=on');
     await page.evaluate(() => document.fonts.ready);
-    await page.locator('[data-scene-toggle]').click();
     await page.locator('[data-orbit-mode="policy"]').click();
     const canvas = page.locator('#hero-orbit');
     await canvas.scrollIntoViewIfNeeded();
@@ -155,7 +364,7 @@ test('home exposes stories without scrolling and resumes only on explicit reques
     const position = () => page.evaluate(() => {
       const top = el => el.getBoundingClientRect().top;
       return {
-        titleBottom: document.querySelector('.latest-entry strong').getBoundingClientRect().bottom,
+        titleBottom: document.querySelector('.featured-notes .card-title').getBoundingClientRect().bottom,
         first: top(document.querySelector('.latest-entry')),
         featured: top(document.querySelector('.featured-notes .post-card')),
         overflow: document.documentElement.scrollWidth > innerWidth,
@@ -168,12 +377,12 @@ test('home exposes stories without scrolling and resumes only on explicit reques
     for (const [width,height] of [[320,568],[390,844]]) {
       await page.setViewportSize({width,height});
       const fresh = await position();
-      assert.ok(fresh.titleBottom < height && fresh.first < fresh.featured && !fresh.shelf);
+      assert.ok(fresh.titleBottom < height && fresh.featured < fresh.first && !fresh.shelf, JSON.stringify(fresh));
       assert.equal(new Set(fresh.urls).size, fresh.urls.length);
       assert.equal(fresh.overflow, false);
     }
 
-    // Capture a real mid-section offset. Pagehide should persist it even before the throttle fires.
+    // Capture a real mid-section offset and leave before the periodic save.
     const post = base + '/posts/dds-qos-tuning/';
     await page.goto(post);
     await page.evaluate(() => document.fonts.ready);
@@ -200,6 +409,11 @@ test('home exposes stories without scrolling and resumes only on explicit reques
     await page.goto(post);
     await page.locator('.reading-resume').waitFor();
     assert.equal(await page.evaluate(() => scrollY), 0);
+    await page.evaluate(() => scrollTo({top:280, behavior:'instant'}));
+    await page.waitForFunction(() => scrollY === 280);
+    assert.ok(await page.locator('.reading-resume').isVisible(), 'the prompt is still usable before the article');
+    await page.locator('.post-main > .prose').evaluate(el => scrollBy({top:el.getBoundingClientRect().top - 110, behavior:'instant'}));
+    await page.locator('.reading-resume').waitFor({state:'hidden'});
     await page.goto(post + '#' + encodeURIComponent(saved.anchor));
     assert.ok(page.url().includes('#'));
 
@@ -378,11 +592,22 @@ test('touch scrubbing and changing damping preserve the sample time and transfer
     await damping.fill('0.95');
     assert.equal(await measure(), top, 'the small overshoot readout must not move the slider');
     await lab.locator('[data-step-preset="1.4"]').tap();
+    const line = await lab.locator('.response-line').getAttribute('d');
+    const sample = await lab.locator('[data-step-position]').textContent();
     await lab.locator('[data-step-transfer]').tap();
     await page.waitForURL(url => url.pathname.endsWith('/lab/') && url.searchParams.get('zeta') === '1.40');
     await page.locator('[data-step-lab]').waitFor({state:'visible'});
     assert.equal(await page.locator('#damping').inputValue(), '1.4');
     assert.match(await page.locator('#step-value').innerText(), /过阻尼/);
     assert.equal(await page.locator('[data-step-time]').count(), 0);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector('#step-value')?.textContent === '1.40');
+    assert.equal(await damping.inputValue(), '1.4');
+    assert.equal(await time.inputValue(), '1');
+    assert.equal(await lab.locator('.response-line').getAttribute('d'), line);
+    assert.equal(await lab.locator('[data-step-position]').textContent(), sample);
+    assert.equal(await lab.locator('[data-step-preset="1.4"]').getAttribute('aria-pressed'), 'true');
+    await lab.locator('[data-step-transfer]').tap();
+    await page.waitForURL(url => url.pathname.endsWith('/lab/') && url.searchParams.get('zeta') === '1.40');
   } finally { await browser.close(); }
 });

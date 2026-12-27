@@ -14,6 +14,13 @@
   var toTop = document.querySelector('[data-to-top]');
   var syncOutline = null;
   var ticking = false;
+  // 续读去重时移入备用文章节点，让它们与最初显示的卡片共用交互和动效。
+  var alternates = document.getElementById('journal-alternates')?.content;
+  function includingAlternates(selector, extra) {
+    var nodes = Array.from(document.querySelectorAll(selector));
+    if (alternates) nodes.push(...alternates.querySelectorAll(extra || selector));
+    return nodes;
+  }
 
   function onScroll() {
     var y = window.scrollY || 0;
@@ -35,8 +42,9 @@
       window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
     });
     if (window.IntersectionObserver && document.body.classList.contains('page-home')) {
-      var controls = document.querySelectorAll(
-        'main .card-options, main .more, main .card-tags a, [data-recent-toggle], .lab-invitation :is(input,button,a)');
+      var controls = includingAlternates(
+        'main .card-options, main .more, main .card-tags a, [data-recent-toggle], [data-reading-recent-list], .reading-feedback, .lab-invitation :is(input,button,a)',
+        '.card-options, .card-tags a');
       var corner;
       function watchCorner() {
         if (corner) corner.disconnect();
@@ -62,10 +70,11 @@
      指针和滚动事件只更新目标；帧内先读布局，再写样式。
      指数阻尼按经过的秒数计算，60/120 Hz 的速度相同，静止收敛后不再申请帧。
      --rv 就是实际显示进度；首页的章节连线也使用这一个时钟。 */
-  var revealables = [].slice.call(document.querySelectorAll('.reveal'));
+  var revealables = includingAlternates('.reveal');
   // 首页内容进场只需一个开关。和章节共用位置缓存、滚动事件、焦点处理与时钟。
-  var entries = document.querySelectorAll('.home-journal .latest-entry, .featured-notes .post-card, ' +
-    '.home-flow .direction-card, .home-flow .project-card, .home-flow .lab-invitation, .home-flow .step-lab');
+  var entries = includingAlternates('.home-journal .latest-entry, .featured-notes .post-card, ' +
+    '.home-flow .direction-card, .home-flow .project-card, .home-flow .lab-invitation, .home-flow .step-lab',
+    '.latest-entry, .post-card');
   entries.forEach(function (el) {
     el.classList.add('home-entry');
     if (!el.classList.contains('reveal')) revealables.push(el);
@@ -157,6 +166,7 @@
   }
   function measureReveals() {
     reveals.forEach(function (item) {
+      if (item.el.isConnected === false) { item.top = Infinity; return; }
       var siblings = item.el.parentElement ? [].slice.call(item.el.parentElement.children).filter(function (el) {
         return el.classList.contains('reveal');
       }) : [];
@@ -316,7 +326,7 @@
 
   if (window.requestAnimationFrame) {
     if (reveals.length) HTML.classList.add('reveal-driven');
-    document.querySelectorAll('.card[data-tiltable]').forEach(function (card) {
+    includingAlternates('.card[data-tiltable]').forEach(function (card) {
       var layer = card.querySelector('.card-tilt');
       if (!layer) return;
       var item = {card: card, layer: layer, x: 0, y: 0, lift: 0, tx: 0, ty: 0, tl: 0, px: 0, py: 0, dirty: false, pressed: false};
@@ -374,6 +384,10 @@
   if (window.MutationObserver) new MutationObserver(syncMotion).observe(HTML, {
     attributes: true, attributeFilter: ['data-motion', 'data-tilt', 'data-performance', 'data-focus', 'data-font', 'data-width', 'style']
   });
+  var journal = document.querySelector('.home-journal');
+  if (journal && window.MutationObserver) {
+    new MutationObserver(invalidateLayout).observe(journal, {childList:true, subtree:true});
+  }
   if (window.ResizeObserver && reveals.length) {
     var resize = new ResizeObserver(invalidateLayout), observed = [];
     [document.body].concat(revealables.map(function (el) { return el.parentElement; }), chapters.map(function (item) { return item.el; })).forEach(function (el) {

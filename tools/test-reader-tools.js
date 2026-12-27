@@ -208,6 +208,13 @@ function readingTests() {
   assert.equal(JSON.parse(h.storage.get('blog.reading.v1')).entries['/posts/test/'].anchor, 'chapter-two');
   prose.top = -3400; h.window.emit('scroll'); h.window.emit('pagehide');
   assert.equal(JSON.parse(h.storage.get('blog.reading.v1')).entries['/posts/test/'].complete, true);
+  const quick = harness(); article(quick); quick.run('reading');
+  quick.window.emit('scroll'); quick.document.emit('scrollend');
+  assert.equal(quick.writes, 1, 'the first settled scroll is saved before navigating away');
+  quick.window.emit('scroll'); quick.document.emit('scrollend');
+  assert.equal(quick.writes, 1, 'successive scroll stops still respect the throttle');
+  quick.window.emit('pagehide');
+  assert.equal(quick.writes, 2, 'leaving persists the final position');
   const deep = harness('http://localhost/posts/test/#explicit'); article(deep); deep.storage.set('blog.reading.v1', JSON.stringify(record)); deep.run('reading');
   assert.equal(deep.root.querySelector('.reading-resume').hidden, true); assert.equal(deep.location.hash, '#explicit');
   const preview = harness(); article(preview); preview.window.parent = {}; preview.run('reading');
