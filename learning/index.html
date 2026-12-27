@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/learning/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=14e4f415">
-<link rel="stylesheet" href="/assets/site.css?v=14e4f415">
+<link rel="stylesheet" href="/assets/themes.css?v=91a18ecc">
+<link rel="stylesheet" href="/assets/site.css?v=91a18ecc">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/discovery.css?v=14e4f415">
+<link rel="stylesheet" href="/assets/discovery.css?v=91a18ecc">
 
 
 
@@ -206,10 +206,54 @@
     <div class="post-main">
       
 
-      <div class="prose reveal"><div class="learning-intro"><span class="direction-number">LEARNING PATHS</span><p>选一个手头的问题。先猜结果，再调一次参数，看看曲线是否支持你的判断。阅读进度保存在当前浏览器。</p><a href="/graph/">在知识图谱中探索 ↗</a></div>
-<div class="route-controls" data-route-controls role="group" aria-label="选择学习方向" hidden><button type="button" data-route-filter="all" aria-pressed="true">全部路线</button><button type="button" data-route-filter="middleware" aria-pressed="false">中间件</button><button type="button" data-route-filter="motion" aria-pressed="false">运动控制</button><button type="button" data-route-filter="rl" aria-pressed="false">强化学习与部署</button></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    
+    <g id="sketch-middleware">
+      <path d="M13 68c15 14 55 7 48-7-5-10-19 1-7 12 8 7 22 2 26-9"
+            stroke-dasharray="4 6" stroke-width="2" opacity=".8"/>
+      <path d="M34 21c-10 0-17 7-16 17s8 16 17 16c9-1 16-8 16-17-1-10-7-16-17-16Z"/>
+      <path d="M34 28v10l8 4M30 14h8m-4 0v6m13 4 4-4"/>
+      <path d="M65 40Q94 26 132 14q-5 24-21 54L91 52l-6 9-3-16Z"/>
+      <path d="M82 45q24-16 50-31L91 52"/>
+    </g>
+    
+    <g id="sketch-motion">
+      <path d="M46 82h38m16 0h27" opacity=".55"/>
+      <path d="M76 65C89 42 109 48 116 71" stroke-width="2.2" stroke-dasharray="4 6"/>
+      <path d="m107 67 10 6 3-11"/>
+      <path d="M48 11q15 2 33 0m-16 2v5"/>
+      <path d="M58 25 36 40m27-8L43 46M39 53l18 16m-13-23 19 16"/>
+      <circle cx="65" cy="25" r="7"/>
+      <circle cx="37" cy="47" r="7"/>
+      <circle cx="63" cy="68" r="6"/>
+      <path d="M63 74v3l15-2M23 32q-8 10-5 21m-5-5 6 7 5-8"/>
+    </g>
+    
+    <g id="sketch-bot">
+      <path d="M-15-3q0-5 5-5h20q5 0 5 5v12q0 5-5 5h-20q-5 0-5-5Zm14-5v-6"/>
+      <circle cx="-1" cy="-16" r="2"/>
+      <path d="M-6 1v4M6 1v4" stroke-width="3.5"/>
+    </g>
+    <g id="sketch-rl">
+      <path d="M11 31q0-5 5-5 22-1 45 0 5 0 5 5v30q0 5-5 5-23 1-45 0-5 0-5-5Zm27 36v8m-12 1q12-1 24 0"/>
+      <use href="#sketch-bot" transform="translate(38 47) scale(.87)"/>
+      <path d="M70 21q17-12 33 2m-1-9 3 10-11-1"/>
+      <use href="#sketch-bot" x="108" y="47"/>
+      <path d="M94 52q-9 2-12 10m41-11q8-1 9-9M101 62l-3 12h-6m23-12 3 11 6 1"/>
+    </g>
+  </defs>
+</svg>
+
+      <div class="prose"><div class="learning-intro"><span class="direction-number">LEARNING PATHS</span><p>选一个手头的问题。先猜结果，再调一次参数，看看曲线是否支持你的判断。阅读进度保存在当前浏览器。</p><a href="/graph/">在知识图谱中探索 ↗</a></div>
+<div class="route-controls" data-route-controls role="group" aria-label="选择学习方向" hidden><button type="button" data-route-filter="all" aria-pressed="true">全部</button><button type="button" data-route-filter="middleware" aria-pressed="false">中间件</button><button type="button" data-route-filter="motion" aria-pressed="false">运动控制</button><button type="button" data-route-filter="rl" aria-pressed="false">仿真与部署</button></div>
 <section class="learning-path" id="middleware" data-learning-path="middleware">
-<header class="path-heading"><span class="direction-number">01 / MIDDLEWARE</span><h2>消息到了，还来得及用吗？</h2><p>沿一条传感器消息从采样走到控制计算。画出它在哪些地方排队，标出每一段该记录的时间戳。</p></header>
+<header class="path-heading">
+<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-middleware"/></svg>
+<div class="path-tools"><span class="direction-number">01 / ROS 2 &amp; DDS</span><a class="path-demo" href="/?orbit=signal">信号演示</a></div>
+<h2>消息到了，还够快吗？</h2>
+<p>沿一条传感器消息从采样走到控制计算。画出它在哪些地方排队，标出每一段该记录的时间戳。</p>
+</header>
 <ol class="path-steps">
 <li><a href="/docs/linux-intro/" data-reading-url="/docs/linux-intro/"><span class="path-kind">前置 · 课件</span><h3>初识 Linux</h3><p>建立练习环境，熟悉路径、权限与命令行。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/docs/cpp-build-packages/" data-reading-url="/docs/cpp-build-packages/"><span class="path-kind">工具 · 课件</span><h3>C++ 构建与包管理</h3><p>从空目录配置、编译，再运行一次测试。</p><span data-reading-status>未开始</span></a></li>
@@ -221,7 +265,12 @@
 <a class="path-result" href="/projects/joysonrobot_comm/">项目 <strong>看 joysonrobot_comm 怎样接入 ROS 2</strong><span aria-hidden="true">↗</span></a>
 </section>
 <section class="learning-path" id="motion" data-learning-path="motion">
-<header class="path-heading"><span class="direction-number">02 / MOTION CONTROL</span><h2>电机转了，脚底会怎么动？</h2><p>先理清坐标关系，再看控制器如何把目标分到各个关节。最后换成机械臂，看看碰到工件后该控制什么。</p></header>
+<header class="path-heading">
+<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-motion"/></svg>
+<div class="path-tools"><span class="direction-number">02 / MOTION CONTROL</span><a class="path-demo" href="/?orbit=motion">轨迹演示</a></div>
+<h2>电机转了，脚底怎么动？</h2>
+<p>先理清坐标关系，再看控制器如何把目标分到各个关节。最后换成机械臂，看看碰到工件后该控制什么。</p>
+</header>
 <ol class="path-steps">
 <li><a href="/docs/ros-tools/" data-reading-url="/docs/ros-tools/"><span class="path-kind">前置 · 课件</span><h3>ROS 2 工具与坐标</h3><p>查话题和坐标变换，确认足端位置相对哪个坐标系。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/parallel-ankle-kinematics/" data-reading-url="/posts/parallel-ankle-kinematics/"><span class="path-kind">模型 · 文章与实验</span><h3>并联踝运动学</h3><p>让两台电机先同向、再反向转动，观察脚底姿态。</p><span data-reading-status>未开始</span></a></li>
@@ -233,7 +282,12 @@
 <a class="path-result" href="/lab/ankle/">实验 <strong>用 MuJoCo 对比电机通电和断电时的脚底姿态</strong><span aria-hidden="true">↗</span></a>
 </section>
 <section class="learning-path" id="rl" data-learning-path="rl">
-<header class="path-heading"><span class="direction-number">03 / SIM2REAL</span><h2>换成真机，哪些条件变了？</h2><p>把仿真里的关节、传感器和更新频率逐项对到真机接口。用同一段状态回放训练端和部署端的输出，找出第一处偏差。</p></header>
+<header class="path-heading">
+<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-rl"/></svg>
+<div class="path-tools"><span class="direction-number">03 / SIM2REAL</span><a class="path-demo" href="/?orbit=policy">策略演示</a></div>
+<h2>仿真跑通了，真机也行吗？</h2>
+<p>把仿真里的关节、传感器和更新频率逐项对到真机接口。用同一段状态回放训练端和部署端的输出，找出第一处偏差。</p>
+</header>
 <ol class="path-steps">
 <li><a href="/docs/python-first/" data-reading-url="/docs/python-first/"><span class="path-kind">前置 · 课件</span><h3>从 Python 入手</h3><p>掌握环境、对象、异常和可执行测试。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/docs/ros-sim/" data-reading-url="/docs/ros-sim/"><span class="path-kind">仿真 · 课件</span><h3>仿真步长与控制周期</h3><p>算一算每次控制更新之间，仿真器推进了几步。</p><span data-reading-status>未开始</span></a></li>
@@ -257,9 +311,9 @@
   <span class="footer-corner tr" aria-hidden="true"></span>
 
   <div class="footer-inner">
-    <div class="footer-brand">
-      <div class="brand-mark lg" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <div class="footer-col footer-brand">
+      <a class="footer-identity" aria-label="洛叶白首页" href="/">
+        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
   <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
   <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
   <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
@@ -267,11 +321,9 @@
   <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
   <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
 </svg>
-
-      </div>
-      <p class="footer-title">洛叶白</p>
-      <p class="footer-tag">中间件 · 运动控制 · 强化学习</p>
-
+</div>
+        <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
+      </a>
       
       <p class="footer-now"><span class="pulse" aria-hidden="true"></span>轮式双臂机器人（智元 G2）的工业场景落地与工具链</p>
       
@@ -288,96 +340,50 @@
         <div><dt>15</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
         <div><dt>4</dt><dd>个项目</dd></div>
-        <div><dt>228</dt><dd>页幻灯片</dd></div>
       </dl>
     </div>
 
-    <div class="footer-cols">
-      <div class="footer-col">
-        <h4>最新文章</h4>
-        
-        <a class="footer-link" href="/posts/mpc-qp-workshop/">
-          <span class="t">MPC 从公式到求解器，两步走多远</span>
-          <span class="d">2026 年 12 月 13 日</span>
-        </a>
-        
-        <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
-          <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
-          <span class="d">2026 年 12 月 13 日</span>
-        </a>
-        
-        <a class="footer-link" href="/posts/ros2-latency-benchmark/">
-          <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
-          <span class="d">2026 年 12 月 13 日</span>
-        </a>
-        
-        <a class="footer-more" href="/posts/">
-          全部文章
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/></svg>
-        </a>
-      </div>
+    <div class="footer-col">
+      <h4>推荐阅读</h4>
+      
+      <a class="footer-link" href="/posts/mpc-qp-workshop/">
+        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
-      <div class="footer-col">
-        <h4>文档课程</h4>
-        
-        <a class="footer-link" href="/docs/windows-to-linux/">
-          <span class="t">从 Windows 到 Linux</span>
-          <span class="d">6 篇 · 77 页</span>
-        </a>
-        
-        <a class="footer-link" href="/docs/cpp/">
-          <span class="t">从 C 语言到 C++</span>
-          <span class="d">1 篇 · 11 页</span>
-        </a>
-        
-        <a class="footer-link" href="/docs/vision/">
-          <span class="t">ROS 与机器视觉</span>
-          <span class="d">6 篇 · 79 页</span>
-        </a>
-        
-        <a class="footer-link" href="/docs/learning/">
-          <span class="t">从编程开始的学习</span>
-          <span class="d">6 篇 · 61 页</span>
-        </a>
-        
-        <a class="footer-more" href="/docs/">
-          文档总览
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/></svg>
-        </a>
-      </div>
+      </a>
+      
+      <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+        <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
-      <div class="footer-col">
-        <h4>导航</h4>
-        <nav class="footer-nav" aria-label="页脚导航">
-          <a href="/">首页</a><a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
-        </nav>
+      </a>
+      
+      <a class="footer-link" href="/posts/ros2-latency-benchmark/">
+        <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
-        <h4 class="footer-h4-gap">站点</h4>
-        <nav class="footer-nav" aria-label="站点资源">
-          <a href="/learning/">学习路线</a>
-          <a href="/tags/">标签</a>
-          <a href="/archive/">归档</a>
-          
-          <a href="/sitemap.xml">站点地图</a>
-          <a href="/search-index.json">搜索索引</a>
-        </nav>
-      </div>
+      </a>
+      
+      <a class="footer-more" href="/learning/">探索学习路线 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>站点导航</h4>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
+        <a href="/tags/">标签</a>
+        
+      </nav>
     </div>
   </div>
 
   <div class="footer-bottom">
     <p class="footer-colophon">
       <span>© 2022–2026 洛叶白</span>
-      <span class="sep" aria-hidden="true">·</span>
       <span>除注明外均为原创，转载请注明出处</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span>构建于 <time datetime="2026-12-21">2026-12-21</time></span>
     </p>
-    <p class="footer-meta">
-      <span class="footer-meta-label">字体</span>
-      <span class="footer-meta-item">Noto Serif SC<i>正文 · 宋体档</i></span><span class="footer-meta-item">Noto Sans SC<i>正文 · 黑体档</i></span><span class="footer-meta-item">FiraCode Nerd<i>代码与数学</i></span>
-      <span class="footer-meta-item is-accent">无第三方依赖 · 无追踪 · 无 Cookie</span>
-    </p>
+    <span>无追踪 · 无 Cookie</span>
   </div>
 </footer>
 
@@ -748,10 +754,10 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
 
-<script src="/assets/site.js?v=14e4f415" defer></script>
-<script src="/assets/learning.js?v=14e4f415" defer></script>
+<script src="/assets/site.js?v=91a18ecc" defer></script>
+<script src="/assets/learning.js?v=91a18ecc" defer></script>
 
-<script src="/assets/reading.js?v=14e4f415" defer></script>
+<script src="/assets/reading.js?v=91a18ecc" defer></script>
 </body>
 </html>
 

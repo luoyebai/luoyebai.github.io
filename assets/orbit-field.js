@@ -268,7 +268,7 @@
     context2.globalAlpha = 1;
   }
   function ease(v, target, rate, dt) { return dt ? target + (v - target) * Math.exp(-rate * dt) : v; }
-  function staticMode() { return paused || reduce.matches || root.getAttribute('data-motion') === 'off'; }
+  function staticMode() { return (showingOrbit && paused) || reduce.matches || root.getAttribute('data-motion') === 'off'; }
   function unavailable() { return staticMode() || document.hidden || (!flowCtx && !(visible && showingOrbit)); }
   function palette() {
     var style = getComputedStyle(root);
@@ -575,7 +575,7 @@
   }
   function updateControls() {
     var disabled = reduce.matches || root.getAttribute('data-motion') === 'off';
-    buttons.forEach(function (button) { button.setAttribute('aria-pressed', String(button.getAttribute('data-orbit-mode') === mode)); });
+    buttons.forEach(function (button) { button.setAttribute('aria-pressed', String(showingOrbit && button.getAttribute('data-orbit-mode') === mode)); });
     if (pauseButton) {
       var label = paused ? '继续' : '暂停', caption = pauseButton.querySelector('span');
       pauseButton.setAttribute('aria-pressed', String(paused));
@@ -651,12 +651,58 @@
     }
     raf = requestAnimationFrame(frame);
   }
+  var story = document.getElementById('hero-story');
+  var stories = new Map();
+  var jumps = document.querySelectorAll('[data-orbit-jump]');
+  if (story) {
+    stories.set('art', story.querySelector('.hero-copy'));
+    story.querySelectorAll('template[data-story]').forEach(function (tpl) {
+      stories.set(tpl.dataset.story, tpl.content.firstElementChild);
+    });
+  }
+  function selectScene(selected, remember) {
+    if (selected !== 'art' && modes.indexOf(selected) < 0) return;
+    if (selected === 'art' && !scene) return;
+    var wasShowing = showingOrbit;
+    showingOrbit = selected !== 'art';
+    if (showingOrbit) mode = selected;
+    if (scene) scene.hidden = !showingOrbit;
+    visual.classList.toggle('is-orbit', showingOrbit);
+    if (story && stories.has(selected)) {
+      var hero = story.closest('.hero');
+      hero.dataset.scene = selected;
+      if (story.firstElementChild !== stories.get(selected)) {
+        var copy = stories.get(selected);
+        copy.classList.add('is-entering');
+        story.replaceChildren(copy);
+      }
+      jumps.forEach(function (jump) {
+        jump.closest('.direction-card').classList.toggle('is-linked', jump.dataset.orbitJump === selected);
+      });
+      if (remember) {
+        try {
+          var url = new URL(location.href);
+          if (showingOrbit) url.searchParams.set('orbit', selected);
+          else url.searchParams.delete('orbit');
+          url.hash = '';
+          history.replaceState(history.state, '', url);
+        } catch (_) {}
+      }
+    }
+    if (!wasShowing || unavailable()) weights = modes.map(function (name) { return name === mode ? 1 : 0; });
+    if (wasShowing !== showingOrbit) { release(); resize(); }
+    sync();
+    if (!wasShowing || unavailable()) draw();
+  }
   buttons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      var selected = button.getAttribute('data-orbit-mode'); if (modes.indexOf(selected) < 0) return;
-      mode = selected;
-      if (unavailable()) weights = modes.map(function (name) { return name === mode ? 1 : 0; });
-      updateControls(); if (unavailable()) draw(); else sync();
+    button.addEventListener('click', function () { selectScene(button.getAttribute('data-orbit-mode'), true); });
+  });
+  jumps.forEach(function (jump) {
+    jump.hidden = false;
+    jump.addEventListener('click', function () {
+      selectScene(jump.dataset.orbitJump, true);
+      visual.querySelector('[data-orbit-mode="' + mode + '"]').focus({ preventScroll: true });
+      visual.closest('.hero').scrollIntoView({block: 'start', behavior: staticMode() ? 'instant' : 'smooth'});
     });
   });
   if (pauseButton) pauseButton.addEventListener('click', function () { paused = !paused; sync(); });
@@ -730,18 +776,23 @@
     sync();
   }).observe(root, {attributes:true, attributeFilter:['data-theme','data-mode','data-motion','data-performance','style']});
   if (scene) {
-    scene.hidden = false;
     scene.addEventListener('click', function () {
-      showingOrbit = !showingOrbit;
-      visual.classList.toggle('is-orbit', showingOrbit);
-      scene.setAttribute('aria-pressed', String(showingOrbit));
-      scene.querySelector('span').textContent = showingOrbit ? '返回插画' : '轨迹演示';
-      if (controls) controls.hidden = !showingOrbit;
-      resize(); sync(); draw();
+      selectScene('art', true);
+      visual.querySelector('[data-orbit-mode="' + mode + '"]').focus({ preventScroll: true });
     });
   }
-  palette(); resize(); measureFlow(); stage.classList.add('is-ready');
-  if (controls) controls.hidden = !showingOrbit;
+  palette();
+  if (controls) controls.hidden = false;
+  if (story) {
+    function restoreScene() {
+      var requested = new URLSearchParams(location.search).get('orbit');
+      var fallback = scene ? 'art' : 'motion';
+      selectScene(modes.includes(requested) ? requested : fallback, false);
+    }
+    restoreScene();
+    window.addEventListener('popstate', restoreScene);
+  }
+  resize(); measureFlow(); stage.classList.add('is-ready');
   if (debug) {
     metrics = document.createElement('output'); metrics.className = 'orbit-metrics'; metrics.id = 'orbit-motion-metrics';
     visual.appendChild(metrics);

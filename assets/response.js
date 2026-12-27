@@ -117,10 +117,36 @@
     }
     if (refreshSample) refreshSample();
   }
+  function remember() {
+    if (!playhead) return;
+    const response = { damping: slider.valueAsNumber, time: playhead.valueAsNumber };
+    try { history.replaceState({ ...history.state, response }, ''); } catch (_) {}
+  }
+  function restore() {
+    requestAnimationFrame(() => {
+      const saved = history.state?.response;
+      if (playhead && saved) {
+        if (Number.isFinite(saved.damping)) slider.valueAsNumber = saved.damping;
+        if (Number.isFinite(saved.time)) playhead.valueAsNumber = saved.time;
+      }
+      plot();
+    });
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pageshow', restore);
+    window.addEventListener('popstate', restore);
+    if (playhead) {
+      slider.addEventListener('change', remember);
+      playhead.addEventListener('change', remember);
+      if (transfer) transfer.addEventListener('click', remember);
+      window.addEventListener('pagehide', remember);
+    }
+  }
   slider.addEventListener('input', plot);
   presets.forEach(button => button.addEventListener('click', () => {
     slider.valueAsNumber = Number(button.dataset.stepPreset);
     plot();
+    remember();
   }));
   plot();
   lab.hidden = false;

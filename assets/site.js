@@ -308,6 +308,12 @@
   var toTop = document.querySelector('[data-to-top]');
   var syncOutline = null;
   var ticking = false;
+  var alternates = document.getElementById('journal-alternates')?.content;
+  function includingAlternates(selector, extra) {
+    var nodes = Array.from(document.querySelectorAll(selector));
+    if (alternates) nodes.push(...alternates.querySelectorAll(extra || selector));
+    return nodes;
+  }
   function onScroll() {
     var y = window.scrollY || 0;
     var h = document.documentElement.scrollHeight - window.innerHeight;
@@ -327,8 +333,9 @@
       window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
     });
     if (window.IntersectionObserver && document.body.classList.contains('page-home')) {
-      var controls = document.querySelectorAll(
-        'main .card-options, main .more, main .card-tags a, [data-recent-toggle], .lab-invitation :is(input,button,a)');
+      var controls = includingAlternates(
+        'main .card-options, main .more, main .card-tags a, [data-recent-toggle], [data-reading-recent-list], .reading-feedback, .lab-invitation :is(input,button,a)',
+        '.card-options, .card-tags a');
       var corner;
       function watchCorner() {
         if (corner) corner.disconnect();
@@ -348,9 +355,10 @@
       window.addEventListener('resize', watchCorner, { passive: true });
     }
   }
-  var revealables = [].slice.call(document.querySelectorAll('.reveal'));
-  var entries = document.querySelectorAll('.home-journal .latest-entry, .featured-notes .post-card, ' +
-    '.home-flow .direction-card, .home-flow .project-card, .home-flow .lab-invitation, .home-flow .step-lab');
+  var revealables = includingAlternates('.reveal');
+  var entries = includingAlternates('.home-journal .latest-entry, .featured-notes .post-card, ' +
+    '.home-flow .direction-card, .home-flow .project-card, .home-flow .lab-invitation, .home-flow .step-lab',
+    '.latest-entry, .post-card');
   entries.forEach(function (el) {
     el.classList.add('home-entry');
     if (!el.classList.contains('reveal')) revealables.push(el);
@@ -438,6 +446,7 @@
   }
   function measureReveals() {
     reveals.forEach(function (item) {
+      if (item.el.isConnected === false) { item.top = Infinity; return; }
       var siblings = item.el.parentElement ? [].slice.call(item.el.parentElement.children).filter(function (el) {
         return el.classList.contains('reveal');
       }) : [];
@@ -583,7 +592,7 @@
   }
   if (window.requestAnimationFrame) {
     if (reveals.length) HTML.classList.add('reveal-driven');
-    document.querySelectorAll('.card[data-tiltable]').forEach(function (card) {
+    includingAlternates('.card[data-tiltable]').forEach(function (card) {
       var layer = card.querySelector('.card-tilt');
       if (!layer) return;
       var item = {card: card, layer: layer, x: 0, y: 0, lift: 0, tx: 0, ty: 0, tl: 0, px: 0, py: 0, dirty: false, pressed: false};
@@ -639,6 +648,10 @@
   if (window.MutationObserver) new MutationObserver(syncMotion).observe(HTML, {
     attributes: true, attributeFilter: ['data-motion', 'data-tilt', 'data-performance', 'data-focus', 'data-font', 'data-width', 'style']
   });
+  var journal = document.querySelector('.home-journal');
+  if (journal && window.MutationObserver) {
+    new MutationObserver(invalidateLayout).observe(journal, {childList:true, subtree:true});
+  }
   if (window.ResizeObserver && reveals.length) {
     var resize = new ResizeObserver(invalidateLayout), observed = [];
     [document.body].concat(revealables.map(function (el) { return el.parentElement; }), chapters.map(function (item) { return item.el; })).forEach(function (el) {
@@ -1860,15 +1873,17 @@
   });
 })();
 (() => {
-  if (!document.querySelector('.card-link') || !window.HTMLDialogElement) return;
+  if (!document.querySelector('.card-link, [data-reading-recent]') || !window.HTMLDialogElement) return;
   const sheet = document.createElement('dialog');
   sheet.className = 'ui-dialog card-actions';
   sheet.setAttribute('aria-label','卡片操作');
   const icon = path => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
   sheet.innerHTML = '<div class="card-preview-meta"></div><section hidden><h2 id="card-preview-title"></h2><p></p><div class="card-excerpt"></div></section>' +
     '<nav aria-label="快捷操作">' +
+    '<button type="button" data-reading-action="complete" hidden>'+icon('M20 6 9 17l-5-5')+'标为已读</button>' +
+    '<button type="button" data-reading-action="dismiss" hidden>'+icon('M5 12h14M3 6h18M3 18h18')+'从续读移除</button>' +
     '<button type="button" data-preview>'+icon('M2 12Q12 -5 22 12Q12 29 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0')+'快速预览</button>' +
-    '<a data-open>'+icon('M4 12h16m-7-7 7 7-7 7')+'打开全文</a>' +
+    '<a data-open>'+icon('M4 12h16m-7-7 7 7-7 7')+'<span>打开全文</span></a>' +
     '<a data-tab target="_blank" rel="noopener" aria-label="在新标签页打开" title="在新标签页打开">'+icon('M14 4h6v6m0-6L10 14m9 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4')+'<span>在新标签页打开</span></a>' +
     '<button type="button" data-copy>'+icon('M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2')+'复制链接</button>' +
     '<button type="button" data-close aria-label="关闭">'+icon('M6 6l12 12M6 18 18 6')+'<span>关闭</span></button></nav>' +
@@ -1914,33 +1929,36 @@
   window.visualViewport?.addEventListener('resize', keepVisible);
   window.visualViewport?.addEventListener('scroll', keepVisible);
   function open(card, position) {
-    const link = card.querySelector('.card-link');
+    const recent = card.matches('.recent-item');
+    const link = card.querySelector(recent ? '.reading-recent-link' : '.card-link');
     if (!link || link.origin !== location.origin || sheet.open) return;
     owner = card.querySelector('.card-options');
     owner.setAttribute('aria-expanded','true');
     point = position && {top:position.clientY, bottom:position.clientY, right:position.clientX};
-    get('[data-open]').href = get('[data-tab]').href = link.href;
-    get('h2').textContent = card.querySelector('.card-title').textContent;
+    get('[data-open]').href = get('[data-tab]').href = recent ? link.pathname : link.href;
+    get('[data-open] span').textContent = recent ? '从头打开' : '打开全文';
+    get('h2').textContent = card.querySelector(recent ? 'strong' : '.card-title').textContent;
     const summary = card.querySelector('.card-summary');
-    get('p').textContent = summary.dataset.previewSummary || summary.textContent;
+    get('p').textContent = summary?.dataset.previewSummary || summary?.textContent || '';
     get('.card-preview-meta').textContent = [
       card.querySelector('time')?.textContent,
       card.dataset.minutes && card.dataset.minutes + ' 分钟阅读'
     ].filter(Boolean).join('  ·  ');
     resetCopy();
     get('section').hidden = true;
-    get('[data-preview]').hidden = false;
+    get('[data-preview]').hidden = recent;
+    sheet.querySelectorAll('[data-reading-action]').forEach(button => { button.hidden = !recent; });
     get('.card-excerpt').textContent = '';
     sheet.classList.remove('is-preview');
     sheet.removeAttribute('aria-labelledby');
     sheet.showModal();
     keepVisible();
     sheet.scrollTop = 0;
-    get('[data-preview]').focus({preventScroll:true});
+    get('nav > :not([hidden])').focus({preventScroll:true});
   }
   document.addEventListener('click',e => {
     const button = e.target.closest('.card-options');
-    if (button) open(button.closest('.card'));
+    if (button) open(button.closest('.card, .recent-item'));
   });
   document.addEventListener('contextmenu',e => {
     const link = e.target.closest('.card > .card-link');
@@ -1969,6 +1987,12 @@
         e.clientY<rect.top || e.clientY>rect.bottom)) sheet.close();
   };
   get('[data-close]').onclick = () => sheet.close();
+  sheet.querySelectorAll('[data-reading-action]').forEach(button => {
+    button.onclick = () => {
+      sheet.close();
+      owner.dispatchEvent(new CustomEvent('reading:action', {bubbles:true, detail:button.dataset.readingAction}));
+    };
+  });
   get('[data-open]').onclick = () => sheet.close();
   get('[data-tab]').onclick = () => sheet.close();
   get('[data-copy]').onclick = async () => {
