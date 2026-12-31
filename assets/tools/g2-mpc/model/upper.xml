@@ -1,0 +1,184 @@
+<mujoco model="G2 CRS upper">
+  <!-- Adapted from AgiBot GenieSim G2 CRS. See ../SOURCES.md. -->
+  <compiler angle="radian" balanceinertia="true" autolimits="true" />
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81" />
+  <default>
+    <geom contype="0" conaffinity="0" density="0" rgba=".78 .85 .94 1" />
+  </default>
+  <worldbody>
+    <geom type="plane" size="2 2 .05" rgba=".13 .19 .26 1" />
+    <light pos="1 -1 3" dir="-.2 .2 -1" />
+    <body name="base_link" pos="0 0 0.041" quat="1 0 0 0" gravcomp="1">
+      <inertial pos="0 0 0.15" mass="80.0" fullinertia="3.1199677 3.5089187 5.2989372 0 0 0" />
+      <geom type="box" size=".35 .30 .105" pos="0 0 .145" rgba=".19 .24 .32 1" />
+      <geom type="capsule" size="0.066" fromto="0 0 0 0.102 0 0.144" />
+      <body name="body_link1" pos="0.102 0 0.144" quat="1 0 0 0" gravcomp="1">
+        <inertial pos="0 0 0.175561673293" mass="10.0" fullinertia="0.25937819 0.24426878 0.039095076 0 0 0" />
+        <joint name="idx01_body_joint1" axis="0 1 0" range="-1.0822 0.0001" armature=".08" />
+        <geom type="capsule" size="0.066" fromto="0 0 0 0 0 0.36" />
+        <body name="body_link2" pos="0 0 0.36" quat="1 0 0 0" gravcomp="1">
+          <inertial pos="0 0 0.185408475115" mass="12.4" fullinertia="0.36085406 0.25211292 0.1476247 0 0 0" />
+          <joint name="idx02_body_joint2" axis="0 1 0" range="-0.0001 2.653" armature=".08" />
+          <geom type="capsule" size="0.066" fromto="0 0 0 0 0 0.38" />
+          <body name="body_link3" pos="0 0 0.38" quat="1 0 0 0" gravcomp="1">
+            <inertial pos="0 0 0" mass="7.3" fullinertia="0.029582642 0.027682651 0.034064241 0 0 0" />
+            <joint name="idx03_body_joint3" axis="0 1 0" range="-1.907 1.039" armature=".08" />
+            <body name="body_link4" pos="0 0 0" quat="1 0 0 0" gravcomp="1">
+              <inertial pos="-0.071449773222 0 0.0300405432604" mass="6.25" fullinertia="0.0494708299737 0.10648367 0.0782403030258 7.00975158756e-08 -0.0580573784401 2.05153397866e-07" />
+              <joint name="idx04_body_joint4" axis="1 0 0" range="-0.4364 0.4364" armature=".08" />
+              <geom type="capsule" size="0.066" fromto="0 0 0 0 0 0.149" />
+              <body name="body_link5" pos="0 0 0.149" quat="1 0 0 0" gravcomp="1">
+                <inertial pos="-0.0244423519676 0 0.136945087392" mass="7.9" fullinertia="0.24990702 0.23534933 0.071565537 0 0 0" />
+                <joint name="idx05_body_joint5" axis="0 0 1" range="-3.0456 3.0456" armature=".08" />
+                <geom type="capsule" size="0.066" fromto="0 0 0 0 0 0.3085" />
+                <body name="arm_base_link" pos="0 0 0.3085" quat="0.707106781187 -0.707106781187 0 0" gravcomp="1">
+                  <geom type="capsule" size="0.043" fromto="0 0 0 0 0 0.069" />
+                  <body name="arm_l_link1" pos="0 0 0.069" quat="1 0 0 0" gravcomp="1">
+                    <inertial pos="1.875e-05 0.006003 0.1438" mass="2.0926" fullinertia="0.0052452089 0.0045556503 0.0023798641 0 0 0" />
+                    <joint name="idx21_arm_l_joint1" axis="0 0 1" range="-3.0718 3.0718" armature=".015" />
+                    <geom type="capsule" size="0.043" fromto="0 0 0 0 0 0.1745" />
+                    <body name="arm_l_link2" pos="0 0 0.1745" quat="0.707105482511 0.707108079859 0 0" gravcomp="1">
+                      <inertial pos="-7.03e-06 0.05542 0.010995" mass="1.9432" fullinertia="0.007789243 0.0042862232 0.0095856918 0 0 0" />
+                      <joint name="idx22_arm_l_joint2" axis="0 0 1" range="-2.0595 2.0595" armature=".015" />
+                      <body name="arm_l_link3" pos="0 0 0" quat="0.707105482511 -0.707108079859 0 0" gravcomp="1">
+                        <inertial pos="0.0087411 0.0019043 0.23487" mass="1.6913" fullinertia="0.00598714786291 0.00575159921178 0.00178370932531 -7.5882376758e-06 -0.000726378653682 -8.9328917492e-05" />
+                        <joint name="idx23_arm_l_joint3" axis="0 0 1" range="-3.0718 3.0718" armature=".015" />
+                        <geom type="capsule" size="0.043" fromto="0 0 0 0.018 0 0.287" />
+                        <body name="arm_l_link4" pos="0.018 0 0.287" quat="0.707105482511 0.707108079859 0 0" gravcomp="1">
+                          <inertial pos="-0.0086935 0.045984 0.011135" mass="1.5332" fullinertia="0.00416085135312 0.00286664833826 0.00539584670862 0.000291183088738 4.67545419778e-05 -0.000106407877726" />
+                          <joint name="idx24_arm_l_joint4" axis="0 0 1" range="-2.4959 1.0123" armature=".015" />
+                          <body name="arm_l_link5" pos="-0.018 0 0" quat="0.707105482511 -0.707108079859 0 0" gravcomp="1">
+                            <inertial pos="-0.00036467 0.0001479 0.19902" mass="2.0095" fullinertia="0.0060028039 0.0053007461 0.0025501492 0 0 0" />
+                            <joint name="idx25_arm_l_joint5" axis="0 0 1" range="-3.0718 3.0718" armature=".015" />
+                            <geom type="capsule" size="0.043" fromto="0 0 0 0 0 0.314" />
+                            <body name="arm_l_link6" pos="0 0 0.314" quat="0.707105482511 0.707108079859 0 0" gravcomp="1">
+                              <inertial pos="-0.004911 0.00027206 -8.14e-05" mass="0.67002" fullinertia="0.00050262523 0.00045220222 0.00042586034 0 0 0" />
+                              <joint name="idx26_arm_l_joint6" axis="0 0 1" range="-1.0123 1.0123" armature=".015" />
+                              <body name="arm_l_link7" pos="0 0 0" quat="0.499998163397 0.499999999997 0.500001836603 0.499999999997" gravcomp="1">
+                                <inertial pos="0.0451337 4.672e-05 0.00607482" mass="0.31657" fullinertia="0.000436860045254 0.000847985842193 0.000625636342552 -3.29202355214e-07 5.49611416233e-05 1.3946802182e-08" />
+                                <joint name="idx27_arm_l_joint7" axis="0 0 1" range="-1.5359 1.5359" armature=".015" />
+                                <geom type="capsule" size="0.043" fromto="0 0 0 0.095 0 0" />
+                                <body name="arm_l_end_link" pos="0.095 0 0" quat="-2.59734346696e-06 0.707105482506 2.59735300756e-06 0.707108079855" gravcomp="1">
+                                  <site name="tcp_l" pos="0 0 .105" size=".016" rgba=".1 .78 .68 1" />
+                                  <geom type="capsule" fromto="0 0 0 0 0 .105" size=".019" rgba=".12 .24 .36 1" />
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                  <geom type="capsule" size="0.043" fromto="0 0 0 0 0 -0.069" />
+                  <body name="arm_r_link1" pos="0 0 -0.069" quat="6.12303176911e-17 1 0 0" gravcomp="1">
+                    <inertial pos="1.875e-05 0.006003 0.1438" mass="2.0926" fullinertia="0.0052452089 0.0045556503 0.0023798641 0 0 0" />
+                    <joint name="idx61_arm_r_joint1" axis="0 0 1" range="-3.0718 3.0718" armature=".015" />
+                    <geom type="capsule" size="0.043" fromto="0 0 0 0 0 0.1745" />
+                    <body name="arm_r_link2" pos="0 0 0.1745" quat="0.707106781187 0.707106781187 0 0" gravcomp="1">
+                      <inertial pos="-7.03e-06 0.05542 0.010995" mass="1.9432" fullinertia="0.007789243 0.0042862232 0.0095856918 0 0 0" />
+                      <joint name="idx62_arm_r_joint2" axis="0 0 1" range="-2.0595 2.0595" armature=".015" />
+                      <body name="arm_r_link3" pos="0 0 0" quat="0.707106781187 -0.707106781187 0 0" gravcomp="1">
+                        <inertial pos="0.0087411 0.0019043 0.23487" mass="1.6913" fullinertia="0.00598714786291 0.00575159921178 0.00178370932531 -7.5882376758e-06 -0.000726378653682 -8.9328917492e-05" />
+                        <joint name="idx63_arm_r_joint3" axis="0 0 1" range="-3.0718 3.0718" armature=".015" />
+                        <geom type="capsule" size="0.043" fromto="0 0 0 0.018 0 0.287" />
+                        <body name="arm_r_link4" pos="0.018 0 0.287" quat="0.707106781187 0.707106781187 0 0" gravcomp="1">
+                          <inertial pos="-0.0086935 0.045984 0.011135" mass="1.5332" fullinertia="0.00416085135312 0.00286664833826 0.00539584670862 0.000291183088738 4.67545419778e-05 -0.000106407877726" />
+                          <joint name="idx64_arm_r_joint4" axis="0 0 1" range="-2.4959 1.0123" armature=".015" />
+                          <body name="arm_r_link5" pos="-0.018 0 0" quat="0.707106781187 -0.707106781187 0 0" gravcomp="1">
+                            <inertial pos="0.00036663 -0.00041429 0.1988913" mass="1.9854" fullinertia="0.0059280599 0.0052364793 0.002517512 0 0 0" />
+                            <joint name="idx65_arm_r_joint5" axis="0 0 1" range="-3.0718 3.0718" armature=".015" />
+                            <geom type="capsule" size="0.043" fromto="0 0 0 0 0 0.314" />
+                            <body name="arm_r_link6" pos="0 0 0.314" quat="0.707106781187 0.707106781187 0 0" gravcomp="1">
+                              <inertial pos="-0.00458177 -0.00027029 9.098e-05" mass="0.64594816" fullinertia="0.00048449366 0.00043524004 0.00040988625 0 0 0" />
+                              <joint name="idx66_arm_r_joint6" axis="0 0 1" range="-1.0123 1.0123" armature=".015" />
+                              <body name="arm_r_link7" pos="0 0 0" quat="0.5 0.5 0.5 0.5" gravcomp="1">
+                                <inertial pos="0.0451337 4.672e-05 0.00607482" mass="0.31658" fullinertia="0.00043687384387 0.000848012622185 0.000625656103946 -3.29212749755e-07 5.49628776521e-05 1.39472433609e-08" />
+                                <joint name="idx67_arm_r_joint7" axis="0 0 1" range="-1.5359 1.5359" armature=".015" />
+                                <geom type="capsule" size="0.043" fromto="0 0 0 0.095 0 0" />
+                                <body name="arm_r_end_link" pos="0.095 0 0" quat="4.32963728536e-17 0.707106781187 -4.32963728536e-17 0.707106781187" gravcomp="1">
+                                  <site name="tcp_r" pos="0 0 .105" size=".016" rgba=".1 .78 .68 1" />
+                                  <geom type="capsule" fromto="0 0 0 0 0 .105" size=".019" rgba=".12 .24 .36 1" />
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+                <body name="head_base_link" pos="-0.013 0 0.496" quat="1 0 0 0" gravcomp="1" />
+                <geom type="capsule" size="0.066" fromto="0 0 0 -0.013 0 0.496" />
+                <body name="head_link1" pos="-0.013 0 0.496" quat="1 0 0 0" gravcomp="1">
+                  <inertial pos="0 0 -0.028885503185" mass="0.245638470524919" fullinertia="0.00090246038 0.00084988987 4.8123345e-05 0 0 0" />
+                  <geom type="capsule" size="0.066" fromto="0 0 0 0.03335 0 0.07" />
+                  <body name="head_link2" pos="0.03335 0 0.07" quat="1 0 0 0" gravcomp="1">
+                    <inertial pos="-0.0363590807062 0 0" mass="0.0944986936701784" fullinertia="3.5109823e-05 5.3548035e-05 5.0428732e-05 0 0 0" />
+                    <body name="head_link3" pos="-0.03035 0 0" quat="1 0 0 0" gravcomp="1">
+                      <inertial pos="-0.00327292724863 0 0.0163618254217" mass="2.5" fullinertia="0.0166054232279 0.0142252525133 0.0116183352588 -2.51766011497e-06 -0.00242410004827 1.6922240253e-06" />
+                      <geom type="ellipsoid" size=".105 .095 .110" pos=".01 0 .025" rgba=".1 .15 .23 1" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="chassis_link" pos="0 0 0" quat="1 0 0 0" gravcomp="1">
+        <body name="chassis_lwheel_front_link1" pos="0.23 0.218 0.16675" quat="1 0 0 0" gravcomp="1">
+          <inertial pos="4.8347e-05 -0.021386 -0.055149" mass="0.59301" fullinertia="0.00116226070769 0.00083924954692 0.000526557855387 1.53656002777e-07 2.41050575024e-07 -0.000380806826592" />
+          <body name="chassis_lwheel_front_link2" pos="0 -5e-05 -0.13675" quat="1 0 0 0" gravcomp="1">
+            <inertial pos="-2.3442e-06 -0.0013086 1.0892e-05" mass="3.6283" fullinertia="0.0053807877 0.0082877079 0.00571362 0 0 0" />
+            <geom type="cylinder" size=".071 .036" euler="1.5708 0 0" rgba=".1 .15 .23 1" />
+          </body>
+        </body>
+        <body name="chassis_rwheel_front_link1" pos="0.23 -0.218 0.16675" quat="1 0 0 0" gravcomp="1">
+          <inertial pos="-4.8347e-05 0.021386 -0.055149" mass="0.59301" fullinertia="0.00116226070759 0.000839249543847 0.000526557848558 1.53737833833e-07 -2.41178948818e-07 0.000380806831174" />
+          <body name="chassis_rwheel_front_link2" pos="0 5e-05 -0.13675" quat="1 0 0 0" gravcomp="1">
+            <inertial pos="2.3442e-06 0.0013086 1.0892e-05" mass="3.6283" fullinertia="0.0053807877 0.0082877079 0.00571362 0 0 0" />
+            <geom type="cylinder" size=".071 .036" euler="1.5708 0 0" rgba=".1 .15 .23 1" />
+          </body>
+        </body>
+        <body name="chassis_rwheel_rear_link1" pos="-0.23 -0.218 0.16675" quat="1 0 0 0" gravcomp="1">
+          <inertial pos="-4.8347e-05 0.021386 -0.055149" mass="0.59301" fullinertia="0.00116226070759 0.000839249543847 0.000526557848558 1.53737833833e-07 -2.41178948818e-07 0.000380806831174" />
+          <body name="chassis_rwheel_rear_link2" pos="0 5e-05 -0.13675" quat="1 0 0 0" gravcomp="1">
+            <inertial pos="2.3442e-06 0.0013086 1.0892e-05" mass="3.6283" fullinertia="0.0053807877 0.0082877079 0.00571362 0 0 0" />
+            <geom type="cylinder" size=".071 .036" euler="1.5708 0 0" rgba=".1 .15 .23 1" />
+          </body>
+        </body>
+        <body name="chassis_lwheel_rear_link1" pos="-0.23 0.218 0.16675" quat="1 0 0 0" gravcomp="1">
+          <inertial pos="4.8347e-05 -0.021386 -0.055149" mass="0.59301" fullinertia="0.00116226070769 0.00083924954692 0.000526557855387 1.53656002777e-07 2.41050575024e-07 -0.000380806826592" />
+          <body name="chassis_lwheel_rear_link2" pos="0 -5e-05 -0.13675" quat="1 0 0 0" gravcomp="1">
+            <inertial pos="-2.3442e-06 -0.0013086 1.0892e-05" mass="3.6283" fullinertia="0.0053807877 0.0082877079 0.00571362 0 0 0" />
+            <geom type="cylinder" size=".071 .036" euler="1.5708 0 0" rgba=".1 .15 .23 1" />
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="idx01_body_joint1" joint="idx01_body_joint1" kp="32000" kv="1920.0" />
+    <position name="idx02_body_joint2" joint="idx02_body_joint2" kp="28000" kv="1680.0" />
+    <position name="idx03_body_joint3" joint="idx03_body_joint3" kp="19000" kv="1140.0" />
+    <position name="idx04_body_joint4" joint="idx04_body_joint4" kp="11500" kv="690.0" />
+    <position name="idx05_body_joint5" joint="idx05_body_joint5" kp="7500" kv="450.0" />
+    <position name="idx21_arm_l_joint1" joint="idx21_arm_l_joint1" kp="2700" kv="162.0" />
+    <position name="idx22_arm_l_joint2" joint="idx22_arm_l_joint2" kp="2700" kv="162.0" />
+    <position name="idx23_arm_l_joint3" joint="idx23_arm_l_joint3" kp="1700" kv="102.0" />
+    <position name="idx24_arm_l_joint4" joint="idx24_arm_l_joint4" kp="1500" kv="90.0" />
+    <position name="idx25_arm_l_joint5" joint="idx25_arm_l_joint5" kp="650" kv="39.0" />
+    <position name="idx26_arm_l_joint6" joint="idx26_arm_l_joint6" kp="500" kv="30.0" />
+    <position name="idx27_arm_l_joint7" joint="idx27_arm_l_joint7" kp="360" kv="21.599999999999998" />
+    <position name="idx61_arm_r_joint1" joint="idx61_arm_r_joint1" kp="2700" kv="162.0" />
+    <position name="idx62_arm_r_joint2" joint="idx62_arm_r_joint2" kp="2700" kv="162.0" />
+    <position name="idx63_arm_r_joint3" joint="idx63_arm_r_joint3" kp="1700" kv="102.0" />
+    <position name="idx64_arm_r_joint4" joint="idx64_arm_r_joint4" kp="1500" kv="90.0" />
+    <position name="idx65_arm_r_joint5" joint="idx65_arm_r_joint5" kp="650" kv="39.0" />
+    <position name="idx66_arm_r_joint6" joint="idx66_arm_r_joint6" kp="500" kv="30.0" />
+    <position name="idx67_arm_r_joint7" joint="idx67_arm_r_joint7" kp="360" kv="21.599999999999998" />
+  </actuator>
+  <keyframe>
+    <key name="home" qpos="-0.46 0.92 -0.46 0 0 1.79728663 -1.19195932 -1.28001789 -1.93313602 1.29550986 0.38998609 -0.02502603 -1.79728917 -1.19195816 1.2800104 -1.93313388 -1.29551541 0.38998551 0.02501354" ctrl="-0.46 0.92 -0.46 0 0 1.79728663 -1.19195932 -1.28001789 -1.93313602 1.29550986 0.38998609 -0.02502603 -1.79728917 -1.19195816 1.2800104 -1.93313388 -1.29551541 0.38998551 0.02501354" />
+  </keyframe>
+</mujoco>

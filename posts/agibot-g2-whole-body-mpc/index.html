@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN"
+      data-theme="void"
+      data-mode="dark"
+      data-bg="off"
+      data-bgmode="image"
+      data-tilt="5"
+      data-glass="med"
+      data-font="sans"
+      data-motion="on"
+      data-width="normal"
+      data-cursor="glow"
+      data-default-cursor="glow"
+      data-root=""
+      data-search-url="/search-index.json">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>精灵 G2 的双手再往前 60 厘米，底盘该动吗？ · 洛叶白</title>
+<meta name="description" content="从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。">
+<meta name="author" content="洛叶白">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#080e1b">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="洛叶白">
+<meta property="og:title" content="精灵 G2 的双手再往前 60 厘米，底盘该动吗？">
+<meta property="og:description" content="从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。">
+<meta property="og:url" content="https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/">
+<meta property="og:image" content="https://luoyebai.github.io/assets/uploads/dp99xm-dp99xm-119b493c79.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="精灵 G2 的双手再往前 60 厘米，底盘该动吗？">
+<meta name="twitter:description" content="从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。">
+<meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/dp99xm-dp99xm-119b493c79.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"精灵 G2 的双手再往前 60 厘米，底盘该动吗？","url":"https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/","inLanguage":"zh-CN","description":"从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。","image":"https://luoyebai.github.io/assets/uploads/dp99xm-dp99xm-119b493c79.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"精灵 G2 的双手再往前 60 厘米，底盘该动吗？","mainEntityOfPage":"https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/","keywords":["MPC","全身控制","运动控制","MuJoCo","C++"],"timeRequired":"PT28M","datePublished":"2027-01-01"}</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="canonical" href="https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/themes.css?v=92160849">
+<link rel="stylesheet" href="/assets/site.css?v=92160849">
+
+<noscript><style>.boot{display:none !important}</style></noscript>
+<link rel="stylesheet" href="/assets/library.css?v=92160849">
+<link rel="stylesheet" href="/assets/study.css?v=92160849">
+
+
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+
+
+
+<script>
+/* 在首次绘制前恢复外观偏好；URL 参数优先，便于分享特定主题的链接 */
+(function () {
+  var el = document.documentElement;
+  el.classList.add('js');   /* 只有 JS 可用时才启用进场动画的隐藏态 */
+  el.blogDefaults = {};
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    el.blogDefaults[k] = el.getAttribute('data-' + k);
+  });
+  var compact = matchMedia('(pointer: coarse)').matches ||
+    (navigator.connection && navigator.connection.saveData) ||
+    (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  el.setAttribute('data-performance', compact ? 'compact' : 'standard');
+  var q = {};
+  try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  var s = {};
+  try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
+  function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
+  el.setAttribute('data-focus', s.focus === 'on' ? 'on' : 'off');
+  ['theme', 'mode', 'bg', 'bgmode', 'tilt', 'glass', 'font', 'motion', 'width', 'cursor'].forEach(function (k) {
+    var v = pick(k);
+    if (k === 'cursor' && ['glow', 'on', 'off'].indexOf(v) === -1) return;
+    if (v) el.setAttribute('data-' + k, v);
+  });
+  var theme = el.getAttribute('data-theme');
+  var wall = (s.wallpapers && s.wallpapers[theme]) || (theme === (s.theme || el.blogDefaults.theme) ? s : {});
+  function wallValue(k, max, fallback) {
+    var value = q[k] || wall[k];
+    return value == null || value === '' || !Number.isFinite(Number(value)) ? fallback : Math.min(max, Math.max(0, Number(value)));
+  }
+  var tone = q.bgTone || wall.bgTone;
+  el.setAttribute('data-bg-tone', ['warm','cool','soft'].indexOf(tone) >= 0 ? tone : 'natural');
+  el.style.setProperty('--bg-opacity', (wallValue('bgOpacity', 100, 72) / 100).toFixed(3));
+  el.style.setProperty('--bg-blur', wallValue('bgBlur', 40, 0) + 'px');
+  var sc = pick('scale');
+  if (sc !== undefined && sc !== '') el.style.setProperty('--font-scale', String(sc));
+  var ac = pick('accent');
+  if (ac) el.style.setProperty('--accent', ac);
+})();
+</script>
+</head>
+<body class="page-post">
+<a class="skip-link" href="#main">跳到正文</a>
+
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-image"></div>
+  <video class="bg-video" muted loop playsinline preload="none" disablepictureinpicture></video>
+  <div class="bg-scrim"></div>
+  <div class="bg-aurora"><span></span><span></span><span></span></div>
+  <div class="bg-grid"></div>
+  <div class="bg-vignette"></div>
+</div>
+<div class="spotlight" aria-hidden="true"></div>
+<div class="scroll-progress" aria-hidden="true"><i></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
+  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
+  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
+  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
+  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
+  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
+</svg>
+
+      </span>
+      <span class="brand-text">
+        <b>洛叶白</b>
+        <i>luoyebai</i>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="主导航">
+      
+      <a href="/">首页</a>
+      
+      <a href="/posts/" class="is-active" aria-current="page">文章</a>
+      
+      <a href="/projects/">项目</a>
+      
+      <a href="/docs/">文档</a>
+      
+      <a href="/lab/">实验室</a>
+      
+      <a href="/graph/">图谱</a>
+      
+      <a href="/archive/">归档</a>
+      
+      <a href="/links/">链接</a>
+      
+      <a href="/about/">关于</a>
+      
+    </nav>
+
+    <div class="nav-actions">
+      
+      <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
+        </svg>
+        <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
+      
+      <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+        </svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>
+        </svg>
+      </button>
+      <button class="icon-btn" type="button" data-open-settings aria-label="外观设置" aria-haspopup="dialog" aria-controls="settings" data-hint="外观设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
+          <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
+        </svg>
+      </button>
+      <button class="icon-btn nav-burger" type="button" data-open-menu aria-label="菜单" aria-haspopup="dialog" aria-controls="mobile-menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+
+<main id="main">
+
+
+<article class="post">
+  
+  <header class="phero has-media">
+    
+    <div class="phero-media media-shim">
+      <img srcset="/assets/responsive/9a46fec78b6135520e43-480.webp 480w, /assets/responsive/9a46fec78b6135520e43-864.webp 864w, /assets/responsive/9a46fec78b6135520e43-1280.webp 1280w, /assets/uploads/dp99xm-dp99xm-119b493c79.webp 1920w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/uploads/dp99xm-dp99xm-119b493c79.webp"
+           alt="" aria-hidden="true"
+           width="1920" height="1080"
+           style="object-position: 50% 50%"
+           fetchpriority="high" decoding="async">
+    </div>
+    
+    <span class="phero-scrim" aria-hidden="true"></span>
+
+    <div class="phero-inner">
+      <nav class="crumbs" aria-label="文章导航">
+        <a href="/posts/">← 返回文章列表</a>
+      </nav>
+
+      
+      <div class="post-tags">
+        
+        <a class="pill" href="/tags/mpc/">MPC</a>
+        
+        <a class="pill" href="/tags/全身控制/">全身控制</a>
+        
+        <a class="pill" href="/tags/运动控制/">运动控制</a>
+        
+        <a class="pill" href="/tags/mujoco/">MuJoCo</a>
+        
+        <a class="pill" href="/tags/c/">C++</a>
+        
+      </div>
+      
+
+      <h1 class="phero-title">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</h1>
+      <p class="phero-lede">从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。</p>
+
+      <div class="phero-meta">
+        <span class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
+          </svg>
+          <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
+        </span>
+        <span class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+          </svg>
+          28 分钟
+        </span>
+        
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    
+    <aside class="post-aside">
+      <nav class="toc" data-toc aria-label="目录">
+        <noscript><p class="toc-title">目录</p></noscript>
+        <div class="toc-tools">
+          <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
+                  aria-controls="toc-list" aria-label="折叠或展开目录">
+            <span class="toc-title">目录</span>
+            <span class="toc-current" data-toc-current aria-hidden="true"></span>
+            <span class="toc-count">24 节</span>
+            <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+        </div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#在同一帧换一套身体">在同一帧换一套身体</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#我会把控制器分成两层">我会把控制器分成两层</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先选允许运动的轴">先选允许运动的轴</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#target-从哪来">Target 从哪来</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#物体工具法兰要分开">物体、工具、法兰要分开</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把一个终点变成-13-个参考点">把一个终点变成 13 个参考点</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#上层怎样把两手分给全身">上层怎样把两手分给全身</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#求解一个带边界的增量">求解一个带边界的增量</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#下层怎样从参考角算出位置指令">下层怎样从参考角算出位置指令</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先把三个角分清">先把三个角分清</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#位置环辨识到底在辨识什么">位置环辨识到底在辨识什么</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把速度和加速度限制变成盒约束">把速度和加速度限制变成盒约束</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#底盘只收速度时">底盘只收速度时</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#交给-tinympc-的量">交给 TinyMPC 的量</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#tinympc-portable-在这里做了什么">TinyMPC Portable 在这里做了什么</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#g2-仿真的一拍控制要算多久">G2 仿真的一拍控制要算多久</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#实验结果怎样读">实验结果怎样读</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#低位先弯腰腿远端再移车">低位先弯腰腿，远端再移车</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#单独改变预瞄伺服和底盘代价">单独改变预瞄、伺服和底盘代价</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#故意让求解器碰一次上限">故意让求解器碰一次上限</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#给模式切换一个可检查的规则">给模式切换一个可检查的规则</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#什么情况要升级成联合-mpc">什么情况要升级成联合 MPC</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从仿真到手上的-g2">从仿真到手上的 G2</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#复现与数据">复现与数据</a></div></li></ul></div>
+      </nav>
+    </aside>
+    
+
+    <div class="post-main">
+      
+      <details class="mobile-toc">
+        <summary>
+          <span>目录</span>
+          <span class="toc-section" data-toc-section></span>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#在同一帧换一套身体">在同一帧换一套身体</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#我会把控制器分成两层">我会把控制器分成两层</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先选允许运动的轴">先选允许运动的轴</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#target-从哪来">Target 从哪来</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#物体工具法兰要分开">物体、工具、法兰要分开</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把一个终点变成-13-个参考点">把一个终点变成 13 个参考点</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#上层怎样把两手分给全身">上层怎样把两手分给全身</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#求解一个带边界的增量">求解一个带边界的增量</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#下层怎样从参考角算出位置指令">下层怎样从参考角算出位置指令</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先把三个角分清">先把三个角分清</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#位置环辨识到底在辨识什么">位置环辨识到底在辨识什么</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把速度和加速度限制变成盒约束">把速度和加速度限制变成盒约束</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#底盘只收速度时">底盘只收速度时</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#交给-tinympc-的量">交给 TinyMPC 的量</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#tinympc-portable-在这里做了什么">TinyMPC Portable 在这里做了什么</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#g2-仿真的一拍控制要算多久">G2 仿真的一拍控制要算多久</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#实验结果怎样读">实验结果怎样读</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#低位先弯腰腿远端再移车">低位先弯腰腿，远端再移车</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#单独改变预瞄伺服和底盘代价">单独改变预瞄、伺服和底盘代价</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#故意让求解器碰一次上限">故意让求解器碰一次上限</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#给模式切换一个可检查的规则">给模式切换一个可检查的规则</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#什么情况要升级成联合-mpc">什么情况要升级成联合 MPC</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从仿真到手上的-g2">从仿真到手上的 G2</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#复现与数据">复现与数据</a></div></li></ul></nav>
+      </details>
+      
+
+      
+      <section class="study-guide" aria-label="阅读导览">
+        <details>
+          <summary>章节提要</summary>
+          
+          <ol>
+            
+            <li><a href="#在同一帧换一套身体">
+              <span class="study-num" aria-hidden="true">01</span>
+              <span class="study-topic">在同一帧换一套身体</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">先选「远端极限」，把时间拖到 8 秒。</span>
+            </a></li>
+            
+            <li><a href="#我会把控制器分成两层">
+              <span class="study-num" aria-hidden="true">02</span>
+              <span class="study-topic">我会把控制器分成两层</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">上层先回答「这一拍谁往哪动」。</span>
+            </a></li>
+            
+            <li><a href="#target-从哪来">
+              <span class="study-num" aria-hidden="true">03</span>
+              <span class="study-topic">Target 从哪来</span><span class="study-time">约 3 分钟</span>
+              <span class="study-abstract">记 {}^{A}T_B 为把 B 系坐标变换到 A 系的刚体变换。</span>
+            </a></li>
+            
+            <li><a href="#上层怎样把两手分给全身">
+              <span class="study-num" aria-hidden="true">04</span>
+              <span class="study-topic">上层怎样把两手分给全身</span><span class="study-time">约 3 分钟</span>
+              <span class="study-abstract">初始节点用测量姿态做正运动学，后续节点用上一个参考姿态作初值。</span>
+            </a></li>
+            
+            <li><a href="#下层怎样从参考角算出位置指令">
+              <span class="study-num" aria-hidden="true">05</span>
+              <span class="study-topic">下层怎样从参考角算出位置指令</span><span class="study-time">约 6 分钟</span>
+              <span class="study-abstract">取某个转动关节。q_k 是测得的角度，q_k^\star 是上层给的几何参考，c_k 是本拍实际发出的位置指令。假设内层位置伺服可近似为 \tau\dot q+q=c ，一个周…</span>
+            </a></li>
+            
+            <li><a href="#tinympc-portable-在这里做了什么">
+              <span class="study-num" aria-hidden="true">06</span>
+              <span class="study-topic">TinyMPC Portable 在这里做了什么</span><span class="study-time">约 3 分钟</span>
+              <span class="study-abstract">TinyMPC 的基本方法利用 Riccati 递推处理线性动力学，再在 ADMM 中投影约束。</span>
+            </a></li>
+            
+            <li><a href="#实验结果怎样读">
+              <span class="study-num" aria-hidden="true">07</span>
+              <span class="study-topic">实验结果怎样读</span><span class="study-time">约 5 分钟</span>
+              <span class="study-abstract">两套程序使用相同控制器源码，原生版通过 Python 调用 C++ 动态库，网页版把它编译成 WebAssembly。</span>
+            </a></li>
+            
+            <li><a href="#什么情况要升级成联合-mpc">
+              <span class="study-num" aria-hidden="true">08</span>
+              <span class="study-topic">什么情况要升级成联合 MPC</span><span class="study-time">约 3 分钟</span>
+              <span class="study-abstract">遇到刚性双手抓取、沿障碍边界运动、底盘已经在加速这些情况，逐轴子问题难以约束夹具内力和几何闭链。</span>
+            </a></li>
+            
+            <li><a href="#从仿真到手上的-g2">
+              <span class="study-num" aria-hidden="true">09</span>
+              <span class="study-topic">从仿真到手上的 G2</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">我会先做以下几项核对，再讨论控制器怎么接入。</span>
+            </a></li>
+            
+            <li><a href="#复现与数据">
+              <span class="study-num" aria-hidden="true">10</span>
+              <span class="study-topic">复现与数据</span><span class="study-time">不到 1 分钟</span>
+              
+            </a></li>
+            
+          </ol>
+        </details>
+      </section>
+      
+
+      <div class="prose"><p>让精灵 G2 双手扶着一根 46 cm 的横杆，把横杆向前送 60 cm，顺带左移 10 cm、降低 6 cm、转过 8°。关节只收位置指令。第一个问题就很具体，底盘要走多少？跟着横杆走足 60 cm，还是停在原地让手臂和腰腿去够？</p>
+<p>我用同一条目标轨迹做了三次 MuJoCo 仿真。只放开双臂，保持 1 秒后双手位置误差还有 <strong>307.55 mm</strong>。允许腰腿参与，误差降到 <strong>0.84 mm</strong>。再让底盘参与，它自己走了 <strong>220.57 mm</strong>，误差降到 <strong>0.20 mm</strong>。</p>
+<p>如果工艺只要求停稳后双手位置的均方根误差不超过 2 mm，工位又不方便挪车，我会先固定底盘。如果要求全程任意一只手都不能偏离 2 mm，结论就要谨慎得多。固定底盘时，采样到的单手最大误差是 <strong>1.96 mm</strong>，几乎没给标定和延迟留余量。允许底盘移动时，这个值是 <strong>0.39 mm</strong>。再往前送 22 cm，差别更明显。</p>
+<p><img src="/assets/paper/g2-mpc/reach-comparison.png" alt="前移 82 cm、左移 10 cm、降低 6 cm、偏航 8°，保持结束时的同一帧。橙环是两端目标，蓝点是实际 TCP。" loading="lazy" decoding="async"></p>
+<aside class="callout callout-note"><div class="callout-title">这套仿真的边界</div><div class="callout-body"><p>实验使用<a href="https://github.com/AgibotTech/genie_sim_robot_model/tree/fb6de335f6a293605204a17608cf0b22b1fef6de/robots/genie/g2" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>智元公开 G2 CRS 模型</a>。横杆是两处虚拟目标，没有把有质量的物体焊到两手上。关节由位置伺服驱动，底盘用平面速度伺服，机械臂和躯干有惯量、重力与理想重力补偿。这里验证自由空间跟踪。接触力、轮胎滑移、防倾覆和真实抓取精度要另测。</p></div></aside>
+<h2 id="在同一帧换一套身体">在同一帧换一套身体<a class="heading-anchor" href="#在同一帧换一套身体" aria-label="锚点">#</a></h2>
+<p>先选「远端极限」，把时间拖到 8 秒。依次点「仅双臂」「上半身」「上半身 + 底盘」，看蓝点与橙环之间还差多少。再切到「低位取放」，看看能不能省掉一次底盘动作。</p>
+<section class="mujoco-embed" data-mujoco-tool="g2" aria-label="精灵 G2 全身 MPC 实验"><div class="mujoco-embed-intro"><span class="mujoco-tag">MUJOCO · TINYMPC</span><h3>同一个目标，底盘该走多远？</h3><p>在双臂、上半身和移动底盘三种方案之间切换，逐帧核对 TCP 误差、底盘行程和支撑余量。</p><div class="mujoco-embed-actions"><button type="button" data-mujoco-load>加载 G2 实验</button><a href="/lab/g2-mpc/" data-mujoco-link="g2" target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">按需加载约 15 MB。数据在浏览器里计算，不连接机器人。</p></div><div data-mujoco-mount hidden></div><button class="mujoco-unload" type="button" data-mujoco-unload hidden>关闭实验并释放资源</button></section>
+<p><a href="/lab/g2-mpc/">独立打开实验台</a>可以调前移、侧移、高度、偏航和用时。下方能导出每一拍的目标、实测和指令。页面用这个站已有的 MuJoCo 3.14.0，求解器是 <a href="https://github.com/luoyebai/TinyMPC-portable" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>TinyMPC Portable</a>。点击计算时重新跑三次闭环，拖动时间轴时只回放。</p>
+<figure class="docvideo media-shim"><video src="/assets/paper/g2-mpc/g2-comparison.mp4" poster="/assets/paper/g2-mpc/g2-comparison.jpg" preload="none" muted loop playsinline controls aria-label="三个场景并排回放。左至右依次开放双臂、腰腿和底盘，位置误差是当前帧两手误差的均方根。"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>三个场景并排回放。左至右依次开放双臂、腰腿和底盘，位置误差是当前帧两手误差的均方根。</figcaption></figure>
+<h2 id="我会把控制器分成两层">我会把控制器分成两层<a class="heading-anchor" href="#我会把控制器分成两层" aria-label="锚点">#</a></h2>
+<p>上层先回答「这一拍谁往哪动」。从物体坐标系得到两个工具中心点（TCP）的期望位姿，用同一个带边界的逆运动学问题，分配给双臂、腰腿和底盘，得到一段广义坐标参考 <span class="math-wrap"><span class="math-inline" data-tex="z^\star">z^\star</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这样两只手算出来的腰和底盘天然相同。</p>
+<p>下层回答「考虑位置环的滞后，这一拍该发多少」。读取实测位置、上次实际发送的位置和指令增量，用 TinyMPC 解未来 12 个控制间隔的跟踪问题。执行第一拍，等下一次反馈再算。仿真中的位置环、速度环一直运行，MPC 没有直接修改被控机器人的关节角。</p>
+<p>这个分法有一个明确的取舍。<strong>双手耦合放在上层，下层按轴分解。</strong> 它适合空载对位、接近工件和有一定裕度的协同跟踪。若两个夹爪已刚性夹住同一工件，我会把两手相对位姿和接触约束放回联合优化，不能只希望两个独立的位置环恰好同步。</p>
+<h3 id="先选允许运动的轴">先选允许运动的轴<a class="heading-anchor" href="#先选允许运动的轴" aria-label="锚点">#</a></h3>
+<p><a href="https://www.agibot.com.cn/support/manuals/genie/g2/user-manual" target="_blank" rel="noopener">精灵 G2 用户手册</a>给出的结构是每条手臂 7 自由度、腰部 3 自由度、折叠升降机构 2 自由度和四舵轮底盘。这里把「上半身」约定为双臂加整个腰腿链。头部、夹爪、舵轮的内部关节不参加本次操作规划。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>任务</th><th>允许变化的坐标</th><th>优先用在</th></tr></thead>
+<tbody>
+<tr><td>单手局部对位</td><td>一条臂，7 轴</td><td>固定工装，另一手保持</td></tr>
+<tr><td>双手小范围搬移</td><td>双臂，14 轴</td><td>双手目标都在舒适区</td></tr>
+<tr><td>只放开腰部</td><td>双臂加腰部，17 轴</td><td>升降机构需锁定的工位</td></tr>
+<tr><td>上半身</td><td>双臂加腰腿，19 轴</td><td>低位取放、跨高度操作</td></tr>
+<tr><td>上半身和底盘</td><td>上述 19 轴加平面位姿，22 维</td><td>远端目标或希望保留姿态余量</td></tr>
+</tbody></table></div>
+<p>网页实际跑的是 14、19、22 三种。单臂和 17 轴是同一建模方式的扩展。要锁关节，直接从优化变量中去掉对应列，同时在仿真中固定相应关节。这里的 22 是任务坐标的维度，不等于整机电机数量。</p>
+<p>按下面的顺序写广义坐标。前三项是世界系下的底盘位置和偏航，<span class="math-wrap"><span class="math-inline" data-tex="q_T">q_T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的前两个量是折叠机构的转角。把这两项合并成一个理想升降滑台，会丢掉弯腿时肩部的水平位移。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="z = [x_B,y_B,\psi_B,q_T^\top,q_L^\top,q_R^\top]^\top,
+\qquad (n_T,n_L,n_R)=(5,7,7).">$$z = [x_B,y_B,\psi_B,q_T^\top,q_L^\top,q_R^\top]^\top,
+\qquad (n_T,n_L,n_R)=(5,7,7).$$</div></div>
+<h2 id="target-从哪来">Target 从哪来<a class="heading-anchor" href="#target-从哪来" aria-label="锚点">#</a></h2>
+<h3 id="物体工具法兰要分开">物体、工具、法兰要分开<a class="heading-anchor" href="#物体工具法兰要分开" aria-label="锚点">#</a></h3>
+<p>记 <span class="math-wrap"><span class="math-inline" data-tex="{}^{A}T_B">{}^{A}T_B</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为把 B 系坐标变换到 A 系的刚体变换。<span class="math-wrap"><span class="math-inline" data-tex="W">W</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是工位或连续里程计系，<span class="math-wrap"><span class="math-inline" data-tex="B">B</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是底盘，<span class="math-wrap"><span class="math-inline" data-tex="C">C</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是相机，<span class="math-wrap"><span class="math-inline" data-tex="O">O</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是工件，<span class="math-wrap"><span class="math-inline" data-tex="F_i">F_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是左右法兰，<span class="math-wrap"><span class="math-inline" data-tex="P_i">P_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是各自的 TCP。视觉给出拍摄时刻 <span class="math-wrap"><span class="math-inline" data-tex="t_s">t_s</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的工件位姿，标定给出相机外参和工具偏置。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="{}^WT_O(t_s)={}^WT_B(t_s)\,{}^BT_C(t_s)\,{}^CT_O(t_s).">$${}^WT_O(t_s)={}^WT_B(t_s)\,{}^BT_C(t_s)\,{}^CT_O(t_s).$$</div></div>
+<p>头部相机随头和腰腿运动，腕部相机还要乘上手臂的正运动学。把图像时间戳对齐到关节和底盘历史状态后再算外参。若底盘以 0.2 m/s 运动，拿晚 50 ms 的位姿去拼同一张图，仅平移一项就会偏 10 mm。</p>
+<p>现在在工件上选两个固定抓取坐标系。抓取规划给出 <span class="math-wrap"><span class="math-inline" data-tex="{}^{O}T_{P_i}^{g}">{}^{O}T_{P_i}^{g}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，工具标定给出 <span class="math-wrap"><span class="math-inline" data-tex="{}^{F_i}T_{P_i}">{}^{F_i}T_{P_i}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。对世界系下每个目标时刻，按顺序组合。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="{}^WT_{P_i}^\star={}^WT_O^\star\,{}^OT_{P_i}^{g},
+\qquad
+{}^WT_{F_i}^\star={}^WT_{P_i}^\star({} ^{F_i}T_{P_i})^{-1}.">$${}^WT_{P_i}^\star={}^WT_O^\star\,{}^OT_{P_i}^{g},
+\qquad
+{}^WT_{F_i}^\star={}^WT_{P_i}^\star({} ^{F_i}T_{P_i})^{-1}.$$</div></div>
+<p>逆解用 TCP 雅可比时，送入第一项。用法兰雅可比时，送入第二项。工具偏置只能扣一次。网页示例从法兰沿工具轴加 105 mm 虚拟延长段，安装真实夹爪后要换成标定值。</p>
+<p>工程里会碰到三类 target。</p>
+<ul><li><strong>抓静止工件。</strong> 先在工具接近轴反方向留出预抓取距离，再直线接近。闭爪、确认接触和抬起分别作为独立阶段。底盘移动时，工件在世界系的位置不随车走。</li><li><strong>双手搬同一物体。</strong> 只规划一个物体位姿。已知抓取时刻的实际位姿时，可以用 <span class="math-wrap"><span class="math-inline" data-tex="({}^WT_O)^{-1}{}^WT_{P_i}">({}^WT_O)^{-1}{}^WT_{P_i}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 反求两手偏置，避免切换瞬间让手腕跳到名义夹持宽度。</li><li><strong>手爪相对车身保持。</strong> 端盘随车移动时，目标放在 <span class="math-wrap"><span class="math-inline" data-tex="B">B</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 系，再由预测的底盘位姿变到 <span class="math-wrap"><span class="math-inline" data-tex="W">W</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 系。追踪传送带工件时则按测量延迟和估计速度预测 <span class="math-wrap"><span class="math-inline" data-tex="O(t_k+jh)">O(t_k+jh)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，过期的测量要让任务暂停。</li></ul>
+<h3 id="把一个终点变成-13-个参考点">把一个终点变成 13 个参考点<a class="heading-anchor" href="#把一个终点变成-13-个参考点" aria-label="锚点">#</a></h3>
+<p>横杆初始中心 <span class="math-wrap"><span class="math-inline" data-tex="p_0=(0.56,0,1.03)">p_0=(0.56,0,1.03)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> m。两侧 TCP 相对中心分别位于 <span class="math-wrap"><span class="math-inline" data-tex="r_L=(0,0.23,0)">r_L=(0,0.23,0)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和 <span class="math-wrap"><span class="math-inline" data-tex="r_R=(0,-0.23,0)">r_R=(0,-0.23,0)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> m。前方取 <span class="math-wrap"><span class="math-inline" data-tex="+x">+x</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，左方取 <span class="math-wrap"><span class="math-inline" data-tex="+y">+y</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，向上取 <span class="math-wrap"><span class="math-inline" data-tex="+z">+z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。给定运动时长 <span class="math-wrap"><span class="math-inline" data-tex="T">T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，令 <span class="math-wrap"><span class="math-inline" data-tex="\xi=\operatorname{clip}(t/T,0,1)">\xi=\operatorname{clip}(t/T,0,1)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，采用起止速度和加速度为零的五次曲线。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="s=10\xi^3-15\xi^4+6\xi^5,\qquad p_O^\star=p_0+s\,\Delta p .">$$s=10\xi^3-15\xi^4+6\xi^5,\qquad p_O^\star=p_0+s\,\Delta p .$$</div></div>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="p_i^\star=p_O^\star+R_z(s\Delta\psi)r_i,\qquad
+R_i^\star=R_z(s\Delta\psi)R_{i,0}.">$$p_i^\star=p_O^\star+R_z(s\Delta\psi)r_i,\qquad
+R_i^\star=R_z(s\Delta\psi)R_{i,0}.$$</div></div>
+<p>对 4 秒的「向前转运」，<span class="math-wrap"><span class="math-inline" data-tex="\Delta p=(0.60,0.10,-0.06)">\Delta p=(0.60,0.10,-0.06)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> m，<span class="math-wrap"><span class="math-inline" data-tex="\Delta\psi=8^\circ">\Delta\psi=8^\circ</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。在第 100 拍，<span class="math-wrap"><span class="math-inline" data-tex="t=2">t=2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> s，<span class="math-wrap"><span class="math-inline" data-tex="s=0.5">s=0.5</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，横杆中心为 <span class="math-wrap"><span class="math-inline" data-tex="(0.86,0.05,1.00)">(0.86,0.05,1.00)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> m。这时左右手目标为</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="p_L^\star=(0.843956,0.279440,1.000000),\quad
+p_R^\star=(0.876044,-0.179440,1.000000)\ \mathrm{m}.">$$p_L^\star=(0.843956,0.279440,1.000000),\quad
+p_R^\star=(0.876044,-0.179440,1.000000)\ \mathrm{m}.$$</div></div>
+<p>这两个 <span class="math-wrap"><span class="math-inline" data-tex="x">x</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 坐标相差约 32 mm。若给两只手各加同样的平移，再单独旋转手腕，横杆两端的位置就错了。对于一般三维姿态，用 <span class="math-wrap"><span class="math-inline" data-tex="R_0\exp(s\log(R_0^\top R_1))">R_0\exp(s\log(R_0^\top R_1))</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 插值，先确认所选转动分支和实际任务方向。</p>
+<p>每拍间隔 20 ms。第 100 拍时，控制器取从 2.00 s 到 2.24 s 的 13 个状态节点，正好覆盖 12 个输入。预先给定的任务可整段生成。真实视觉闭环需要从当前测量滚动更新这段窗口，并处理目标与上一次预测的连续性。</p>
+<h2 id="上层怎样把两手分给全身">上层怎样把两手分给全身<a class="heading-anchor" href="#上层怎样把两手分给全身" aria-label="锚点">#</a></h2>
+<p>初始节点用测量姿态做正运动学，后续节点用上一个参考姿态作初值。网页里整段参考预先算好，运行时每拍反馈给下层。在线重规划时，窗口起点要与新测量对齐。对任一手，把位置误差和用世界坐标表达的旋转向量拼起来。<span class="math-wrap"><span class="math-inline" data-tex="\ell">\ell</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的单位是米每弧度，本例取 0.22，它决定姿态误差相对于位置误差的代价。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="e_i=
+\begin{bmatrix}
+p_i^\star-p_i\\
+\ell\,\operatorname{Log}(R_i^\star R_i^\top)^\vee
+\end{bmatrix},
+\qquad
+J_i=\begin{bmatrix}J_{v,i}\\\ell J_{\omega,i}\end{bmatrix}.">$$e_i=
+\begin{bmatrix}
+p_i^\star-p_i\\
+\ell\,\operatorname{Log}(R_i^\star R_i^\top)^\vee
+\end{bmatrix},
+\qquad
+J_i=\begin{bmatrix}J_{v,i}\\\ell J_{\omega,i}\end{bmatrix}.$$</div></div>
+<p>转动关节在世界系的轴为 <span class="math-wrap"><span class="math-inline" data-tex="a_j">a_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，轴上点为 <span class="math-wrap"><span class="math-inline" data-tex="o_j">o_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，则位置列为 <span class="math-wrap"><span class="math-inline" data-tex="a_j\times(p_i-o_j)">a_j\times(p_i-o_j)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，角速度列为 <span class="math-wrap"><span class="math-inline" data-tex="a_j">a_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。底盘平移两列直接用世界系 <span class="math-wrap"><span class="math-inline" data-tex="x,y">x,y</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 方向。偏航列的转轴通过底盘原点 <span class="math-wrap"><span class="math-inline" data-tex="p_B">p_B</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="J_{B,i}=\begin{bmatrix}
+1&amp;0&amp;-(p_i-p_B)_y\\
+0&amp;1&amp; (p_i-p_B)_x\\
+0&amp;0&amp;0\\
+0&amp;0&amp;0\\
+0&amp;0&amp;0\\
+0&amp;0&amp;\ell
+\end{bmatrix}.">$$J_{B,i}=\begin{bmatrix}
+1&amp;0&amp;-(p_i-p_B)_y\\
+0&amp;1&amp; (p_i-p_B)_x\\
+0&amp;0&amp;0\\
+0&amp;0&amp;0\\
+0&amp;0&amp;0\\
+0&amp;0&amp;\ell
+\end{bmatrix}.$$</div></div>
+<p>左右手上下堆叠得到 12 行。两块共享底盘和腰腿列，另一条手臂的列置零。这里用小角度一阶近似，在每次更新姿态后重算误差和雅可比。大幅转向要先细分路径，或引入旋转对数的雅可比修正。</p>
+<h3 id="求解一个带边界的增量">求解一个带边界的增量<a class="heading-anchor" href="#求解一个带边界的增量" aria-label="锚点">#</a></h3>
+<p>记 <span class="math-wrap"><span class="math-inline" data-tex="z^-">z^-</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为上一参考节点，<span class="math-wrap"><span class="math-inline" data-tex="z">z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为本节点的迭代值，<span class="math-wrap"><span class="math-inline" data-tex="z_0">z_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为舒适姿态。令 <span class="math-wrap"><span class="math-inline" data-tex="Cz">Cz</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 取腰腿链前三个俯仰角之和，在这个串联模型里用于抑制过度前倾。每次迭代求</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
+\min_{\delta}\quad
+&amp;\|J\delta-e\|_2^2+\|D(z+\delta-z_0)\|_2^2\\
+&amp;+w_s^2\|z+\delta-z^-\|_2^2+w_p^2\|C(z+\delta)\|_2^2
+  +\lambda^2\|\delta\|_2^2\\
+\text{s.t.}\quad
+&amp;z_{\min}\le z+\delta\le z_{\max},\\
+&amp;|z+\delta-z^-|\le0.8h\,v_{\max}.
+\end{aligned}">$$\begin{aligned}
+\min_{\delta}\quad
+&amp;\|J\delta-e\|_2^2+\|D(z+\delta-z_0)\|_2^2\\
+&amp;+w_s^2\|z+\delta-z^-\|_2^2+w_p^2\|C(z+\delta)\|_2^2
+  +\lambda^2\|\delta\|_2^2\\
+\text{s.t.}\quad
+&amp;z_{\min}\le z+\delta\le z_{\max},\\
+&amp;|z+\delta-z^-|\le0.8h\,v_{\max}.
+\end{aligned}$$</div></div>
+<p>在仿真里 <span class="math-wrap"><span class="math-inline" data-tex="w_s=0.038">w_s=0.038</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="w_p=0.65">w_p=0.65</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="\lambda=0.012">\lambda=0.012</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。<span class="math-wrap"><span class="math-inline" data-tex="D">D</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的对角系数为底盘平移 0.040、偏航 0.034，腰腿依次为 0.020、0.020、0.020、0.028、0.016，臂关节为 0.004。这些值针对米和弧度的坐标尺度。底盘代价滑块乘在 <span class="math-wrap"><span class="math-inline" data-tex="D">D</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的前三项上，滑到 4 时，这三项的二次权重变成 16 倍。</p>
+<p>解法和<a href="/posts/mpc-qp-workshop/">两步约束优化</a>类似。先解自由方向，走到第一条阻挡约束，固定该方向再解。若乘子符号错误就释放对应边界。每个节点最多做 7 次高斯牛顿迭代，用回溯检查实际非线性代价。最后用正运动学计算 <span class="math-wrap"><span class="math-inline" data-tex="e_{\rm IK}">e_{\rm IK}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，把它和实测误差同时画出来。</p>
+<p>这一步产生的是局部可执行候选。关节速度给参考层留 80% 的额度，位置环用余量补偿偏差。关节或姿态代价过强、初值落在不同逆解分支、任务超出局部工作区，都可能产生非零残差。<strong>逆解残差已经有 70 mm 时，把下层的迭代次数翻倍也补不回这 70 mm。</strong> 此时应试另一个初值、延长用时、移动底盘，或者拒绝本次任务。</p>
+<h2 id="下层怎样从参考角算出位置指令">下层怎样从参考角算出位置指令<a class="heading-anchor" href="#下层怎样从参考角算出位置指令" aria-label="锚点">#</a></h2>
+<h3 id="先把三个角分清">先把三个角分清<a class="heading-anchor" href="#先把三个角分清" aria-label="锚点">#</a></h3>
+<p>取某个转动关节。<span class="math-wrap"><span class="math-inline" data-tex="q_k">q_k</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是测得的角度，<span class="math-wrap"><span class="math-inline" data-tex="q_k^\star">q_k^\star</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是上层给的几何参考，<span class="math-wrap"><span class="math-inline" data-tex="c_k">c_k</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是本拍实际发出的位置指令。假设内层位置伺服可近似为 <span class="math-wrap"><span class="math-inline" data-tex="\tau\dot q+q=c">\tau\dot q+q=c</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，一个周期内保持 <span class="math-wrap"><span class="math-inline" data-tex="c_k">c_k</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。对它精确离散化得到</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="q_{k+1}=a q_k+(1-a)c_k,\qquad a=e^{-h/\tau}.">$$q_{k+1}=a q_k+(1-a)c_k,\qquad a=e^{-h/\tau}.$$</div></div>
+<p>预测模型用 <span class="math-wrap"><span class="math-inline" data-tex="\tau=60">\tau=60</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> ms、<span class="math-wrap"><span class="math-inline" data-tex="h=20">h=20</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> ms，得到 <span class="math-wrap"><span class="math-inline" data-tex="a\approx0.7165">a\approx0.7165</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。被控对象仍由 MuJoCo 做多体动力学积分。位置执行器按 <span class="math-wrap"><span class="math-inline" data-tex="K_p(c-q)-K_v\dot q">K_p(c-q)-K_v\dot q</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 工作，实验中 <span class="math-wrap"><span class="math-inline" data-tex="K_v/K_p=60">K_v/K_p=60</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> ms。这个比值只用来选起始近似，实际响应还取决于惯量和耦合。</p>
+<h3 id="位置环辨识到底在辨识什么">位置环辨识到底在辨识什么<a class="heading-anchor" href="#位置环辨识到底在辨识什么" aria-label="锚点">#</a></h3>
+<p>给关节一个位置指令，编码器读数通常要过一段时间才跟上。<strong>位置环辨识，就是用实际发出的指令和测得的关节角，估计从指令到运动的关系。</strong> 对 MPC 来说，先弄清三件事就很有用。指令多久开始生效，关节跟随有多快，停稳后还差多少。</p>
+<p>拿一个假设的一阶响应来算。指令延迟 20 ms，时间常数 60 ms。发出阶跃后经过 80 ms，关节只走完最终变化量的 <span class="math-wrap"><span class="math-inline" data-tex="1-e^{-1}\approx63.2\%">1-e^{-1}\approx63.2\%</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这是<a href="https://apmonitor.com/pdc/index.php/Main/FirstOrderSystems" target="_blank" rel="noopener">带延迟一阶模型的阶跃响应</a>。这个例子用来说明延迟和时间常数的区别，网页基准没有另外加入这 20 ms 的延迟。</p>
+<p>实际拟合时，选取包含多次加减速的记录，先把指令和反馈按时间戳对齐。对几个候选的整数延迟 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，分别用最小二乘拟合</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="q_{k+1}=a q_k+\beta c_{k-L}+\eta,\qquad 0&lt;a&lt;1.">$$q_{k+1}=a q_k+\beta c_{k-L}+\eta,\qquad 0&lt;a&lt;1.$$</div></div>
+<p>由此得到时间常数 <span class="math-wrap"><span class="math-inline" data-tex="\tau=-h/\log a">\tau=-h/\log a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、稳态增益 <span class="math-wrap"><span class="math-inline" data-tex="\beta/(1-a)">\beta/(1-a)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和静态偏置 <span class="math-wrap"><span class="math-inline" data-tex="\eta/(1-a)">\eta/(1-a)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。当 <span class="math-wrap"><span class="math-inline" data-tex="\beta=1-a">\beta=1-a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="\eta=0">\eta=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="L=0">L=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 时，就回到了前面的位置环模型。留一段没参与拟合的轨迹，按 MPC 的 12 步窗口连续预测，再和实测比较。单步误差小，连续预测仍可能越走越偏。</p>
+<h3 id="把速度和加速度限制变成盒约束">把速度和加速度限制变成盒约束<a class="heading-anchor" href="#把速度和加速度限制变成盒约束" aria-label="锚点">#</a></h3>
+<p>设单步最大位移 <span class="math-wrap"><span class="math-inline" data-tex="b=h\,v_{\max}">b=h\,v_{\max}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。用时域末端参考 <span class="math-wrap"><span class="math-inline" data-tex="o">o</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 作本轮的局部原点，记 <span class="math-wrap"><span class="math-inline" data-tex="\bar q=(q-o)/b">\bar q=(q-o)/b</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="\bar c=(c-o)/b">\bar c=(c-o)/b</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。把指令增量归一化为 <span class="math-wrap"><span class="math-inline" data-tex="d_k=(c_k-c_{k-1})/b">d_k=(c_k-c_{k-1})/b</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，MPC 决策变量取 <span class="math-wrap"><span class="math-inline" data-tex="u_k=d_k-d_{k-1}">u_k=d_k-d_{k-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="x_k=[\bar q_k,\bar c_{k-1},d_{k-1}]^\top,\qquad x_{k+1}=Ax_k+Bu_k .">$$x_k=[\bar q_k,\bar c_{k-1},d_{k-1}]^\top,\qquad x_{k+1}=Ax_k+Bu_k .$$</div></div>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="A=\begin{bmatrix}
+a&amp;1-a&amp;1-a\\0&amp;1&amp;1\\0&amp;0&amp;1
+\end{bmatrix},\qquad B=\begin{bmatrix}1-a\\1\\1\end{bmatrix}.">$$A=\begin{bmatrix}
+a&amp;1-a&amp;1-a\\0&amp;1&amp;1\\0&amp;0&amp;1
+\end{bmatrix},\qquad B=\begin{bmatrix}1-a\\1\\1\end{bmatrix}.$$</div></div>
+<p>状态第二项保留上次真正发送的指令。反馈滞后时，用 <span class="math-wrap"><span class="math-inline" data-tex="q_k">q_k</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 替代 <span class="math-wrap"><span class="math-inline" data-tex="c_{k-1}">c_{k-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 会改变速度和加速度的含义。限幅器若改了指令，下一拍同样要记住限幅后的值。</p>
+<p>实验要求 <span class="math-wrap"><span class="math-inline" data-tex="|d_k|\le1">|d_k|\le1</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="|u_k|\le0.1">|u_k|\le0.1</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。在臂关节 <span class="math-wrap"><span class="math-inline" data-tex="v_{\max}=1.2">v_{\max}=1.2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> rad/s 时，<span class="math-wrap"><span class="math-inline" data-tex="b=0.024">b=0.024</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> rad，指令加速度上限为 <span class="math-wrap"><span class="math-inline" data-tex="0.1v_{\max}/h=6">0.1v_{\max}/h=6</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> rad/s²。再给预测角度和指令位置加上对应的上下界。<strong>这里约束的是指令差分，不能据此断言真实关节速度、加速度或力矩必然合规。</strong></p>
+<h3 id="底盘只收速度时">底盘只收速度时<a class="heading-anchor" href="#底盘只收速度时" aria-label="锚点">#</a></h3>
+<p>底盘平面坐标取 <span class="math-wrap"><span class="math-inline" data-tex="p\in\{x_B,y_B,\psi_B\}">p\in\{x_B,y_B,\psi_B\}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。每个方向用一阶速度环 <span class="math-wrap"><span class="math-inline" data-tex="\tau\dot v+v=v^{cmd}">\tau\dot v+v=v^{cmd}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，再积分 <span class="math-wrap"><span class="math-inline" data-tex="\dot p=v">\dot p=v</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。令 <span class="math-wrap"><span class="math-inline" data-tex="d_k=v_k^{cmd}/v_{\max}">d_k=v_k^{cmd}/v_{\max}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="\gamma=\tau(1-a)/h">\gamma=\tau(1-a)/h</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，取状态 <span class="math-wrap"><span class="math-inline" data-tex="[(p-o)/b,v/v_{\max},d_{k-1}]^\top">[(p-o)/b,v/v_{\max},d_{k-1}]^\top</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。此时同样用 <span class="math-wrap"><span class="math-inline" data-tex="u_k=d_k-d_{k-1}">u_k=d_k-d_{k-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="A_B=\begin{bmatrix}1&amp;\gamma&amp;1-\gamma\\0&amp;a&amp;1-a\\0&amp;0&amp;1\end{bmatrix},
+\qquad B_B=\begin{bmatrix}1-\gamma\\1-a\\1\end{bmatrix}.">$$A_B=\begin{bmatrix}1&amp;\gamma&amp;1-\gamma\\0&amp;a&amp;1-a\\0&amp;0&amp;1\end{bmatrix},
+\qquad B_B=\begin{bmatrix}1-\gamma\\1-a\\1\end{bmatrix}.$$</div></div>
+<p>网页的底盘有两条世界系平移轴和一条偏航轴。真机接口若接收车体系速度，在输出时用预测执行时刻的航向转换。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{bmatrix}v_x^B\\v_y^B\end{bmatrix}
+=R_z(-\psi_B)_{2\times2}
+\begin{bmatrix}v_x^W\\v_y^W\end{bmatrix},
+\qquad \omega^B=\dot\psi_B .">$$\begin{bmatrix}v_x^B\\v_y^B\end{bmatrix}
+=R_z(-\psi_B)_{2\times2}
+\begin{bmatrix}v_x^W\\v_y^W\end{bmatrix},
+\qquad \omega^B=\dot\psi_B .$$</div></div>
+<p>四舵轮还要检查每个轮心 <span class="math-wrap"><span class="math-inline" data-tex="(x_i,y_i)">(x_i,y_i)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的速度 <span class="math-wrap"><span class="math-inline" data-tex="v_i=(v_x^B-\omega y_i,v_y^B+\omega x_i)">v_i=(v_x^B-\omega y_i,v_y^B+\omega x_i)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，再由 <span class="math-wrap"><span class="math-inline" data-tex="\operatorname{atan2}(v_{iy},v_{ix})">\operatorname{atan2}(v_{iy},v_{ix})</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和 <span class="math-wrap"><span class="math-inline" data-tex="\|v_i\|/r">\|v_i\|/r</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 得到候选舵角与轮速。选择最近的等价舵角并允许轮速反号，低速时保持舵向。若车上已有底盘控制器，按它的速度空间和限幅规则发指令。舵轮来不及转时，应收缩可用速度集合，不能把横移当成瞬时可用。</p>
+<h3 id="交给-tinympc-的量">交给 TinyMPC 的量<a class="heading-anchor" href="#交给-tinympc-的量" aria-label="锚点">#</a></h3>
+<p>对每个自由轴建立一个 3 状态、1 输入的时不变子问题。记 <span class="math-wrap"><span class="math-inline" data-tex="\|e\|_Q^2=e^\top Qe">\|e\|_Q^2=e^\top Qe</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。阶段代价和权重为</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="J=\frac12\sum_{j=0}^{11}
+\left(\|x_j-x_j^\star\|_Q^2+R\,u_j^2\right)+V_f(x_{12}),\qquad
+Q=\operatorname{diag}(3,0.08,0.22),\quad R=2 .">$$J=\frac12\sum_{j=0}^{11}
+\left(\|x_j-x_j^\star\|_Q^2+R\,u_j^2\right)+V_f(x_{12}),\qquad
+Q=\operatorname{diag}(3,0.08,0.22),\quad R=2 .$$</div></div>
+<p>位置参考归一化后，关节用 <span class="math-wrap"><span class="math-inline" data-tex="x_j^\star=(\bar q_j^\star,\bar q_j^\star,d_j^\star)">x_j^\star=(\bar q_j^\star,\bar q_j^\star,d_j^\star)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="d_j^\star">d_j^\star</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 由相邻参考差分得到。底盘用 <span class="math-wrap"><span class="math-inline" data-tex="(\bar p_j^\star,d_j^\star,d_j^\star)">(\bar p_j^\star,d_j^\star,d_j^\star)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。输入参考为零。终端项沿用 TinyMPC 实际的 Riccati 缓存和终端更新，见<a href="https://github.com/luoyebai/TinyMPC-portable/blob/3588f0283cfb198c154312cab8f86ad22aa30ac8/src/tinympc/tiny_api.cpp" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>缓存计算</a>及<a href="https://github.com/luoyebai/TinyMPC-portable/blob/3588f0283cfb198c154312cab8f86ad22aa30ac8/benchmarks/portable/NOTES.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>固定点推导</a>。独立实现对照 QP 时要核对终端线性项，直接把末端权重写成 <span class="math-wrap"><span class="math-inline" data-tex="Q">Q</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 会得到不同结果。</p>
+<p>这里用 <span class="math-wrap"><span class="math-inline" data-tex="N=13">N=13</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 个状态节点、12 个输入、固定 <span class="math-wrap"><span class="math-inline" data-tex="\rho=0.5">\rho=0.5</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、默认原始与对偶公差 <span class="math-wrap"><span class="math-inline" data-tex="10^{-3}">10^{-3}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。给每个轴保留独立的热启动。模型不变时只更新测量、参考和随局部原点平移的约束。下面抽出位置通道最关键的几行，完整边界检查见<a href="/assets/tools/g2-mpc/src/controller.cpp">控制器源码</a>。</p>
+<div class="code-block" data-lang="cpp" data-lines="11"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-comment">// b = vmax * h. Xref and the position bounds use the same origin.</span>
+tinyVector <span class="tok-function">x0</span><span class="tok-punct">(</span><span class="tok-number">3</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+x0 <span class="tok-operator">&lt;&lt;</span> <span class="tok-punct">(</span>q_meas <span class="tok-operator">-</span> origin<span class="tok-punct">)</span> <span class="tok-operator">/</span> b<span class="tok-punct">,</span> <span class="tok-punct">(</span>c_prev <span class="tok-operator">-</span> origin<span class="tok-punct">)</span> <span class="tok-operator">/</span> b<span class="tok-punct">,</span> d_prev<span class="tok-punct">;</span>
+<span class="tok-function">tiny_set_x0</span><span class="tok-punct">(</span>solver<span class="tok-punct">,</span> x0<span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-function">tiny_set_x_ref</span><span class="tok-punct">(</span>solver<span class="tok-punct">,</span> <span class="tok-type">Xref</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">if</span> <span class="tok-punct">(</span><span class="tok-function">tiny_solve</span><span class="tok-punct">(</span>solver<span class="tok-punct">)</span> <span class="tok-operator">!=</span> <span class="tok-number">0</span> <span class="tok-operator">||</span> <span class="tok-operator">!</span>solver<span class="tok-operator">-&gt;</span>solution<span class="tok-operator">-&gt;</span>solved<span class="tok-punct">)</span> <span class="tok-punct">{</span>
+    <span class="tok-keyword">return</span> <span class="tok-keyword">false</span><span class="tok-punct">;</span>  <span class="tok-comment">// Reject the whole coordinated command.</span>
+<span class="tok-punct">}</span>
+<span class="tok-keyword">double</span> u <span class="tok-operator">=</span> solver<span class="tok-operator">-&gt;</span>solution<span class="tok-operator">-&gt;</span><span class="tok-function">u</span><span class="tok-punct">(</span><span class="tok-number">0</span><span class="tok-punct">,</span> <span class="tok-number">0</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">double</span> d <span class="tok-operator">=</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-function">clamp</span><span class="tok-punct">(</span>d_prev <span class="tok-operator">+</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-function">clamp</span><span class="tok-punct">(</span>u<span class="tok-punct">,</span> <span class="tok-operator">-</span><span class="tok-number">0.1</span><span class="tok-punct">,</span> <span class="tok-number">0.1</span><span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-operator">-</span><span class="tok-number">1.0</span><span class="tok-punct">,</span> <span class="tok-number">1.0</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+<span class="tok-keyword">double</span> c <span class="tok-operator">=</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-function">clamp</span><span class="tok-punct">(</span>c_prev <span class="tok-operator">+</span> b <span class="tok-operator">*</span> d<span class="tok-punct">,</span> c_min<span class="tok-punct">,</span> c_max<span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>回到 2.00 s 那一帧，选「上半身 + 底盘」。左臂第 4 轴参考为 <span class="math-wrap"><span class="math-inline" data-tex="-1.682712">-1.682712</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> rad，实测为 <span class="math-wrap"><span class="math-inline" data-tex="-1.682979">-1.682979</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> rad。上一拍已发 <span class="math-wrap"><span class="math-inline" data-tex="-1.667911">-1.667911</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> rad，上一拍归一化增量为 0.258669。这次求出的首项 <span class="math-wrap"><span class="math-inline" data-tex="u_0=0.001717">u_0=0.001717</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，所以</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="c_k\approx -1.667911+0.024(0.258669+0.001717)
+=-1.661662\ \mathrm{rad}.">$$c_k\approx -1.667911+0.024(0.258669+0.001717)
+=-1.661662\ \mathrm{rad}.$$</div></div>
+<p>指令领先实测约 0.0213 rad，用来补偿位置环滞后。同一拍底盘世界系速度约为 <span class="math-wrap"><span class="math-inline" data-tex="(0.09739,0.00820,0.00782)">(0.09739,0.00820,0.00782)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，前两项单位为 m/s，第三项为 rad/s。展开实验下方的「关节指令、预测与几何检查」即可逐轴核对。</p>
+<h2 id="tinympc-portable-在这里做了什么">TinyMPC Portable 在这里做了什么<a class="heading-anchor" href="#tinympc-portable-在这里做了什么" aria-label="锚点">#</a></h2>
+<p><a href="https://tinympc.org/solver/background/" target="_blank" rel="noopener">TinyMPC 的基本方法</a>利用 Riccati 递推处理线性动力学，再在 ADMM 中投影约束。这里最值得复用的是每一个控制周期都出现的同一组 <span class="math-wrap"><span class="math-inline" data-tex="A,B,Q,R">A,B,Q,R</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。我用的是 <a href="https://github.com/luoyebai/TinyMPC-portable/tree/3588f0283cfb198c154312cab8f86ad22aa30ac8" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>TinyMPC Portable 的固定提交</a>。</p>
+<ul><li>固定 <span class="math-wrap"><span class="math-inline" data-tex="\rho">\rho</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 时先从实际缓存的固定点方程消去一致性变量，把重复使用的矩阵分解留到下一拍。</li><li>当指令触限，只构造需要的约束响应列，更新较小的活跃集。检查候选解的残差和约束，不能通过时回到原 ADMM。</li><li>关节空间的跟踪模型保持不变，随姿态变化的两手雅可比留在上层。下层可以持续复用缓存。这个设计也让各轴的预测模型可以单独更换。</li></ul>
+<p><a href="https://github.com/luoyebai/TinyMPC-portable/blob/3588f0283cfb198c154312cab8f86ad22aa30ac8/PORTABLE.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>原仓库 17 组基准</a>在默认公差下的加速比中位数为 11.36×，只算双方均成功时为 8.43×。各组求解期间堆峰值相对上游的增量中位数为 11,324 B。这些数据来自原有问题集。<strong>这篇的 G2 实验衡量轨迹误差，没有拿那组加速比推算整机频率或 RAM。</strong></p>
+<p>4 秒运动加 1 秒保持，控制周期 20 ms，22 轴一共求解 <span class="math-wrap"><span class="math-inline" data-tex="250\times22=5500">250\times22=5500</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 个小问题。默认转运实验的 5,500 次均返回成功，记录的迭代数均为 1。这里的 1 表示一次固定点验算。逆解、约束增删、缓存建立和 MuJoCo 积分都还会花时间。50 Hz 只是模拟时钟的设定。</p>
+<h3 id="g2-仿真的一拍控制要算多久">G2 仿真的一拍控制要算多久<a class="heading-anchor" href="#g2-仿真的一拍控制要算多久" aria-label="锚点">#</a></h3>
+<p>为了弄清这 5,500 次小问题实际花多久，我在同一个提交里用 <code>TINYMPC_CLASSIC_ONLY</code> 关掉加速分支，再跑一次完整的闭环。两边保持相同的 400 轮上限、初始状态、任务和公差。两条轨迹各自用自己的测量反馈，指令可以略有差异。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>向前转运，22 维</th><th style="text-align:right">完成次数</th><th style="text-align:right">一拍 P50</th><th style="text-align:right">一拍 P99</th><th style="text-align:right">运动 RMS</th></tr></thead>
+<tbody>
+<tr><td>经典 ADMM 路径</td><td style="text-align:right">10 / 10</td><td style="text-align:right">41.00 µs</td><td style="text-align:right">78.06 µs</td><td style="text-align:right">0.2407 mm</td></tr>
+<tr><td>Portable</td><td style="text-align:right">10 / 10</td><td style="text-align:right">21.05 µs</td><td style="text-align:right">59.81 µs</td><td style="text-align:right">0.2426 mm</td></tr>
+</tbody></table></div>
+<p>这里一拍包括读取缓冲区、准备参考和边界、22 轴求解和首项检查，含 Python 调用 C++ 的开销。计时不含上层整段逆解、MuJoCo 积分、绘图和通信。测试机为 Ryzen 5 9600X，Windows x64，clang-cl 20.1.8，开启优化。每组各预热一次，再交替运行 10 次，每次取 250 拍的分位数，表中给出这些分位数的中位数。<a href="/assets/tools/g2-mpc/results/timing.csv">原始计时 CSV</a> 保留了每次记录。</p>
+<p>对这个小规模、弱饱和的例子，一拍中位耗时之比约 <strong>1.95×</strong>。补上首个失败轴的诊断后，我保持默认参数再做了<a href="/assets/tools/g2-mpc/results/timing-check.csv">第二轮独立计时</a>，结果为 41.62 µs 和 21.08 µs，约 1.98×。</p>
+<p>更值得注意的是 14 轴与 19 轴的结果。经典路径分别在第 126、106 拍达到迭代上限，整包指令被拒绝，10 次都未跑完。Portable 各完成 10 次。不能用中途退出的轨迹计算整段加速比，也不能用求解成功代替任务成功。仅双臂的数值问题全部解完，手仍差了 30 多厘米。</p>
+<h2 id="实验结果怎样读">实验结果怎样读<a class="heading-anchor" href="#实验结果怎样读" aria-label="锚点">#</a></h2>
+<p>两套程序使用相同控制器源码，原生版通过 Python 调用 C++ 动态库，网页版把它编译成 WebAssembly。每 20 ms 读一次状态、下发一次完整指令，每次保持 10 个 2 ms 的 <a href="https://mujoco.readthedocs.io/en/3.14.0/programming/simulation.html" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo 积分步</a>。在状态更新后调用 <code>mj_forward</code> 刷新位姿。另建一份 <code>MjData</code> 检查逆解参考的正运动学，避免用参考角覆盖正在运动的仿真状态。</p>
+<p>运动段误差把两只手的三维距离一起统计。若 <span class="math-wrap"><span class="math-inline" data-tex="K">K</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为目标运动段含起止点的采样数，则</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="E_p=\sqrt{\frac{1}{2K}\sum_{k=0}^{K-1}
+\sum_{i\in\{L,R\}}\|p_{i,k}-p^\star_{i,k}\|^2}.">$$E_p=\sqrt{\frac{1}{2K}\sum_{k=0}^{K-1}
+\sum_{i\in\{L,R\}}\|p_{i,k}-p^\star_{i,k}\|^2}.$$</div></div>
+<p>以下每个单元格写成「运动段 RMS / 保持 1 秒后的双手 RMS」，单位 mm。底盘行程是各帧平面位移长度之和。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>目标增量 <span class="math-wrap"><span class="math-inline" data-tex="(x,y,z)">(x,y,z)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，cm</th><th>偏航与用时</th><th>仅双臂</th><th>上半身</th><th>上半身 + 底盘</th><th>底盘行程</th></tr></thead>
+<tbody>
+<tr><td>近处 (14, 4, 3)</td><td>6°，4 s</td><td>0.09 / 0.06</td><td>0.06 / 0.04</td><td>0.06 / 0.03</td><td>47.5 mm</td></tr>
+<tr><td>低位 (20, 0, −26)</td><td>0°，4 s</td><td>34.68 / 72.00</td><td>0.21 / 0.25</td><td>0.20 / 0.22</td><td>102.0 mm</td></tr>
+<tr><td>转运 (60, 10, −6)</td><td>8°，4 s</td><td>167.29 / 307.55</td><td>0.57 / 0.84</td><td>0.24 / 0.20</td><td>220.6 mm</td></tr>
+<tr><td>远端 (82, 10, −6)</td><td>8°，7 s</td><td>290.55 / 516.23</td><td>32.45 / 72.32</td><td>0.23 / 0.30</td><td>344.5 mm</td></tr>
+</tbody></table></div>
+<h3 id="低位先弯腰腿远端再移车">低位先弯腰腿，远端再移车<a class="heading-anchor" href="#低位先弯腰腿远端再移车" aria-label="锚点">#</a></h3>
+<p>低位任务开放腰腿后，保持误差从 72.00 mm 变成 0.25 mm。再挪车 102 mm，只减少约 0.03 mm。这个差值小于很多标定误差。工位允许时，我会把车停好，优先让腰腿改变肩部高度。</p>
+<p>远端任务固定底盘时，保持后的逆解残差与实际误差同为 72.32 mm。开放底盘后，底盘走了约 345 mm，最终两手误差约 0.30 mm。这个结果说明当前参考、姿态偏好和可动范围下，平移底盘能有效改善任务。它没有证明固定底盘时所有可能的逆解都不可行。</p>
+<p>我还记录了轮心矩形的静态余量。把整机质心投影变换到底盘系得到 <span class="math-wrap"><span class="math-inline" data-tex="(x_G,y_G)">(x_G,y_G)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，按公开模型的轮心坐标计算</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="m_{\mathrm{COM}}=\min(0.230-|x_G|,\ 0.218-|y_G|).">$$m_{\mathrm{COM}}=\min(0.230-|x_G|,\ 0.218-|y_G|).$$</div></div>
+<p>在远端任务，最小余量从固定底盘的 48.2 mm 增至移动底盘的 96.9 mm。这个量只描述投影和轮心矩形的几何关系。它没有计入抓取载荷、急刹、地面坡度和轮间载荷转移。另一个诊断量只检查左右臂包围球之间的距离，不能替代全身、夹具与工位的碰撞检查。</p>
+<h3 id="单独改变预瞄伺服和底盘代价">单独改变预瞄、伺服和底盘代价<a class="heading-anchor" href="#单独改变预瞄伺服和底盘代价" aria-label="锚点">#</a></h3>
+<p>仍然使用前移 60 cm 的同一条轨迹，打开「预瞄与模型偏差」。每次只改一个设置。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>22 维转运任务</th><th style="text-align:right">运动 RMS</th><th style="text-align:right">保持后</th><th style="text-align:right">双手间距峰值偏差</th><th style="text-align:right">底盘行程</th></tr></thead>
+<tbody>
+<tr><td>默认 240 ms 预瞄</td><td style="text-align:right">0.24</td><td style="text-align:right">0.20</td><td style="text-align:right">0.03</td><td style="text-align:right">220.6</td></tr>
+<tr><td>时域内重复当前目标</td><td style="text-align:right">11.37</td><td style="text-align:right">0.18</td><td style="text-align:right">1.89</td><td style="text-align:right">220.4</td></tr>
+<tr><td>放慢被控对象，预测参数不变</td><td style="text-align:right">4.20</td><td style="text-align:right">0.27</td><td style="text-align:right">0.06</td><td style="text-align:right">220.8</td></tr>
+<tr><td>底盘代价系数乘 4</td><td style="text-align:right">0.45</td><td style="text-align:right">0.57</td><td style="text-align:right">0.07</td><td style="text-align:right">43.8</td></tr>
+</tbody></table></div>
+<p>表内单位也是 mm。取消预瞄时仍求解 12 步，只把未来参考保持在当前值，并将参考增量设为零。只看终点，两组几乎一样。看运动过程，差了 11 mm 以上。做插装前的对位可优先看停稳误差，沿移动工件跟踪则必须看整段误差、姿态和两手间距。</p>
+<p>模拟慢响应时，将关节位置执行器的 <span class="math-wrap"><span class="math-inline" data-tex="K_v">K_v</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 乘 2，并将底盘速度伺服增益减半，控制器仍用原来的模型。实际多体系统的时间常数未必刚好翻倍。这个对照只改了被控对象，足以看出位置环建模的影响。</p>
+<h3 id="故意让求解器碰一次上限">故意让求解器碰一次上限<a class="heading-anchor" href="#故意让求解器碰一次上限" aria-label="锚点">#</a></h3>
+<p>想在网页复现一次失败，可以设前移 85 cm、左移 18 cm、降低 30 cm、偏航 15°，用时 3 s，底盘代价系数调到 4。关闭预瞄，再勾选慢响应。上半身加底盘在第 88 拍碰到 400 轮上限。页面会标出最先失败的轴，剔除这条轨迹。</p>
+<p>勾选「延长迭代上限至 4,000 轮」后重新计算，公差不变，最难的一拍实际用了 1,718 轮。<a href="/assets/tools/g2-mpc/src/stress.mjs">额外的 72 条组合测试</a>里，默认预算有 68 条完成求解，延长后 72 条完成。这项开关是为了离线诊断。实际周期有截止时间，应该在帧到期前返回可用指令或转入受控停止。</p>
+<h3 id="给模式切换一个可检查的规则">给模式切换一个可检查的规则<a class="heading-anchor" href="#给模式切换一个可检查的规则" aria-label="锚点">#</a></h3>
+<p>在上面的实验台里选「向前转运」，恢复默认参数。在「按误差筛选」中把上限设为 1 mm，先选「保持后双手 RMS」，再改成「全程单手峰值」。前者选中上半身，后者选中上半身加底盘。点「查看峰值帧」就能定位到决定这次选择的那只手和那个时刻。筛选只使用这一项位置指标，按 14、19、22 维的顺序取第一个达标的有效方案。</p>
+<p>生产控制里我会从同一个实测状态，先尝试少动几个轴。对候选轨迹检查最大单手误差、姿态误差、相对位姿误差、关节和速度余量、距离与稳定性约束。满足任务阈值的方案里，再比较底盘行程、关节运动量和预计完成时间。</p>
+<p>例如近处对齐通过就保留 14 轴。腰腿参与能消掉残差时升到 19 轴。如果仍然超差，或者重心和关节余量太小，再允许底盘移动。底盘一旦参与，不要在误差刚过阈值时立刻锁回去。用进出两组阈值、最短保持时间和制动完成条件防止模式抖动。本文实验把三个模式分别跑完，读者可以自己判断该选哪一个。</p>
+<h2 id="什么情况要升级成联合-mpc">什么情况要升级成联合 MPC<a class="heading-anchor" href="#什么情况要升级成联合-mpc" aria-label="锚点">#</a></h2>
+<p>遇到刚性双手抓取、沿障碍边界运动、底盘已经在加速这些情况，逐轴子问题难以约束夹具内力和几何闭链。先把夹具两端的相对位姿写清楚。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="e_{\rm rel}=\operatorname{Log}\left[
+(T^{g}_{LR})^{-1}
+({}^WT_{P_L})^{-1}{}^WT_{P_R}\right]^\vee .">$$e_{\rm rel}=\operatorname{Log}\left[
+(T^{g}_{LR})^{-1}
+({}^WT_{P_L})^{-1}{}^WT_{P_R}\right]^\vee .$$</div></div>
+<p>把 <span class="math-wrap"><span class="math-inline" data-tex="e_{\rm rel}">e_{\rm rel}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 对同一个广义坐标 <span class="math-wrap"><span class="math-inline" data-tex="z">z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 求导。要把两个雅可比变到同一坐标系和参考点，再按所用的左扰动或右扰动约定组合。工程上可先用中心差分验证这一整块。两手距离保持 460 mm，仍可能绕横杆相对扭转，所以只比较间距不够。</p>
+<p>如果保留位置指令接口，可以直接复用上面的单轴动力学。把 <span class="math-wrap"><span class="math-inline" data-tex="m">m</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 个轴的状态和输入堆成 <span class="math-wrap"><span class="math-inline" data-tex="X_j">X_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="U_j">U_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，让各轴的 <span class="math-wrap"><span class="math-inline" data-tex="A_i,B_i">A_i,B_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 沿块对角线排列。以 22 维方案为例，每个状态节点有 66 个状态，每个控制间隔有 22 个输入。<span class="math-wrap"><span class="math-inline" data-tex="S">S</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 抽取每个状态的第一项，<span class="math-wrap"><span class="math-inline" data-tex="D_b=\operatorname{diag}(h v_{\max,i})">D_b=\operatorname{diag}(h v_{\max,i})</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 负责还原物理单位。固定本轮原点 <span class="math-wrap"><span class="math-inline" data-tex="o">o</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，有</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="z_j=o+D_b S X_j,\qquad
+\delta z_j=D_b S(X_j-\bar X_j).">$$z_j=o+D_b S X_j,\qquad
+\delta z_j=D_b S(X_j-\bar X_j).$$</div></div>
+<p>在名义轨迹 <span class="math-wrap"><span class="math-inline" data-tex="\bar z_j">\bar z_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 上计算两手误差 <span class="math-wrap"><span class="math-inline" data-tex="e_j">e_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和雅可比 <span class="math-wrap"><span class="math-inline" data-tex="J_j">J_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，将原先的逐轴位置代价换成任务空间代价。举例来说，滚动求解下面的目标，仍然只下发第一个 <span class="math-wrap"><span class="math-inline" data-tex="U_j">U_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 还原出的关节位置和底盘速度。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\sum_{j=1}^{12}\left(
+\|J_j\delta z_j-e_j\|_{W}^2+
+\|z_j-z_0\|_{P}^2\right)
++\sum_{j=0}^{11}\|U_j\|_{R_u}^2 .">$$\sum_{j=1}^{12}\left(
+\|J_j\delta z_j-e_j\|_{W}^2+
+\|z_j-z_0\|_{P}^2\right)
++\sum_{j=0}^{11}\|U_j\|_{R_u}^2 .$$</div></div>
+<p>这里 <span class="math-wrap"><span class="math-inline" data-tex="P">P</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 调整各身体部分的运动偏好，<span class="math-wrap"><span class="math-inline" data-tex="R_u">R_u</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 抑制指令增量的变化。保留各轴的状态与输入边界，再把下面几类耦合条件一起放进 QP。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
+&amp;\|e_{{\rm rel},j}+J_{{\rm rel},j}\delta z_j\|_\infty\le\epsilon_{\rm rel},\\
+&amp;d_\ell(\bar z_j)+\nabla d_\ell^\top\delta z_j\ge d_{\rm safe},\\
+&amp;\|\delta z_j\|_\infty\le\Delta_j .
+\end{aligned}">$$\begin{aligned}
+&amp;\|e_{{\rm rel},j}+J_{{\rm rel},j}\delta z_j\|_\infty\le\epsilon_{\rm rel},\\
+&amp;d_\ell(\bar z_j)+\nabla d_\ell^\top\delta z_j\ge d_{\rm safe},\\
+&amp;\|\delta z_j\|_\infty\le\Delta_j .
+\end{aligned}$$</div></div>
+<p>实际应分别设置相对平移和相对转角的阈值，或先用特征长度统一量纲。距离约束要包含工具、物体、机身和环境。信赖域限制线性化有效范围。更新后重新展开非线性轨迹，沿两个节点之间也要做碰撞检查。</p>
+<p>这一版 TinyMPC 的常规设置适合固定的状态转移矩阵和对角阶段权重。每步变化的 <span class="math-wrap"><span class="math-inline" data-tex="J_j^\top WJ_j">J_j^\top WJ_j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 一般是满矩阵。需要这类联合代价时，可以用逐步线性化加稀疏 QP，例如将每个控制周期的子问题装配为 <a href="https://osqp.org/docs/solver/index.html" target="_blank" rel="noopener">OSQP 的标准形式</a>。若固定抓持还需要限制内力，要引入夹具柔顺性、测得的接触力和适当的力控或导纳环节。只发位置目标不能保证接触力。</p>
+<h2 id="从仿真到手上的-g2">从仿真到手上的 G2<a class="heading-anchor" href="#从仿真到手上的-g2" aria-label="锚点">#</a></h2>
+<p>我会先做以下几项核对，再讨论控制器怎么接入。</p>
+<ol><li><strong>按名字认关节。</strong> 对照本机模型、固件版本、末端工具与 <a href="https://support.agibot.com/?robot=g2" target="_blank" rel="noopener">GDK 文档</a>。核对关节正方向、单位、零点、轴序、限位、驱动模式、命令寿命和多组指令能否同时生效。底盘若只能接收导航目标，就先规划停靠位姿，到位后再运行 19 轴控制。</li><li><strong>核对 TCP。</strong> 公开 CRS 模型中，第七连杆到法兰的平移为 95 mm。法兰到实际工具中心点的变换取决于夹具和安装方式。分别画出左右手工具坐标系的三根单位轴，对照标定结果检查平移和接近方向。</li><li><strong>辨识位置环。</strong> 先用仿真或已有日志逐轴拟合，再换姿态、负载和速度复核。若有明确延迟，用指令队列增广预测状态。若残差有持续振荡或明显的跨轴相关，再考虑二阶或耦合模型。</li><li><strong>查明谁补重力。</strong> 在已知 PD 位置执行器的仿真里，可用 <span class="math-wrap"><span class="math-inline" data-tex="g_j(q)/K_{p,j}">g_j(q)/K_{p,j}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 表示抵消静态偏差所需的角度偏置。真机若已经内置重力补偿，再叠加就会重复。任何补偿都要在最后一层重新检查指令边界、速度和连续性。</li><li><strong>把失败路径跑一遍。</strong> 求解失败、观测超时、轴组不同步、追踪误差过大时，拒绝整包新指令。由经过验证的本机监督器执行受控停止或安全保持。底盘不能沿用过期速度，手里有物体时也不能统一松爪。先离线回放，再只读旁路对照，并遵循<a href="https://www.agibot.com.cn/support/manuals/genie/g2/user-manual" target="_blank" rel="noopener">设备安全操作要求</a>。</li></ol>
+<p>最后看三条曲线就能决定下一步先改哪一层。几何参考已经偏离目标，先查 TCP、姿态和可达性。几何参考贴得住，实测总慢一截，先查时间戳、伺服滞后和预瞄。两手位置都贴得住，工件仍受挤压，就该看相对姿态、内力和柔顺控制。</p>
+<h2 id="复现与数据">复现与数据<a class="heading-anchor" href="#复现与数据" aria-label="锚点">#</a></h2>
+<ul><li><a href="/lab/g2-mpc/">交互实验</a> · <a href="/assets/tools/g2-mpc/results/summary.csv">15 组原生基准 CSV</a> · <a href="/assets/tools/g2-mpc/SOURCES.md">源码与复现步骤</a></li><li><a href="/assets/files/g2-mpc-lab.zip">下载离线实验包，含完整文章、三套 MJCF、C++ 控制器和对比视频</a></li><li><a href="https://arxiv.org/abs/2310.16985" target="_blank" rel="noopener">TinyMPC 论文</a> · <a href="https://github.com/luoyebai/TinyMPC-portable" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>优化版本源码</a> · <a href="https://mujoco.readthedocs.io/en/3.14.0/XMLreference.html#actuator-position" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo 位置执行器</a></li><li><a href="/posts/mpc-qp-workshop/">从两个变量理解 MPC</a> · <a href="/posts/mujoco-dynamics-viewer/">逐帧核对 MuJoCo 受力</a> · <a href="/posts/arm-impedance-control/">机械臂阻抗控制</a></li></ul></div>
+      <script type="application/json" id="study-data">{"examples":{},"symbols":{},"anchors":["在同一帧换一套身体","我会把控制器分成两层","target-从哪来","上层怎样把两手分给全身","下层怎样从参考角算出位置指令","tinympc-portable-在这里做了什么","实验结果怎样读","什么情况要升级成联合-mpc","从仿真到手上的-g2","复现与数据"]}</script>
+
+      <div class="post-end">
+        <span class="end-mark" aria-hidden="true">◆</span>
+      </div>
+      
+      <nav class="study-route" aria-label="学习路径">
+        <h2>接着学什么</h2>
+        <ol>
+          
+          <li><a href="/docs/shell-and-languages/">
+            <span>课件</span><strong>编程语言的使用</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/posts/mpc-qp-workshop/">
+            <span>文章</span><strong>MPC 从公式到求解器，两步走多远</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/projects/cordis-cpp/">
+            <span>项目</span><strong>cordis-cpp</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+          <li><a href="/lab/">
+            <span>实验</span><strong>机器人实验室</strong><span aria-hidden="true">→</span>
+          </a></li>
+          
+        </ol>
+      </nav>
+      
+    </div>
+  </div>
+
+  
+  <section class="related">
+    <h2>相关文章</h2>
+    <div class="grid grid-3">
+      <article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
+  
+  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 从公式到求解器，两步走多远</span></a>
+  <div class="card-tilt">
+    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/7c9068c59a6400b7b272-480.webp 480w, /assets/responsive/7c9068c59a6400b7b272-864.webp 864w, /assets/responsive/7c9068c59a6400b7b272-1280.webp 1280w, /assets/bg/sakura.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/sakura.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+      
+      <div class="card-tags">
+        <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
+      </div>
+      
+      <h3 class="card-title">MPC 从公式到求解器，两步走多远</h3>
+      <p class="card-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>4 分钟</span>
+        <span class="card-meta-end">
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · MPC 从公式到求解器，两步走多远" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mujoco-dynamics-viewer/">
+  
+  <a class="card-link" href="/posts/mujoco-dynamics-viewer/"><span class="sr-only">MuJoCo 动力学可视化，逐帧核对滑块受力</span></a>
+  <div class="card-tilt">
+    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/a3743a0d95b86a5e671c-480.webp 480w, /assets/responsive/a3743a0d95b86a5e671c-864.webp 864w, /assets/responsive/a3743a0d95b86a5e671c-1280.webp 1280w, /assets/bg/lantern.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/lantern.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+      
+      <div class="card-tags">
+        <a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/仿真/">仿真</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/python/">Python</a>
+      </div>
+      
+      <h3 class="card-title">MuJoCo 动力学可视化，逐帧核对滑块受力</h3>
+      <p class="card-summary">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>4 分钟</span>
+        <span class="card-meta-end">
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · MuJoCo 动力学可视化，逐帧核对滑块受力" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="26" data-featured="true" data-reading-url="/posts/quadruped-mpc-kinematics/">
+  
+  <a class="card-link" href="/posts/quadruped-mpc-kinematics/"><span class="sr-only">四足运控：MPC 代价函数推导与腿部正逆运动学</span></a>
+  <div class="card-tilt">
+    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/631773194f7261375c92-480.webp 480w, /assets/responsive/631773194f7261375c92-864.webp 864w, /assets/responsive/631773194f7261375c92-1280.webp 1280w, /assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 50% 34%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+      
+      <div class="card-tags">
+        <a class="pill" href="/tags/四足/">四足</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动学/">运动学</a>
+      </div>
+      
+      <h3 class="card-title">四足运控：MPC 代价函数推导与腿部正逆运动学</h3>
+      <p class="card-summary">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2026-03-08" title="2026 年 3 月 8 日">2026-03-08</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>26 分钟</span>
+        <span class="card-meta-end">
+  
+  <span class="pin" title="精选">精选</span>
+  <button type="button" class="card-options" aria-label="更多操作 · 四足运控：MPC 代价函数推导与腿部正逆运动学" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+
+    </div>
+  </section>
+  
+
+  <nav class="post-nav" aria-label="上下篇">
+    <span class="post-nav-item empty"></span>
+    
+    <a class="post-nav-item next" href="/posts/mpc-qp-workshop/">
+      <span class="dir">下一篇 →</span>
+      <span class="t">MPC 从公式到求解器，两步走多远</span>
+    </a>
+    
+  </nav>
+</article>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="footer-grid" aria-hidden="true"></div>
+  <span class="footer-corner tl" aria-hidden="true"></span>
+  <span class="footer-corner tr" aria-hidden="true"></span>
+
+  <div class="footer-inner">
+    <div class="footer-col footer-brand">
+      <a class="footer-identity" aria-label="洛叶白首页" href="/">
+        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
+  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
+  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
+  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
+  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
+  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
+</svg>
+</div>
+        <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
+      </a>
+      
+      <p class="footer-now"><span class="pulse" aria-hidden="true"></span>轮式双臂机器人（智元 G2）的工业场景落地与工具链</p>
+      
+
+      <div class="footer-social">
+        
+        <a class="footer-chip" href="https://github.com/luoyebai" rel="noopener">GitHub</a>
+        
+        <a class="footer-chip" href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
+        
+      </div>
+
+      <dl class="footer-stats">
+        <div><dt>16</dt><dd>篇文章</dd></div>
+        <div><dt>19</dt><dd>篇文档</dd></div>
+        <div><dt>4</dt><dd>个项目</dd></div>
+      </dl>
+    </div>
+
+    <div class="footer-col">
+      <h4>推荐阅读</h4>
+      
+      <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
+        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+      
+      <a class="footer-link" href="/posts/mpc-qp-workshop/">
+        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+      
+      <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
+        <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+      
+      <a class="footer-more" href="/learning/">探索学习路线 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>站点导航</h4>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
+        <a href="/tags/">标签</a>
+        
+      </nav>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-colophon">
+      <span>© 2022–2027 洛叶白</span>
+      <span>除注明外均为原创，转载请注明出处</span>
+    </p>
+    <span>无追踪 · 无 Cookie</span>
+  </div>
+</footer>
+
+<button class="to-top" type="button" data-to-top aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/>
+  </svg>
+</button>
+
+<div class="settings" id="settings" hidden>
+  <div class="settings-backdrop" data-close-settings></div>
+  <aside class="settings-panel" role="dialog" aria-modal="true" aria-label="外观设置">
+    <header class="settings-head">
+      <div>
+        <h2>外观设置</h2>
+        <p>设置会保存在本机浏览器，刷新后保持</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-settings aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="settings-body">
+
+      <section class="set-group">
+        <h3>专注阅读</h3>
+        <div class="set-field">
+          <span class="set-label">阅读预设</span>
+          <div class="seg" data-seg="focus">
+            <button type="button" data-val="off">日常</button>
+            <button type="button" data-val="on">专注</button>
+          </div>
+        </div>
+        <p class="set-note">收起壁纸、聚光和装饰动效，缩小文章头图区并保留封面；主题配色不变，退出后恢复原来的外观设置。</p>
+      </section>
+
+      <section class="set-group">
+        <h3>主题</h3>
+        <div class="theme-grid">
+          
+          <button class="theme-card" type="button" data-theme-pick="dusk" title="暮色风车">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/dusk.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#ff9d5c"></i><i style="background:#7aa2ff"></i><i style="background:#0b1020"></i>
+              </span>
+            </span>
+            <span class="theme-name">暮色风车</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="neon" title="霓虹机房">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/neon.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#c04bff"></i><i style="background:#22d3ee"></i><i style="background:#0a0718"></i>
+              </span>
+            </span>
+            <span class="theme-name">霓虹机房</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="cyber" title="夜城投递">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/cyber.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#ff7ab6"></i><i style="background:#5ee7c4"></i><i style="background:#141019"></i>
+              </span>
+            </span>
+            <span class="theme-name">夜城投递</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="sakura" title="樱色光爆">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/sakura.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#ff6fa5"></i><i style="background:#b78bff"></i><i style="background:#120a14"></i>
+              </span>
+            </span>
+            <span class="theme-name">樱色光爆</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/void.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#579eff"></i><i style="background:#61d4ff"></i><i style="background:#080e1b"></i>
+              </span>
+            </span>
+            <span class="theme-name">虚空龙息</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="mono" title="黑白编辑">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/mono.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#e8e8e8"></i><i style="background:#9aa0a6"></i><i style="background:#0c0c0d"></i>
+              </span>
+            </span>
+            <span class="theme-name">黑白编辑</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="paper" title="留白纸面">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/paper.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#17b8a6"></i><i style="background:#f0a04b"></i><i style="background:#fbfcfc"></i>
+              </span>
+            </span>
+            <span class="theme-name">留白纸面</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="alpine" title="远山夜湖">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/alpine.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#5b8dd9"></i><i style="background:#78d9c8"></i><i style="background:#0a1220"></i>
+              </span>
+            </span>
+            <span class="theme-name">远山夜湖</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="moonlit" title="皎月水面">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/moonlit.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#7fd4f0"></i><i style="background:#ffd9a0"></i><i style="background:#050b1c"></i>
+              </span>
+            </span>
+            <span class="theme-name">皎月水面</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="comet" title="彗星山晚">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/comet.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#e07a5f"></i><i style="background:#9b8cff"></i><i style="background:#1c2242"></i>
+              </span>
+            </span>
+            <span class="theme-name">彗星山晚</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="lantern" title="林间提灯">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/lantern.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#e8a45c"></i><i style="background:#66d6a8"></i><i style="background:#141121"></i>
+              </span>
+            </span>
+            <span class="theme-name">林间提灯</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="sketch" title="素描线稿">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/sketch.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#5a6b96"></i><i style="background:#8a6f52"></i><i style="background:#1f2024"></i>
+              </span>
+            </span>
+            <span class="theme-name">素描线稿</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="manga" title="漫画分格">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/manga.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#cf4436"></i><i style="background:#4a6fa8"></i><i style="background:#242428"></i>
+              </span>
+            </span>
+            <span class="theme-name">漫画分格</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="lumen" title="暖灯夜色">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/lumen.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#ffbe4d"></i><i style="background:#7ad3e8"></i><i style="background:#0d1a28"></i>
+              </span>
+            </span>
+            <span class="theme-name">暖灯夜色</span>
+          </button>
+          
+          <button class="theme-card" type="button" data-theme-pick="bocchi" title="波奇光晕">
+            <span class="theme-thumb" style="background-image:url(/assets/bg/bocchi.jpg)">
+              <span class="theme-swatches">
+                <i style="background:#eaa5bc"></i><i style="background:#6acbc9"></i><i style="background:#101b2d"></i>
+              </span>
+            </span>
+            <span class="theme-name">波奇光晕</span>
+          </button>
+          
+        </div>
+      </section>
+
+      <section class="set-group">
+        <h3>配色</h3>
+        <div class="set-field">
+          <span class="set-label">明暗模式</span>
+          <div class="seg" data-seg="mode">
+            <button type="button" data-val="dark">深色</button>
+            <button type="button" data-val="light">浅色</button>
+          </div>
+        </div>
+        <div class="set-field set-field--inline">
+          <span class="set-label">强调色覆盖</span>
+          <input type="color" data-color="accent" value="#ff9d5c" aria-label="强调色">
+        </div>
+        <p class="set-note">强调色默认由主题的种子色推导；想临时改一个色就动这里，留空色块即为跟随主题。</p>
+      </section>
+
+      <section class="set-group">
+        <h3>排版</h3>
+        <div class="set-field">
+          <span class="set-label">正文字体</span>
+          <div class="seg" data-seg="font">
+            <button type="button" data-val="sans">黑体</button>
+            <button type="button" data-val="serif">宋体</button>
+            <button type="button" data-val="mono">等宽</button>
+          </div>
+        </div>
+        <div class="set-field">
+          <span class="set-label">字号 <b data-out="scale">—</b></span>
+          <input type="range" data-range="scale" min="0.9" max="1.25" step="0.01" value="1" aria-label="字号">
+        </div>
+        <div class="set-field">
+          <span class="set-label">阅读宽度</span>
+          <div class="seg" data-seg="width">
+            <button type="button" data-val="narrow">窄</button>
+            <button type="button" data-val="normal">标准</button>
+            <button type="button" data-val="wide">宽</button>
+          </div>
+        </div>
+        <p class="set-note">黑体 / 宋体随站点自带，不依赖本机字体。</p>
+      </section>
+
+      <section class="set-group">
+        <h3>玻璃材质</h3>
+        <div class="set-field">
+          <span class="set-label">质感档位</span>
+          <div class="seg" data-seg="glass">
+            <button type="button" data-val="off">关闭</button>
+            <button type="button" data-val="low">弱</button>
+            <button type="button" data-val="med">中</button>
+            <button type="button" data-val="high">强</button>
+          </div>
+        </div>
+        <div class="set-field">
+          <span class="set-label">不透明度 <b data-out="glassAlpha">—</b></span>
+          <input type="range" data-range="glassAlpha" min="40" max="100" step="1" value="72" aria-label="玻璃不透明度">
+        </div>
+        <p class="set-note">越低越透、背后的壁纸越明显；低于 60% 时文字在花哨壁纸上会不太好读。选「关闭」为实底。</p>
+      </section>
+
+      <section class="set-group">
+        <h3>背景壁纸</h3>
+        <div class="set-field">
+          <span class="set-label">显示</span>
+          <div class="seg" data-seg="bg">
+            <button type="button" data-val="on">显示</button>
+            <button type="button" data-val="off">隐藏</button>
+          </div>
+        </div>
+        <div class="set-field">
+          <span class="set-label">来源</span>
+          <div class="seg" data-seg="bgmode">
+            <button type="button" data-val="image">静态图</button>
+            <button type="button" data-val="video">动态视频</button>
+          </div>
+        </div>
+        <p class="set-note">视频按需加载，切到其他标签页时暂停。</p>
+        <div class="set-divider"></div>
+        <div class="wallpaper-sample" aria-hidden="true">
+          <span data-wallpaper-name></span>
+        </div>
+        <div class="set-field">
+          <span class="set-label">壁纸色调</span>
+          <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
+            <button type="button" data-val="natural">原色</button>
+            <button type="button" data-val="warm">暖阳</button>
+            <button type="button" data-val="cool">清冷</button>
+            <button type="button" data-val="soft">柔雾</button>
+          </div>
+        </div>
+        <div class="set-field">
+          <span class="set-label">可见度 <b data-out="bgOpacity">—</b></span>
+          <input type="range" data-range="bgOpacity" min="0" max="100" step="1" value="72" aria-label="壁纸可见度">
+        </div>
+        <div class="set-field">
+          <span class="set-label">模糊 <b data-out="bgBlur">—</b></span>
+          <input type="range" data-range="bgBlur" min="0" max="40" step="1" value="0" aria-label="壁纸模糊">
+        </div>
+        <div class="wallpaper-save">
+          <p class="set-note">每个主题单独记住色调、可见度和模糊。</p>
+          <button class="ui-action" type="button" data-reset-wallpaper>恢复本主题</button>
+        </div>
+      </section>
+
+      <section class="set-group">
+        <h3>交互</h3>
+        <div class="set-field">
+          <span class="set-label">卡片 3D 倾斜</span>
+          <div class="seg" data-seg="tilt">
+            <button type="button" data-val="0">关闭</button>
+            <button type="button" data-val="6">轻微</button>
+            <button type="button" data-val="12">标准</button>
+            <button type="button" data-val="20">明显</button>
+          </div>
+        </div>
+        <p class="set-note">鼠标移到文章 / 项目卡片上时跟着倾斜的角度，仅在精确指针设备生效。</p>
+        <div class="set-divider"></div>
+        <div class="set-field">
+          <span class="set-label">页面动效</span>
+          <div class="seg" data-seg="motion">
+            <button type="button" data-val="on">开启</button>
+            <button type="button" data-val="off">关闭</button>
+          </div>
+        </div>
+        <div class="set-field">
+          <span class="set-label">鼠标指针</span>
+          <div class="seg" data-seg="cursor">
+            <button type="button" data-val="glow">微光</button>
+            <button type="button" data-val="on">圆环</button>
+            <button type="button" data-val="off">系统</button>
+          </div>
+        </div>
+        <p class="set-note">微光保留系统指针，移动时轻柔跟随，进入正文或输入框时收起；圆环悬停时会变形。关闭页面动效或使用触屏时，自动使用系统指针。</p>
+      </section>
+
+    </div>
+
+    <footer class="settings-foot">
+      <button class="btn ghost" type="button" data-reset-appearance>恢复默认</button>
+      <button class="btn primary" type="button" data-close-settings>完成</button>
+    </footer>
+  </aside>
+</div>
+
+<div class="search" id="search" hidden>
+  <div class="search-backdrop" data-close-search></div>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索">
+    <div class="search-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
+      </svg>
+      <input type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results"
+             aria-expanded="false" placeholder="搜索全站，空格分隔关键词" maxlength="120" autocomplete="off" spellcheck="false" data-search-input>
+      <button class="search-clear" type="button" hidden data-search-clear>清空</button>
+      <button class="icon-btn" type="button" data-close-search aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="search-results" id="search-results" data-search-results></div>
+    <span class="sr-only" role="status" data-search-status></span>
+    <footer class="search-keys" aria-hidden="true">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span>
+    </footer>
+  </div>
+</div>
+
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="站点菜单" hidden>
+  <div class="mobile-menu-backdrop" data-close-menu></div>
+  <nav class="mobile-menu-panel" aria-label="站点导航">
+    <header class="mobile-menu-head">菜单
+      <button class="icon-btn" type="button" data-close-menu aria-label="关闭菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </header>
+    <a href="/">首页</a><a href="/posts/" class="is-active" aria-current="page">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
+    <div class="mobile-menu-social">
+      <a href="https://github.com/luoyebai" rel="noopener">GitHub</a><a href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
+    </div>
+  </nav>
+</div>
+
+
+
+<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="site-readthedocs" viewBox="0 0 24 24"><path d="M7.732 0a59.316 59.316 0 0 0-4.977.218V24a62.933 62.933 0 0 1 3.619-.687c.17-.028.34-.053.509-.078.215-.033.43-.066.644-.096l.205-.03zm1.18.003V22.96a61.042 61.042 0 0 1 12.333-.213V1.485A60.859 60.859 0 0 0 8.912.003zm1.707 1.81a.59.59 0 0 1 .015 0c3.06.088 6.125.404 9.167.95a.59.59 0 0 1 .476.686.59.59 0 0 1-.569.484.59.59 0 0 1-.116-.009 60.622 60.622 0 0 0-8.992-.931.59.59 0 0 1-.573-.607.59.59 0 0 1 .592-.572zm-4.212.028a.59.59 0 0 1 .578.565.59.59 0 0 1-.564.614 59.74 59.74 0 0 0-2.355.144.59.59 0 0 1-.04.002.59.59 0 0 1-.595-.542.59.59 0 0 1 .54-.635c.8-.065 1.6-.114 2.401-.148a.59.59 0 0 1 .035 0zm4.202 2.834a.59.59 0 0 1 .015 0 61.6 61.6 0 0 1 9.167.8.59.59 0 0 1 .488.677.59.59 0 0 1-.602.494.59.59 0 0 1-.076-.006 60.376 60.376 0 0 0-8.99-.786.59.59 0 0 1-.584-.596.59.59 0 0 1 .582-.583zm-4.211.097a.59.59 0 0 1 .587.555.59.59 0 0 1-.554.622c-.786.046-1.572.107-2.356.184a.59.59 0 0 1-.04.003.59.59 0 0 1-.603-.533.59.59 0 0 1 .53-.644c.8-.078 1.599-.14 2.4-.187a.59.59 0 0 1 .036 0zM10.6 7.535a.59.59 0 0 1 .015 0c3.06-.013 6.125.204 9.167.65a.59.59 0 0 1 .498.67.59.59 0 0 1-.593.504.59.59 0 0 1-.076-.006 60.142 60.142 0 0 0-8.992-.638.59.59 0 0 1-.592-.588.59.59 0 0 1 .573-.592zm1.153 2.846a61.093 61.093 0 0 1 8.02.515.59.59 0 0 1 .509.66.59.59 0 0 1-.586.514.59.59 0 0 1-.076-.005 59.982 59.982 0 0 0-8.99-.492.59.59 0 0 1-.603-.577.59.59 0 0 1 .578-.603c.382-.008.765-.012 1.148-.012zm1.139 2.832a60.92 60.92 0 0 1 6.871.394.59.59 0 0 1 .52.652.59.59 0 0 1-.577.523.59.59 0 0 1-.076-.004 59.936 59.936 0 0 0-8.991-.344.59.59 0 0 1-.61-.568.59.59 0 0 1 .567-.611c.765-.028 1.53-.042 2.296-.042z"/></symbol></svg>
+
+<script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"}}</script>
+
+
+<script defer src="/assets/vendor/katex/katex.min.js"></script>
+
+
+<script src="/assets/site.js?v=92160849" defer></script>
+<script src="/assets/library.js?v=92160849" defer></script>
+<script src="/assets/annotation-sync.js?v=92160849" defer></script>
+<script src="/assets/study.js?v=92160849" defer></script>
+<script src="/assets/mujoco-embed.js?v=92160849" defer></script>
+<script src="/assets/math.js?v=92160849" defer></script>
+
+<script src="/assets/reading.js?v=92160849" defer></script>
+</body>
+</html>
+
