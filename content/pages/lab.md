@@ -24,6 +24,7 @@ experiments:
   - { title: 参数实验台, group: 计算与控制, summary: 拖动阻尼比和自然频率，比较调节时间。, href: "/posts/runnable-demos/#例-3带交互" }
   - { title: 延迟分布, group: 专题实验, summary: 用序号与延迟样本找出 P99、峰值和缺样。, href: "/posts/ros2-latency-benchmark/#看看最慢的那几包" }
   - { title: 两步约束优化, group: 专题实验, summary: 改变输入上限，比较截断与带约束的最优解。, href: "/posts/mpc-qp-workshop/#拖动边界看最优点" }
+  - { title: 精灵 G2 全身 MPC, group: 专题实验, summary: 在 MuJoCo 中比较双臂、腰腿和底盘协同，核对双手轨迹与支撑余量。, href: /lab/g2-mpc/ }
   - { title: 滑块受力回放, group: 专题实验, summary: 在 MuJoCo 里回放五秒，逐帧核对受力和加速度。, href: "/posts/mujoco-dynamics-viewer/#把时间停在回弹之前" }
   - { title: 策略逐帧回放, group: 专题实验, summary: 换序或引入旧帧，定位训练与部署第一次不同的数值。, href: "/posts/sim2real-policy-checklist/#找到第一个不同的数" }
   - { title: 缓动曲线, group: 动画工具, summary: 预览运动节奏，生成 CSS cubic-bezier 参数。, href: "/posts/runnable-demos/#例-4缓动曲线工具" }

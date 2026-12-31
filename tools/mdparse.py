@@ -658,8 +658,21 @@ def _json_for_script(value: str) -> str:
 
 def render_mujoco(scene: str) -> str:
     """Author-selected built-in physics tool; engine loads only on demand."""
+    if scene == "g2":
+        return (
+            '<section class="mujoco-embed" data-mujoco-tool="g2" aria-label="精灵 G2 全身 MPC 实验">'
+            '<div class="mujoco-embed-intro"><span class="mujoco-tag">MUJOCO · TINYMPC</span>'
+            '<h3>同一个目标，底盘该走多远？</h3>'
+            '<p>在双臂、上半身和移动底盘三种方案之间切换，逐帧核对 TCP 误差、底盘行程和支撑余量。</p>'
+            '<div class="mujoco-embed-actions"><button type="button" data-mujoco-load>加载 G2 实验</button>'
+            '<a href="/lab/g2-mpc/" data-mujoco-link="g2" target="_blank" rel="noopener">独立打开 ↗</a></div>'
+            '<p class="mujoco-embed-note">按需加载约 15 MB。数据在浏览器里计算，不连接机器人。</p></div>'
+            '<div data-mujoco-mount hidden></div>'
+            '<button class="mujoco-unload" type="button" data-mujoco-unload hidden>关闭实验并释放资源</button>'
+            '</section>'
+        )
     if scene != "ankle":
-        return '<p class="callout">未知 MuJoCo 场景；目前支持 <code>ankle</code>。</p>'
+        return '<p class="callout">未知 MuJoCo 场景。可选 <code>ankle</code> 或 <code>g2</code>。</p>'
     return (
         '<section class="mujoco-embed" data-mujoco-tool="ankle" aria-label="并联踝 MuJoCo 实验">'
         '<div class="mujoco-embed-intro"><span class="mujoco-tag">MUJOCO · 闭环机构</span>'
@@ -708,9 +721,12 @@ def mujoco_tool_links(rendered: str, site_base: str = "") -> str:
             url = html.escape(base + EMBED_SCENES[key][1], quote=True)
             return f'<a href="{url}" data-lab-link="{key}"'
         rendered = re.sub(r'<a href="[^"]*" data-lab-link="([a-z0-9_-]+)"', resolve, rendered)
-    destination = html.escape(base + "/lab/ankle/", quote=True)
-    return re.sub(r'<a href="[^"]*" data-mujoco-link\b',
-                  lambda _match: '<a href="' + destination + '" data-mujoco-link', rendered)
+    def resolve_mujoco(match):
+        suffix = match[1] or ""
+        path = "/lab/g2-mpc/" if suffix else "/lab/ankle/"
+        destination = html.escape(base + path, quote=True)
+        return f'<a href="{destination}" data-mujoco-link{suffix}'
+    return re.sub(r'<a href="[^"]*" data-mujoco-link\b(="g2")?', resolve_mujoco, rendered)
 
 
 def render_demo(code: str, lang: str) -> str:

@@ -1,0 +1,124 @@
+{{> partials/head.html}}
+<script>
+  if (new URLSearchParams(location.search).get('embed') === '1') {
+    document.documentElement.classList.add('g2-embed');
+    document.querySelector('.bg-layer')?.remove();
+  }
+</script>
+<script type="importmap">{"imports":{"three":"{{build.basePath}}/assets/vendor/three/three.module.min.js"}}</script>
+{{> partials/catalog-head.html}}
+
+<section class="section g2" id="g2-lab" aria-label="G2 移动操作仿真">
+  <div class="g2-shell">
+    <div class="g2-line g2-top">
+      <div class="g2-modes" role="group" aria-label="可动自由度">
+        <button type="button" data-mode-id="arms" aria-pressed="false">仅双臂 <small>14</small></button>
+        <button type="button" data-mode-id="upper" aria-pressed="false">上半身 <small>19</small></button>
+        <button type="button" data-mode-id="mobile" aria-pressed="true">上半身 + 底盘 <small>22</small></button>
+      </div>
+      <span class="g2-status" role="status" id="g2-status">正在加载物理引擎</span>
+    </div>
+    <div class="g2-grid">
+      <div class="g2-sim">
+        <div class="g2-scene">
+          <div id="g2-viz" role="img" aria-label="G2 双手追踪物体两侧的目标。拖动旋转视角，滚轮缩放。"></div>
+          <div class="g2-viewmark"><b id="g2-mark">G2 · CRS</b><span>MuJoCo 3.14 · TinyMPC</span></div>
+          <div class="g2-cam">
+            <button type="button" data-cam="iso" aria-pressed="true">斜视</button>
+            <button type="button" data-cam="side" aria-pressed="false">侧视</button>
+            <button type="button" data-cam="top" aria-pressed="false">俯视</button>
+          </div>
+          <div id="g2-wait" role="status"><span>正在准备双手轨迹</span><progress max="1"></progress></div>
+          <div class="g2-key"><span><i></i>实际 TCP</span><span><i></i>双手目标</span><span><i></i>质心投影</span></div>
+        </div>
+        <div class="g2-line g2-player">
+          <button type="button" id="g2-play" class="g2-primary" disabled>播放</button>
+          <button type="button" id="g2-prev" aria-label="后退一帧" disabled>−</button>
+          <input type="range" id="g2-time" min="0" max="250" value="0" step="1" aria-label="仿真时间，每帧 20 毫秒" disabled>
+          <button type="button" id="g2-next" aria-label="前进一帧" disabled>+</button>
+          <output id="g2-clock" for="g2-time">0.00 / 5.00 s</output>
+        </div>
+        <div class="g2-live" aria-label="当前帧">
+          <div><span>左手误差</span><b id="g2-left">—</b><small>mm</small></div>
+          <div><span>右手误差</span><b id="g2-right">—</b><small>mm</small></div>
+          <div><span>底盘行程</span><b id="g2-base">—</b><small>mm</small></div>
+          <div><span>支撑余量</span><b id="g2-com">—</b><small>mm</small></div>
+        </div>
+      </div>
+      <div class="g2-inputs">
+        <div class="g2-line"><h2>目标与时间</h2><button class="g2-link" id="g2-reset" type="button">恢复默认</button></div>
+        <div id="g2-presets" aria-label="预设轨迹" role="group"></div>
+        <form id="g2-settings">
+          <label>前移 <output for="g2-x"></output><input type="range" id="g2-x" name="dx" min="0" max="85" value="60" step="1" data-unit="cm"></label>
+          <label>向左 <output for="g2-y"></output><input type="range" id="g2-y" name="dy" min="-18" max="18" value="10" step="1" data-unit="cm"></label>
+          <label>升高 <output for="g2-z"></output><input type="range" id="g2-z" name="dz" min="-30" max="15" value="-6" step="1" data-unit="cm"></label>
+          <label>偏航 <output for="g2-yaw"></output><input type="range" id="g2-yaw" name="yaw" min="-15" max="15" value="8" step="1" data-unit="°"></label>
+          <label>用时 <output for="g2-duration"></output><input type="range" id="g2-duration" name="seconds" min="3" max="8" value="4" step=".5" data-unit="s"></label>
+          <details id="g2-advanced">
+            <summary>预瞄与模型偏差</summary>
+            <label>底盘代价系数 <output for="g2-cost"></output><input type="range" id="g2-cost" name="cost" min=".5" max="4" value="1" step=".5" data-unit="×"></label>
+            <label><input type="checkbox" name="preview" checked> 预瞄 240 ms</label>
+            <label><input type="checkbox" name="lag"> 放慢被控位置环和底盘响应</label>
+            <label><input type="checkbox" name="extend"> 延长迭代上限至 4,000 轮</label>
+            <p>取消预瞄会把当前参考填满时域。慢响应只改变被控模型。基准上限 400 轮，延长迭代只用于离线分析，停止公差保持 1e-3。</p>
+          </details>
+          <button class="g2-primary" id="g2-run" type="submit" disabled>计算三种方案</button>
+        </form>
+        <p class="g2-note" id="g2-hint">轨迹结束后保持目标 1 秒。修改参数后请重新计算。</p>
+      </div>
+    </div>
+    <div class="g2-diagnostic">
+      <div class="g2-line">
+        <h2>双手位置误差 <small>mm</small></h2>
+        <div class="g2-trace-key"><span>实际值</span><span>逆解残差</span></div>
+      </div>
+      <canvas id="g2-trace" aria-label="位置误差随时间的变化。点击曲线定位到对应帧。"></canvas>
+      <div class="g2-line"><h2>同一目标，三种分工</h2><button type="button" id="g2-download" class="g2-link" disabled>导出本次 CSV ↓</button></div>
+      <div class="g2-table">
+        <table>
+          <thead><tr><th>可动部分</th><th>运动 RMS</th><th>保持后</th><th>单手峰值</th><th>间距峰差</th><th>底盘行程</th></tr></thead>
+          <tbody id="g2-rows"></tbody>
+        </table>
+      </div>
+      <p class="g2-note">表中单位均为 mm。点选任意一行，在同一帧比较三种方案。曲线末段浅色区域为保持期。</p>
+      <div class="g2-filter">
+        <div class="g2-line">
+          <h2>按误差筛选</h2>
+          <div class="g2-criteria">
+            <select aria-label="误差判据" id="g2-metric">
+              <option value="settled_mm">保持后双手 RMS</option>
+              <option value="peak_hand_mm">全程单手峰值</option>
+            </select>
+            <label>≤ <input id="g2-tolerance" type="number" min="0" step="any" value="1" inputmode="decimal" aria-label="误差上限，毫米"> mm</label>
+          </div>
+        </div>
+        <div class="g2-line">
+          <p id="g2-decision" role="status">正在计算候选轨迹</p>
+          <button class="g2-link" id="g2-locate" type="button" hidden>查看关键帧</button>
+        </div>
+        <p class="g2-note">按 14、19、22 维的顺序筛选有效轨迹。只比较 20 ms 采样点的位置误差，未检查接触力、避障或倾覆风险。</p>
+      </div>
+      <p id="g2-fault" role="alert" hidden></p>
+      <details class="g2-more">
+        <summary>关节指令、预测与几何检查</summary>
+        <p id="g2-extra"></p>
+        <div class="g2-table"><table>
+          <thead><tr><th>轴</th><th>目标</th><th>实测</th><th>本拍指令</th><th>单位</th></tr></thead>
+          <tbody id="g2-joints"></tbody>
+        </table></div>
+        <p>关节指令为位置，底盘指令为世界坐标系下的速度。最后一帧显示前一拍指令。支撑余量取质心投影到轮心矩形最近边的有符号距离，仅用于静态筛查。两臂包围球检查不覆盖机身和环境。</p>
+      </details>
+    </div>
+  </div>
+  <div class="g2-resources">
+    <p>G2 CRS 公开模型 · 无负载 · 自由空间 · 平面底盘。手边的虚拟横杆只表示双手目标。仿真省略接触、舵轮转向和抓取力，页面不连接硬件。</p>
+    <div><a href="{{build.basePath}}/posts/agibot-g2-whole-body-mpc/" target="_blank" rel="noopener">从目标到指令</a>
+      <a href="{{build.basePath}}/assets/tools/g2-mpc/results/summary.csv" download>15 组基准</a>
+      <a href="{{build.basePath}}/assets/tools/g2-mpc/src/controller.cpp" download>控制器 C++</a>
+      <a href="{{build.basePath}}/assets/tools/g2-mpc/SOURCES.md" target="_blank" rel="noopener">模型与复现</a>
+    </div>
+  </div>
+  <noscript>请启用 JavaScript 和 WebAssembly 运行实验。文章及基准表可以直接阅读。</noscript>
+</section>
+<script type="module" src="{{build.basePath}}/assets/tools/g2-mpc/app.mjs?v={{asset_version}}"></script>
+{{> partials/foot.html}}

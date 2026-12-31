@@ -41,6 +41,30 @@ class MujocoEmbedTests(unittest.TestCase):
         self.assertNotIn('mujoco.wasm', rendered)
         self.assertEqual(toc[0]['text'], '测试')
 
+    def test_g2_scene_is_lazy_and_distinct_from_ankle_under_a_prefix(self):
+        text = FENCE + '\n\n```mujoco g2\n```'
+        rendered, _ = mdparse.render(text, source_map=True)
+        for prefix in ('', '/blog/', 'http://127.0.0.1:4173/'):
+            with self.subTest(prefix=prefix):
+                panel = mdparse.mujoco_tool_links(rendered, prefix)
+                base = prefix.rstrip('/')
+                self.assertIn('data-mujoco-tool="g2"', panel)
+                self.assertIn(f'href="{base}/lab/g2-mpc/" data-mujoco-link="g2"', panel)
+                self.assertIn(f'href="{base}/lab/ankle/" data-mujoco-link', panel)
+                self.assertEqual(panel.count('data-mujoco-load'), 2)
+                self.assertNotIn('<iframe', panel)
+                self.assertNotIn('.wasm', panel)
+
+    def test_g2_public_assets_are_explicit_for_both_build_and_zip(self):
+        from g2_assets import PUBLIC, allowed
+        for rel in ('model/arms.xml', 'model/upper.xml', 'model/mobile.xml', 'results/summary.csv'):
+            self.assertIn('assets/tools/g2-mpc/' + rel, PUBLIC)
+        for rel in ('model/extra.xml', 'results/scratch.csv', 'model/extra.bin', 'src/test.py'):
+            self.assertFalse(allowed('assets/tools/g2-mpc/' + rel))
+            self.assertFalse(allowed(('assets/tools/g2-mpc/' + rel).replace('/', '\\')))
+        self.assertFalse(allowed('assets/paper/g2-mpc/extra.png'))
+        self.assertTrue(allowed('assets/tools/ankle/ankle-model.js'))
+
     def test_invalid_scene_never_becomes_a_url_or_markup(self):
         for scene in ('', '../private', 'https://evil.test/', 'ankle extra', '<img src=x onerror=alert(1)>'):
             with self.subTest(scene=scene):

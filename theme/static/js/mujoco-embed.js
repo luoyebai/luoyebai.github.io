@@ -1,7 +1,7 @@
 /* Built-in, trusted physics tools. No engine downloads until the reader opts in. */
 (function () {
   'use strict';
-  document.querySelectorAll('[data-mujoco-tool="ankle"]').forEach(function (panel) {
+  document.querySelectorAll('[data-mujoco-tool="ankle"],[data-mujoco-tool="g2"]').forEach(function (panel) {
     var load = panel.querySelector('[data-mujoco-load]');
     var unload = panel.querySelector('[data-mujoco-unload]');
     var mount = panel.querySelector('[data-mujoco-mount]');
@@ -27,7 +27,7 @@
       url.searchParams.set('embed', '1'); url.searchParams.set('autoload', '1');
       url.searchParams.set('mode', document.documentElement.getAttribute('data-mode') === 'light' ? 'light' : 'dark');
       frame = document.createElement('iframe');
-      frame.title = '并联踝 MuJoCo：电机驱动闭环机构';
+      frame.title = panel.dataset.mujocoTool === 'g2' ? '精灵 G2 全身 MPC 实验' : '并联踝 MuJoCo：电机驱动闭环机构';
       frame.src = url.href; frame.allow = 'fullscreen';
       frame.addEventListener('load', activity);
       mount.appendChild(frame); mount.hidden = false; intro.hidden = true; unload.hidden = false;

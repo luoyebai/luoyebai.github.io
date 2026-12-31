@@ -14,6 +14,7 @@ PAGES = {
                   "orbit-field.js", "response.js"),
     "page-list": ("catalog.css", "library.css", "library.js"),
     "page-lab": ("catalog.css", "ankle-sketch.css", "step-chart.css", "lab.css", "library.js", "response.js"),
+    "page-g2-mpc": ("catalog.css",),
     "page-ankle": ("catalog.css", "ankle-sketch.css"),
     "page-kinematics": ("catalog.css",),
     "page-workbench": ("catalog.css",),

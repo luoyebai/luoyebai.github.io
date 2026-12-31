@@ -40,6 +40,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import site_assets                                # noqa: E402
+import g2_assets                                  # noqa: E402
 import build_output                               # noqa: E402
 import responsive                                 # noqa: E402
 import study                                      # noqa: E402
@@ -690,7 +691,8 @@ def asset_version(cfg: dict, themes_css: str = "") -> str:
         for directory, dirs, names in os.walk(os.path.join(ROOT, "assets", folder)):
             dirs.sort()
             paths.extend(os.path.join(directory, name) for name in sorted(names)
-                         if os.path.splitext(name)[1].lower() in {".js", ".css", ".json", ".xml"})
+                         if os.path.splitext(name)[1].lower() in {".js", ".mjs", ".css", ".json", ".xml", ".wasm"}
+                         and g2_assets.allowed(os.path.relpath(os.path.join(directory, name), ROOT)))
     for path in paths:
         checksum = zlib.crc32(os.path.relpath(path, ROOT).replace("\\", "/").encode("utf-8"), checksum)
         with open(path, "rb") as asset:
@@ -769,7 +771,7 @@ class Builder:
             key=lambda n: (-(len(self.tag_posts.get(n, [])) + len(self.tag_projects.get(n, []))), n))
         self.tag_index = self.tag_posts  # 兼容旧引用
 
-        built_in_tools = {"/lab/ankle/", "/lab/kinematics/", "/lab/workbench/"}
+        built_in_tools = {"/lab/g2-mpc/", "/lab/ankle/", "/lab/kinematics/", "/lab/workbench/"}
         reserved = {"/", "/posts/", "/projects/", "/docs/", "/tags/", "/archive/", "/graph/"} | built_in_tools
         all_items = self.posts + self.projects + self.pages + self.docs
         for item in all_items:
@@ -894,8 +896,10 @@ class Builder:
 
     def copy_asset(self, rel, source=None):
         rel = rel.replace("\\", "/")
-        if rel in self.output.files:
+        if rel in self.output.files or not g2_assets.allowed(rel):
             return
+        if rel in g2_assets.PUBLIC:
+            source = g2_assets.checked_file(ROOT, rel)
         self.output.put(rel, Path(source or os.path.join(ROOT, rel)))
         self.written.append(rel)
 
@@ -1257,7 +1261,7 @@ class Builder:
 
     def _emit_sitemap(self, cfg: dict) -> None:
         urls = ["/", "/posts/", "/projects/", "/docs/", "/tags/", "/archive/", "/graph/", "/about/",
-                "/lab/ankle/", "/lab/kinematics/", "/lab/workbench/"]
+                "/lab/g2-mpc/", "/lab/ankle/", "/lab/kinematics/", "/lab/workbench/"]
         urls += [p["url"] for p in self.posts] + [p["url"] for p in self.projects]
         urls += [c["url"] for c in self.doc_collections] + [d["url"] for d in self.docs]
         urls += [p["url"] for p in self.pages]
@@ -1310,6 +1314,13 @@ class Builder:
                    subheading="改变两台电机的目标角度，观察脚底姿态、关节力矩和闭环误差。",
                    catalog_links=catalog.links("ankle"))
         self.emit("lab/ankle/index.html", self.engine.render("ankle.html", ctx))
+
+        ctx = self.base_ctx(title="精灵 G2 全身 MPC 实验", description="用同一条双手目标比较双臂、躯干与全向底盘的运动分配。",
+                            url="/lab/g2-mpc/", nav_active="/lab/", body_class="page-g2-mpc")
+        ctx["page"]["extra_styles"].append("tools/g2-mpc/lab.css")
+        ctx.update(heading="精灵 G2 全身 MPC 实验", back_href="/lab/", back_label="← 返回实验室",
+                   subheading="拖动双手目标，比较固定底盘与移动操作。每次计算都由 TinyMPC 和 MuJoCo 在本机完成。")
+        self.emit("lab/g2-mpc/index.html", self.engine.render("g2-mpc.html", ctx))
 
         ctx = self.base_ctx(title="三维运动学实验室", description="拖动末端目标、调整四足支撑相、切换参考坐标系。",
                             url="/lab/kinematics/", nav_active="/lab/", body_class="page-kinematics")
