@@ -197,7 +197,7 @@ class Markup(html.parser.HTMLParser):
 
 def path_index(root, cfg, pages):
     routes = {key: None for key in ("/", "/posts/", "/projects/", "/docs/", "/tags/", "/archive/", "/graph/",
-                                     "/lab/ankle/", "/lab/kinematics/", "/lab/workbench/", "/feed.xml", "/sitemap.xml", "/404.html")}
+                                     "/lab/ankle/", "/lab/g2-mpc/", "/lab/kinematics/", "/lab/workbench/", "/feed.xml", "/sitemap.xml", "/404.html")}
     for col in cfg.get("docs", {}).get("collections", []):
         routes[f"/docs/{col['id']}/"] = None
     for page in pages:

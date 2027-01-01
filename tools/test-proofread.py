@@ -56,6 +56,10 @@ class ScanTests(unittest.TestCase):
 [页面](/about/)
 [课件集](/docs/robotics/)
 [实验室](/lab/kinematics/?scene=arm)
+[全身控制](/lab/g2-mpc/)
+
+```mujoco g2
+```
 
 ![封面](/blog/assets/cover.png)
 
