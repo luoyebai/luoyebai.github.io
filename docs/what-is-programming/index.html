@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/what-is-programming/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
 
 
 
@@ -227,6 +227,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 9
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -265,19 +267,19 @@
         
         <li>
           <button type="button" data-deck-goto="2">
-            <span class="ol-no">2</span>程序由什么组成
+            <span class="ol-no">2</span>刚收到 −2 ℃，程序要做什么？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="3">
-            <span class="ol-no">3</span>图灵机在讨论什么
+            <span class="ol-no">3</span>只会读写一格纸带，怎么给 3 加 1？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="4">
-            <span class="ol-no">4</span>每读一个数，只做一次判断
+            <span class="ol-no">4</span>三次读数，比较几次就够了？
           </button>
         </li>
         
@@ -335,37 +337,38 @@
       </section>
       
       <section class="slide" data-slide="2" id="3"
-               data-title="程序由什么组成">
-        <div class="slide-inner"><h2>程序由什么组成</h2>
-<div class="deck-fragment"><ul><li>数据包括温度、传感器名称和采样时间。</li></ul></div>
-<div class="deck-fragment"><ul><li>状态记录了读到第几项、目前最高温是多少。</li></ul></div>
-<div class="deck-fragment"><ul><li>控制流决定先做什么、何时分支、何时重复。</li></ul></div>
-<div class="deck-fragment"><ul><li>接口约定从哪里取数据、把结果交给谁。</li></ul></div>
-<div class="deck-fragment"><p>下一条读数到了，程序只要把它和<strong>目前最高温</strong>比一次，就知道该不该更新了。</p></div></div>
+               data-title="刚收到 −2 ℃，程序要做什么？">
+        <div class="slide-inner"><h2>刚收到 −2 ℃，程序要做什么？</h2>
+<div class="deck-fragment"><p>早上最高只有 −8 ℃，中午气温回升了。屏幕上的「今天最高温」该怎么更新？</p></div>
+<div class="deck-fragment"><ol><li>从传感器读到 <strong>−2 ℃</strong>，这是新输入。</li><li>取出程序记住的<strong>最高温 −8 ℃</strong>，这是它保存的状态。</li><li>比较两个数。<strong>−2 比 −8 大</strong>，所以把记住的最高温改成 −2 ℃。</li><li>把<strong>新的最高温</strong>显示在屏幕上，等下一次采样。假如下一次读到 −5 ℃，屏幕还要变吗？</li></ol></div>
+<div class="deck-fragment"><p>读数从哪里来、交给谁，是<strong>接口</strong>的约定。什么时候比较、是否更新、要不要再读一次，合起来叫<strong>控制流</strong>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3" id="4"
-               data-title="图灵机在讨论什么">
-        <div class="slide-inner"><h2>图灵机在讨论什么</h2>
-<div class="deck-fragment"><p>想象一条分格的纸带。读写头每次读一个符号，结合当前状态决定写什么、往哪移、进入哪个状态。</p></div>
-<div class="deck-fragment"><p>试着用 <code>1</code> 的个数表示自然数。从 <code>111</code> 左端出发，每遇到一个 <code>1</code> 就向右移一格。</p>
-<p>在第一个空格里写下 <code>1</code>，然后停下。纸带变成了 <code>1111</code>，这就完成了<strong>加一</strong>。</p></div>
-<div class="deck-fragment"><p>从纸带回到编程，先问有没有算法能解决这类问题。这是<strong>可计算性</strong>关心的事。</p></div>
-<div class="deck-fragment"><p>有了算法，还得问输入增大时要多花多少时间和空间，这就涉及复杂度。</p></div>
-<div class="deck-fragment"><p>真要在某台机器上跑，还得看看内存够不够，程序能不能可靠地给出结果。</p></div>
-<div class="deck-fragment"><p>那么，找最高温能不能省点时间，跳过几条读数？</p></div></div>
+               data-title="只会读写一格纸带，怎么给 3 加 1？">
+        <div class="slide-inner"><h2>只会读写一格纸带，怎么给 3 加 1？</h2>
+<div class="deck-fragment"><p>Tux 用几个 <code>1</code> 表示几。纸带上已经有 <code>111</code>。让读写头从最左边出发，每读到一个 <code>1</code> 就右移一格。</p>
+<p><strong>遇到第一个空格</strong>，写下 <code>1</code>，停。纸带变成 <code>1111</code>，正好是 4。</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/237c2251033975678178-480.webp 480w, /assets/responsive/237c2251033975678178-864.webp 864w, /assets/responsive/237c2251033975678178-1280.webp 1280w, /assets/docs/lessons/tux-tape.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/tux-tape.webp" alt="Tux 把笔对准纸带上连续三个 1 后的第一个空格" decoding="async"><figcaption>空格就是落笔的位置</figcaption></figure></div>
+<div class="deck-fragment"><p>图灵机每步只看当前状态和眼前的符号，按规则写入、移动或停机。由此可以分开问两个问题。</p></div>
+<div class="deck-fragment"><ul><li><strong>能不能算</strong>？对任意有限长度的这串 <code>1</code>，这套规则都能找到末尾并写下答案。这是可计算性问题。</li><li><strong>要算多久</strong>？表示 3 要经过 3 个 <code>1</code>，表示 300 就得经过 300 个。这是复杂度问题。</li></ul></div>
+<div class="deck-fragment"><p>换成找最高温，能不能跳过几条读数？</p></div></div>
       </section>
       
       <section class="slide" data-slide="4" id="5"
-               data-title="每读一个数，只做一次判断">
-        <div class="slide-inner"><h2>每读一个数，只做一次判断</h2>
-<div class="deck-fragment"><p>漏掉的那条偏偏可能最高。只要有读数，就从第一条开始往下比。</p></div>
-<div class="deck-fragment"><ol><li>用<strong>第一条读数</strong>作为当前最高温。</li></ol></div>
-<div class="deck-fragment"><ol start="2"><li>按顺序读取剩下的每个温度值。</li></ol></div>
-<div class="deck-fragment"><ol start="3"><li>新读数更高就替换，否则保留原值。</li></ol></div>
-<div class="deck-fragment"><ol start="4"><li>读完全部数据，返回当前最高温。</li></ol></div>
-<div class="deck-fragment"><p>每读完一项，手里留下的都是<strong>已读部分的最大值</strong>。这就是这个循环的不变量。</p></div>
-<div class="deck-fragment"><p>n 项只需比较 n − 1 次，时间复杂度为 O(n)。额外变量数量固定，空间开销为 O(1)。</p></div></div>
+               data-title="三次读数，比较几次就够了？">
+        <div class="slide-inner"><h2>三次读数，比较几次就够了？</h2>
+<div class="deck-fragment"><p>假设温度依次为 −8、−2、−5 ℃。第一条到手时，只有它能当最高温。</p></div>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>这次读到</th><th>要做的事</th><th>手里留下的最高温</th></tr></thead>
+<tbody>
+<tr><td>−8 ℃</td><td>直接记下</td><td>−8 ℃</td></tr>
+<tr><td>−2 ℃</td><td>比 −8 高，换掉</td><td>−2 ℃</td></tr>
+<tr><td>−5 ℃</td><td>比 −2 低，保留</td><td>−2 ℃</td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p><strong>读到哪儿，就保留到哪儿的最大值。</strong> 这个始终成立的条件叫循环不变量。漏一条就可能错过最高温。</p></div>
+<div class="deck-fragment"><ul><li>有 n 条读数时，只比 n − 1 次，时间复杂度是 O(n)。</li><li>除了输入，只需记下当前最高温等少数变量，额外空间是 O(1)。</li></ul></div>
+<div class="deck-fragment"><p>如果一开始就记了个 0 ℃，表格最后一列会变成什么？</p></div></div>
       </section>
       
       <section class="slide" data-slide="5" id="6"
@@ -1030,11 +1033,11 @@ reset<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span>
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
-<script src="/assets/demo.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
+<script src="/assets/demo.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

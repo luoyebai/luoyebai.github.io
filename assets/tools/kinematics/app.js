@@ -1,3 +1,4 @@
+import {node, button, text, choice, toolbar, slider, arrowNavigation} from '../../ui/lab.js';
 import { arm, gait, RAD } from './model.js';
 import { IDS, prepareTree, editFrame, addFrame, removable, removeFrame, parents,
   cleanName, frameName, allNodes, frameTree } from './tf.js';
@@ -7,14 +8,16 @@ import { SCENES, readState, sceneUrl, sanitize } from './state.js';
 const $ = id => document.getElementById('kv-' + id);
 const lab = document.getElementById('kinematics');
 const compute = { arm, gait, frames:frameTree, trajectory: v => trackedState(v,tracks?.[v.preview]) };
-const selections = lab.querySelectorAll('[data-scene]');
+const {tabs:selections, select, notify, clearLink} = toolbar(lab, () => {
+  stop();
+  return sceneUrl(location.href, scene, values, true);
+});
 const cameraTools = lab.querySelectorAll('[data-camera], #kv-labels');
 const frameTools = lab.querySelectorAll('[data-tf-mode]');
 let frameMode = 'translate', selectFrame;
 const memory = {};
 const fields = {};
 let scene, values, view, playing = false, frame = 0, last = 0, travel = 0;
-let notifyTimer;
 let worker, requested, solveTimer, tracks, solveError;
 
 function formula(el, tex, fallback) {
@@ -77,28 +80,7 @@ function format(def, n) {
   const digits = Number.isInteger(def.step) ? 0 : def.step === .1 ? 1 : 2;
   return number(n,digits) + (def.unit === '°' || def.unit === '%' ? '' : ' ') + def.unit;
 }
-function text(element, value) {
-  if (element.textContent !== value) element.textContent = value;
-}
-function node(tag, name = '', label = '') {
-  const el = document.createElement(tag);
-  if (name) el.className = name;
-  if (label) el.textContent = label;
-  return el;
-}
-function button(parent, name, label, click) {
-  const el = node('button', name, label);
-  el.type = 'button';
-  el.addEventListener('click', click);
-  parent.append(el);
-  return el;
-}
-function notify(message) {
-  const el = lab.querySelector('.kv-alert');
-  text(el,message);
-  clearTimeout(notifyTimer);
-  notifyTimer = setTimeout(() => text(el,''),3000);
-}
+
 function writeUrl(push = false) {
   if (parent !== window) return;
   const href = sceneUrl(location.href, scene, values);
@@ -113,33 +95,22 @@ function addField(parent, key, def) {
     group.setAttribute('aria-label',def.label);
     const options = def.choices.map(([value,label]) =>
       button(group,'',label,() => change({ [key]: value })));
+    arrowNavigation(group);
     parent.append(group);
     fields[key] = () => options.forEach((el,i) => {
       el.setAttribute('aria-pressed',String(def.choices[i][0] === values[key]));
     });
     return;
   }
-  const row = node('div','kv-field');
-  const label = node('label','',def.label);
-  label.htmlFor = id;
-  const out = node('span','kv-value');
-  out.setAttribute('aria-hidden','true');
-  const field = node('input');
-  Object.assign(field, { id, type: 'range', min:def.min, max:def.max, step:def.step });
-  field.addEventListener('input', () => {
-    if (key === 'phase') stop(false);
-    change({ [key]:field.valueAsNumber }, false);
+  const update = slider(parent, {
+    id, ...def, format:v => format(def,v),
+    input:v => {
+      if (key === 'phase') stop(false);
+      change({[key]:v},false);
+    },
+    commit:() => writeUrl(),
   });
-  field.addEventListener('change', () => writeUrl());
-  fields[key] = () => {
-    const v = values[key], value = format(def,v);
-    if (field.valueAsNumber !== v) field.value = String(v);
-    field.setAttribute('aria-valuetext',value);
-    field.style.setProperty('--progress', (v-def.min)/(def.max-def.min)*100 + '%');
-    text(out,value);
-  };
-  row.append(label,out,field);
-  parent.append(row);
+  fields[key] = () => update(values[key]);
 }
 
 function playLabel() {
@@ -258,23 +229,12 @@ function makeTreeEditor() {
     refresh();
   };
   const hierarchy=makeHierarchy(tree,selectFrame);
-  const pick = (row,id,label,select)=>{
-    const field = node('label','',label);
-    const menu = node('select');
-    menu.id = 'kv-tf-'+id;
-    menu.addEventListener('change',()=>{select(menu.value);refresh();});
-    field.append(menu);
-    row.append(field);
-    return (nodes,key)=>{
-      menu.replaceChildren(...nodes.map(n=>{
-        const desc=id==='edit' ? n.parent+' → '+frameName(n) : frameName(n);
-        const opt=node('option','',desc);
-        opt.value=n.id;
-        return opt;
-      }));
-      menu.value=key;
-    };
-  };
+  const pick = (row, id, label, select) => choice(row, {
+    id:'kv-tf-'+id, label,
+    describe:n => id === 'edit' ? n.parent+' → '+frameName(n) : frameName(n),
+    change:value => { select(value); refresh(); },
+  });
+
   const active = ()=>tree.nodes.find(n=>n.id===tree.edit);
   const edit = pick($('tf-pick'),'edit','编辑',id=>editFrame(values,id));
   const plus = button(tools,'ui-action','＋ 新增 TF',()=>{
@@ -326,7 +286,7 @@ function makeTreeEditor() {
   }
   function refresh() {
     sync();
-    lab.querySelector('.kv-share-field').hidden = true;
+    clearLink();
     redraw();
     // Keep the chosen zoom when renaming a frame or switching tree nodes.
     if (view?.manualView) view.keepFrameVisible();
@@ -480,7 +440,7 @@ function redraw(keys = Object.keys(SCENES[scene].controls)) {
 function change(patch, commit = true) {
   const inputs = SCENES[scene].controls;
   for (const [k,n] of Object.entries(patch)) values[k] = sanitize(inputs[k],n);
-  lab.querySelector('.kv-share-field').hidden = true;
+  clearLink();
   if (scene === 'gait' && !playing) travel = gait(values).step*values.phase/100;
   redraw(Object.keys(patch));
   if (commit) writeUrl();
@@ -493,10 +453,9 @@ function openScene(next, params) {
   values = params || memory[next] || readState(new URLSearchParams({scene})).values;
   memory[next] = values;
   lab.dataset.kineScene = scene;
-  lab.querySelector('.kv-share-field').hidden = true;
+  select(scene);
   $('status').classList.remove('kv-warning');
-  selections.forEach(el => el.setAttribute('aria-pressed',String(el.dataset.scene === scene)));
-  lab.querySelectorAll('[data-guide]').forEach(el => { el.hidden = el.dataset.guide !== scene; });
+
   travel = scene === 'gait' ? gait(values).step * values.phase / 100 : 0;
   controls();
   redraw();
@@ -515,7 +474,7 @@ function stop(commit = true) {
 }
 function start() {
   if (playing || !['gait','trajectory'].includes(scene)) return;
-  lab.querySelector('.kv-share-field').hidden = true;
+  clearLink();
   playing = true;
   text($('play'),playLabel());
   if (scene === 'trajectory' && values.phase === 100) change({phase:0},false);
@@ -567,22 +526,7 @@ $('reset').addEventListener('click', () => {
   view?.fit('home');
   notify('已恢复初始参数和视角');
 });
-$('share').addEventListener('click', async () => {
-  stop();
-  const href = sceneUrl(location.href, scene, values, true);
-  const box = lab.querySelector('.kv-share-field');
-  try {
-    await navigator.clipboard.writeText(href);
-    box.hidden = true;
-    notify('已复制当前实验和参数');
-  } catch {
-    const input = box.querySelector('input');
-    box.hidden = false;
-    input.value = href;
-    input.focus();
-    input.select();
-  }
-});
+arrowNavigation($('tf-bar').querySelector('.ui-segment'));
 
 function setFrameMode(mode) {
   view?.handles.cancel();

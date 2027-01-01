@@ -181,7 +181,15 @@ export class View {
     });
     this.handleKeyboard();
     this.handleDrag();
-    new ResizeObserver(() => this.resize()).observe(viewport);
+    // Cache the badge bounds on layout changes, not on every WebGL frame.
+    const info = viewport.querySelector('.kv-stage-info');
+    const observer = new ResizeObserver(() => {
+      this.resize();
+      this.infoBounds = {right:info.offsetLeft + info.offsetWidth, bottom:info.offsetTop + info.offsetHeight};
+      this.invalidate();
+    });
+    observer.observe(viewport);
+    observer.observe(info);
     canvas.addEventListener('webglcontextlost', () => {
       viewport.querySelector('.kv-issue').hidden = false;
     });
@@ -396,6 +404,7 @@ export class View {
       for (const [dx,dy] of offsets) {
         const x = Math.round(p.x+dx), y = Math.round(p.y+dy);
         if (x < width/2 || x > this.w-width/2 || y < 20 || y > this.h-15) continue;
+        if (this.infoBounds && x-width/2 < this.infoBounds.right+5 && y-14 < this.infoBounds.bottom) continue;
         if (placed.some(b => Math.abs(x-b.x) < (width+b.width)/2 && Math.abs(y-b.y) < 23)) continue;
         el.hidden = false;
         if (el.dataset.frame) {

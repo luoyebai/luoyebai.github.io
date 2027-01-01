@@ -3,9 +3,7 @@
 .ankle-lab {
   --ankle-side: clamp(310px, 29vw, 350px);
   padding-top: 0;
-  font-family: var(--font-sans);
 }
-.ankle-lab [hidden] { display: none !important; }
 .ankle-lab h2 { font-size: 1.15rem; margin: 0; }
 .ankle-lab p.small, .ankle-lab .status, .comparison-status {
   font-size: .82rem; line-height: 1.75; color: var(--text-2); margin: 10px 0 0;
@@ -14,7 +12,7 @@
 .ankle-lab button:disabled { cursor: wait; opacity: .62; transform: none; }
 .ankle-lab .ui-action { min-height: 36px; padding-inline: 10px; font-size: .8rem; }
 
-.experiment { overflow: hidden; }
+.ankle-main { display:contents; }
 .experiment-top, .experiment-footer, .comparison-heading {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
 }
@@ -22,7 +20,8 @@
 .experiment-top > div { display: flex; align-items: center; gap: 10px; }
 .experiment-top .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ankle-b); }
 #engine-badge, .model-choice { font-size: .8rem; color: var(--text-2); }
-.model-choice { padding-inline: 12px; white-space: nowrap; }
+.model-choice { padding-inline: 12px; white-space: nowrap; max-width:100%; }
+.model-choice select { cursor:pointer; --picker-width:min(21rem,100vw - 108px); }
 .model-choice:hover { border-color: var(--accent); }
 
 .experiment-grid {
@@ -33,23 +32,15 @@
 .traces { grid-area: traces; min-width: 0; }
 .control-column { grid-area: controls; min-width: 0; border-left: 1px solid var(--border); padding: 24px; }
 .lab-explainer { grid-area: guide; padding: 26px 24px; border-top: 1px solid var(--border); }
-.lab-explainer ol {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
-  padding: 0; margin: 20px 0 0; list-style: none;
-}
-.lab-explainer li { counter-increment: guide; padding-left: 36px; position: relative; }
-.lab-explainer li::before {
-  content: counter(guide); position: absolute; inset: 0 auto auto 0; border-radius: 50%;
-  display: grid; place-items: center; width: 25px; height: 25px;
-  font: 600 .8rem var(--font-mono); color: var(--accent); background: var(--accent-soft);
-}
+.lab-explainer ol { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+
 .lab-explainer h3 { font-size: .94rem; line-height: 1.65; margin: 0; }
 .lab-explainer p { font-size: .84rem; color: var(--text-2); margin: 5px 0 0; }
 
 /* Keep the cold start useful. Only show controls and plots when there's a model. */
 .experiment-grid:has(#controls:disabled) { grid-template-areas: "scene guide"; }
 .experiment:has(#controls:disabled) :is(.traces, .control-column, .scene-hint, .scene-label,
-  .scene-tools, .readouts, .scene-key, .comparison, #export) { display: none; }
+  .scene-tools, .readouts, .scene-key, .comparison, .lab-result-actions) { display: none; }
 .experiment-grid:has(#controls:disabled) .lab-explainer {
   display: grid; align-content: center; border-top: 0; border-left: 1px solid var(--border);
 }
@@ -57,7 +48,6 @@
 .experiment-grid:has(#controls:disabled) .viewport { height: 100%; min-height: 410px; }
 .viewport {
   isolation: isolate; position: relative; height: clamp(414px, 43vw, 490px); overflow: hidden;
-  background: color-mix(in oklab, var(--bg) 62%, var(--surface));
 }
 .viewport > canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
 .viewport:fullscreen { height: 100dvh; width: 100vw; }
@@ -93,12 +83,10 @@
 .ankle-lab .dot-a { background: var(--ankle-a); }
 .ankle-lab .dot-b { background: var(--ankle-b); }
 .ankle-lab .dot-foot { background: var(--text-2); }
-.readouts {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
-  padding: 18px 20px; border-bottom: 1px solid var(--border);
-}
-.readouts span, .trace-note { font-size: .76rem; color: var(--text-2); }
-.readouts output { display: block; font: 550 clamp(1rem, 1.6vw, 1.25rem)/1.7 var(--font-mono); }
+.readouts { border-bottom:1px solid var(--border); }
+.readouts span, .trace-note { font-size:.78rem; color:var(--text-2); }
+.readouts output { font-family:var(--font-mono); font-weight:560; font-size:clamp(.92rem,1.4vw,1.15rem); }
+
 #actual-roll, #target-a-value { color: var(--ankle-a); }
 #actual-pitch, #target-b-value { color: var(--ankle-b); }
 .traces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -118,10 +106,8 @@
   gap: 5px; font-size: .88rem; margin-top: 18px;
 }
 .input-field output { font: 600 .9rem var(--font-mono); color: var(--accent); }
-.input-field input {
-  grid-column: 1/-1; width: 100%; height: 28px; padding: 0; margin: 0; cursor: pointer;
-  accent-color: var(--accent);
-}
+.input-field input { grid-column:1/-1; width:100%; }
+
 #target-a, #enable-a { --check-accent: var(--ankle-a); accent-color: var(--ankle-a); }
 #target-b, #enable-b { --check-accent: var(--ankle-b); accent-color: var(--ankle-b); }
 .motor-feedback { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .75rem; color: var(--text-2); }
@@ -141,6 +127,10 @@
 .ankle-lab .status.error { color: var(--danger, #e8706d); }
 .ankle-lab details { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
 .ankle-lab summary { font-size: .88rem; cursor: pointer; color: var(--text); }
+.ankle-calculation { font-size:.84rem; line-height:1.8; color:var(--lab-ink); }
+.ankle-calculation p { margin:10px 0; }
+.ankle-calculation .math-block { padding:8px 3px; margin:6px 0; overflow-x:auto; font-size:.95rem; }
+.ankle-calculation .katex-display { margin:0; }
 .math-readout { display: grid; gap: 6px; font-size: .8rem; color: var(--text-2); }
 .math-readout output { font: .85rem/1.7 var(--font-mono); color: var(--text); white-space: pre-line; }
 .math-readout, .formula-details button { margin-top: 10px; }
@@ -163,11 +153,8 @@
 .model-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 /* The article supplies navigation, background, scrolling and the reading controls. */
-.embedded body { min-height: 0; }
-.embedded body > :is(.nav, .footer, .to-top, .skip-link, .spotlight, .scroll-progress),
-.embedded .catalog-head, .embedded .lab-explainer { display: none !important; }
-.embedded .ankle-lab { padding: 0; max-width: none; }
-.embedded .experiment { border: 0; border-radius: 0; box-shadow: none; }
+.embedded .lab-explainer { display:none!important; }
+
 .embedded .experiment-grid { grid-template-areas: "scene controls" "traces controls"; }
 .embedded .experiment-grid:has(#controls:disabled) { grid-template-columns: 1fr; grid-template-areas: "scene"; }
 .embedded .viewport { height: 400px; }
@@ -179,7 +166,8 @@
   .scene-hint { bottom: 55px; }
   .traces { grid-template-columns: 1fr; }
   .trace + .trace { border-left: 0; border-top: 1px solid var(--border); }
-  .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .readouts { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:15px; }
+  .readouts > div:nth-child(3) { border-left:0; }
   .scene-key span:last-child { margin-left: 0; }
   .lab-explainer { padding: 24px 18px; }
 }
@@ -192,7 +180,7 @@
   .control-column { border-left: 0; border-top: 1px solid var(--border); }
   .lab-explainer ol { grid-template-columns: 1fr; gap: 16px; }
   .scene-key { gap: 6px 12px; padding-inline: 16px; }
-  .readouts, .trace, .comparison, .experiment-footer { padding: 16px; }
+  .trace, .comparison, .experiment-footer { padding: 16px; }
   .scene-tools { right: 10px; }
   .scene-label { left: 16px; }
   .experiment-top { gap: 9px; padding: 12px 16px; }
@@ -207,4 +195,35 @@
   .scene-tools .ui-action { padding-inline: 8px; }
   .control-column .input-field input { height: 36px; }
   .load-cover .ankle-preview figcaption { font-size: .7rem; }
+}
+@media (max-width:370px) {
+  .model-choice.ui-field { display:grid; gap:5px; height:auto; padding:0; background:none; border:0; }
+  .model-choice.ui-field select {
+    padding-inline:10px; width:100%; height:42px; background:var(--surface);
+    border:1px solid var(--border-2); --picker-width:min(21rem,100vw - 65px);
+  }
+  .scene-tools .ui-action { padding-inline:6px; font-size:.76rem; }
+}
+
+/* Keep the loaded scene over just the controls. Release it before the two plots. */
+@media (max-width:800px) {
+  html:not(.embedded) .ankle-main { display:block; grid-area:scene; }
+  html:not(.embedded) .experiment-grid { grid-template-areas:"scene" "traces" "guide"; }
+}
+@media (max-width:800px) and (min-height:600px) {
+  html:not(.embedded) .ankle-main:has(#controls:enabled) .viewport:not(:fullscreen) {
+    height:clamp(220px,33svh,352px);
+  }
+  .ankle-main .scene-tools { bottom:6px; }
+  .ankle-main .scene-label { font-size:.73rem; left:10px; top:8px; }
+  .ankle-main .scene-key { padding:8px 10px; font-size:.72rem; gap:4px 10px; }
+  .ankle-main .readouts { padding:9px 3px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .ankle-main .readouts > div:nth-child(3) { border-left:1px solid var(--border-2); }
+  .ankle-main .readouts :is(output,span) { font-size:clamp(.66rem,2.95vw,.84rem); }
+  .ankle-main .readouts output { margin-top:2px; }
+}
+
+@media (max-width:800px) and (min-height:600px) and (max-height:760px) {
+  .ankle-main .viewport:not(:fullscreen) .point-labels { bottom:48px; }
+  .ankle-main .viewport:not(:fullscreen) .point-labels span { margin-top:-10px; }
 }

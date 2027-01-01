@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/mini-linux/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
 
 
 
@@ -227,6 +227,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 11
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -259,7 +261,7 @@
         
         <li>
           <button type="button" data-deck-goto="1">
-            <span class="ol-no">1</span>启动链路
+            <span class="ol-no">1</span>从按下回车到看见提示符
           </button>
         </li>
         
@@ -283,13 +285,13 @@
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>构建静态 BusyBox
+            <span class="ol-no">5</span>一个 BusyBox，怎么又能当 sh 又能当 ls？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="6">
-            <span class="ol-no">6</span>创建 /init
+            <span class="ol-no">6</span>/init 怎样把键盘交给 Shell？
           </button>
         </li>
         
@@ -334,15 +336,15 @@
       </section>
       
       <section class="slide" data-slide="1" id="2"
-               data-title="启动链路">
-        <div class="slide-inner"><h2>启动链路</h2>
+               data-title="从按下回车到看见提示符">
+        <div class="slide-inner"><h2>从按下回车到看见提示符</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="5"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">QEMU 加载 bzImage
     → 内核初始化设备与内存
     → 解包 initramfs 到 rootfs
     → 执行 /init（PID 1）
     → 挂载虚拟文件系统，进入 Shell</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>内核运行 <code>/init</code> 时，会按脚本首行的约定，调用 BusyBox 提供的 <code>/bin/sh</code>。</p>
-<p>这次没接磁盘镜像，<strong>关机后客体中的修改会丢失</strong>。想保留改动，就在宿主机的 <code>rootfs</code> 里改文件，再打包。</p></div></div>
+<div class="deck-fragment"><ol><li><strong>QEMU</strong> 把内核镜像和初始文件系统归档装进内存。</li><li><strong>内核</strong> 解开归档，找到 <code>/init</code>。脚本第一行写着 <code>#!/bin/sh</code>，所以用 BusyBox 提供的 <code>/bin/sh</code> 来读它。</li><li><strong>脚本</strong> 挂载目录、接通终端，打印欢迎语，最后让 Shell 接手键盘。</li></ol></div>
+<div class="deck-fragment"><p>这次没有接磁盘镜像。客体关机后，里面改的文件就没了。要保留修改，在宿主机的 <code>rootfs</code> 里改完再打包。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2" id="3"
@@ -392,8 +394,11 @@ file arch<span class="tok-operator">/</span>x86<span class="tok-operator">/</spa
       </section>
       
       <section class="slide" data-slide="5" id="6"
-               data-title="构建静态 BusyBox">
-        <div class="slide-inner"><h2>构建静态 BusyBox</h2>
+               data-title="一个 BusyBox，怎么又能当 sh 又能当 ls？">
+        <div class="slide-inner"><h2>一个 BusyBox，怎么又能当 sh 又能当 ls？</h2>
+<div class="deck-fragment"><p>Tux 手里的剪刀、扳手共用一个手柄。BusyBox 也把许多工具放进同一个程序里。</p>
+<p><code>sh</code> 和 <code>ls</code> 都可以指向它。启动时看你叫的是哪个名字，它就执行对应的功能。</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/411c717bedc5a3ea2046-480.webp 480w, /assets/responsive/411c717bedc5a3ea2046-864.webp 864w, /assets/responsive/411c717bedc5a3ea2046-1280.webp 1280w, /assets/docs/lessons/tux-busybox.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/tux-busybox.webp" alt="Tux 展开一把共用手柄的多功能工具" decoding="async"><figcaption>同一个程序，换个名字就换种用法</figcaption></figure></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="8"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK/busybox-1.37.0&quot;</span>
 make defconfig
 sed <span class="tok-operator">-</span>i <span class="tok-string">&#x27;s/# CONFIG_STATIC is not set/CONFIG_STATIC=y/&#x27;</span> .config
@@ -402,13 +407,12 @@ make <span class="tok-operator">-</span>j<span class="tok-string">&quot;$(nproc)
 make <span class="tok-type">CONFIG_PREFIX</span><span class="tok-operator">=</span><span class="tok-string">&quot;$WORK/rootfs&quot;</span> install
 file <span class="tok-string">&quot;$WORK/rootfs/bin/busybox&quot;</span>
 ls <span class="tok-operator">-</span>l <span class="tok-string">&quot;$WORK/rootfs/bin/sh&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>检查最后两条命令的输出。<code>file</code> 应显示<strong>静态链接</strong>，<code>bin/sh</code> 应指向 BusyBox。</p>
-<p>如果是动态链接，镜像里缺少动态加载器时，<code>/bin/sh</code> 即使存在也无法启动。请在 <code>.config</code> 里核对 <code>CONFIG_STATIC=y</code>，再重新构建。</p></div></div>
+<div class="deck-fragment"><p>检查最后两行。<code>file</code> 应显示静态链接，<code>bin/sh</code> 应指向 BusyBox。用动态版本时，镜像里少了加载器，有文件也启动不了。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6" id="7"
-               data-title="创建 /init">
-        <div class="slide-inner"><h2>创建 /init</h2>
+               data-title="/init 怎样把键盘交给 Shell？">
+        <div class="slide-inner"><h2>/init 怎样把键盘交给 Shell？</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="12"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$WORK/rootfs&quot;</span><span class="tok-operator">/</span><span class="tok-punct">{</span>proc<span class="tok-punct">,</span>sys<span class="tok-punct">,</span>dev<span class="tok-punct">,</span>tmp<span class="tok-punct">}</span>
 cat <span class="tok-operator">&gt;</span> <span class="tok-string">&quot;$WORK/rootfs/init&quot;</span> <span class="tok-string">&lt;&lt;&#x27;EOF&#x27;</span>
 <span class="tok-comment">#!/bin/sh</span>
@@ -421,8 +425,8 @@ echo <span class="tok-string">&#x27;mini-linux: ready&#x27;</span>
 <span class="tok-keyword">exec</span> <span class="tok-operator">/</span>bin<span class="tok-operator">/</span>sh
 <span class="tok-type">EOF</span>
 chmod <span class="tok-operator">+</span>x <span class="tok-string">&quot;$WORK/rootfs/init&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>挂载 <code>devtmpfs</code> 后，脚本通过 <code>/dev/console</code> 接管输入和输出。最后的 <code>exec</code> 让交互 Shell 接替脚本，<strong>PID 仍是 1</strong>。</p>
-<p>这份 <a href="/assets/docs/mini-linux/code/init" download>init 示例</a> 可以直接下载。它只提供终端，不负责管理服务。</p></div></div>
+<div class="deck-fragment"><ol><li>挂载 <code>/dev</code> 后，用 <code>/dev/console</code> 接收输入、显示输出。</li><li>看到 <code>mini-linux: ready</code>，说明脚本已经执行到了 <code>echo</code>。</li><li><code>exec /bin/sh</code> 让 Shell 接替脚本，<strong>进程号仍是 1</strong>。</li></ol></div>
+<div class="deck-fragment"><p><a href="/assets/docs/mini-linux/code/init" download>下载这份 init</a>。它只负责把终端开起来，不管理后台服务。</p></div></div>
       </section>
       
       <section class="slide" data-slide="7" id="8"
@@ -464,8 +468,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 <tr><td>BusyBox 增加一条命令</td><td>重新编译并安装到 rootfs，再打包</td></tr>
 <tr><td>内核开启新驱动</td><td>重编 bzImage。驱动编入内核且无需额外文件时可沿用原归档</td></tr>
 </tbody></table></div>
-<div class="deck-fragment"><p>试试只改 <code>/init</code> 打印的那句话，再重新打包。启动时沿用原来的 <code>-kernel</code> 和 <code>-initrd</code> 路径。</p>
-<p>如果屏幕上出现了新消息，就说明 QEMU 加载了刚才打包的归档。</p></div>
+<div class="deck-fragment"><ol><li>在宿主机把 <code>rootfs/init</code> 里的 <code>ready</code> 换成 <code>hello</code>。</li><li>重做第 8 页的打包步骤，沿用第 9 页的 QEMU 命令。</li><li>看到 <code>mini-linux: hello</code>，就说明这次读到了新归档。</li></ol></div>
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img src="/assets/docs/brand/bash.svg" alt="Bash 标志" decoding="async"><figcaption>只改了启动提示，要重新编译内核吗？</figcaption></figure></div></div>
       </section>
       
@@ -1068,10 +1071,10 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

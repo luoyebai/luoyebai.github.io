@@ -10,6 +10,8 @@
   var elProgress = deck.querySelector('[data-deck-progress]');
   var outline = deck.querySelector('[data-deck-outline-panel]');
   var outlineBtn = deck.querySelector('[data-deck-outline]');
+  var largeBtn = deck.querySelector('[data-deck-large]');
+  var large = false;
   var cur = 0;
   var mode = 'paged';
   var stepped = false;
@@ -19,10 +21,30 @@
   stepInfo.className = 'deck-step-info';
   stepInfo.setAttribute('aria-live', 'polite');
   if (elSection) elSection.after(stepInfo);
+  function revealFragment() {
+    if (!large || !stepped) return;
+    var slide = slides[cur];
+    var item = fragments[cur][steps[cur] - 1];
+    if (!item) { slide.scrollTop = 0; return; }
+    var target = item.getBoundingClientRect(), box = slide.getBoundingClientRect();
+    if (target.bottom > box.bottom - 8 || target.top < box.top) {
+      slide.scrollTop += target.top - box.top - 12;
+    }
+  }
+  if (largeBtn) largeBtn.addEventListener('click', function (event) {
+    large = !large;
+    largeBtn.setAttribute('aria-pressed', String(large));
+    deck.classList.toggle('is-large', large);
+    slides[cur].scrollTop = 0;
+    fitSlide(true);
+    updateHint();
+    revealFragment();
+    if (event.detail) stage.focus({preventScroll:true});
+  });
   function advance(direction) {
     if (stepped) {
-      if (direction > 0 && steps[cur] < fragments[cur].length) { steps[cur]++; paint(false); return; }
-      if (direction < 0 && steps[cur] > 0) { steps[cur]--; paint(false); return; }
+      if (direction > 0 && steps[cur] < fragments[cur].length) { steps[cur]++; paint(false); revealFragment(); return; }
+      if (direction < 0 && steps[cur] > 0) { steps[cur]--; paint(false); revealFragment(); return; }
       var target = clampNo(cur + direction);
       if (target !== cur) steps[target] = direction < 0 ? fragments[target].length : 0;
     }
@@ -64,7 +86,7 @@
     button.append(preview);
   });
   var lastFit = null, fitFrame = 0;
-  var resize = window.ResizeObserver && new ResizeObserver(function () { fitSlide(); });
+  var resize = window.ResizeObserver && new ResizeObserver(scheduleFit);
   if (resize) resize.observe(stage);
   function scheduleFit() {
     if (fitFrame || mode !== 'paged') return;
@@ -72,7 +94,7 @@
   }
   function fitSlide(force) {
     var slide = slides[cur], inner = slide.querySelector('.slide-inner');
-    if (mode !== 'paged' || !inner) {
+    if (mode !== 'paged' || large || !inner) {
       if (lastFit && resize) resize.unobserve(lastFit.inner);
       lastFit = null;
       return;
@@ -96,13 +118,21 @@
         });
     }
     var low = 10, high = Math.min(64, Math.max(36, width / 22 + 10), height / 5);
-    if (fits(low, 1)) {
+    function findSize() {
       while (high - low > .25) {
         var mid = (low + high) / 2;
         if (fits(mid, 1)) low = mid;
         else high = mid;
       }
-      style.setProperty('--fit-size', low + 'px');
+    }
+    if (fits(low, 1)) {
+      findSize();
+      if (!fits(low, 1)) {
+        high = low;
+        low = 10;
+        findSize();
+        style.setProperty('--fit-size', low + 'px');
+      }
     } else {
       var lo = 0, hi = 1;
       for (var i = 0; i < 8; i++) {
@@ -113,8 +143,8 @@
       }
       style.setProperty('--fit-zoom', String(lo || 1));
     }
+    if (resize && lastFit?.inner !== inner) resize.observe(inner);
     lastFit = { inner:inner, width:width, height:height, content:inner.offsetHeight };
-    if (resize) resize.observe(inner);
   }
   window.addEventListener('resize', scheduleFit);
   stage.addEventListener('load', scheduleFit, true);
@@ -226,26 +256,37 @@
     var moved = n !== cur;
     deck.setAttribute('data-direction', n < cur ? 'prev' : 'next');
     cur = n;
-    if ((moved || fromLink) && mode === 'paged') slides[cur].scrollTop = 0;
     paint(animate);
+    if ((moved || fromLink) && mode === 'paged') slides[cur].scrollTop = 0;
+    if (large && moved && mode === 'paged') {
+      slides[cur].querySelectorAll('.code-pre,.table-wrap').forEach(function (el) { el.scrollLeft = 0; });
+    }
     if (mode === 'scroll' || fromLink) { revealPage(); return; }
     if (!moved || deck.classList.contains('is-full')) return;
     var r = deck.getBoundingClientRect();
     if (r.top < 62 || r.bottom > window.innerHeight + 1) revealPage(animate && !calm());
+  }
+  function updateHint() {
+    var hint = deck.querySelector('.deck-hint');
+    if (hint) {
+      var touch = matchMedia('(hover: none)').matches;
+      if (large && mode === 'paged') {
+        hint.textContent = touch ? '上下滑动读本页，代码可以横滑' :
+          '↑ ↓ 滚动本页 · ← → ' + (stepped ? '切换步骤' : '翻页') + ' · 再点「大字」恢复';
+        return;
+      }
+      hint.textContent = touch
+        ? '左右滑动' + (stepped ? '逐步展开或收起，展开完翻页' : '翻页') + ' · 目录可跳转'
+        : '← 或 Shift+空格 ' + (stepped ? '上一步' : '上一页') +
+          ' · → 或空格 ' + (stepped ? '下一步' : '下一页') + ' · F 全屏 · Esc 退出';
+    }
   }
   function setMode(next, silent) {
     mode = next === 'scroll' ? 'scroll' : 'paged';
     stepped = next === 'steps';
     deck.classList.toggle('is-paged', mode === 'paged');
     deck.classList.toggle('is-scroll', mode === 'scroll');
-    var hint = deck.querySelector('.deck-hint');
-    if (hint) {
-      var touch = matchMedia('(hover: none)').matches;
-      hint.textContent = touch
-        ? '左右滑动' + (stepped ? '逐步展开或收起，展开完翻页' : '翻页') + ' · 目录可跳转'
-        : '← 或 Shift+空格 ' + (stepped ? '上一步' : '上一页') +
-          ' · → 或空格 ' + (stepped ? '下一步' : '下一页') + ' · F 全屏 · Esc 退出';
-    }
+    updateHint();
     var btns = deck.querySelectorAll('[data-deck-mode]');
     for (var i = 0; i < btns.length; i++) {
       var on = btns[i].getAttribute('data-deck-mode') === (stepped ? 'steps' : mode);
@@ -323,6 +364,12 @@
     }
     if (k === 'o' || k === 'O') { e.preventDefault(); toggleOutline(outline && outline.hidden); return; }
     if (mode === 'scroll') return;                 
+    if (large && ['ArrowDown','ArrowUp','PageDown','PageUp'].includes(k)) {
+      e.preventDefault();
+      var distance = k.startsWith('Page') ? slides[cur].clientHeight * .86 : 48;
+      slides[cur].scrollTop += (k.endsWith('Down') ? distance : -distance);
+      return;
+    }
     if (k === ' ') {
       e.preventDefault(); advance(e.shiftKey ? -1 : 1);
     } else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') {
@@ -334,11 +381,15 @@
   });
   var tx = 0, ty = 0, tt = 0;
   stage.addEventListener('touchstart', function (e) {
+    tt = 0;
     if (e.touches.length !== 1) return;
+    var scrollable = closest(e.target, '.code-pre,.table-wrap,.math-block,.katex-display');
+    if (scrollable && scrollable.scrollWidth > scrollable.clientWidth + 1) return;
     tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now();
   }, { passive: true });
   stage.addEventListener('touchend', function (e) {
     if (mode !== 'paged' || !e.changedTouches.length) return;
+    if (!tt || e.touches.length) return;
     var dx = e.changedTouches[0].clientX - tx;
     var dy = e.changedTouches[0].clientY - ty;
     if (Date.now() - tt > 700 || Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
@@ -385,7 +436,7 @@
     count: slides.length,
     state: function () {
       return {
-        mode: mode, stepped: stepped, current: cur, total: slides.length,
+        mode: mode, stepped: stepped, large: large && mode === 'paged', current: cur, total: slides.length,
         step: steps[cur], stepCount: fragments[cur].length,
         section: sectionOf(cur),
         title: slides[cur].getAttribute('data-title') || '',

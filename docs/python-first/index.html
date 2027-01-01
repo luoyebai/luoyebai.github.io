@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/python-first/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
 
 
 
@@ -227,6 +227,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 13
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -271,19 +273,19 @@
         
         <li>
           <button type="button" data-deck-goto="3">
-            <span class="ol-no">3</span>类型属于对象
+            <span class="ol-no">3</span>刚存了数字，还能拿它存文字吗？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="4">
-            <span class="ol-no">4</span>名字、别名与复制
+            <span class="ol-no">4</span>b 变了，a 一定会跟着变吗？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>复制了一层，为什么原数据还会变？
+            <span class="ol-no">5</span>拷贝了一份，为什么原来的读数也变了？
           </button>
         </li>
         
@@ -319,7 +321,7 @@
         
         <li>
           <button type="button" data-deck-goto="11">
-            <span class="ol-no">11</span>数值比较要表达容差
+            <span class="ol-no">11</span>0.1 加 0.2，为什么和 0.3 不相等？
           </button>
         </li>
         
@@ -375,19 +377,19 @@ python <span class="tok-operator">--</span>version</code></pre><button class="co
       </section>
       
       <section class="slide" data-slide="3" id="4"
-               data-title="类型属于对象">
-        <div class="slide-inner"><h2>类型属于对象</h2>
-<div class="deck-fragment"><p>常用的 CPython 先把源码编译成字节码，再执行字节码。</p>
-<p>Python 采用动态类型，同一个名字可以指向不同类型的对象。猜猜最后打印的是什么类型？</p></div>
+               data-title="刚存了数字，还能拿它存文字吗？">
+        <div class="slide-inner"><h2>刚存了数字，还能拿它存文字吗？</h2>
+<div class="deck-fragment"><p>把 <code>value</code> 当成一张标签。第一行把标签贴在整数 3 上，第二行又把它贴到了字符串 <code>'three'</code> 上。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="3"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">value <span class="tok-operator">=</span> <span class="tok-number">3</span>
 value <span class="tok-operator">=</span> <span class="tok-string">&#x27;three&#x27;</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-builtin">type</span><span class="tok-punct">(</span>value<span class="tok-punct">)</span><span class="tok-punct">)</span>  <span class="tok-comment"># &lt;class &#x27;str&#x27;&gt;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>类型注解能告诉读者这里期望什么类型，解释器默认不会拿它检查传入的值。</p></div></div>
+<div class="deck-fragment"><ul><li><code>type(value)</code> 查的是标签<strong>现在指向的对象</strong>，所以得到 <code>str</code>。原来的整数 3 没被改成文字。</li><li>这种做法叫动态类型。写下类型注解能说明预期，解释器默认不会替你拦住类型不符的值。</li></ul></div>
+<div class="deck-fragment"><p>常用的 CPython 会把这段源码编译成字节码，再执行它。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4" id="5"
-               data-title="名字、别名与复制">
-        <div class="slide-inner"><h2>名字、别名与复制</h2>
+               data-title="b 变了，a 一定会跟着变吗？">
+        <div class="slide-inner"><h2>b 变了，a 一定会跟着变吗？</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="py-object">
 <svg class="docfig" viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Python 的变量是「名字」，赋值是把名字绑到对象上；同一个对象可以有多个名字">
   <defs><marker id="fe93df5b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
@@ -415,23 +417,22 @@ b<span class="tok-punct">.</span><span class="tok-function">append</span><span c
 <span class="tok-keyword">assert</span> a <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">]</span>
 b <span class="tok-operator">=</span> <span class="tok-punct">[</span><span class="tok-number">9</span><span class="tok-punct">]</span>
 <span class="tok-keyword">assert</span> a <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">]</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>起初，<code>a</code> 和 <code>b</code> 指向<strong>同一个列表</strong>。通过 <code>b</code> 调用 <code>append</code> 加入的 3，从 <code>a</code> 也能看到。</p>
-<p>执行 <code>b = [9]</code> 后，只有 <code>b</code> 指向了新列表，<code>a</code> 仍指向原来的列表。</p></div></div>
+<div class="deck-fragment"><ol><li><code>b = a</code> 让两个名字指向<strong>同一份列表</strong>。</li><li><code>b.append(3)</code> 改了这份列表。用 <code>a</code> 去读，也能看到 3。</li><li><code>b = [9]</code> 只给 <code>b</code> 换了对象。<code>a</code> 还指着原来的 <code>[1, 2, 3]</code>。</li></ol></div></div>
       </section>
       
       <section class="slide" data-slide="5" id="6"
-               data-title="复制了一层，为什么原数据还会变？">
-        <div class="slide-inner"><h2>复制了一层，为什么原数据还会变？</h2>
-<div class="deck-fragment"><p>先猜猜，原列表和副本里各有几组读数？哪一组会多出 20？</p></div>
+               data-title="拷贝了一份，为什么原来的读数也变了？">
+        <div class="slide-inner"><h2>拷贝了一份，为什么原来的读数也变了？</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="6"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">readings <span class="tok-operator">=</span> <span class="tok-punct">[</span><span class="tok-punct">[</span><span class="tok-number">18</span><span class="tok-punct">,</span> <span class="tok-number">19</span><span class="tok-punct">]</span><span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-number">23</span><span class="tok-punct">]</span><span class="tok-punct">]</span>
 copy <span class="tok-operator">=</span> <span class="tok-builtin">list</span><span class="tok-punct">(</span>readings<span class="tok-punct">)</span>
 copy<span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">]</span><span class="tok-punct">.</span><span class="tok-function">append</span><span class="tok-punct">(</span><span class="tok-number">20</span><span class="tok-punct">)</span>
 copy<span class="tok-punct">.</span><span class="tok-function">append</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-number">28</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span>readings<span class="tok-punct">)</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span>copy<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>关键在于 <code>list()</code> 只复制了<strong>外层列表</strong>，里面两组读数仍是共享的。</p>
-<p>所以第一组加了 20，原列表也变成 <code>[[18, 19, 20], [23]]</code>。新加的第三组 <code>[28]</code> 却只在副本里。</p></div>
-<div class="deck-fragment"><p>这里每组装的都是数字，想单独修改，就把每组也复制一份。换成 <code>copy = [group.copy() for group in readings]</code> 再试试。</p></div></div>
+<div class="deck-fragment"><p><code>list(readings)</code> 只复制外层列表。波奇往 <code>copy[0]</code> 里放了个 20，打开 <code>readings[0]</code> 也能看到它。两个标签指向<strong>同一个盒子</strong>。</p>
+<p><code>copy.append([28])</code> 则在副本里加了一个新盒子。原来仍是两组，副本有三组。这叫<strong>浅拷贝</strong>。</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/ec572856f60e4c021cf6-480.webp 480w, /assets/responsive/ec572856f60e4c021cf6-864.webp 864w, /assets/responsive/ec572856f60e4c021cf6-1280.webp 1280w, /assets/docs/lessons/bocchi-shared.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/bocchi-shared.webp" alt="波奇把 20 放进一个同时挂着蓝色和粉色标签的盒子" decoding="async"><figcaption>两个标签共用第一组读数</figcaption></figure></div>
+<div class="deck-fragment"><p>每组只装数字。想让两边互不影响，把第二行换成 <code>copy = [group.copy() for group in readings]</code> 再跑一次。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6" id="7"
@@ -508,13 +509,14 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
       </section>
       
       <section class="slide" data-slide="11" id="12"
-               data-title="数值比较要表达容差">
-        <div class="slide-inner"><h2>数值比较要表达容差</h2>
+               data-title="0.1 加 0.2，为什么和 0.3 不相等？">
+        <div class="slide-inner"><h2>0.1 加 0.2，为什么和 0.3 不相等？</h2>
+<div class="deck-fragment"><p>用常见的二进制浮点数算，<code>0.1 + 0.2</code> 得到 <code>0.30000000000000004</code>。末尾这点差距要不要紧，取决于你在算什么。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="4"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> math
 <span class="tok-keyword">from</span> decimal <span class="tok-keyword">import</span> <span class="tok-type">Decimal</span>
 <span class="tok-keyword">assert</span> math<span class="tok-punct">.</span><span class="tok-function">isclose</span><span class="tok-punct">(</span><span class="tok-number">0.1</span> <span class="tok-operator">+</span> <span class="tok-number">0.2</span><span class="tok-punct">,</span> <span class="tok-number">0.3</span><span class="tok-punct">,</span> rel_tol<span class="tok-operator">=</span><span class="tok-number">1e-9</span><span class="tok-punct">,</span> abs_tol<span class="tok-operator">=</span><span class="tok-number">1e-12</span><span class="tok-punct">)</span>
 <span class="tok-keyword">assert</span> <span class="tok-function">Decimal</span><span class="tok-punct">(</span><span class="tok-string">&#x27;0.1&#x27;</span><span class="tok-punct">)</span> <span class="tok-operator">+</span> <span class="tok-function">Decimal</span><span class="tok-punct">(</span><span class="tok-string">&#x27;0.2&#x27;</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-function">Decimal</span><span class="tok-punct">(</span><span class="tok-string">&#x27;0.3&#x27;</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>比较浮点数时，容差要看单位和量级。接近零时尤其要考虑<strong>绝对容差</strong>。</li><li>Decimal 适合十进制运算，也要留意精度设置。</li><li>比较两个值是否相等用 <code>==</code>，判断空值用 <code>is None</code>。</li></ul></div></div>
+<div class="deck-fragment"><ul><li>比较<strong>两次测量</strong>，先定好允许差多少。读数接近零时，给 <code>abs_tol</code> 一个和读数单位相同的绝对容差。</li><li>想<strong>按十进制算</strong>，直接把字符串交给 <code>Decimal</code>。先转成浮点数，误差就已经带进来了。</li><li>判断<strong>有没有读数</strong>用 <code>is None</code>，比较两个数的值是否相等用 <code>==</code>。读数为 0 和没读到是两回事。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="12" id="13"
@@ -1115,10 +1117,10 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

@@ -36,11 +36,14 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/slam-intro/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
+
+
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
 
 
@@ -227,6 +230,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 14
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -259,25 +264,25 @@
         
         <li>
           <button type="button" data-deck-goto="1">
-            <span class="ol-no">1</span>定位、建图、导航不是一件事
+            <span class="ol-no">1</span>让机器人去电梯口，需要回答哪几个问题？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="2">
-            <span class="ol-no">2</span>为什么会漂移
+            <span class="ol-no">2</span>只差一点，怎么走完就差了 20 cm？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="3">
-            <span class="ol-no">3</span>前端、后端与回环
+            <span class="ol-no">3</span>门长得一样，就算回到起点了吗？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="4">
-            <span class="ol-no">4</span>位姿图：点与边分别是什么
+            <span class="ol-no">4</span>把走过的路线画成一张图
           </button>
         </li>
         
@@ -295,7 +300,7 @@
         
         <li>
           <button type="button" data-deck-goto="7">
-            <span class="ol-no">7</span>坐标树与发布责任
+            <span class="ol-no">7</span>认出起点后，哪一段 TF 该改？
           </button>
         </li>
         
@@ -351,44 +356,44 @@
       </section>
       
       <section class="slide" data-slide="1" id="2"
-               data-title="定位、建图、导航不是一件事">
-        <div class="slide-inner"><h2>定位、建图、导航不是一件事</h2>
+               data-title="让机器人去电梯口，需要回答哪几个问题？">
+        <div class="slide-inner"><h2>让机器人去电梯口，需要回答哪几个问题？</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>任务</th><th>主要问题</th></tr></thead>
+<thead><tr><th>你想知道什么</th><th>用到什么</th></tr></thead>
 <tbody>
-<tr><td>里程计</td><td>相邻时刻如何运动？</td></tr>
-<tr><td>定位</td><td>相对于已有地图，我在哪里？</td></tr>
-<tr><td>SLAM</td><td>地图未知时，轨迹和地图如何一起估计？</td></tr>
-<tr><td>导航</td><td>如何规划并控制机器人到达目标？</td></tr>
+<tr><td>从刚才那扇门到现在，走了多远、转了多少？</td><td>里程计</td></tr>
+<tr><td>手里已有楼层图，我现在站在哪儿？</td><td>定位</td></tr>
+<tr><td>第一次进这层楼，能边走边画图，同时记下自己的路线吗？</td><td>SLAM</td></tr>
+<tr><td>哪条路能到电梯口？前面有人时怎么绕过去？</td><td>导航</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>导航可以使用 SLAM 生成的地图。路径规划、避障和运动安全仍需单独处理。</p></div></div>
+<div class="deck-fragment"><p>SLAM 画出的地图可以交给导航用。路线怎么选、怎样控制速度和避开行人，还要由导航等模块处理。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2" id="3"
-               data-title="为什么会漂移">
-        <div class="slide-inner"><h2>为什么会漂移</h2>
-<div class="deck-fragment"><p>轮编码器、IMU、相机和激光都有噪声或偏差。每一步只错一点，累积起来也会让整条轨迹偏离。</p></div>
-<div class="deck-fragment"><p>轮子打滑，按轮速推算的路程就会偏长。换成激光，在长直走廊里，也很难只凭两侧墙面判断前进了多远。</p>
-<p>要让传感器互相补足，还得做好时间同步、标定和数据融合。</p></div>
+               data-title="只差一点，怎么走完就差了 20 cm？">
+        <div class="slide-inner"><h2>只差一点，怎么走完就差了 20 cm？</h2>
+<div class="deck-fragment"><p>假设每走 1 m，轮子都多报 1 cm。沿直线走 20 m，里程计就会多报 20 cm。这种偏差会一点点累积。</p></div>
+<div class="deck-fragment"><ul><li><strong>轮子打滑时</strong>，轮子在转，车身却没走那么远。对着前方的墙打一束激光，能发现距离没缩短多少。</li><li><strong>走在长直走廊里</strong>，如果激光只能照到两侧平行的墙，往前走几米，左右距离几乎没变。这时又得靠轮子估计走了多远。</li></ul></div>
+<div class="deck-fragment"><p>要把两份读数放到一起比，得知道传感器装在哪里，还得对上采样时刻。</p></div>
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img src="/assets/docs/brand/ros.svg" alt="ROS 标志" decoding="async"><figcaption>轮子空转时，里程计和激光各看到了什么？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="3" id="4"
-               data-title="前端、后端与回环">
-        <div class="slide-inner"><h2>前端、后端与回环</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">传感器 → 特征或扫描匹配 → 局部运动约束
-历史观测 → 回环候选 → 几何验证
-所有约束 → 后端优化 → 更新轨迹与地图</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>相似的门只是<strong>回环候选</strong>，得用几何关系验证。认错了门，轨迹看似闭合，地图反而会被拉歪。</p></div></div>
+               data-title="门长得一样，就算回到起点了吗？">
+        <div class="slide-inner"><h2>门长得一样，就算回到起点了吗？</h2>
+<div class="deck-fragment"><p>波奇绕了一圈，又看见一扇绿门。门边的盆栽换成了纸箱。她走回来了，还是遇到了另一扇门？</p>
+<p>盆栽和纸箱都能搬走。<strong>量一量门到墙角的距离</strong>，再对照附近几段墙的位置和朝向，证据会更可靠。</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/b488ee79f6e64cf13cf1-480.webp 480w, /assets/responsive/b488ee79f6e64cf13cf1-864.webp 864w, /assets/responsive/b488ee79f6e64cf13cf1-1280.webp 1280w, /assets/docs/lessons/bocchi-doors.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/bocchi-doors.webp" alt="波奇拿着地图，两扇相似的绿门旁分别摆着盆栽和纸箱" decoding="async"><figcaption>长得像，先记作回环候选</figcaption></figure></div>
+<div class="deck-fragment"><ol><li><strong>前端</strong>对齐相邻两次观测，估计刚才走了多远。</li><li><strong>回环检测</strong>找出以前见过的地方，再用几何关系验证。证据不够就先不连。</li><li><strong>后端</strong>把验证过的回环和沿途测量放在一起，调整轨迹和地图。认错门会把地图拉歪。</li></ol></div></div>
       </section>
       
       <section class="slide" data-slide="4" id="5"
-               data-title="位姿图：点与边分别是什么">
-        <div class="slide-inner"><h2>位姿图：点与边分别是什么</h2>
-<div class="deck-fragment"><p>图里的点代表待估计的位姿，连接两点的边记录里程计或回环测得的相对变化。</p>
-<p>优化器调整各点的位姿，尽量减小预测和观测之间的加权残差。</p></div>
-<div class="deck-fragment"><p><strong>先固定一个参考位姿</strong>，否则整张图一起平移或旋转，相对关系也不会变。</p>
-<p>观测越可信，通常给的权重越大。鲁棒损失可以减弱异常边的影响，但出错的原因仍要查。</p></div></div>
+               data-title="把走过的路线画成一张图">
+        <div class="slide-inner"><h2>把走过的路线画成一张图</h2>
+<div class="deck-fragment"><ol><li>出发、折返、回到门口，各画<strong>一个点</strong>。点记录位置和朝向，也叫位姿。</li><li>用<strong>边</strong>连起前两个点，写上里程计测到的 1 m。认出起点的门，再连起点和终点。</li><li>图上只隔 0.9 m，减去实测的 1 m，差了 <strong>−0.1 m</strong>。这个差叫残差。</li></ol></div>
+<div class="deck-fragment"><p>为什么要<strong>固定起点</strong>？把整张图挪开半米，点之间的相对位置没变，光看边就分不出来。</p></div>
+<div class="deck-fragment"><p>优化器会挪动其余的点，尽量让各条边都对得上。</p>
+<p>要是认错了门，鲁棒损失能减轻这条边的影响。回头还得查是哪两扇门弄混了。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5" id="6"
@@ -399,12 +404,13 @@
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>观测</th><th>预测减观测</th></tr></thead>
 <tbody>
-<tr><td>去程位移 +1 m</td><td><code>a − 1</code></td></tr>
-<tr><td>回程位移 −0.8 m</td><td><code>b − a + 0.8</code></td></tr>
-<tr><td>回环位移 0 m</td><td><code>b</code></td></tr>
+<tr><td>去程位移 +1 m</td><td><span class="math-wrap"><span class="math-inline" data-tex="e_1=a-1">e_1=a-1</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span></td></tr>
+<tr><td>回程位移 −0.8 m</td><td><span class="math-wrap"><span class="math-inline" data-tex="e_2=b-a+0.8">e_2=b-a+0.8</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span></td></tr>
+<tr><td>回环位移 0 m</td><td><span class="math-wrap"><span class="math-inline" data-tex="e_3=b">e_3=b</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span></td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>两段里程计的权重各取 1，回环权重取 <code>w</code>。把三个残差平方后加权求和，就得到了要最小化的目标函数。</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="1"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">J = (a − 1)² + (b − a + 0.8)² + w × b²</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div></div>
+<div class="deck-fragment"><p>把三项差值各自平方再相加。回环那一项多乘一个 <span class="math-wrap"><span class="math-inline" data-tex="w">w</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这个权重越大，就越希望终点贴近起点。</p></div>
+<div class="deck-fragment"><div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="J = e_1^2 + e_2^2 + w\,e_3^2">$$J = e_1^2 + e_2^2 + w\,e_3^2$$</div></div>
+<p>让 <span class="math-wrap"><span class="math-inline" data-tex="J">J</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 尽量小，下一页拖动滑块看哪两个点会跟着动。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6" id="7"
@@ -447,13 +453,12 @@ input<span class="tok-punct">.</span><span class="tok-function">addEventListener
       </section>
       
       <section class="slide" data-slide="7" id="8"
-               data-title="坐标树与发布责任">
-        <div class="slide-inner"><h2>坐标树与发布责任</h2>
+               data-title="认出起点后，哪一段 TF 该改？">
+        <div class="slide-inner"><h2>认出起点后，哪一段 TF 该改？</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="1"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">map → odom → base_link → laser</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li>里程计发布 <code>odom → base_link</code>，短期连续，长期可能漂移。</li></ul></div>
-<div class="deck-fragment"><ul><li>SLAM 调整 <code>map → odom</code>，通过优化校正全局漂移。</li></ul></div>
-<div class="deck-fragment"><ul><li>机器人模型给出 <code>base_link → laser</code>，描述激光雷达的安装位姿。</li></ul></div>
-<div class="deck-fragment"><p><strong>每条变换只指定一个发布者</strong>，尤其要避免定位节点和 SLAM 同时发布 <code>map → odom</code>。</p></div></div>
+<div class="deck-fragment"><p>从激光雷达往回看。要把扫描点画到地图上，需要三段变换。</p></div>
+<div class="deck-fragment"><ol><li><code>base_link → laser</code> 记录雷达装在哪儿，通常由机器人模型给出。</li><li><code>odom → base_link</code> 记录机器人怎么走，里程计让它保持连续，但走久了会漂。</li><li><code>map → odom</code> 由 SLAM 校正。回环后改这一段，就能修正地图上的位置，又不打断局部运动。</li></ol></div>
+<div class="deck-fragment"><p>每条变换只指定一个发布者，避免定位和 SLAM 一起改 <code>map → odom</code>。<a href="/lab/kinematics/">在 TF 树里搭一次这条链 →</a></p></div></div>
       </section>
       
       <section class="slide" data-slide="8" id="9"
@@ -1107,11 +1112,16 @@ ros2 run nav2_map_server map_saver_cli <span class="tok-operator">-</span>f <spa
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
-<script src="/assets/demo.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script defer src="/assets/vendor/katex/katex.min.js"></script>
+
+
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
+<script src="/assets/demo.js?v=f174d77c" defer></script>
+<script src="/assets/math.js?v=f174d77c" defer></script>
+
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

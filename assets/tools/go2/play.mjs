@@ -1,3 +1,4 @@
+import { arrowNavigation } from '../../ui/lab.js';
 import { TRACKS, GATES, relative } from './course.mjs';
 
 const root = document.querySelector('.go2-play');
@@ -282,7 +283,7 @@ function release() {
 const bindings = {KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],
   KeyA:[1,1],ArrowLeft:[1,1],KeyD:[1,-1],ArrowRight:[1,-1],KeyQ:[2,1],KeyE:[2,-1]};
 function handleKey(e) {
-  if (state!=='play' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.defaultPrevented || state!=='play' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code==='KeyP' || e.code==='Escape' && !expanded()) {
     if (e.type==='keydown'&&!e.repeat) pause();
     return;
@@ -323,6 +324,7 @@ stick.addEventListener('pointermove',drag);
 for (const type of ['pointerup','pointercancel','lostpointercapture']) {
   stick.addEventListener(type,e=>{ if (e.pointerId===pointer) release(); });
 }
+arrowNavigation(get('.go2-tracks'));
 root.addEventListener('keydown',handleKey);
 root.addEventListener('keyup',handleKey);
 root.addEventListener('keydown',e=>{

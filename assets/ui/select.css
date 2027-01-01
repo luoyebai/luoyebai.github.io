@@ -15,7 +15,20 @@ select option { color: var(--text); background-color: var(--pick-panel); }
     appearance: base-select;
   }
   select:not([multiple]):not([size]) {
-    align-items: center; justify-content: space-between; gap: 10px;
+    align-items: center; justify-content: space-between; gap: 7px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  select > button {
+    display: block; flex: 1 1 auto; min-width: 0; padding: 0; border: 0;
+    text-align: start; color: inherit; font: inherit; background: none; overflow: hidden;
+  }
+  select selectedcontent {
+    display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+  }
+  select:not([multiple]):not([size]):open {
+    background: color-mix(in oklab, var(--pick-panel) 94%, var(--pick-accent));
+    border-color: var(--pick-accent); box-shadow: 0 0 0 3px var(--pick-tint);
+    outline: none;
   }
   select::picker-icon {
     content: ""; width: 7px; height: 7px; border: solid currentColor;
@@ -27,7 +40,10 @@ select option { color: var(--text); background-color: var(--pick-panel); }
     margin-block: 7px; padding: 5px; border: 1px solid var(--pick-border);
     border-radius: 13px; background: var(--pick-panel); color: var(--text);
     min-inline-size: min(calc(100vw - 24px), max(156px, anchor-size(width)));
-    max-inline-size: calc(100vw - 24px); max-block-size: min(45dvh, 360px);
+    inline-size: max-content; max-inline-size: var(--picker-width, calc(100vw - 24px));
+    max-block-size: min(42dvh, 330px); overflow-y: auto;
+    background: color-mix(in oklab, var(--pick-panel) 97%, transparent);
+    backdrop-filter: blur(16px) saturate(1.2);
     box-shadow: var(--shadow-2, 0 14px 38px -10px rgb(0 0 0 / .32)), 0 3px 8px rgb(0 0 0 / .08);
     overscroll-behavior: contain; scrollbar-width: thin;
     scroll-padding-block: 5px; scrollbar-color: var(--pick-border) transparent;
@@ -49,7 +65,7 @@ select option { color: var(--text); background-color: var(--pick-panel); }
     color: color-mix(in oklab, var(--pick-accent) 70%, var(--text)); background: var(--pick-tint);
   }
   select:not([multiple]):not([size]) option:is(:hover, :focus-visible):not(:checked,:disabled) {
-    background: color-mix(in oklab, var(--text) 8%, var(--pick-panel));
+    background: color-mix(in oklab, var(--pick-accent) 8%, var(--pick-panel));
   }
   select option:focus-visible { outline: 1px solid var(--pick-accent); outline-offset: -2px; }
   select:not([multiple]):not([size]) option:disabled { opacity: .55; cursor: default; }

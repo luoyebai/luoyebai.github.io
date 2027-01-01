@@ -1,3 +1,4 @@
+import { plotBounds, plotLayer } from '../../ui/plot.js';
 import { COLS, ROWS, cell, xy } from './model.js';
 
 export function board(w,h) {
@@ -10,18 +11,7 @@ export function cellAt(canvas,x,y){
   const b=Math.floor((y-r.top-box.top)/box.size);
   return a<0||b<0||a>=COLS||b>=ROWS ? -1 : cell(a,b);
 }
-export function paint(canvas, scene, data, position, map, cursor, trail) {
-  const {width:w,height:h}=canvas.getBoundingClientRect();
-  if(!w||!h)return;
-  const scale=Math.min(devicePixelRatio||1,2.5);
-  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
-    canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
-  }
-  const c=canvas.getContext('2d'),style=getComputedStyle(canvas);
-  c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h);
-  c.lineJoin='round';c.lineCap='round';
-  const color=name=>style.getPropertyValue('--'+name).trim();
-  const ink=color('text'),soft=color('text-2'),blue=color('wb-blue'),mint=color('wb-mint'),gold=color('wb-gold');
+function brush(c,w,soft) {
   function line(points,stroke,width=1,dash=[]){
     if(points.length<2)return;
     c.beginPath();c.strokeStyle=stroke;c.lineWidth=width;c.setLineDash(dash);
@@ -38,6 +28,22 @@ export function paint(canvas, scene, data, position, map, cursor, trail) {
     c.textAlign=align;c.textBaseline='middle';c.fillStyle=fill;
     c.font=size+'px system-ui';c.fillText(text,x,y);
   }
+  return {line,circle,rect,label};
+}
+
+export function paint(canvas, scene, data, position, map, cursor, trail) {
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  if(!w||!h)return;
+  const scale=Math.min(devicePixelRatio||1,2.5);
+  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
+    canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  }
+  const c=canvas.getContext('2d'),style=getComputedStyle(canvas);
+  c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h);
+  c.lineJoin='round';c.lineCap='round';
+  const color=name=>style.getPropertyValue('--'+name).trim();
+  const ink=color('text'),soft=color('text-2'),blue=color('wb-blue'),mint=color('wb-mint'),gold=color('wb-gold');
+  const {line,circle,rect,label}=brush(c,w,soft);
   if(scene==='astar'){
     const {steps,path}=data;
     const {left,top,size:s}=board(w,h);
@@ -92,34 +98,44 @@ export function paint(canvas, scene, data, position, map, cursor, trail) {
     return;
   }
   const {rows}=data;
-  const left=43,right=w-16,bottom=h-31,top=15;
-  const kal=scene==='kalman';
-  const visible=kal?[1,2,3]:[1];
-  const range=rows.flatMap(row=>visible.map(index=>row[index]));
-  const min=Math.floor(Math.min(0,...range)*2)/2-.1;
-  const max=Math.ceil(Math.max(1.1,...range)*2)/2+.1;
-  const X=t=>left+t*(right-left)/10,Y=x=>bottom-(x-min)/(max-min)*(bottom-top);
-  const step=max-min>4?1:.5;
-  for(let i=Math.ceil(min/step);i<=max/step;i++){
-    const y=Y(i*step);
-    c.globalAlpha=.14;line([[left,y],[right,y]],soft);c.globalAlpha=1;
-    label((i*step).toFixed(1),left-7,y,'right');
-  }
-  for(let t=0;t<=10;t+=2){
-    c.globalAlpha=.14;line([[X(t),top],[X(t),bottom]],soft);c.globalAlpha=1;
-    label(t+' s',X(t),bottom+17);
-  }
-  if(kal){
-    c.globalAlpha=.55;
-    for(const [t,,z] of rows)circle(X(t),Y(z),1.55,gold);
-    c.globalAlpha=1;
-    line(rows.map(row=>[X(row[0]),Y(row[1])]),mint,1.8,[6,4]);
-  }else{
-    line([[left,Y(1)],[right,Y(1)]],mint,1.8,[6,4]);
-    line([[X(4),top],[X(4),bottom]],gold,1,[3,5]);
-  }
-  const col=kal?3:1, pts=rows.map(row=>[X(row[0]),Y(row[col])]);
-  c.globalAlpha=.32;line(pts,blue,2);c.globalAlpha=1;line(pts.slice(0,position+1),blue,2.6);
-  const [x,y]=pts[position];
+  const {left,right}=plotBounds(w), bottom=h-31, top=15;
+  const {points,trace}=plotLayer(c,rows,[scene,w,h,scale,ink,soft,blue,mint,gold],pen=>{
+    const {line,circle,label}=brush(pen,w,soft);
+    const kal=scene==='kalman';
+    const visible=kal?[1,2,3]:[1];
+    const range=rows.flatMap(row=>visible.map(index=>row[index]));
+    const min=Math.floor(Math.min(0,...range)*2)/2-.1;
+    const max=Math.ceil(Math.max(1.1,...range)*2)/2+.1;
+    const X=t=>left+t*(right-left)/10,Y=x=>bottom-(x-min)/(max-min)*(bottom-top);
+    const step=max-min>4?1:.5;
+    for(let i=Math.ceil(min/step);i<=max/step;i++){
+      const y=Y(i*step);
+      pen.globalAlpha=.14;line([[left,y],[right,y]],soft);pen.globalAlpha=1;
+      label((i*step).toFixed(1),left-7,y,'right');
+    }
+    for(let t=0;t<=10;t+=2){
+      pen.globalAlpha=.14;line([[X(t),top],[X(t),bottom]],soft);pen.globalAlpha=1;
+      label(t+' s',X(t),bottom+17);
+    }
+    if(kal){
+      pen.globalAlpha=.55;
+      for(const [t,,z] of rows)circle(X(t),Y(z),1.55,gold);
+      pen.globalAlpha=1;
+      line(rows.map(row=>[X(row[0]),Y(row[1])]),mint,1.8,[6,4]);
+    }else{
+      line([[left,Y(1)],[right,Y(1)]],mint,1.8,[6,4]);
+      line([[X(4),top],[X(4),bottom]],gold,1,[3,5]);
+    }
+    const col=kal?3:1, pts=rows.map(row=>[X(row[0]),Y(row[col])]);
+    pen.globalAlpha=.32;line(pts,blue,2);
+    const trace=new Path2D();
+    for(const [x,y] of pts) trace.lineTo(x,y);
+    return {points:pts,trace};
+  });
+  const [x,y]=points[position];
+  c.save();
+  c.beginPath();c.rect(0,0,x,h);c.clip();
+  c.lineWidth=2.6;c.strokeStyle=blue;c.stroke(trace);
+  c.restore();
   line([[x,top],[x,bottom]],soft,1,[2,5]);circle(x,y,6,ink);circle(x,y,4,blue);
 }

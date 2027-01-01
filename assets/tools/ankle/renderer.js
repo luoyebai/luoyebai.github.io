@@ -1,3 +1,4 @@
+import {watchPalette} from '../../ui/lab.js';
 import * as THREE from '../../vendor/three/three.module.min.js';
 import { OrbitControls } from '../../vendor/three/OrbitControls.js';
 
@@ -69,7 +70,7 @@ export class AnkleRenderer {
     this.meshGeometries = new Map();
     this.projected = new THREE.Vector3();
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -108,8 +109,8 @@ export class AnkleRenderer {
     this._resize = () => this.resize();
     this.resizeObserver = new ResizeObserver(this._resize);
     this.resizeObserver.observe(viewport);
-    this.themeObserver = new MutationObserver(() => { this._theme(); this.render(); });
-    this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+    this.stopWatching = watchPalette(() => { this._theme(); this.render(); });
+
     this._theme();
     this.resetCamera();
     this.resize();
@@ -218,7 +219,6 @@ export class AnkleRenderer {
 
   _theme() {
     const light = document.documentElement.dataset.mode === 'light';
-    this.scene.background = new THREE.Color(light ? 0xdce4ee : 0x121b26);
     this.grid.material.opacity = light ? .27 : .3;
     this.renderer.toneMappingExposure = light ? 1 : 1.1;
   }
@@ -307,7 +307,7 @@ export class AnkleRenderer {
     if (this.disposed) return;
     this.disposed = true;
     this.resizeObserver.disconnect();
-    this.themeObserver.disconnect();
+    this.stopWatching();
     this.controls.removeEventListener('change', this._controlsChange);
     this.controls.dispose();
     for (const label of this.labels) label.element.remove();

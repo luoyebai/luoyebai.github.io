@@ -1,3 +1,4 @@
+import {readInputs, writeInputs, shareLink, followControls, fillRange, fitChoice, watchPalette} from '../../ui/lab.js';
 import { createTeachingMJCF, TEACHING_MODEL } from './ankle-model.js';
 import { inverseKinematics, forwardKinematics, jacobian } from './ankle-math.js';
 import { MotorSimulation, PD_LIMITS } from './simulation.js';
@@ -6,6 +7,14 @@ const $ = id => document.getElementById(id);
 const rad = Math.PI / 180, degrees = angle => angle / rad;
 const angleText = angle => `${degrees(angle).toFixed(2)}°`;
 const query = new URLSearchParams(location.search);
+const sharedFields=()=>$('controls').querySelectorAll('input');
+let sharedModel=query.get('model');
+const {clearLink}=shareLink(document.querySelector('.ankle-lab'),()=>{
+  const url=new URL(location.pathname,location.origin);
+  url.searchParams.set('model',$('model').value);
+  writeInputs(url.searchParams,sharedFields());
+  return url.href;
+},'已复制参数链接，打开后从 0 秒开始');
 let engine, simulation, renderer, descriptor, loading = false, generation = 0;
 let playing = false, visible = true, parentActive = true, frame = 0, lastTime = 0, remainder = 0;
 let replayUntil = null;
@@ -166,9 +175,12 @@ function destroyModel() {
   engine?.dispose(); engine = null; simulation = null;
   history = []; fkSeed = [0, 0]; lastMathTime = -1;
   $('controls').disabled = true;
-  ['camera', 'xray', 'export'].forEach(id => $(id).disabled = true);
+  ['camera', 'xray', 'export', 'share-inputs'].forEach(id => $(id).disabled = true);
 }
 
+function syncField(field) {
+  fillRange(field,field.parentElement.querySelector('output')?.textContent);
+}
 function configureInputs(teaching) {
   const limit = teaching ? 30 : 17;
   const gains = PD_LIMITS[teaching ? 'teaching' : 'limx'];
@@ -187,6 +199,7 @@ function configureInputs(teaching) {
   $('external-load').value = 0; $('load-value').textContent = '0.0 N·m';
   ['roll', 'pitch'].forEach(name => { $(`desired-${name}`).value = 0; $(`desired-${name}-value`).textContent = '0.0°'; });
   $('formula-panel').hidden = !teaching;
+  $('controls').querySelectorAll('input[type=range]').forEach(syncField);
   $('scene-name').textContent = teaching ? '双杆教学模型 · 公式对照' : 'LimX HU-D04 · 左踝';
   $('model-note').textContent = teaching
     ? '教学尺寸 · 双 Y 轴电机 · 固定小腿、无足地接触。公式预测与物理解算可对照；尺寸不代表 G1 或 LimX 真机。'
@@ -245,10 +258,14 @@ async function loadModel() {
     configureInputs(teaching);
     $('engine-badge').textContent = `${engine.version} · 已就绪`;
     $('controls').disabled = false;
-    ['camera', 'xray', 'export'].forEach(id => $(id).disabled = false);
+    ['camera', 'xray', 'export', 'share-inputs'].forEach(id => $(id).disabled = false);
     $('xray').setAttribute('aria-pressed', 'true');
     $('load-cover').hidden = true;
-    status('已就绪。调节电机目标，或点击「只动 A」后开始仿真。');
+    if (sharedModel === $('model').value) {
+      sharedModel=null;
+      readInputs(query,sharedFields(),true);
+      status('已载入链接中的参数。点「开始仿真」从 0 秒开始。');
+    } else status('已就绪。调节电机目标，或点击「只动 A」后开始仿真。');
     update();
   } catch (error) {
     comparisonFactory = null; comparisonConfig = null; $('compare').disabled = true;
@@ -265,12 +282,14 @@ async function loadModel() {
 }
 
 function setTargets(values) {
+  clearLink();
   replayUntil = null;
   try {
     simulation.setTargets(values);
     ['a', 'b'].forEach((name, i) => {
-      $(`target-${name}`).value = degrees(values[i]);
       $(`target-${name}-value`).textContent = `${degrees(values[i]).toFixed(1)}°`;
+      $(`target-${name}`).value = degrees(values[i]);
+      syncField($(`target-${name}`));
     });
     update(simulation.read(), true);
     const disabled = simulation.enabled.map((enabled, i) => enabled ? '' : ['A', 'B'][i]).filter(Boolean).join('、');
@@ -279,9 +298,17 @@ function setTargets(values) {
   } catch (error) { halt(error); }
 }
 
+followControls(document.querySelector('.ankle-lab'));
+fitChoice($('model'));
+$('controls').addEventListener('input',event=>{
+  clearLink();
+  if (event.target.type==='range') syncField(event.target);
+});
 showPreview();
 $('load').addEventListener('click', loadModel);
 $('model').addEventListener('change', () => {
+  clearLink();
+  if ($('model').value !== sharedModel) sharedModel=null;
   showPreview();
   if (engine) return loadModel();
   const teaching = $('model').value === 'teaching';
@@ -321,6 +348,7 @@ $('step').addEventListener('click', () => {
   catch (error) { halt(error); }
 });
 function resetSimulation() {
+  clearLink();
   replayUntil = null;
   setPlaying(false);
   simulation.kp = $('model').value === 'teaching' ? 80 : 180;
@@ -464,18 +492,21 @@ window.addEventListener('message', event => {
 new IntersectionObserver(entries => {
   visible = entries[0].isIntersecting; if (!visible) cancelComparison(); schedule();
 }).observe(document.querySelector('.experiment'));
-const resizeObserver = new ResizeObserver(() => {
-  drawPlot();
-  if (parent !== window) parent.postMessage({type: 'mujoco-size', height: document.body.scrollHeight}, '*');
-});
+const resizeObserver = new ResizeObserver(drawPlot);
+
 resizeObserver.observe(document.body);
 // Repaint paused traces when the site theme changes, even if the layout does not.
-const themeObserver = new MutationObserver(drawPlot);
-themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode', 'data-theme'] });
+const stopWatching = watchPalette(drawPlot);
+
 window.addEventListener('pagehide', event => {
   cancelComparison();
   setPlaying(false);
-  if (!event.persisted) { generation++; destroyModel(); resizeObserver.disconnect(); themeObserver.disconnect(); }
+  if (!event.persisted) { generation++; destroyModel(); resizeObserver.disconnect(); stopWatching(); }
 });
 drawPlot();
+if (sharedModel==='limx'||sharedModel==='teaching') {
+  $('model').value=sharedModel;
+  $('model').dispatchEvent(new Event('change'));
+  $('load-message').textContent='加载后会应用分享的参数。'+$('load-message').textContent;
+}
 if (query.get('autoload') === '1') loadModel();

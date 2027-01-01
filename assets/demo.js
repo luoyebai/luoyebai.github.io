@@ -29,6 +29,10 @@
     state.lastActive = active;
     state.frame.contentWindow.postMessage({ __demoToken: state.token, type: 'activity', payload: { active: active } }, '*');
   }
+  function sendAppearance(state, css) {
+    if (!state.frame || !state.frame.contentWindow) return;
+    state.frame.contentWindow.postMessage({ __demoToken: state.token, type: 'appearance', payload: css }, '*');
+  }
   function refreshActivity() {
     activityFrame = 0;
     panels.forEach(function (panel) {
@@ -99,6 +103,14 @@
       var message = event.data;
       if (event.source !== parent || !message || message.__demoToken !== token) return;
       if (message.type === 'dispose') { dispose(); return; }
+      if (disposed) return;
+      if (message.type === 'appearance') {
+        var style = document.getElementById('demo-theme');
+        if (!style || typeof message.payload !== 'string' || style.textContent === message.payload) return;
+        style.textContent = message.payload;
+        window.dispatchEvent(new Event('demo-theme'));
+        return;
+      }
       if (message.type !== 'activity') return;
       parentActive = !!(message.payload && message.payload.active === true);
       sync();
@@ -120,25 +132,26 @@
     var names = ['--accent', '--accent-2', '--accent-softer', '--accent-contrast', '--font-sans', '--text', '--text-2', '--text-3',
                  '--surface', '--surface-2', '--surface-3', '--border', '--border-2',
                  '--radius', '--radius-sm', '--font-mono', '--font-body',
-                 '--ok', '--warn', '--danger'];
-    var out = [];
+                 '--ok', '--warn', '--danger', '--tok-number', '--tok-string', '--font-scale', '--ring'];
+    var mode = document.documentElement.dataset.mode === 'light' ? 'light' : 'dark';
+    var out = ['color-scheme:' + mode];
     names.forEach(function (n) {
       var v = cs.getPropertyValue(n).trim();
       if (v) out.push(n + ':' + v);
     });
     out.push('--demo-bg:' + resolveColor(
       'color-mix(in oklab, var(--surface) 82%, var(--bg))', '#14161d'));
-    return ':root{' + out.join(';') + '}';
+    return (':root{' + out.join(';') + '}').replace(/</g, '\\3c ');
   }
   function sandboxDoc(payload, token, themeCss) {
     var json = JSON.stringify(payload).replace(/</g, '\\u003c');
     return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
       selectStyles(payload.code) +
-      '<style>' + themeCss +
+      '<style id="demo-theme">' + themeCss + '</style><style>' +
       '*,*::before,*::after{box-sizing:border-box}' +
       'html,body{margin:0;background:var(--demo-bg,#14161d)}' +
-      'body{font-family:var(--font-body,system-ui,sans-serif);font-size:14px;line-height:1.65;' +
+      'body{font-family:var(--font-sans,system-ui,sans-serif);font-size:calc(14px * var(--font-scale,1));line-height:1.65;' +
       'color:var(--text,#e8e8ef);padding:14px 16px;word-break:break-word}' +
       '#demo-root:empty{display:none}' +
       'canvas,svg,video{max-width:100%;height:auto}' +
@@ -291,10 +304,16 @@
       frame.setAttribute('title', '可运行示例的运行结果');
       var book = panel.dataset && panel.dataset.notebook && window.BlogNotebook
         ? window.BlogNotebook.create(panel, panel.dataset.notebook) : null;
-      frame.srcdoc = sandboxDoc({ lang: lang, code: code, notebook: book && book.initial() }, token, themeVars());
+      var palette = themeVars();
+      frame.srcdoc = sandboxDoc({ lang: lang, code: code, notebook: book && book.initial() }, token, palette);
       state.frame = frame;
       sessions[token] = { panel: panel, frame: frame, state: state, book: book };
-      frame.addEventListener('load', function () { if (state.frame === frame) sendActivity(state, true); });
+      frame.addEventListener('load', function () {
+        if (state.frame !== frame) return;
+        sendActivity(state, true);
+        var current = themeVars();
+        if (palette !== current) sendAppearance(state, current);
+      });
       mountEl.innerHTML = '';
       mountEl.appendChild(frame);
       stage.hidden = false;
@@ -424,10 +443,14 @@
       refreshActivity();
     });
     if (window.Theme && Theme.onChange) {
-      Theme.onChange(function () {
-        document.querySelectorAll('.demo[data-demo]').forEach(function (p) {
-          if (p.__demoReset) p.__demoReset();
-        });
+      var previousPalette;
+      Theme.onChange(function (state) {
+        if (!Object.keys(sessions).length) { previousPalette = undefined; return; }
+        var key = [state.theme, state.mode, state.accent, state.font, state.scale, state.glass].join('/');
+        if (key === previousPalette) return;
+        previousPalette = key;
+        var css = themeVars();
+        Object.keys(sessions).forEach(function (token) { sendAppearance(sessions[token].state, css); });
       });
     }
   }

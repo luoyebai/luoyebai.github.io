@@ -36,12 +36,14 @@
 <link rel="canonical" href="https://luoyebai.github.io/lab/g2-mpc/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/tools/g2-mpc/lab.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/catalog.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/lab-ui.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/tools/g2-mpc/lab.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/ui/select.css?v=f174d77c">
 
 
 
@@ -187,12 +189,20 @@
 <main id="main">
 
 <script>
+  // The embedding article already owns the backdrop, navigation and appearance controls.
   if (new URLSearchParams(location.search).get('embed') === '1') {
-    document.documentElement.classList.add('g2-embed');
+    document.documentElement.classList.add('lab-embed', 'g2-embed');
     document.querySelector('.bg-layer')?.remove();
   }
 </script>
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script>
+
+
+<script type="importmap">{"imports":{
+  "/assets/ui/lab.js":"/assets/ui/lab.js?v=f174d77c",
+
+  "/assets/ui/plot.js":"/assets/ui/plot.js?v=f174d77c",
+  "/assets/tools/g2-mpc/view.mjs":"/assets/tools/g2-mpc/view.mjs?v=f174d77c",
+  "three":"/assets/vendor/three/three.module.min.js"}}</script>
 <header class="list-head catalog-head">
   <div>
     <a class="back" href="/lab/">← 返回实验室</a>
@@ -203,8 +213,8 @@
 </header>
 
 
-<section class="section g2" id="g2-lab" aria-label="G2 移动操作仿真">
-  <div class="g2-shell">
+<section class="section g2 lab-ui" id="g2-lab" aria-label="G2 移动操作仿真">
+  <div class="g2-shell ui-panel lab-surface lab-workspace">
     <div class="g2-line g2-top">
       <div class="g2-modes" role="group" aria-label="可动自由度">
         <button type="button" data-mode-id="arms" aria-pressed="false">仅双臂 <small>14</small></button>
@@ -214,11 +224,11 @@
       <span class="g2-status" role="status" id="g2-status">正在加载物理引擎</span>
     </div>
     <div class="g2-grid">
-      <div class="g2-sim">
-        <div class="g2-scene">
+      <div class="g2-sim lab-pin">
+        <div class="g2-scene lab-stage">
           <div id="g2-viz" role="img" aria-label="G2 双手追踪物体两侧的目标。拖动旋转视角，滚轮缩放。"></div>
           <div class="g2-viewmark"><b id="g2-mark">G2 · CRS</b><span>MuJoCo 3.14 · TinyMPC</span></div>
-          <div class="g2-cam">
+          <div class="g2-cam" role="group" aria-label="选择视角">
             <button type="button" data-cam="iso" aria-pressed="true">斜视</button>
             <button type="button" data-cam="side" aria-pressed="false">侧视</button>
             <button type="button" data-cam="top" aria-pressed="false">俯视</button>
@@ -233,29 +243,30 @@
           <button type="button" id="g2-next" aria-label="前进一帧" disabled>+</button>
           <output id="g2-clock" for="g2-time">0.00 / 5.00 s</output>
         </div>
-        <div class="g2-live" aria-label="当前帧">
-          <div><span>左手误差</span><b id="g2-left">—</b><small>mm</small></div>
-          <div><span>右手误差</span><b id="g2-right">—</b><small>mm</small></div>
-          <div><span>底盘行程</span><b id="g2-base">—</b><small>mm</small></div>
-          <div><span>支撑余量</span><b id="g2-com">—</b><small>mm</small></div>
+        <div class="g2-live lab-metrics" aria-label="当前帧">
+          <div><span>左手误差 <small>mm</small></span><b id="g2-left">—</b></div>
+          <div><span>右手误差 <small>mm</small></span><b id="g2-right">—</b></div>
+          <div><span>底盘行程 <small>mm</small></span><b id="g2-base">—</b></div>
+          <div><span>支撑余量 <small>mm</small></span><b id="g2-com">—</b></div>
         </div>
       </div>
-      <div class="g2-inputs">
+      <div class="g2-inputs lab-controls">
         <div class="g2-line"><h2>目标与时间</h2><button class="g2-link" id="g2-reset" type="button">恢复默认</button></div>
         <div id="g2-presets" aria-label="预设轨迹" role="group"></div>
         <form id="g2-settings">
-          <label>前移 <output for="g2-x"></output><input type="range" id="g2-x" name="dx" min="0" max="85" value="60" step="1" data-unit="cm"></label>
-          <label>向左 <output for="g2-y"></output><input type="range" id="g2-y" name="dy" min="-18" max="18" value="10" step="1" data-unit="cm"></label>
-          <label>升高 <output for="g2-z"></output><input type="range" id="g2-z" name="dz" min="-30" max="15" value="-6" step="1" data-unit="cm"></label>
-          <label>偏航 <output for="g2-yaw"></output><input type="range" id="g2-yaw" name="yaw" min="-15" max="15" value="8" step="1" data-unit="°"></label>
-          <label>用时 <output for="g2-duration"></output><input type="range" id="g2-duration" name="seconds" min="3" max="8" value="4" step=".5" data-unit="s"></label>
+          <label for="g2-x">前移 <output aria-hidden="true" for="g2-x"></output><input type="range" id="g2-x" name="dx" min="0" max="85" value="60" step="1" data-unit="cm"></label>
+          <label for="g2-y">向左 <output aria-hidden="true" for="g2-y"></output><input type="range" id="g2-y" name="dy" min="-18" max="18" value="10" step="1" data-unit="cm"></label>
+          <label for="g2-z">升高 <output aria-hidden="true" for="g2-z"></output><input type="range" id="g2-z" name="dz" min="-30" max="15" value="-6" step="1" data-unit="cm"></label>
+          <label for="g2-yaw">偏航 <output aria-hidden="true" for="g2-yaw"></output><input type="range" id="g2-yaw" name="yaw" min="-15" max="15" value="8" step="1" data-unit="°"></label>
+          <label for="g2-duration">用时 <output aria-hidden="true" for="g2-duration"></output><input type="range" id="g2-duration" name="seconds" min="3" max="8" value="4" step=".5" data-unit="s"></label>
           <details id="g2-advanced">
             <summary>预瞄与模型偏差</summary>
-            <label>底盘代价系数 <output for="g2-cost"></output><input type="range" id="g2-cost" name="cost" min=".5" max="4" value="1" step=".5" data-unit="×"></label>
+            <label for="g2-cost">底盘代价系数 <output aria-hidden="true" for="g2-cost"></output><input type="range" id="g2-cost" name="cost" min=".5" max="4" value="1" step=".5" data-unit="×"></label>
             <label><input type="checkbox" name="preview" checked> 预瞄 240 ms</label>
             <label><input type="checkbox" name="lag"> 放慢被控位置环和底盘响应</label>
             <label><input type="checkbox" name="extend"> 延长迭代上限至 4,000 轮</label>
-            <p>取消预瞄会把当前参考填满时域。慢响应只改变被控模型。基准上限 400 轮，延长迭代只用于离线分析，停止公差保持 1e-3。</p>
+            <p>关掉预瞄，控制器会假定目标停在当前帧。放慢响应，只改变仿真里机器人的动作速度。</p>
+            <p>默认最多算 400 轮，停止公差为 0.001。延长迭代便于离线比较。</p>
           </details>
           <button class="g2-primary" id="g2-run" type="submit" disabled>计算三种方案</button>
         </form>
@@ -267,15 +278,21 @@
         <h2>双手位置误差 <small>RMS · mm</small></h2>
         <div class="g2-trace-key"><span>实际值 <b id="g2-err">—</b></span><span>逆解残差 <b id="g2-ik">—</b></span></div>
       </div>
-      <canvas id="g2-trace" aria-label="位置误差随时间的变化。点击曲线定位到对应帧。"></canvas>
-      <div class="g2-line"><h2>同一目标，三种分工</h2><button type="button" id="g2-download" class="g2-link" disabled>导出本次 CSV ↓</button></div>
-      <div class="g2-table">
+      <canvas id="g2-trace" aria-label="位置误差随时间的变化。沿曲线拖动，或用时间轴选择对应帧。"></canvas>
+      <div class="g2-line" data-lab-actions>
+        <h2>同一目标，三种分工</h2>
+        <div class="lab-result-actions">
+          <button type="button" id="g2-share" data-lab-share class="g2-link" disabled>复制这一帧的链接</button>
+          <button type="button" id="g2-download" class="g2-link" disabled>导出 CSV ↓</button>
+        </div>
+      </div>
+      <div class="g2-table g2-compare" role="region" aria-label="三种方案的误差与行程，单位毫米">
         <table>
-          <thead><tr><th>可动部分</th><th>运动 RMS</th><th>保持后</th><th>单手峰值</th><th>间距峰差</th><th>底盘行程</th></tr></thead>
+          <thead><tr><th scope="col">可动部分</th><th scope="col">运动 RMS</th><th scope="col">保持后</th><th scope="col">单手峰值</th><th scope="col">间距峰差</th><th scope="col">底盘行程</th></tr></thead>
           <tbody id="g2-rows"></tbody>
         </table>
       </div>
-      <p class="g2-note">表中单位均为 mm。点选任意一行，在同一帧比较三种方案。曲线末段浅色区域为保持期。</p>
+      <p class="g2-note">沿曲线拖动可以暂停定位。单位为毫米。点选方案，比较同一帧的姿势。曲线末尾的阴影是保持目标的 1 秒。</p>
       <div class="g2-filter">
         <div class="g2-line">
           <h2>按误差筛选</h2>
@@ -291,20 +308,40 @@
           <p id="g2-decision" role="status">正在计算候选轨迹</p>
           <button class="g2-link" id="g2-locate" type="button" hidden>查看关键帧</button>
         </div>
-        <p class="g2-note">按 14、19、22 维的顺序筛选有效轨迹。只比较 20 ms 采样点的位置误差，未检查接触力、避障或倾覆风险。</p>
+        <p class="g2-note">先试双臂，再加躯干，最后加底盘。每 20 毫秒检查一次位置误差，未评估碰撞、接触力和倾覆风险。</p>
       </div>
       <p id="g2-fault" role="alert" hidden></p>
       <details class="g2-more">
         <summary>关节指令、预测与几何检查</summary>
         <p id="g2-extra"></p>
-        <div class="g2-table"><table>
+        <div class="g2-table" role="region" tabindex="0" aria-label="关节与底盘状态"><table>
           <thead><tr><th>轴</th><th>目标</th><th>实测</th><th>本拍指令</th><th>单位</th></tr></thead>
           <tbody id="g2-joints"></tbody>
         </table></div>
-        <p>关节指令为位置，底盘指令为世界坐标系下的速度。最后一帧显示前一拍指令。支撑余量取质心投影到轮心矩形最近边的有符号距离，仅用于静态筛查。两臂包围球检查不覆盖机身和环境。</p>
+        <ul>
+          <li>关节给位置，底盘给世界坐标系下的速度。最后一帧沿用上一帧的指令。</li>
+          <li>支撑余量是质心投影到轮心矩形最近边的有符号距离，只供静态对照。</li>
+          <li>包围球只检查两臂之间的距离，未覆盖机身和环境。</li>
+        </ul>
       </details>
     </div>
   </div>
+  <section class="lab-guide lab-columns ui-panel" aria-label="双手转运实验步骤">
+    <div>
+      <h2>手够不着，底盘要不要动？</h2>
+      <ol>
+        <li><strong>选「向前转运」。</strong> 双手要在 4 秒内向前送出 60 厘米。把时间轴拖到第 4 秒，看看目标和双手之间还有多远。</li>
+        <li><strong>保持这一帧。</strong> 依次切换「仅双臂」「上半身」「上半身 + 底盘」。比较手的位置，也看底盘走了多远。</li>
+        <li><strong>把上限设为 1 毫米。</strong> 从「保持后双手 RMS」换到「全程单手峰值」，点「查看峰值帧」。最后能对准，途中也一直对得准吗？</li>
+      </ol>
+    </div>
+    <div>
+      <h2>表格里的误差怎么看？</h2>
+      <p><strong>运动 RMS</strong> 把运动期间两只手的位置误差一起算均方根。大偏差会让这个数明显变大。</p>
+      <p><strong>保持后</strong> 只看目标停住 1 秒后的最后一帧。<strong>单手峰值</strong> 找出全程偏得最远的那一只手、那一帧。</p>
+      <p>两只手都往同一边偏，间距也可能刚好合适。<strong>间距峰差</strong> 要和双手位置误差一起看。</p>
+    </div>
+  </section>
   <div class="g2-resources">
     <p>G2 CRS 公开模型 · 无负载 · 自由空间 · 平面底盘。手边的虚拟横杆只表示双手目标。仿真省略接触、舵轮转向和抓取力，页面不连接硬件。</p>
     <div><a href="/posts/agibot-g2-whole-body-mpc/" target="_blank" rel="noopener">从目标到指令</a>
@@ -315,7 +352,8 @@
   </div>
   <noscript>请启用 JavaScript 和 WebAssembly 运行实验。文章及基准表可以直接阅读。</noscript>
 </section>
-<script type="module" src="/assets/tools/g2-mpc/app.mjs?v=76dfb12c"></script>
+<script defer src="/assets/tools/embed.js?v=f174d77c"></script>
+<script type="module" src="/assets/tools/g2-mpc/app.mjs?v=f174d77c"></script>
 </main>
 
 <footer class="footer">
@@ -862,9 +900,9 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

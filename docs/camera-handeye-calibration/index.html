@@ -36,11 +36,14 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/camera-handeye-calibration/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
+
+
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
 
 
@@ -227,6 +230,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 16
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -259,19 +264,19 @@
         
         <li>
           <button type="button" data-deck-goto="1">
-            <span class="ol-no">1</span>两次标定之间还差一个位姿
+            <span class="ol-no">1</span>看到一个角点，离算出它的位置还差几步？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="2">
-            <span class="ol-no">2</span>用明确记号避免方向混乱
+            <span class="ol-no">2</span>变换方向，看下标怎么读
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="3">
-            <span class="ol-no">3</span>相机投影模型
+            <span class="ol-no">3</span>同一个像素，可能对应多远的点？
           </button>
         </li>
         
@@ -283,7 +288,7 @@
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>采集内参图像
+            <span class="ol-no">5</span>拍 20 张正面的棋盘，够吗？
           </button>
         </li>
         
@@ -319,13 +324,13 @@
         
         <li>
           <button type="button" data-deck-goto="11">
-            <span class="ol-no">11</span>眼在手上的坐标链
+            <span class="ol-no">11</span>手在动，桌上的棋盘会跟着动吗？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="12">
-            <span class="ol-no">12</span>AX = XB 从哪里来
+            <span class="ol-no">12</span>两张照片，怎么写出 AX = XB？
           </button>
         </li>
         
@@ -337,7 +342,7 @@
         
         <li>
           <button type="button" data-deck-goto="14">
-            <span class="ol-no">14</span>验证比“返回矩阵”更重要
+            <span class="ol-no">14</span>算出矩阵以后，怎样知道准不准？
           </button>
         </li>
         
@@ -363,38 +368,48 @@
       </section>
       
       <section class="slide" data-slide="1" id="2"
-               data-title="两次标定之间还差一个位姿">
-        <div class="slide-inner"><h2>两次标定之间还差一个位姿</h2>
+               data-title="看到一个角点，离算出它的位置还差几步？">
+        <div class="slide-inner"><h2>看到一个角点，离算出它的位置还差几步？</h2>
+<div class="deck-fragment"><p>假设相机装在机械臂末端，棋盘固定在桌上。机器人要知道棋盘在哪里，先回答三个问题。</p></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>标定</th><th>输出</th><th>作用</th></tr></thead>
+<thead><tr><th>问题</th><th>用什么求</th><th>得到什么</th></tr></thead>
 <tbody>
-<tr><td>相机内参</td><td>K、畸变系数</td><td>连接相机三维坐标与像素</td></tr>
-<tr><td>单帧目标位姿</td><td>目标到相机的变换</td><td>解释标定板相对相机的位置</td></tr>
-<tr><td>手眼外参</td><td>相机到末端的固定变换</td><td>把视觉结果接到机器人坐标链</td></tr>
+<tr><td>空间里的点会落在哪个像素？</td><td>相机标定</td><td>内参矩阵 K 和畸变系数</td></tr>
+<tr><td>这张照片里的棋盘相对相机在哪儿？</td><td>单帧位姿估计 PnP</td><td>棋盘到相机的变换</td></tr>
+<tr><td>相机固定在手腕的什么位置？</td><td>手眼标定</td><td>相机到末端的变换</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><ul><li>重新对焦、改变分辨率或裁剪图像后，复核内参。</li><li>相机支架移动过，就要复核手眼外参。</li></ul></div></div>
+<div class="deck-fragment"><ul><li>换分辨率、裁剪画面或重新对焦，复核内参。</li><li>松过相机支架，即便照片依然清晰，也得复核手眼外参。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="2" id="3"
-               data-title="用明确记号避免方向混乱">
-        <div class="slide-inner"><h2>用明确记号避免方向混乱</h2>
-<div class="deck-fragment"><p><code>T_A_B</code> 是一个 4×4 齐次矩阵，把点的坐标<strong>从 B 系变换到 A 系</strong>。</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">p_A = T_A_B · p_B
-T_A_C = T_A_B · T_B_C
-inverse(T_A_B) = T_B_A</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>用 <code>[x, y, z, 1]</code> 表示点的齐次坐标。两段变换相乘时，先看中间的坐标系标签能不能对上。</p>
-<p>长度统一用米。旋转可以用矩阵、旋转向量或四元数表示，要说明具体约定。</p></div></div>
+               data-title="变换方向，看下标怎么读">
+        <div class="slide-inner"><h2>变换方向，看下标怎么读</h2>
+<div class="deck-fragment"><p><code>T_A_B</code> 把点的坐标<strong>从 B 系换到 A 系</strong>。它是一个 4 × 4 矩阵。点写成列向量 <span class="math-wrap"><span class="math-inline" data-tex="[x,y,z,1]^\mathsf{T}">[x,y,z,1]^\mathsf{T}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p></div>
+<div class="deck-fragment"><div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
+p_A &amp;= T_{AB}\,p_B \\
+T_{AC} &amp;= T_{AB}\,T_{BC}
+\end{aligned}">$$\begin{aligned}
+p_A &amp;= T_{AB}\,p_B \\
+T_{AC} &amp;= T_{AB}\,T_{BC}
+\end{aligned}$$</div></div></div>
+<div class="deck-fragment"><ol><li>点在 C 里，从右往左读。先经过 <span class="math-wrap"><span class="math-inline" data-tex="T_{BC}">T_{BC}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 到 B，再经过 <span class="math-wrap"><span class="math-inline" data-tex="T_{AB}">T_{AB}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 到 A。</li><li>从 A 回 B，用逆矩阵 <span class="math-wrap"><span class="math-inline" data-tex="T_{BA}=T_{AB}^{-1}">T_{BA}=T_{AB}^{-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</li><li>所有长度统一用米。使用旋转向量或四元数时，先核对约定。</li></ol></div>
+<div class="deck-fragment"><p><a href="/lab/kinematics/">在三维视图里试一下</a>，把 C 挂在 B 下，转动 B，观察点 P 在 A 里的读数。实验室界面用厘米。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3" id="4"
-               data-title="相机投影模型">
-        <div class="slide-inner"><h2>相机投影模型</h2>
-<div class="deck-fragment"><p>先忽略畸变。在相机坐标系中选一个镜头前方的点，满足 <code>Zc &gt; 0</code>。</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="3"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">u = fx · Xc / Zc + cx
-v = fy · Yc / Zc + cy
-K = [[fx, 0, cx], [0, fy, cy], [0, 0, 1]]</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>焦距和主点坐标都以像素为单位。反过来，想从一个像素确定空间点，还缺一个量，就是<strong>深度</strong>。</p>
-<p>实际处理图像时，针孔镜头和鱼眼镜头要选用各自的畸变模型和接口。</p></div></div>
+               data-title="同一个像素，可能对应多远的点？">
+        <div class="slide-inner"><h2>同一个像素，可能对应多远的点？</h2>
+<div class="deck-fragment"><p>暂时忽略畸变。把相机前方的点 <span class="math-wrap"><span class="math-inline" data-tex="(X_c,Y_c,Z_c)">(X_c,Y_c,Z_c)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 投到图像上，深度 <span class="math-wrap"><span class="math-inline" data-tex="Z_c&gt;0">Z_c&gt;0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p></div>
+<div class="deck-fragment"><div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
+u &amp;= f_x\frac{X_c}{Z_c}+c_x \\
+v &amp;= f_y\frac{Y_c}{Z_c}+c_y
+\end{aligned}">$$\begin{aligned}
+u &amp;= f_x\frac{X_c}{Z_c}+c_x \\
+v &amp;= f_y\frac{Y_c}{Z_c}+c_y
+\end{aligned}$$</div></div></div>
+<div class="deck-fragment"><ul><li>焦距 <span class="math-wrap"><span class="math-inline" data-tex="f_x=600">f_x=600</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 像素，主点横坐标 <span class="math-wrap"><span class="math-inline" data-tex="c_x=320">c_x=320</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。点在光轴右侧 0.1 m，深度 1 m，算得 <span class="math-wrap"><span class="math-inline" data-tex="u=380">u=380</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</li><li>把横向距离和深度同时变成两倍，比例没变，<span class="math-wrap"><span class="math-inline" data-tex="u">u</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 仍是 380。竖直方向同理。<strong>知道像素，还缺深度。</strong></li></ul></div>
+<div class="deck-fragment"><div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="K=\begin{bmatrix}f_x &amp; 0 &amp; c_x\\0 &amp; f_y &amp; c_y\\0&amp;0&amp;1\end{bmatrix}">$$K=\begin{bmatrix}f_x &amp; 0 &amp; c_x\\0 &amp; f_y &amp; c_y\\0&amp;0&amp;1\end{bmatrix}$$</div></div>
+<p>真实图像还要处理畸变。针孔和鱼眼镜头应选对应的模型和接口。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4" id="5"
@@ -429,15 +444,12 @@ depth<span class="tok-punct">.</span><span class="tok-function">addEventListener
       </section>
       
       <section class="slide" data-slide="5" id="6"
-               data-title="采集内参图像">
-        <div class="slide-inner"><h2>采集内参图像</h2>
-<div class="deck-fragment"><p>选一块平整的标定板，记下<strong>内角点</strong>的列数、行数和方格边长。</p></div>
-<div class="deck-fragment"><ul><li>移动标定板，让角点覆盖画面中心、边缘和四角。</li></ul></div>
-<div class="deck-fragment"><ul><li>改变倾角、距离和位置，别总在同一距离正对镜头。</li></ul></div>
-<div class="deck-fragment"><ul><li>各张图像保持相同的焦距、分辨率和对焦策略。</li></ul></div>
-<div class="deck-fragment"><ul><li>剔除严重模糊、遮挡或角点误检的样本，原图留作复查。</li></ul></div>
-<div class="deck-fragment"><p>可以先拍约 20 张。验收时重点看视角和画面覆盖是否充分。</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="model"><img width="760" height="460" loading="lazy" srcset="/assets/responsive/6e772fec20a57823f019-480.webp 480w, /assets/docs/lab/arm.webp 760w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/lab/arm.webp" alt="实验室中的 UR5e 机械臂与末端目标" decoding="async"><figcaption>把标定板拍到画面四角，再换个倾角。</figcaption></figure></div></div>
+               data-title="拍 20 张正面的棋盘，够吗？">
+        <div class="slide-inner"><h2>拍 20 张正面的棋盘，够吗？</h2>
+<div class="deck-fragment"><p>波奇把棋盘举在画面中央，连拍 20 张。照片很多，角点却都落在差不多的位置，画面边缘几乎没测到。</p>
+<p><strong>换位置，也换角度。</strong> 把板移向四角，左右倾斜，换几个距离。每张都要看清完整的内角点。</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/96a22b9fcc4538ff6c99-480.webp 480w, /assets/responsive/96a22b9fcc4538ff6c99-864.webp 864w, /assets/responsive/96a22b9fcc4538ff6c99-1280.webp 1280w, /assets/docs/lessons/bocchi-calibrate.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/bocchi-calibrate.webp" alt="波奇把平整的黑白棋盘倾斜举在相机镜头前" decoding="async"><figcaption>同一块板，多拍几个不同的角度</figcaption></figure></div>
+<div class="deck-fragment"><ol><li>拍照前先<strong>数清内角点</strong>的列数和行数，量好方格边长。固定焦距、分辨率和对焦设置。</li><li>先拍约 20 张，翻一遍照片，看看<strong>中心、边缘和四角</strong>有没有漏掉的地方。</li><li>保留原图，标定时<strong>剔除坏样本</strong>，比如棋盘模糊、被遮挡或角点找错的照片。</li></ol></div></div>
       </section>
       
       <section class="slide" data-slide="6" id="7"
@@ -511,25 +523,24 @@ rms <span class="tok-operator">=</span> np<span class="tok-punct">.</span><span 
       </section>
       
       <section class="slide" data-slide="11" id="12"
-               data-title="眼在手上的坐标链">
-        <div class="slide-inner"><h2>眼在手上的坐标链</h2>
-<div class="deck-fragment"><p>标定板固定在桌上，相机随末端移动。沿坐标链换算后，<strong>同一点在基座中的位置应保持不变</strong>。</p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="2"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">T_base_gripper(i) · T_gripper_camera · T_camera_target(i)
-    = T_base_target  （应保持不变）</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>左边第一项是机器人末端位姿，第三项由 PnP 算出。中间那项就是要找的<strong>相机到末端的固定变换</strong>。</p>
-<p>先查机器人接口给的是 gripper → base 还是反向变换，别只凭变量名判断。</p></div></div>
+               data-title="手在动，桌上的棋盘会跟着动吗？">
+        <div class="slide-inner"><h2>手在动，桌上的棋盘会跟着动吗？</h2>
+<div class="deck-fragment"><p>标定板固定在桌上，相机装在手腕上。把同一角点换算到基座坐标系，两次读数应该接近。</p></div>
+<div class="deck-fragment"><div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="T_{\mathrm{base,board}}=G_i\,X\,C_i">$$T_{\mathrm{base,board}}=G_i\,X\,C_i$$</div></div></div>
+<div class="deck-fragment"><p>从右往左读这条链，<code>i</code> 表示第几次拍照。</p>
+<ol><li><span class="math-wrap"><span class="math-inline" data-tex="C_i">C_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 把点从<strong>棋盘坐标系变到相机坐标系</strong>。用照片里的角点和 PnP 算出它。</li><li><span class="math-wrap"><span class="math-inline" data-tex="X">X</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 把点从<strong>相机变到末端</strong>。支架把两者固定在一起，这个不变的量就是我们要标定的。</li><li><span class="math-wrap"><span class="math-inline" data-tex="G_i">G_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 把点从<strong>末端变到基座</strong>。从机器人读取，接口给的方向相反就先求逆。</li></ol></div>
+<div class="deck-fragment"><p>刚才为算内参可以移动棋盘。从这一步开始，<strong>固定棋盘，只动机械臂</strong>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="12" id="13"
-               data-title="AX = XB 从哪里来">
-        <div class="slide-inner"><h2>AX = XB 从哪里来</h2>
-<div class="deck-fragment"><ul><li>机器人的末端位姿记作 <code>G_i = T_base_gripper(i)</code>。</li><li>标定板在相机中的位姿记作 <code>C_i = T_camera_target(i)</code>。</li><li>待求的固定变换为 <code>X = T_gripper_camera</code>。</li></ul></div>
-<div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="4"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">G_i X C_i = G_j X C_j
-A = inverse(G_j) G_i
-B = C_j inverse(C_i)
-A X = X B</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>联立两帧的方程，标定板相对基座的固定位姿就消去了。</p>
-<p>只做平移或只绕同一根轴转动，约束都不够。采集时要<strong>绕多根不平行的轴旋转</strong>，覆盖不同姿态。</p></div></div>
+               data-title="两张照片，怎么写出 AX = XB？">
+        <div class="slide-inner"><h2>两张照片，怎么写出 AX = XB？</h2>
+<div class="deck-fragment"><p><strong>第一步，写两次。</strong> 用第 <span class="math-wrap"><span class="math-inline" data-tex="i">i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 帧和第 <span class="math-wrap"><span class="math-inline" data-tex="j">j</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 帧算出的棋盘位姿应该相同。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="G_i X C_i = G_j X C_j">$$G_i X C_i = G_j X C_j$$</div></div></div>
+<div class="deck-fragment"><p><strong>第二步，整理等式。</strong> 左乘 <span class="math-wrap"><span class="math-inline" data-tex="G_j^{-1}">G_j^{-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，右乘 <span class="math-wrap"><span class="math-inline" data-tex="C_i^{-1}">C_i^{-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。顺序不能换。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\underbrace{G_j^{-1}G_i}_{A}\,X = X\,\underbrace{C_j C_i^{-1}}_{B}">$$\underbrace{G_j^{-1}G_i}_{A}\,X = X\,\underbrace{C_j C_i^{-1}}_{B}$$</div></div></div>
+<div class="deck-fragment"><p><strong>第三步，多拍几组。</strong> 一对照片只给出一组相对运动。只平移或绕同一根轴转，约束不够。</p>
+<p>采集时要绕多根不平行的轴旋转，再把这些数据放在一起求解。</p></div></div>
       </section>
       
       <section class="slide" data-slide="13" id="14"
@@ -547,14 +558,12 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
       </section>
       
       <section class="slide" data-slide="14" id="15"
-               data-title="验证比“返回矩阵”更重要">
-        <div class="slide-inner"><h2>验证比“返回矩阵”更重要</h2>
-<div class="deck-fragment"><p>选取未参与求解的新姿态，逐帧计算 <code>H_i = G_i X C_i</code>，再求相对首帧的变换 <code>D_i = inverse(H_0) H_i</code>。</p>
-<p>标定板静止时，<strong><code>D_i</code> 应接近单位矩阵</strong>。</p></div>
-<div class="deck-fragment"><ul><li>平移偏差取 <code>D_i</code> 最后一列前三项的向量长度，乘 1000 换算为毫米。例如 <code>[0.003, 0.004, 0]</code> 米对应 5 mm。</li><li>旋转偏差取 <code>cv2.Rodrigues(D_i[:3, :3])[0]</code> 的模长，单位为弧度。</li></ul></div>
-<div class="deck-fragment"><p>再选一个独立目标，验证视觉点在 base 坐标系中的位置，记录毫米误差和角度误差。</p>
-<p>若只有训练姿态误差小，先查姿态覆盖和运动退化，再核对时间同步、标定板尺寸和机器人运动学误差。</p></div>
-<div class="deck-fragment"><p>眼在手外时，相机固定在机械臂外部，坐标链变了，要重新核对输入方向。</p></div></div>
+               data-title="算出矩阵以后，怎样知道准不准？">
+        <div class="slide-inner"><h2>算出矩阵以后，怎样知道准不准？</h2>
+<div class="deck-fragment"><ol><li>用几个新姿态再拍几张，<strong>这批照片不参与求解</strong>。逐张计算棋盘在基座中的位姿 <span class="math-wrap"><span class="math-inline" data-tex="H_i=G_i X C_i">H_i=G_i X C_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</li><li>每张都<strong>和第一张比</strong>，算出 <span class="math-wrap"><span class="math-inline" data-tex="D_i=H_0^{-1}H_i">D_i=H_0^{-1}H_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。棋盘一直没动，结果应该接近单位矩阵。</li><li>具体差多少？把<strong>位置偏差</strong>和<strong>角度偏差</strong>分开算。</li></ol></div>
+<div class="deck-fragment"><ul><li>平移看最后一列的前三项。比如 <code>[0.003, 0.004, 0]</code> 米，向量长度就是 <strong>5 mm</strong>。</li><li>旋转看 <code>cv2.Rodrigues(D_i[:3, :3])[0]</code> 的模长，单位为弧度。</li></ul></div>
+<div class="deck-fragment"><p>再用位置已知的独立目标核对绝对误差。偏差大时，检查姿态覆盖、对时、格子尺寸和机器人运动学。</p>
+<p>如果相机固定在手外，坐标链也要跟着改。</p></div></div>
       </section>
       
       <section class="slide" data-slide="15" id="16"
@@ -1142,11 +1151,16 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
-<script src="/assets/demo.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script defer src="/assets/vendor/katex/katex.min.js"></script>
+
+
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
+<script src="/assets/demo.js?v=f174d77c" defer></script>
+<script src="/assets/math.js?v=f174d77c" defer></script>
+
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

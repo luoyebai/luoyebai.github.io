@@ -36,12 +36,15 @@
 <link rel="canonical" href="https://luoyebai.github.io/lab/kinematics/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/tools/kinematics/lab.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/catalog.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/lab-ui.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/ui/bench.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/tools/kinematics/lab.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/ui/select.css?v=f174d77c">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -190,22 +193,27 @@
 <main id="main">
 
 <script>
+  // The embedding article already owns the backdrop, navigation and appearance controls.
   if (new URLSearchParams(location.search).get('embed') === '1') {
-    document.documentElement.classList.add('kine-embed');
+    document.documentElement.classList.add('lab-embed', 'kine-embed');
     document.querySelector('.bg-layer')?.remove();
   }
 </script>
+
+
 <script type="importmap">{"imports":{
+  "/assets/ui/lab.js":"/assets/ui/lab.js?v=f174d77c",
+
   "three":"/assets/vendor/three/three.module.min.js",
-  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=76dfb12c",
-  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=76dfb12c",
-  "/assets/tools/kinematics/model.js":"/assets/tools/kinematics/model.js?v=76dfb12c",
-  "/assets/tools/kinematics/tf.js":"/assets/tools/kinematics/tf.js?v=76dfb12c",
-  "/assets/tools/kinematics/tracking.mjs":"/assets/tools/kinematics/tracking.mjs?v=76dfb12c",
-  "/assets/tools/kinematics/state.js":"/assets/tools/kinematics/state.js?v=76dfb12c",
-  "/assets/tools/kinematics/handles.js":"/assets/tools/kinematics/handles.js?v=76dfb12c",
-  "/assets/tools/kinematics/view.js":"/assets/tools/kinematics/view.js?v=76dfb12c",
-  "/assets/tools/kinematics/models.js":"/assets/tools/kinematics/models.js?v=76dfb12c"
+  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=f174d77c",
+  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=f174d77c",
+  "/assets/tools/kinematics/model.js":"/assets/tools/kinematics/model.js?v=f174d77c",
+  "/assets/tools/kinematics/tf.js":"/assets/tools/kinematics/tf.js?v=f174d77c",
+  "/assets/tools/kinematics/tracking.mjs":"/assets/tools/kinematics/tracking.mjs?v=f174d77c",
+  "/assets/tools/kinematics/state.js":"/assets/tools/kinematics/state.js?v=f174d77c",
+  "/assets/tools/kinematics/handles.js":"/assets/tools/kinematics/handles.js?v=f174d77c",
+  "/assets/tools/kinematics/view.js":"/assets/tools/kinematics/view.js?v=f174d77c",
+  "/assets/tools/kinematics/models.js":"/assets/tools/kinematics/models.js?v=f174d77c"
 }}</script>
 <header class="list-head catalog-head">
   <div>
@@ -216,30 +224,35 @@
   
 </header>
 
-<section class="section kine" id="kinematics" aria-label="三维运动学实验">
+<section class="section lab-ui lab-bench kine" id="kinematics" aria-label="三维运动学实验">
   <noscript>开启 JavaScript 即可操作三维模型。也可先读下方的计算说明。</noscript>
-  <div class="kv-toolbar">
+  <div class="kv-toolbar" data-lab-actions>
     <div class="ui-tabs" role="group" aria-label="选择实验">
+
       <button type="button" data-scene="frames">坐标系变换</button>
+
       <button type="button" data-scene="arm">机械臂逆解</button>
+
       <button type="button" data-scene="trajectory">轨迹规划</button>
+
       <button type="button" data-scene="gait">四足步态</button>
+
     </div>
     <div class="kv-actions">
       <button type="button" class="ui-action" id="kv-reset">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .5 6"/></svg>
         重置参数
       </button>
-      <button type="button" class="ui-action" id="kv-share">
+      <button type="button" class="ui-action" id="kv-share" data-lab-share>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8 12 5a5 5 0 0 1 7 7l-3 3M8 9l-3 3a5 5 0 0 0 7 7l3-3m-7 0 8-8"/></svg>
         复制链接
       </button>
     </div>
   </div>
-  <label class="kv-share-field" hidden>复制本组参数的链接<input type="text" readonly></label>
-  <div class="kv-alert" role="status" aria-live="polite"></div>
-  <div class="kv-body ui-panel">
-    <div class="kv-visual">
+
+
+  <div class="ui-panel lab-surface kv-body lab-workspace">
+    <div class="kv-visual lab-stage lab-pin">
       <div id="kv-tf-bar" hidden>
         <div id="kv-tf-pick" class="kv-tf-row"></div>
         <div class="ui-segment" role="group" aria-label="拖动坐标轴">
@@ -270,9 +283,9 @@
         <button class="ui-action" data-camera="top" type="button">俯视</button>
         <button class="ui-action" id="kv-labels" aria-pressed="true" type="button">标注</button>
       </div>
-      <div id="kv-readings" aria-label="实时计算结果"></div>
+      <div id="kv-readings" class="lab-metrics" aria-label="实时计算结果"></div>
     </div>
-    <section class="kv-controls" aria-label="实验参数">
+    <section class="kv-controls lab-controls" aria-label="实验参数">
       <div class="kv-panel-head">
         <h2 id="kv-prompt"></h2>
         <div class="kv-tf-row" id="kv-tf-tools" hidden></div>
@@ -282,13 +295,12 @@
       <p id="kv-note"></p>
     </section>
   </div>
-  <section class="kv-guide ui-panel" data-guide="frames">
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="frames">
     <div class="kv-explain">
       <h2>点跟着坐标轴转，哪个读数会变？</h2>
-      <p>选 B，拖红箭头让它沿自己的 X 轴走。切到「旋转」，拖蓝色圆环。点 P 跟着 B 转，在 B 里读数没变，在 A 里却变了。</p>
+      <ol><li><strong>先算一次平移。</strong> 重置后点「只平移」。B 在 A 中的位置是 <span class="math-wrap"><span class="math-inline" data-tex="(28,12,23)">(28,12,23)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 厘米，加上点 P 在 B 中的 <span class="math-wrap"><span class="math-inline" data-tex="(14,8,11)">(14,8,11)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，得到 <span class="math-wrap"><span class="math-inline" data-tex="(42,20,34)">(42,20,34)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</li><li><strong>再转个方向。</strong> 点「绕 Z 转 90°」。原来的 <span class="math-wrap"><span class="math-inline" data-tex="(14,8)">(14,8)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 变成 <span class="math-wrap"><span class="math-inline" data-tex="(-8,14)">(-8,14)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，所以 A 里读到的是 <span class="math-wrap"><span class="math-inline" data-tex="(20,26,34)">(20,26,34)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。切到 B 读数，P 还在原处。</li><li><strong>装一台相机。</strong> 选 B，点「新增 TF」，给 C 取名「相机」。回到树里选 B，切到「旋转」拖蓝环。看 C 怎么跟着 B 转。</li></ol>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\mathbf p_A = R\,\mathbf p_B + \mathbf t">$$\mathbf p_A = R\,\mathbf p_B + \mathbf t$$</div></div>
-<p>点「新增 TF」把相机 C 装到底座 B 上。在 TF 树里选回 B，再转动它，看看 C 和点 P 怎么走。</p>
-<p>拖动时按住 <strong>Shift</strong>，每次移动 1 厘米或转 5°。按 <strong>Esc</strong> 撤销这次拖动。</p>
+<p><span class="math-wrap"><span class="math-inline" data-tex="R">R</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 先把方向转到 A 的坐标轴上，<span class="math-wrap"><span class="math-inline" data-tex="\mathbf t">\mathbf t</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 再加上 B 原点的位置。拖动时按 <strong>Shift</strong> 对齐到 1 厘米或 5°，按 <strong>Esc</strong> 撤销这次拖动。</p>
       <a class="more" href="/docs/camera-handeye-calibration/">相机看到的点，机械臂怎么找到 →</a>
     </div>
     <div class="kv-math">
@@ -298,12 +310,12 @@
       <small id="kv-chain"></small>
     </div>
   </section>
-  <section class="kv-guide ui-panel" data-guide="arm" hidden>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="arm" hidden>
     <div class="kv-explain">
       <h2>同一个目标，UR5e 的肘为什么能朝两边弯？</h2>
-      <p>保持靶心不动，切换「肘上」和「肘下」。手腕还能对准同一点，肘却弯向另一边。</p>
+      <ol><li><strong>先别动靶心。</strong> 切换「肘上」和「肘下」。法兰中心还在同一点，肩、肘和腕围成的三角形翻了个面。</li><li><strong>点「刚好伸直」。</strong> 两段臂连成一条线，肘角变成 0°。这时再切换，两种姿势重合了。</li><li><strong>点「目标太远」。</strong> 看目标和法兰还差几厘米。把靶心往回拖，直到误差回到零。</li></ol>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\cos q_3 = \frac{d^2 - L_1^2 - L_2^2}{2L_1L_2}">$$\cos q_3 = \frac{d^2 - L_1^2 - L_2^2}{2L_1L_2}$$</div></div>
-<p><span class="math-wrap"><span class="math-inline" data-tex="L_1">L_1</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和 <span class="math-wrap"><span class="math-inline" data-tex="L_2">L_2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是两段臂长。扣掉手腕的偏移，肩到腕的距离就是 <span class="math-wrap"><span class="math-inline" data-tex="d">d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+<p><span class="math-wrap"><span class="math-inline" data-tex="L_1">L_1</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="L_2">L_2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是两段臂长，<span class="math-wrap"><span class="math-inline" data-tex="d">d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是肩到腕的距离。同一个余弦值可以对应一正一负两个肘角。</p>
       <a class="more" href="/posts/quadruped-mpc-kinematics/#逆运动学">换成机器狗的一条腿怎么算 →</a>
     </div>
     <div class="kv-math">
@@ -314,12 +326,12 @@
       <small>法兰朝下，只算几何位置，未检查关节限位和碰撞。</small>
     </div>
   </section>
-  <section class="kv-guide ui-panel" data-guide="trajectory" hidden>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="trajectory" hidden>
     <div class="kv-explain">
       <h2>提前看一眼，能少走多少弯路？</h2>
-      <p>把全程缩到 2 秒，分别播放两遍。只看当前目标时，手臂追着黄点跑。提前看 0.3 秒，它能在转弯前就减速。</p>
+      <ol><li><strong>把全程调到 2 秒。</strong> 点「抬升」，把回放停在 50%。黄点是想去的地方，青点是手臂实际到的位置。</li><li><strong>切换预瞄。</strong> 在「只看当前」和「预瞄 0.3 秒」之间切换。先看转弯时两点隔多远，再对照全程误差。</li><li><strong>试试「越界」。</strong> 把途经点 B 调低，直到手臂够得着。能预先减速，手臂的长度却不会变。</li></ol>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="e_k = \lVert \mathbf p_k - \mathbf p_k^{\ast} \rVert_2">$$e_k = \lVert \mathbf p_k - \mathbf p_k^{\ast} \rVert_2$$</div></div>
-<p>青点是法兰中心，黄点是目标。两点之间的距离就是这一刻的误差。</p>
+<p><span class="math-wrap"><span class="math-inline" data-tex="e_k">e_k</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是这一帧两点的直线距离。把每一帧的距离平方，取平均再开根号，就得到全程的均方根误差。</p>
       <a class="more" href="https://github.com/luoyebai/TinyMPC-portable">查看我的 TinyMPC 源码 →</a>
     </div>
     <div class="kv-math">
@@ -332,12 +344,12 @@
       <small>TinyMPC 每 20 ms 算一次末端加速度，再由逆解摆出姿势。模型把末端当作质点，未模拟负载和碰撞。</small>
     </div>
   </section>
-  <section class="kv-guide ui-panel" data-guide="gait" hidden>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="gait" hidden>
     <div class="kv-explain">
       <h2>Go2 什么时候四脚都离地？</h2>
-      <p>把支撑占比调到 50%，两组对角腿正好交接。往上调，四只脚会一起着地。往下调，会有一小段腾空。</p>
+      <ol><li><strong>点「交接」。</strong> 支撑占比为 50%。一组对角腿刚抬起，另一组正好落地。</li><li><strong>点「腾空」。</strong> 每组只撑 42% 的周期。两组合计占 84%，剩下的 16% 里四只脚都离地。</li><li><strong>点「重叠」。</strong> 每组撑 62%，一个周期里有 24% 的时间四脚同时着地。拖动相位，找出这两段时间。</li></ol>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="v = \frac{L}{\beta T}">$$v = \frac{L}{\beta T}$$</div></div>
-<p>脚不打滑时，机身在支撑时间 <span class="math-wrap"><span class="math-inline" data-tex="\beta T">\beta T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 内前进的距离就是 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+<p>脚不打滑时，机身在一次支撑中前进 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，用时是支撑占比 <span class="math-wrap"><span class="math-inline" data-tex="\beta">\beta</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 乘以周期 <span class="math-wrap"><span class="math-inline" data-tex="T">T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
       <a class="more" href="/lab/go2/">自己开 Go2 试试跨沟 →</a>
     </div>
     <div class="kv-math">
@@ -348,8 +360,8 @@
     </div>
   </section>
 </section>
-<script defer src="/assets/tools/embed.js?v=76dfb12c"></script>
-<script type="module" src="/assets/tools/kinematics/app.js?v=76dfb12c"></script>
+<script defer src="/assets/tools/embed.js?v=f174d77c"></script>
+<script type="module" src="/assets/tools/kinematics/app.js?v=f174d77c"></script>
 </main>
 
 <footer class="footer">
@@ -900,10 +912,10 @@
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/math.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/math.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

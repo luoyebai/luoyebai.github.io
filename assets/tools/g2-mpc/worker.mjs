@@ -1,8 +1,8 @@
 import {engine} from './runner.mjs';
-const ready=engine();
+let simulation;
 self.onmessage=async({data:{request,settings}})=>{
   try{
-    const sim=await ready;
+    const sim=simulation ||= await engine();
     const out={};
     const errors=[];
     for(const mode of ['mobile','upper','arms']){

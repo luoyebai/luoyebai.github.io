@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/c-to-cpp/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
 
 
 
@@ -227,6 +227,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 11
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -329,7 +331,7 @@
 <div class="deck-fragment"><p><strong>读到的第一个字节是 <code>0</code>，文件是空的吗？</strong></p></div>
 <div class="deck-fragment"><p>每张卡片代表一个字节。左盘空着，右盘有一张，写着 <code>0</code>。</p>
 <p>用 C17 和 C++17 各读一次，怎么区分这两种结果和<strong>打开失败</strong>？</p>
-<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/1bb36226055e67c4887d-480.webp 480w, /assets/responsive/1bb36226055e67c4887d-864.webp 864w, /assets/responsive/1bb36226055e67c4887d-1280.webp 1280w, /assets/docs/lessons/bocchi-bytes.webp 1536w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/lessons/bocchi-bytes.webp" alt="波奇指着右盘里的 0，左盘是空的" decoding="async"><figcaption>左边空，右边有值</figcaption></figure></div>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/1bb36226055e67c4887d-480.webp 480w, /assets/responsive/1bb36226055e67c4887d-864.webp 864w, /assets/responsive/1bb36226055e67c4887d-1280.webp 1280w, /assets/docs/lessons/bocchi-bytes.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/bocchi-bytes.webp" alt="波奇指着右盘里的 0，左盘是空的" decoding="async"><figcaption>左边空，右边有值</figcaption></figure></div>
 <div class="deck-fragment"><p>下面假设一个字节有 8 位。读完再看一个问题，<strong>谁来关文件？</strong></p></div></div>
       </section>
       
@@ -425,7 +427,7 @@ int read_first(const char *path, unsigned char *out) {
 <span class="tok-keyword">int</span> <span class="tok-function">inspect</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-type">Sensor</span><span class="tok-operator">&amp;</span> s<span class="tok-punct">)</span> <span class="tok-punct">{</span> <span class="tok-keyword">return</span> s<span class="tok-punct">.</span>reading<span class="tok-punct">;</span> <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>传感器的读数是 7。执行 <code>int saved = inspect(s);</code>，函数只借用 <code>s</code>，返回一个整数。</p>
 <p>读数变了，<strong><code>saved</code> 仍然是 7</strong>。如果留下的是引用，再读时就得保证传感器还在。</p>
-<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/5133d5a1c3b0308ce55f-480.webp 480w, /assets/responsive/5133d5a1c3b0308ce55f-864.webp 864w, /assets/responsive/5133d5a1c3b0308ce55f-1280.webp 1280w, /assets/docs/lessons/bocchi-read.webp 1536w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/lessons/bocchi-read.webp" alt="波奇在纸上记下数字 7，传感器仍装在机器人上" decoding="async"><figcaption>波奇只抄走了读数 7</figcaption></figure></div></div>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/5133d5a1c3b0308ce55f-480.webp 480w, /assets/responsive/5133d5a1c3b0308ce55f-864.webp 864w, /assets/responsive/5133d5a1c3b0308ce55f-1280.webp 1280w, /assets/docs/lessons/bocchi-read.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/bocchi-read.webp" alt="波奇在纸上记下数字 7，传感器仍装在机器人上" decoding="async"><figcaption>波奇只抄走了读数 7</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="5" id="6"
@@ -482,7 +484,7 @@ int read_first(const char *path, unsigned char *out) {
 <span class="tok-keyword">auto</span> owner <span class="tok-operator">=</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-function">move</span><span class="tok-punct">(</span>ref<span class="tok-punct">)</span><span class="tok-punct">;</span>    <span class="tok-comment">// ②</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>第 ① 行只是把引用 <code>ref</code> 绑定到 <code>sensor</code> 上。传感器还归 <code>sensor</code> 管。</p>
 <p>第 ② 行调用 <code>unique_ptr</code> 的移动构造函数。现在 <strong><code>owner</code> 持有传感器</strong>，<code>sensor</code> 为空。</p>
-<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/3181370451239cf8ee9e-480.webp 480w, /assets/responsive/3181370451239cf8ee9e-864.webp 864w, /assets/responsive/3181370451239cf8ee9e-1280.webp 1280w, /assets/docs/lessons/bocchi-move.webp 1536w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/lessons/bocchi-move.webp" alt="波奇摊开空手，机器人接过唯一的钥匙" decoding="async"><figcaption>只有一把钥匙，交给了机器人</figcaption></figure></div>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/3181370451239cf8ee9e-480.webp 480w, /assets/responsive/3181370451239cf8ee9e-864.webp 864w, /assets/responsive/3181370451239cf8ee9e-1280.webp 1280w, /assets/docs/lessons/bocchi-move.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/bocchi-move.webp" alt="波奇摊开空手，机器人接过唯一的钥匙" decoding="async"><figcaption>只有一把钥匙，交给了机器人</figcaption></figure></div>
 <div class="deck-fragment"><p><code>std::move</code> 只做类型转换，保留 <code>const</code>。对只读对象用它，可能发生拷贝，也可能编译失败。</p></div></div>
       </section>
       
@@ -1081,10 +1083,10 @@ int read_first(const char *path, unsigned char *out) {
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

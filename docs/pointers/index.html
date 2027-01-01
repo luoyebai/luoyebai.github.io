@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/pointers/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
 
 
 
@@ -227,6 +227,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 12
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -259,25 +261,25 @@
         
         <li>
           <button type="button" data-deck-goto="1">
-            <span class="ol-no">1</span>取地址与解引用
+            <span class="ol-no">1</span>柜号是 3，为什么取出来的是 42？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="2">
-            <span class="ol-no">2</span>内存布局是帮助理解的模型
+            <span class="ol-no">2</span>函数返回了，指针还能用吗？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="3">
-            <span class="ol-no">3</span>数组不等于指针
+            <span class="ol-no">3</span>数组有三个数，指针知道吗？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="4">
-            <span class="ol-no">4</span>指针运算必须留在同一个数组范围
+            <span class="ol-no">4</span>能走到末尾之后，为什么不能再读一次？
           </button>
         </li>
         
@@ -313,7 +315,7 @@
         
         <li>
           <button type="button" data-deck-goto="10">
-            <span class="ol-no">10</span>二级指针与函数指针
+            <span class="ol-no">10</span>想让函数改掉 p，应该传什么？
           </button>
         </li>
         
@@ -343,8 +345,11 @@
       </section>
       
       <section class="slide" data-slide="1" id="2"
-               data-title="取地址与解引用">
-        <div class="slide-inner"><h2>取地址与解引用</h2>
+               data-title="柜号是 3，为什么取出来的是 42？">
+        <div class="slide-inner"><h2>柜号是 3，为什么取出来的是 42？</h2>
+<div class="deck-fragment"><p>波奇记下 <strong>3 号柜</strong>，打开柜门才看见 <strong>42</strong>。指针 <code>p</code> 记着位置，<code>*p</code> 才是那个位置上的值。</p>
+<p>用 <code>&amp;value</code> 取地址，交给 <code>p</code>。执行 <code>*p = 43</code> 后，柜里装的又是多少？</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/201ec7d80a2d50dce018-480.webp 480w, /assets/responsive/201ec7d80a2d50dce018-864.webp 864w, /assets/responsive/201ec7d80a2d50dce018-1280.webp 1280w, /assets/docs/lessons/bocchi-locker.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/bocchi-locker.webp" alt="波奇打开 3 号柜，里面有一块写着 42 的数字牌" decoding="async"><figcaption>换了数字，柜号没变</figcaption></figure></div>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="9"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">#include &lt;stdio.h&gt;
 int main(void) {
     int value = 42;
@@ -354,14 +359,12 @@ int main(void) {
     printf(&quot;%p\n&quot;, (void *)p);
     return 0;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>把代码存为 <code>example.c</code>。运行后，为什么第一行输出的是 <code>43</code>？</p>
-<p><code>*p</code> 和 <code>value</code> 访问的是<strong>同一个对象</strong>。通过指针修改它，再读 <code>value</code> 就能看到新值。</p>
-<p>第二行把地址转成 <code>void *</code> 后用 <code>%p</code> 打印。具体格式和数值会随环境变化。</p></div></div>
+<div class="deck-fragment"><p>存成 <code>example.c</code>，编译运行。第一行是 <strong>43</strong>，第二行用 <code>%p</code> 打印实际地址。柜号 3 只是比喻。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2" id="3"
-               data-title="内存布局是帮助理解的模型">
-        <div class="slide-inner"><h2>内存布局是帮助理解的模型</h2>
+               data-title="函数返回了，指针还能用吗？">
+        <div class="slide-inner"><h2>函数返回了，指针还能用吗？</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="memory-layout">
 <svg class="docfig" viewBox="0 0 760 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="常见进程地址空间示意；具体布局与增长方向依赖平台，不是 C 语言保证">
   <defs><marker id="fef3f636-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
@@ -397,28 +400,31 @@ int main(void) {
 </svg>
 <figcaption>常见进程地址空间示意；具体布局与增长方向依赖平台，不是 C 语言保证</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>图中画的是常见的进程布局，包含代码区、静态存储区、栈和动态分配区。</p></div>
-<div class="deck-fragment"><p>C 语言规定对象的<strong>存储期和访问规则</strong>。至于栈往哪边增长、局部变量放在哪里，要看具体平台和编译器。</p></div>
-<div class="deck-fragment"><p>所以，即使一个数看起来像地址，也要先确认指针有效、对象还活着。</p></div></div>
+<div class="deck-fragment"><p>假设把 <code>value</code> 放进另一个函数，写成普通局部变量。函数一返回，<code>value</code> 的生命期就结束了。</p></div>
+<div class="deck-fragment"><ul><li><strong>调用期间</strong>，函数可以用 <code>&amp;value</code> 把这个数交给别的函数去改。</li><li><strong>返回以后</strong>，调用者就不能再通过原来的地址读它了。要带走这个整数，直接返回它的值。</li></ul></div>
+<div class="deck-fragment"><p>图里是常见的内存布局。对象能用多久看 C 的存储期规则，具体放在哪里由平台和编译器决定。</p></div></div>
       </section>
       
       <section class="slide" data-slide="3" id="4"
-               data-title="数组不等于指针">
-        <div class="slide-inner"><h2>数组不等于指针</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="3"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">int a[3] = {10, 20, 30};
+               data-title="数组有三个数，指针知道吗？">
+        <div class="slide-inner"><h2>数组有三个数，指针知道吗？</h2>
+<div class="deck-fragment"><p><code>a</code> 把 10、20、30 连着存好。给 <code>p</code> 赋值时，<code>a</code> 转换成首元素的地址。</p>
+<div class="code-block" data-lang="c" data-lines="3"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">int a[3] = {10, 20, 30};
 int *p = a;             /* 此处数组转换为首元素指针 */
 size_t bytes = sizeof a; /* 3 * sizeof(int) */</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>数组连续存放元素，指针变量存放指针值。</p></div>
-<div class="deck-fragment"><p><strong>指针加一，跨过多远？</strong></p>
-<ul><li><code>a + 1</code> 跨过一个 <code>int</code>。</li><li><code>&amp;a + 1</code> 跨过整个数组。<code>&amp;a</code> 的类型是 <code>int (*)[3]</code>。</li></ul></div>
-<div class="deck-fragment"><p>在 <code>sizeof a</code> 和 <code>&amp;a</code> 里，数组都不会转成首元素指针。</p>
-<p>假设每个 <code>int</code> 占 4 字节，<code>sizeof a</code> 就是 12，而 <code>sizeof p</code> 只给出指针本身的大小。</p>
-<p>例子中的 <code>size_t</code> 由 <code>&lt;stddef.h&gt;</code> 声明。</p></div></div>
+<div class="deck-fragment"><p>假设 <code>int</code> 占 4 字节。<code>sizeof a</code> 算整个数组，得到 <strong>12</strong>。<code>sizeof p</code> 只算指针本身，推不出有几个数。</p></div>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>表达式</th><th>一步跨过什么</th><th>在本例中</th></tr></thead>
+<tbody>
+<tr><td><code>a + 1</code></td><td>一个 <code>int</code></td><td>前进 4 字节，指向 20</td></tr>
+<tr><td><code>&amp;a + 1</code></td><td>整个数组</td><td>前进 12 字节，到达数组末尾之后</td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p>在 <code>sizeof a</code> 和 <code>&amp;a</code> 里，数组都保留了自己的类型。<code>&amp;a</code> 的类型是 <code>int (*)[3]</code>。<code>size_t</code> 由 <code>&lt;stddef.h&gt;</code> 声明。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4" id="5"
-               data-title="指针运算必须留在同一个数组范围">
-        <div class="slide-inner"><h2>指针运算必须留在同一个数组范围</h2>
+               data-title="能走到末尾之后，为什么不能再读一次？">
+        <div class="slide-inner"><h2>能走到末尾之后，为什么不能再读一次？</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="pointer-array">
 <svg class="docfig" viewBox="0 0 410 116" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从 a[0] 开始，最后一次进入循环体时，p 指向哪个元素？">
   <defs><marker id="f689e538-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
@@ -445,8 +451,7 @@ int *end = a + 3;       /* 可以形成尾后指针 */
 for (; p != end; ++p) {
     printf(&quot;%d\n&quot;, *p); /* 只解引用有效元素 */
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>循环依次读出 10、20、30。当 <code>p == end</code> 时，指针刚好走到 <code>a + 3</code>，循环随即停止。</p>
-<p>这个尾后位置<strong>能用来比较，不能解引用</strong>。再往前一步，光是计算 <code>a + 4</code> 就已经越界了。</p></div></div>
+<div class="deck-fragment"><ul><li><code>a</code> 到 <code>a + 2</code> 都有元素，依次读出 10、20、30。</li><li><code>a + 3</code> 是尾后位置。用它判断循环该停了，不能读 <code>*end</code>。</li><li>再走一步连指针都不能算。<code>a + 4</code> 已经越界。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="5" id="6"
@@ -555,8 +560,8 @@ void zero(int *values, size_t count) {
       </section>
       
       <section class="slide" data-slide="10" id="11"
-               data-title="二级指针与函数指针">
-        <div class="slide-inner"><h2>二级指针与函数指针</h2>
+               data-title="想让函数改掉 p，应该传什么？">
+        <div class="slide-inner"><h2>想让函数改掉 p，应该传什么？</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="c" data-lines="8"><div class="code-head"><span class="code-lang">c</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-c">void point_to(int **out, int *value) {
     *out = value; /* 调用者保证 out 非空；value 的生命周期由调用者管理 */
 }
@@ -572,7 +577,7 @@ int apply(int (*operation)(int), int x) {
     point_to(&amp;p, &amp;value);
     return p == &amp;value &amp;&amp; apply(twice, *p) == 14 ? 0 : 1;
 }</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><ul><li><strong>二级指针</strong>用来改写 <code>p</code>。把 <code>&amp;p</code> 传给 <code>point_to</code>。</li><li><strong>函数指针</strong>决定调用谁。<code>apply</code> 把 <code>*p</code> 的值 7 交给 <code>twice</code>，得到 14。</li></ul></div></div>
+<div class="deck-fragment"><ul><li>想让函数改写 <code>p</code>，就把 <strong><code>p</code> 自己的地址</strong> <code>&amp;p</code> 传进去。执行 <code>*out = value</code> 后，<code>p</code> 指向那个整数，<code>*p</code> 就是 7。</li><li><strong>函数指针</strong>决定调用谁。<code>apply</code> 把 <code>*p</code> 的值 7 交给 <code>twice</code>，得到 14。</li></ul></div></div>
       </section>
       
       <section class="slide" data-slide="11" id="12"
@@ -1172,11 +1177,11 @@ int apply(int (*operation)(int), int x) {
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
-<script src="/assets/demo.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
+<script src="/assets/demo.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/build-and-maintain/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
 
 
 
@@ -227,6 +227,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 17
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -259,7 +261,7 @@
         
         <li>
           <button type="button" data-deck-goto="1">
-            <span class="ol-no">1</span>构建描述的是依赖关系
+            <span class="ol-no">1</span>只改了一行加法，哪些文件要重编？
           </button>
         </li>
         
@@ -295,7 +297,7 @@
         
         <li>
           <button type="button" data-deck-goto="7">
-            <span class="ol-no">7</span>调试和性能分析分开进行
+            <span class="ol-no">7</span>改完代码，程序真的变快了吗？
           </button>
         </li>
         
@@ -319,7 +321,7 @@
         
         <li>
           <button type="button" data-deck-goto="11">
-            <span class="ol-no">11</span>文档记录接口的责任
+            <span class="ol-no">11</span>传进 1 和 3，返回的 2 是米还是厘米？
           </button>
         </li>
         
@@ -337,13 +339,13 @@
         
         <li>
           <button type="button" data-deck-goto="14">
-            <span class="ol-no">14</span>选择范式：从变化方向出发
+            <span class="ol-no">14</span>机器人每天写日志，明天可能改哪一步？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="15">
-            <span class="ol-no">15</span>设计模式用来解决具体变化
+            <span class="ol-no">15</span>今天在屏幕上看，明天存到文件里
           </button>
         </li>
         
@@ -370,8 +372,8 @@
       </section>
       
       <section class="slide" data-slide="1" id="2"
-               data-title="构建描述的是依赖关系">
-        <div class="slide-inner"><h2>构建描述的是依赖关系</h2>
+               data-title="只改了一行加法，哪些文件要重编？">
+        <div class="slide-inner"><h2>只改了一行加法，哪些文件要重编？</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="build-flow">
 <svg class="docfig" viewBox="0 0 820 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GCC 可以一次完成四步。用 -E、-S、-c 分别停在预处理、编译和汇编之后。">
   <defs><marker id="fda0f858-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
@@ -401,13 +403,9 @@
 </svg>
 <figcaption>GCC 可以一次完成四步。用 -E、-S、-c 分别停在预处理、编译和汇编之后。</figcaption>
 </figure></div>
-<div class="deck-fragment"><p><strong>文件改了，谁需要重建？</strong> 先理清目标依赖哪些文件和库。</p></div>
-<div class="deck-fragment"><ul><li>编译器把源代码转换为目标代码。</li></ul></div>
-<div class="deck-fragment"><ul><li>Make、Ninja 根据依赖决定执行哪些命令。</li></ul></div>
-<div class="deck-fragment"><ul><li>CMake 根据工程配置生成构建文件。</li></ul></div>
-<div class="deck-fragment"><ul><li>包管理器获取并配置第三方依赖。</li></ul></div>
-<div class="deck-fragment"><p>串起来看，<strong>CMake 生成 Makefile，Make 再调用编译器</strong>。</p>
-<p>我们先手写一遍规则，再看看 CMake 能替我们做哪些事。</p></div></div>
+<div class="deck-fragment"><p>假设只改了 <code>sum.c</code> 的函数体，头文件没动。按后面的规则，重新编译 <code>sum.c</code>，再和已有的 <code>main.o</code> 链接就够了。</p></div>
+<div class="deck-fragment"><ol><li><strong>CMake</strong> 读工程配置。选用 Makefile 生成器时，它写出 Make 能读的规则。</li><li><strong>Make</strong> 对照文件依赖和修改时间，找出过期的目标。选 Ninja 时这一步由 Ninja 做。</li><li><strong>编译器和链接器</strong> 按命令生成 <code>sum.o</code>，再生成可执行文件。</li></ol></div>
+<div class="deck-fragment"><p>如果用到外部库，还可以让包管理器准备依赖。接下来我们自己写一次 Makefile。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2" id="3"
@@ -531,15 +529,11 @@ cmake <span class="tok-operator">--</span>build build-cmake
       </section>
       
       <section class="slide" data-slide="7" id="8"
-               data-title="调试和性能分析分开进行">
-        <div class="slide-inner"><h2>调试和性能分析分开进行</h2>
-<div class="deck-fragment"><p><strong>先验证结果，再优化耗时。</strong></p></div>
-<div class="deck-fragment"><ol><li>定义负载、数据规模和性能指标。</li></ol></div>
-<div class="deck-fragment"><ol start="2"><li>在带调试符号的优化构建上采样。</li></ol></div>
-<div class="deck-fragment"><ol start="3"><li>检查 CPU、I/O、锁等待或内存是否是瓶颈。</li></ol></div>
-<div class="deck-fragment"><ol start="4"><li>每次优化后复测正确性与耗时分布。</li></ol></div>
-<div class="deck-fragment"><p>如果 <code>perf</code> 采样失败，先核对内核、权限和硬件事件支持。</p>
-<p>偶尔跑快一次还说明不了问题。<strong>多测几次，比较耗时分布。</strong></p></div></div>
+               data-title="改完代码，程序真的变快了吗？">
+        <div class="slide-inner"><h2>改完代码，程序真的变快了吗？</h2>
+<div class="deck-fragment"><p>假设旧版跑完一批数据需要 2 秒，新版只用 1 秒。先核对输出。漏算了一半数据也能得到这个成绩。</p></div>
+<div class="deck-fragment"><ol><li>固定输入、数据量和构建选项，多跑几次，记下每次耗时。</li><li>用带调试符号的优化版本采样。CPU 忙就看时间花在哪个函数，CPU 闲就查磁盘和锁等待。</li><li>只改最费时间的一步，再跑原来的测试和计时，对比结果与耗时分布。</li></ol></div>
+<div class="deck-fragment"><p><code>perf</code> 无法采样时，先检查内核支持、权限和选用的硬件事件。</p></div></div>
       </section>
       
       <section class="slide" data-slide="8" id="9"
@@ -586,15 +580,14 @@ ctest <span class="tok-operator">--</span>test-dir build-cmake <span class="tok-
       </section>
       
       <section class="slide" data-slide="11" id="12"
-               data-title="文档记录接口的责任">
-        <div class="slide-inner"><h2>文档记录接口的责任</h2>
+               data-title="传进 1 和 3，返回的 2 是米还是厘米？">
+        <div class="slide-inner"><h2>传进 1 和 3，返回的 2 是米还是厘米？</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="4"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-comment">// 输入：非空、以米为单位的测量序列。</span>
 <span class="tok-comment">// 返回：均值；包含非有限值时报告输入错误。</span>
 <span class="tok-comment">// 所有权：只读取数据，不保存调用者的地址。</span>
 <span class="tok-keyword">double</span> <span class="tok-function">mean_distance</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">vector</span><span class="tok-operator">&lt;</span><span class="tok-keyword">double</span><span class="tok-operator">&gt;&amp;</span> samples<span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>Doxygen 能提取注释，<strong>接口约定要由作者写清楚</strong>。</p>
-<ul><li>参数用什么单位？出错时怎样报告？</li><li>能否并发调用？返回的对象能用多久？</li></ul>
-<p>再配一个能直接运行的例子，读者就可以亲自验证这些约定。</p></div></div>
+<div class="deck-fragment"><ul><li>把 <strong>1 米、3 米</strong>传给 <code>mean_distance({1.0, 3.0})</code>，平均值应是 <strong>2 米</strong>。</li><li>试试<strong>空列表和无穷大</strong>。如果约定抛异常，写明异常类型，再给两种情况各配一条测试。</li><li>调用结束后，<strong>原来的列表能销毁吗？</strong> 可以。函数只在调用期间读数据，返回后不再用它。</li></ul></div>
+<div class="deck-fragment"><p>Doxygen 能提取注释。单位、出错方式和使用期限得由写接口的人说明。</p></div></div>
       </section>
       
       <section class="slide" data-slide="12" id="13"
@@ -624,31 +617,36 @@ git commit <span class="tok-operator">-</span>m <span class="tok-string">&quot;C
       </section>
       
       <section class="slide" data-slide="14" id="15"
-               data-title="选择范式：从变化方向出发">
-        <div class="slide-inner"><h2>选择范式：从变化方向出发</h2>
+               data-title="机器人每天写日志，明天可能改哪一步？">
+        <div class="slide-inner"><h2>机器人每天写日志，明天可能改哪一步？</h2>
+<div class="deck-fragment"><p>把「采样、计算、写日志」拆开看，每一部分会遇到不同的需求。</p></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>方法</th><th>适合表达</th><th>需要控制的成本</th></tr></thead>
+<thead><tr><th>新需求</th><th>可以怎样写</th><th>常见叫法</th></tr></thead>
 <tbody>
-<tr><td>过程式</td><td>清晰的步骤和状态更新</td><td>避免全局状态耦合</td></tr>
-<tr><td>面向对象</td><td>数据与不变量、可替换行为</td><td>避免无必要的继承层次</td></tr>
-<tr><td>泛型</td><td>多种类型共享算法</td><td>控制模板复杂度与诊断成本</td></tr>
-<tr><td>函数式思想</td><td>纯计算、不可变数据</td><td>管理复制与外部副作用</td></tr>
+<tr><td>每次多采一个通道</td><td>按顺序加一步读取和检查</td><td>过程式</td></tr>
+<tr><td>终端随时切到文件</td><td>约定同一个写入接口，替换输出对象</td><td>面向对象</td></tr>
+<tr><td>不同数值类型共用求和逻辑</td><td>让算法接收类型参数</td><td>泛型</td></tr>
+<tr><td>想单独验证计算结果</td><td>函数只读输入、返回结果，把写文件留在外面</td><td>函数式思路</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>看清每个模块会怎样变化，再决定采用哪种写法。一个工程可以组合多种方法。</p></div></div>
+<div class="deck-fragment"><p>一个程序可以同时用到这几种写法。下一页只改日志的去向，看看哪几行代码需要动。</p></div></div>
       </section>
       
       <section class="slide" data-slide="15" id="16"
-               data-title="设计模式用来解决具体变化">
-        <div class="slide-inner"><h2>设计模式用来解决具体变化</h2>
-<div class="deck-fragment"><p>机器人日志要写到终端、文件或网络。<strong>把写入目的地做成可替换的策略。</strong></p></div>
-<div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="7"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">struct</span> <span class="tok-type">Sink</span> <span class="tok-punct">{</span>
+               data-title="今天在屏幕上看，明天存到文件里">
+        <div class="slide-inner"><h2>今天在屏幕上看，明天存到文件里</h2>
+<div class="deck-fragment"><p>波奇手里的线接到哪里，日志就写到哪里。<code>report</code> 只管把消息递出去，接收消息的对象叫 <code>Sink</code>。</p>
+<p>让终端和文件各自实现 <code>write</code>。换地方时，把另一个对象交给 <code>report</code> 就行。</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/10cf2fd979af61d3c69b-480.webp 480w, /assets/responsive/10cf2fd979af61d3c69b-864.webp 864w, /assets/responsive/10cf2fd979af61d3c69b-1280.webp 1280w, /assets/docs/lessons/bocchi-output.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/bocchi-output.webp" alt="波奇拿着一根输出线，屏幕和存储设备各有一个兼容的接口" decoding="async"><figcaption>换接收端，消息内容不变</figcaption></figure></div>
+<div class="deck-fragment"><div class="code-block" data-lang="cpp" data-lines="9"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span><span class="tok-builtin">string</span><span class="tok-operator">&gt;</span>
+
+<span class="tok-keyword">struct</span> <span class="tok-type">Sink</span> <span class="tok-punct">{</span>
     <span class="tok-keyword">virtual</span> <span class="tok-operator">~</span><span class="tok-function">Sink</span><span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-operator">=</span> <span class="tok-keyword">default</span><span class="tok-punct">;</span>
     <span class="tok-keyword">virtual</span> <span class="tok-keyword">void</span> <span class="tok-function">write</span><span class="tok-punct">(</span><span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">string</span><span class="tok-operator">&amp;</span> text<span class="tok-punct">)</span> <span class="tok-operator">=</span> <span class="tok-number">0</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span><span class="tok-punct">;</span>
 <span class="tok-keyword">void</span> <span class="tok-function">report</span><span class="tok-punct">(</span><span class="tok-type">Sink</span><span class="tok-operator">&amp;</span> sink<span class="tok-punct">,</span> <span class="tok-keyword">const</span> <span class="tok-builtin">std</span><span class="tok-operator">::</span><span class="tok-builtin">string</span><span class="tok-operator">&amp;</span> message<span class="tok-punct">)</span> <span class="tok-punct">{</span>
     sink<span class="tok-punct">.</span><span class="tok-function">write</span><span class="tok-punct">(</span>message<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>这段代码要包含 <code>&lt;string&gt;</code>，由具体的 <code>Sink</code> 实现 <code>write</code>。如果只想替换一个函数，传回调就够了。</p></div></div>
+<div class="deck-fragment"><p>把可替换的写入方式单独拿出来，就是这里的<strong>策略模式</strong>。如果只需换一个函数，传回调也够用。</p></div></div>
       </section>
       
       <section class="slide" data-slide="16" id="17"
@@ -1246,10 +1244,10 @@ git commit <span class="tok-operator">-</span>m <span class="tok-string">&quot;C
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

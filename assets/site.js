@@ -1694,17 +1694,24 @@
     var foldBtn = box.querySelector('.code-fold');
     var pre = box.querySelector('.code-pre');
     function measure() {
-      if (!pre || !pre.style) return;
+      if (!pre || !pre.style || box.closest('.deck.is-paged') || !pre.getClientRects().length) return;
       var was = box.classList.contains('is-folded');
       if (was) box.classList.remove('is-folded');
       var h = pre.scrollHeight;              
       if (was) box.classList.add('is-folded');
-      if (h > 0) pre.style.setProperty('--code-h', h + 'px');
+      if (h > 0 && pre.style.getPropertyValue('--code-h') !== h + 'px') {
+        pre.style.setProperty('--code-h', h + 'px');
+      }
+    }
+    var pendingMeasure = 0;
+    function requestMeasure() {
+      if (pendingMeasure || box.closest('.deck.is-paged')) return;
+      pendingMeasure = requestAnimationFrame(function () { pendingMeasure = 0; measure(); });
     }
     measure();
-    if (window.ResizeObserver) new ResizeObserver(measure).observe(pre);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    window.addEventListener('resize', measure, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(requestMeasure).observe(pre);
+    else window.addEventListener('resize', requestMeasure, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestMeasure);
     function apply(folded) {
       box.classList.toggle('is-folded', folded);
       if (more) {

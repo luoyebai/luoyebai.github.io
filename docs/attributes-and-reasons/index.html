@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/attributes-and-reasons/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
 
 
 
@@ -227,6 +227,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 9
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -259,7 +261,7 @@
         
         <li>
           <button type="button" data-deck-goto="1">
-            <span class="ol-no">1</span>先定义你要讨论的属性
+            <span class="ol-no">1</span>说「快」，你关心的是哪件事？
           </button>
         </li>
         
@@ -271,19 +273,19 @@
         
         <li>
           <button type="button" data-deck-goto="3">
-            <span class="ol-no">3</span>设计一个能区分解释的实验
+            <span class="ol-no">3</span>怎么测，才能看出缓存帮了多少忙？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="4">
-            <span class="ol-no">4</span>算一算缓存的代价
+            <span class="ol-no">4</span>查缓存也要时间，查几次才划算？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>机制证据与结果证据
+            <span class="ol-no">5</span>平均 8 ms，能断定缓存命中了七次吗？
           </button>
         </li>
         
@@ -326,14 +328,12 @@
       </section>
       
       <section class="slide" data-slide="1" id="2"
-               data-title="先定义你要讨论的属性">
-        <div class="slide-inner"><h2>先定义你要讨论的属性</h2>
-<div class="deck-fragment"><p>你说程序快，是指每次等得短，还是每秒处理得多？前者看<strong>延迟</strong>，后者看吞吐量。</p></div>
-<div class="deck-fragment"><p>这次我们关心等待时间，从收到请求开始计时，直到返回结果。</p></div>
-<div class="deck-fragment"><p>要知道提速付出了什么代价，还可以一起看内存峰值和错误率。</p></div>
-<div class="deck-fragment"><p>比较两轮结果时，先固定硬件、软件版本、输入规模和并发量。</p></div>
-<div class="deck-fragment"><p>报告里写清测了哪些输入、采了多少样本，附上延迟分布。</p></div>
-<div class="deck-fragment"><p>想看慢请求等了多久，就把 1 000 次耗时从短到长排好。按向上取整法，第 990 项是样本 <strong>P99</strong>。</p></div></div>
+               data-title="说「快」，你关心的是哪件事？">
+        <div class="slide-inner"><h2>说「快」，你关心的是哪件事？</h2>
+<div class="deck-fragment"><ul><li>我点一次查询，要等几毫秒才有结果？这段等待时间就是<strong>延迟</strong>。</li><li>大家一起查，系统每秒能处理多少次请求？这叫<strong>吞吐量</strong>。</li></ul></div>
+<div class="deck-fragment"><p>这次只看延迟。平均等 8 ms，能保证每个人都只等 8 ms 吗？</p></div>
+<div class="deck-fragment"><ol><li>记下 1 000 次耗时，从短到长排好。</li><li>按向上取整的算法，取第 990 个数，这就是样本 <strong>P99</strong>。</li><li>排在末尾的 10 次仍有可能慢得多。把最大值也列出来，看看最慢的请求等了多久。</li></ol></div>
+<div class="deck-fragment"><p>报告里附上输入规模、并发量和样本数。再对照内存峰值和错误率，看看提速付出了什么代价。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2" id="3"
@@ -349,43 +349,35 @@
       </section>
       
       <section class="slide" data-slide="3" id="4"
-               data-title="设计一个能区分解释的实验">
-        <div class="slide-inner"><h2>设计一个能区分解释的实验</h2>
-<div class="deck-fragment"><p>用同一台机器，固定输入顺序、构建模式和线程数，让两组只差一个应用缓存开关。</p></div>
-<div class="deck-fragment"><ul><li>分开测冷启动和预热后的稳定状态。</li></ul></div>
-<div class="deck-fragment"><ul><li>交替或随机安排开关顺序，减小时间漂移的影响。</li></ul></div>
-<div class="deck-fragment"><ul><li>多跑几轮，记下样本数和波动幅度。</li></ul></div>
-<div class="deck-fragment"><ul><li>核对两组输出，确认提速没有漏掉任务。</li></ul></div>
-<div class="deck-fragment"><p>测冷启动前先清空应用缓存。测稳态时，两组都用同一段输入预热，<strong>预热时间单独记</strong>。</p></div></div>
+               data-title="怎么测，才能看出缓存帮了多少忙？">
+        <div class="slide-inner"><h2>怎么测，才能看出缓存帮了多少忙？</h2>
+<div class="deck-fragment"><p><strong>把后台下载停掉。</strong> 同一台机器、同一版程序、同一批请求，线程数和请求顺序也保持一致。</p></div>
+<div class="deck-fragment"><ol><li>先测<strong>冷启动</strong>。清空应用缓存，分别记录开启和关闭缓存时第一轮请求的耗时。</li><li>再测<strong>预热后</strong>的表现。两组都先跑同一批输入，预热的时间单独记，接着再计时。</li><li>多做几轮，<strong>调换两组的先后顺序</strong>，看看总是第二组占便宜，还是开缓存的那组快。</li></ol></div>
+<div class="deck-fragment"><p>最后核对两边返回的内容和条数。少算了十个请求，平均耗时再低也没法比。</p></div></div>
       </section>
       
       <section class="slide" data-slide="4" id="5"
-               data-title="算一算缓存的代价">
-        <div class="slide-inner"><h2>算一算缓存的代价</h2>
-<p>假设计算一次要 20 ms，查表只要 2 ms，命中就省掉计算。先忽略写入和淘汰成本。</p>
+               data-title="查缓存也要时间，查几次才划算？">
+        <div class="slide-inner"><h2>查缓存也要时间，查几次才划算？</h2>
+<div class="deck-fragment"><p>Tux 拿着星星找抽屉。每查一次都花 <strong>2 ms</strong>。找到现成的结果，直接拿走，这就叫命中。</p>
+<p>没找到还要再算 <strong>20 ms</strong>，这次一共花了 <strong>22 ms</strong>。先忽略写入和淘汰的时间。</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/bd7f9fb5cc46b78c7f15-480.webp 480w, /assets/responsive/bd7f9fb5cc46b78c7f15-864.webp 864w, /assets/responsive/bd7f9fb5cc46b78c7f15-1280.webp 1280w, /assets/docs/lessons/tux-cache.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/tux-cache.webp" alt="Tux 手里的卡片与存放对应记录的抽屉上有相同的星星标记" decoding="async"><figcaption>星星是用来找结果的键</figcaption></figure></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>十次查询中命中几次</th><th>总耗时</th><th>平均耗时</th></tr></thead>
+<thead><tr><th>10 次里命中几次</th><th>查表加计算</th><th>平均耗时</th></tr></thead>
 <tbody>
 <tr><td>0 次</td><td>10 × 2 + 10 × 20 = 220 ms</td><td>22 ms</td></tr>
 <tr><td>1 次</td><td>10 × 2 + 9 × 20 = 200 ms</td><td>20 ms</td></tr>
 <tr><td>7 次</td><td>10 × 2 + 3 × 20 = 80 ms</td><td>8 ms</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>十次命中一次刚好打平，命中率<strong>超过 10%</strong> 才省时。</p>
-<p>命中七次确实能算出 8 ms。要解释实测结果，还得核对命中次数和查表耗时。</p></div></div>
+<div class="deck-fragment"><p>不查缓存要 200 ms。命中一次刚好打平，<strong>命中率超过 10%</strong> 才省时。</p></div></div>
       </section>
       
       <section class="slide" data-slide="5" id="6"
-               data-title="机制证据与结果证据">
-        <div class="slide-inner"><h2>机制证据与结果证据</h2>
-<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>证据</th><th>能说明什么</th><th>不能单独说明什么</th></tr></thead>
-<tbody>
-<tr><td>延迟下降</td><td>这组输入下观察到改善</td><td>是哪一段代码造成的</td></tr>
-<tr><td>缓存命中率上升</td><td>更多请求命中了缓存</td><td>总耗时一定下降</td></tr>
-<tr><td>CPU 火焰图变化</td><td>采样热点发生变化</td><td>所有等待时间都被解释</td></tr>
-<tr><td>禁用缓存后恢复原耗时</td><td>支持缓存的因果作用</td><td>换一组数据仍然有效</td></tr>
-</tbody></table></div></div>
-<div class="deck-fragment"><p>把命中次数和实际计算次数放在一起看，就知道延迟下降时到底少算了多少次。</p></div></div>
+               data-title="平均 8 ms，能断定缓存命中了七次吗？">
+        <div class="slide-inner"><h2>平均 8 ms，能断定缓存命中了七次吗？</h2>
+<div class="deck-fragment"><p>上一页算出 8 ms，用到了「查表 2 ms、计算 20 ms」这两个假设。实际跑起来，怎么验证？</p></div>
+<div class="deck-fragment"><ol><li>先数<strong>命中次数</strong>。十次请求里，有七次直接拿到结果，只有三次真的做了计算吗？</li><li>再给查表、计算、等待<strong>分别计时</strong>。CPU 火焰图能看出时间花在哪段计算上，等磁盘的时间要另外记。</li><li>最后<strong>关掉缓存</strong>。保持输入和后台负载不变，平均耗时会回到 20 ms 附近吗？</li></ol></div>
+<div class="deck-fragment"><p>次数、分段耗时和开关对照都对得上，才有理由把这次提速归给缓存。换一批请求还得再测。</p></div></div>
       </section>
       
       <section class="slide" data-slide="6" id="7"
@@ -1032,11 +1024,11 @@ slider<span class="tok-punct">.</span>oninput <span class="tok-operator">=</span
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
-<script src="/assets/demo.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
+<script src="/assets/demo.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

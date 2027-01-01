@@ -36,13 +36,17 @@
 <link rel="canonical" href="https://luoyebai.github.io/lab/workbench/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/tools/kinematics/lab.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/tools/workbench/lab.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/catalog.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/lab-ui.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/ui/bench.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/tools/workbench/lab.css?v=f174d77c">
+
+
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
 
 
@@ -188,14 +192,20 @@
 <main id="main">
 
 <script>
-if (new URLSearchParams(location.search).get('embed') === '1') {
-  document.documentElement.classList.add('kine-embed');
-  document.querySelector('.bg-layer')?.remove();
-}
+  // The embedding article already owns the backdrop, navigation and appearance controls.
+  if (new URLSearchParams(location.search).get('embed') === '1') {
+    document.documentElement.classList.add('lab-embed', 'kine-embed');
+    document.querySelector('.bg-layer')?.remove();
+  }
 </script>
+
+
 <script type="importmap">{"imports":{
-  "/assets/tools/workbench/model.js":"/assets/tools/workbench/model.js?v=76dfb12c",
-  "/assets/tools/workbench/draw.js":"/assets/tools/workbench/draw.js?v=76dfb12c"
+  "/assets/ui/lab.js":"/assets/ui/lab.js?v=f174d77c",
+
+  "/assets/ui/plot.js":"/assets/ui/plot.js?v=f174d77c",
+  "/assets/tools/workbench/model.js":"/assets/tools/workbench/model.js?v=f174d77c",
+  "/assets/tools/workbench/draw.js":"/assets/tools/workbench/draw.js?v=f174d77c"
 }}</script>
 <header class="list-head catalog-head">
   <div>
@@ -206,23 +216,34 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
   
 </header>
 
-<section class="section kine workbench" id="workbench" aria-label="控制与规划实验">
-  <div class="kv-toolbar">
+<section class="section lab-ui lab-bench workbench" id="workbench" aria-label="控制与规划实验">
+  <div class="kv-toolbar" data-lab-actions>
     <div class="ui-tabs" role="group" aria-label="选择实验">
+
       <button type="button" data-scene="pid">PID 调参</button>
+
       <button type="button" data-scene="pendulum">倒立摆</button>
+
       <button type="button" data-scene="kalman">卡尔曼滤波</button>
+
       <button type="button" data-scene="astar">A* 路径规划</button>
+
     </div>
     <div class="kv-actions">
-      <button class="ui-action" id="wb-reset" type="button">重置实验</button>
-      <button class="ui-action" id="wb-share" type="button">复制链接</button>
+      <button type="button" class="ui-action" id="wb-reset">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .5 6"/></svg>
+        重置实验
+      </button>
+      <button type="button" class="ui-action" id="wb-share" data-lab-share>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8 12 5a5 5 0 0 1 7 7l-3 3M8 9l-3 3a5 5 0 0 0 7 7l3-3m-7 0 8-8"/></svg>
+        复制链接
+      </button>
     </div>
   </div>
-  <label class="kv-share-field" hidden>分享当前设置<input type="text" readonly></label>
-  <div class="kv-alert" role="status"></div>
-  <div class="ui-panel kv-body">
-    <div class="kv-visual">
+
+
+  <div class="ui-panel lab-surface kv-body lab-workspace">
+    <div class="kv-visual lab-stage lab-pin">
       <div id="wb-caption"><span id="kv-status"></span><span id="wb-legend"></span></div>
       <div class="wb-stage"><canvas id="wb-plot" role="img"></canvas></div>
       <div class="kv-player">
@@ -231,9 +252,9 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
         <input type="range" min="0" step="1" id="wb-time" aria-label="回放位置">
         <output for="wb-time" id="wb-now"></output>
       </div>
-      <div id="kv-readings" aria-label="实验结果"></div>
+      <div id="kv-readings" class="lab-metrics" aria-label="实验结果"></div>
     </div>
-    <section class="kv-controls" aria-label="调整参数">
+    <section class="kv-controls lab-controls" aria-label="调整参数">
       <h2 id="wb-prompt"></h2>
       <div id="wb-controls"></div>
       <div id="kv-presets"></div>
@@ -241,34 +262,63 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
     </section>
   </div>
   <noscript>请开启 JavaScript 以运行本地实验。</noscript>
-  <section class="kv-guide" data-guide="pid">
-    <div><h2>怎样减小超调和静差？</h2>
-      <p>把位移目标设为 1 m。先只开比例项，稳定后观察误差。再加入积分，看看弹簧的持续拉力是否还能把滑块拉回去。微分项直接取速度的负值，帮助滑块减速。</p>
-      <p>把负载调到 4 N，第 4 秒向反方向加载。观察恢复过程。试着让驱动力饱和，切换「抑制积分饱和」比较超调。</p>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="pid">
+    <div>
+      <h2>只开比例，为什么还差 15 厘米？</h2>
+      <ol><li><strong>点「仅比例」。</strong> 保持默认的 2 N 负载。第 4 秒多了一股向后的拉力，到第 10 秒，滑块停在约 0.846 米，离目标还差 15 厘米。</li><li><strong>换成「快速收敛」。</strong> 积分把一直没补上的误差积累起来，微分根据速度帮忙刹车。这次末端误差不到 1%。</li><li><strong>试试「强积分」。</strong> 先打开再关掉「抑制积分饱和」。推力已经到顶时还在积累误差，滑块冲过头的距离会增加多少？</li></ol>
       <a class="more" href="/posts/mujoco-dynamics-viewer/">用 MuJoCo 核对滑块受力 →</a>
     </div>
-    <div class="kv-math ui-panel"><h3>单位质量的弹簧滑块</h3><p>x″ = u − 1.6 x′ − 2 x − 负载</p>
-      <p>u = Kp e + Ki ∫e dt − Kd x′，e = 1 − x。推力限制在 ±12 N，步长为 2 ms。限幅时，若误差会继续推高饱和程度，积分暂停。超调和末端误差均对 10 秒实验计算。</p></div>
+    <div class="kv-math">
+      <h3>停下来时，谁在拉着滑块？</h3>
+      <p>滑块质量是 1 千克。弹簧把它往回拉，阻尼让它慢下来。目标是 1 米，误差 <span class="math-wrap"><span class="math-inline" data-tex="e=1-x">e=1-x</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\ddot x = u - 1.6\dot x - 2x - F">$$\ddot x = u - 1.6\dot x - 2x - F$$</div></div>
+<p>只开比例时，推力 <span class="math-wrap"><span class="math-inline" data-tex="u=24(1-x)">u=24(1-x)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。静止后它要抵住弹簧和负载，所以 <span class="math-wrap"><span class="math-inline" data-tex="24(1-x)=2x+2">24(1-x)=2x+2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，解出来就是 <span class="math-wrap"><span class="math-inline" data-tex="x\approx0.846">x\approx0.846</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 米。</p>
+<p>推力上限为 12 N，仿真每 2 毫秒走一步。</p>
+    </div>
   </section>
-  <section class="kv-guide" data-guide="pendulum" hidden>
-    <div><h2>小车为什么要朝倾倒方向跑？</h2><p>右倾时让小车向右加速，支点就能追上摆端。先关闭反馈，再打开反馈，各给一次相同扰动。角度回到零附近后，继续看小车是否回到轨道中央。</p>
-    <p>每次轻推会给摆杆增加一次角速度增量。暂停时可单步前进，撞到轨道边界或摆到水平时本轮结束。</p></div>
-    <div class="kv-math ui-panel"><h3>理想加速度驱动</h3><p>θ″ = (9.81 sin θ − a cos θ) / 0.7</p>
-    <p>摆长 0.7 m，质量集中在摆端。a = Kθ θ + Kω θ′ + 0.8 x + 1.45 x′，角度用弧度，限幅 ±10 m/s²。忽略电机和传动动态，仅用于演示反馈。</p></div>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="pendulum" hidden>
+    <div>
+      <h2>摆杆往右倒，小车该往哪边走？</h2>
+      <ol><li><strong>取消勾选「开启反馈」。</strong> 从默认的右倾 8° 开始，点几次「+0.1 秒」。支点没动，摆杆越倒越快。</li><li><strong>点「稳定增益」。</strong> 再一步一步走。小车先往右追，把支点移到摆杆下方。看倾角什么时候开始减小。</li><li><strong>点「向左推」。</strong> 看摆杆扶正后，小车还要走多久才能回到轨道中央。把扰动加大，试试它还能不能接住。</li></ol>
+    </div>
+    <div class="kv-math">
+      <h3>手心里的一把尺子</h3>
+      <p>把一把直尺竖在手心。尺子向右倒，你会把手也往右移。这里的小车就像你的手。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\ddot\theta=\frac{9.81\sin\theta-a\cos\theta}{0.7}">$$\ddot\theta=\frac{9.81\sin\theta-a\cos\theta}{0.7}$$</div></div>
+<p>摆长 0.7 米，向右倾时 <span class="math-wrap"><span class="math-inline" data-tex="\theta">\theta</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为正。小车向右加速，<span class="math-wrap"><span class="math-inline" data-tex="a">a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为正，能抵消一部分重力造成的转动。</p>
+<p>加速度大小最多为 <span class="math-wrap"><span class="math-inline" data-tex="10\,\mathrm{m/s^2}">10\,\mathrm{m/s^2}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。摆杆倒到水平，或小车离中心 2.5 米，本轮结束。</p>
+    </div>
   </section>
-  <section class="kv-guide" data-guide="kalman" hidden>
-    <div><h2>更平滑的曲线一定更准吗？</h2><p>同一轮使用固定随机种子，拖动 Q 和 R 时保持观测不变。第 5 秒真实位置发生跳变。试试把 R 调大，比较跳变前的平滑程度和跳变后的跟随速度。</p>
-    <p>σ 是实际测量噪声的标准差。滤波器里的 R 是假设的测量方差。点击「匹配 R」将它设为 σ²。</p></div>
-    <div class="kv-math ui-panel"><h3>一维随机游走模型</h3><p>P⁻ = P + Q，K = P⁻ / (P⁻ + R)</p>
-      <p>x ← x + K(z − x)，P ← (1 − K) P</p><p>采样率 40 Hz。两项均方根误差都按完整 401 个样本计算，越小表示越贴近这组合成信号。</p></div>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="kalman" hidden>
+    <div>
+      <h2>读数突然跳了一下，该信多少？</h2>
+      <ol><li><strong>停在第 5 秒。</strong> 真实位置突然增加 0.8 米，测量值还在上下抖。先看「更跟手」要多久才能追上。</li><li><strong>改成「更平滑」。</strong> 保持噪声和种子不变。对照跳变前后的曲线，看看少了多少抖动，又落后了多少。</li><li><strong>点「匹配 R」。</strong> 让滤波器采用这组噪声的实际方差 <span class="math-wrap"><span class="math-inline" data-tex="\sigma^2">\sigma^2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。再对比下方两项误差，哪条曲线更接近真值？</li></ol>
+    </div>
+    <div class="kv-math">
+      <h3>用一次测量修正估计</h3>
+      <p>上次估计在 1 米，传感器报 1.4 米。增益 <span class="math-wrap"><span class="math-inline" data-tex="K=0.25">K=0.25</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，就往新读数挪四分之一的差距，得到 1.1 米。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="x_{\text{新}} = x + K(z-x)">$$x_{\text{新}} = x + K(z-x)$$</div></div>
+<p><span class="math-wrap"><span class="math-inline" data-tex="z">z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是测量值。预测越没把握，<span class="math-wrap"><span class="math-inline" data-tex="P^-=P+Q">P^-=P+Q</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 越大，就越愿意相信新读数。把测量方差 <span class="math-wrap"><span class="math-inline" data-tex="R">R</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 调大，结果正好相反。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="K = \frac{P^-}{P^-+R}">$$K = \frac{P^-}{P^-+R}$$</div></div>
+<p>每秒采样 40 次。两项误差都按全程 401 个点计算均方根。</p>
+    </div>
   </section>
-  <section class="kv-guide" data-guide="astar" hidden>
-    <div><h2>哪一个格子值得先检查？</h2><p>拖动绘制墙体，点选起点和终点。单步观察搜索如何绕开障碍，再封住最后一个通道。键盘也能操作，聚焦网格后用方向键移动，空格使用当前画笔。</p></div>
-    <div class="kv-math ui-panel"><h3>四邻域最短路</h3><p>f = g + h</p><p>每步花费为 1，g 是从起点走到当前格的已知代价，h 是到终点的曼哈顿距离。总成本相同时先选 h 较小的格子。终点出队后得到最短路径。</p></div>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="astar" hidden>
+    <div>
+      <h2>隔着一堵墙，到底要多走几步？</h2>
+      <ol><li><strong>点「清空障碍」。</strong> 从 S 到 G 要向右走 19 格、向上走 1 格。点「单步」，第一格的分数就是 <span class="math-wrap"><span class="math-inline" data-tex="0+20">0+20</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</li><li><strong>换成「绕行地图」。</strong> 点「播放」。直线方向被挡住了，看看路径从哪几个缺口穿过，为什么最后要走 44 步。</li><li><strong>点「完全阻断」。</strong> 先让搜索走完，再用「擦除」在墙上开一个口。重新播放，终点能到达了吗？</li></ol>
+    </div>
+    <div class="kv-math">
+      <h3>A* 先检查哪个格子？</h3>
+      <p>每次只能上下左右走一格。到当前格子已经走了 <span class="math-wrap"><span class="math-inline" data-tex="g">g</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 步，暂时忽略墙，按横向和纵向的格数相加，还要走 <span class="math-wrap"><span class="math-inline" data-tex="h">h</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 步。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="f = g + h">$$f = g + h$$</div></div>
+<p>优先检查 <span class="math-wrap"><span class="math-inline" data-tex="f">f</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 最小的格子。同分时，先看 <span class="math-wrap"><span class="math-inline" data-tex="h">h</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 更小的。等终点被取出来检查，就找到了最短路。</p>
+<p>选好画笔后，网格获得焦点时，用方向键移动光标，按空格落笔。</p>
+    </div>
   </section>
 </section>
-<script defer src="/assets/tools/embed.js?v=76dfb12c"></script>
-<script type="module" src="/assets/tools/workbench/app.js?v=76dfb12c"></script>
+<script defer src="/assets/tools/embed.js?v=f174d77c"></script>
+<script type="module" src="/assets/tools/workbench/app.js?v=f174d77c"></script>
 </main>
 
 <footer class="footer">
@@ -815,9 +865,14 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script defer src="/assets/vendor/katex/katex.min.js"></script>
+
+
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/math.js?v=f174d77c" defer></script>
+
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 

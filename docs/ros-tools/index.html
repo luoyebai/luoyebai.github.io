@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/ros-tools/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
-<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/docs.css?v=f174d77c">
 
 
 
@@ -227,6 +227,8 @@
         <p class="deck-counter" aria-live="polite">
           <b data-deck-no>1</b> / 13
         </p>
+        <button type="button" class="deck-btn deck-btn--text deck-large" data-deck-large aria-pressed="false"
+                aria-controls="deck-stage" aria-label="大字阅读" title="大字阅读，保留当前页和分步进度">大字</button>
       </div>
 
       <p class="deck-section" data-deck-section aria-live="polite"></p>
@@ -259,13 +261,13 @@
         
         <li>
           <button type="button" data-deck-goto="1">
-            <span class="ol-no">1</span>按任务语义选择接口
+            <span class="ol-no">1</span>给机器人发消息，什么时候该等它回答？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="2">
-            <span class="ol-no">2</span>可靠传输不等于任务已完成
+            <span class="ol-no">2</span>发出了使能命令，电机就已经使能了吗？
           </button>
         </li>
         
@@ -283,7 +285,7 @@
         
         <li>
           <button type="button" data-deck-goto="5">
-            <span class="ol-no">5</span>晚加入的订阅者能收到什么？
+            <span class="ol-no">5</span>地图只发了一次，晚来的 Tux 还能拿到吗？
           </button>
         </li>
         
@@ -301,13 +303,13 @@
         
         <li>
           <button type="button" data-deck-goto="8">
-            <span class="ol-no">8</span>TF 是带时间的坐标关系
+            <span class="ol-no">8</span>相机拍到了杯子，底座离它多远？
           </button>
         </li>
         
         <li>
           <button type="button" data-deck-goto="9">
-            <span class="ol-no">9</span>静态、动态与时钟
+            <span class="ol-no">9</span>明明收到了照片，为什么查不到 TF？
           </button>
         </li>
         
@@ -344,27 +346,25 @@
       </section>
       
       <section class="slide" data-slide="1" id="2"
-               data-title="按任务语义选择接口">
-        <div class="slide-inner"><h2>按任务语义选择接口</h2>
+               data-title="给机器人发消息，什么时候该等它回答？">
+        <div class="slide-inner"><h2>给机器人发消息，什么时候该等它回答？</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>接口</th><th>用途</th><th>例子</th></tr></thead>
+<thead><tr><th>你想做什么</th><th>选哪种接口</th><th>你会收到什么</th></tr></thead>
 <tbody>
-<tr><td>Topic</td><td>连续流、状态广播</td><td>图像、里程计</td></tr>
-<tr><td>Service</td><td>较快完成的请求与响应</td><td>查询配置、复位请求</td></tr>
-<tr><td>Action</td><td>有反馈、结果和取消请求的任务</td><td>导航到目标、执行轨迹</td></tr>
+<tr><td>一直看相机画面</td><td>Topic 话题</td><td>一帧又一帧图像</td></tr>
+<tr><td>查一次当前曝光值</td><td>Service 服务</td><td>针对这次请求的回复</td></tr>
+<tr><td>让机器人去电梯口</td><td>Action 动作</td><td>途中反馈和最终结果，还能申请取消</td></tr>
 </tbody></table></div></div>
-<div class="deck-fragment"><p>选接口要看任务需要，不能只按 10 Hz 或 1 秒划界。</p>
-<ul><li>Service 可以异步调用，等回复时线程还能继续工作。</li><li>Action 由三个服务和两个话题组成。取消任务要等服务端接受并执行请求。</li></ul></div></div>
+<div class="deck-fragment"><ul><li><strong>查曝光值</strong>只要一次回复。服务也能异步调用，等回复时程序可以接着处理图像。</li><li><strong>去电梯口</strong>要跟踪进度。动作底层用了三个服务和两个话题。申请取消后，得看服务端接没接受、机器人最后停没停。</li></ul></div>
+<div class="deck-fragment"><p>即便两个任务都只用一秒，查参数和跟踪一段运动也可能要选不同接口。</p></div></div>
       </section>
       
       <section class="slide" data-slide="2" id="3"
-               data-title="可靠传输不等于任务已完成">
-        <div class="slide-inner"><h2>可靠传输不等于任务已完成</h2>
-<div class="deck-fragment"><p><code>reliable</code> 约定的是消息传输可靠性。执行器有没有动作，还要看反馈。</p></div>
-<div class="deck-fragment"><p>一条重要命令发出后，接收方怎样确认、何时报告结果？超时多久可以重试，重复请求怎么处理？</p>
-<p>周期性状态消息能帮助判断设备情况，但它本身也可能丢失或过期。</p></div>
-<div class="deck-fragment"><p>比如发出使能命令后，publish 返回了，仍要看<strong>设备反馈</strong>才能确认是否使能。</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="model"><img width="760" height="460" loading="lazy" srcset="/assets/responsive/6e772fec20a57823f019-480.webp 480w, /assets/docs/lab/arm.webp 760w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/lab/arm.webp" alt="实验室中的 UR5e 机械臂与末端目标" decoding="async"><figcaption>使能命令已经发出，哪条反馈能证明电机已使能？</figcaption></figure></div></div>
+               data-title="发出了使能命令，电机就已经使能了吗？">
+        <div class="slide-inner"><h2>发出了使能命令，电机就已经使能了吗？</h2>
+<div class="deck-fragment"><p><code>reliable</code> 管的是消息传输。<code>publish</code> 返回后，顺着这条命令往下查。</p></div>
+<div class="deck-fragment"><ol><li>拿<strong>请求编号</strong>去驱动日志里找，确认它收到了这条请求。</li><li>再看设备回传的<strong>使能状态、故障码和时间戳</strong>。上一轮的反馈不能说明这一次的结果。</li><li>如果<strong>迟迟没有反馈</strong>，查清超时和重复请求的处理规则，确认当前状态后再决定下一步。</li></ol></div>
+<div class="deck-fragment"><figure class="deck-figure" data-art="model"><img width="760" height="460" loading="lazy" srcset="/assets/responsive/6e772fec20a57823f019-480.webp 480w, /assets/docs/lab/arm.webp 760w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/lab/arm.webp" alt="实验室中的 UR5e 机械臂与末端目标" decoding="async"><figcaption>哪条反馈能证明电机已经使能？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="3" id="4"
@@ -415,18 +415,19 @@
       </section>
       
       <section class="slide" data-slide="5" id="6"
-               data-title="晚加入的订阅者能收到什么？">
-        <div class="slide-inner"><h2>晚加入的订阅者能收到什么？</h2>
+               data-title="地图只发了一次，晚来的 Tux 还能拿到吗？">
+        <div class="slide-inner"><h2>地图只发了一次，晚来的 Tux 还能拿到吗？</h2>
+<div class="deck-fragment"><p>地图在 9 点发布，Tux 在 9 点 05 分才来。想拿到这张旧地图，发布方得留一份，订阅方也得要求补收。</p>
+<p>两边都选 <code>transient_local</code> 才有这个机会。原发布者还得在线，缓存里的地图也没有过期。</p>
+<figure class="deck-figure" data-art="lesson"><img width="1536" height="1024" loading="lazy" srcset="/assets/responsive/9838b297fddf47f03168-480.webp 480w, /assets/responsive/9838b297fddf47f03168-864.webp 864w, /assets/responsive/9838b297fddf47f03168-1280.webp 1280w, /assets/docs/lessons/tux-map.webp 1536w" sizes="auto, (max-width: 700px) min(88vw, 360px), min(31vw, 560px)" src="/assets/docs/lessons/tux-map.webp" alt="Tux 从亮着绿灯的邮箱里取出一张提前放进去的地图" decoding="async"><figcaption>绿灯还亮着，邮箱里也留着地图</figcaption></figure></div>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>发布方</th><th>订阅方</th><th>结果</th></tr></thead>
+<thead><tr><th>发布方</th><th>订阅方</th><th>其他 QoS 兼容时</th></tr></thead>
 <tbody>
-<tr><td>volatile</td><td>volatile</td><td>只收新消息</td></tr>
-<tr><td>volatile</td><td>transient_local</td><td>不匹配</td></tr>
-<tr><td>transient_local</td><td>volatile</td><td>只收新消息</td></tr>
-<tr><td>transient_local</td><td>transient_local</td><td>可收缓存中的旧消息与新消息</td></tr>
-</tbody></table></div></div>
-<div class="deck-fragment"><p>地图只发布一次，后来启动的订阅者还能收到吗？</p>
-<p>只有双方都选 <code>transient_local</code> 才有机会补收。原发布者还得在运行，缓存里也得留有没过期的地图。</p></div></div>
+<tr><td><code>volatile</code></td><td><code>volatile</code></td><td>只收新消息</td></tr>
+<tr><td><code>volatile</code></td><td><code>transient_local</code></td><td>无法匹配</td></tr>
+<tr><td><code>transient_local</code></td><td><code>volatile</code></td><td>只收新消息</td></tr>
+<tr><td><code>transient_local</code></td><td><code>transient_local</code></td><td>可补收缓存里的旧消息，也能收新消息</td></tr>
+</tbody></table></div></div></div>
       </section>
       
       <section class="slide" data-slide="6" id="7"
@@ -494,8 +495,8 @@ ros2 topic hz <span class="tok-operator">/</span>image_raw</code></pre><button c
       </section>
       
       <section class="slide" data-slide="8" id="9"
-               data-title="TF 是带时间的坐标关系">
-        <div class="slide-inner"><h2>TF 是带时间的坐标关系</h2>
+               data-title="相机拍到了杯子，底座离它多远？">
+        <div class="slide-inner"><h2>相机拍到了杯子，底座离它多远？</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="ros-tf">
 <svg class="docfig" viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tf2 维护一棵坐标树：任何两个坐标系之间的变换都可以沿树算出来，且不能有环">
   <defs><marker id="f81b119d-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="fg-head"/></marker></defs>
@@ -521,19 +522,26 @@ ros2 topic hz <span class="tok-operator">/</span>image_raw</code></pre><button c
 </svg>
 <figcaption>tf2 维护一棵坐标树：任何两个坐标系之间的变换都可以沿树算出来，且不能有环</figcaption>
 </figure></div>
-<div class="deck-fragment"><p>从地图到相机，常见的坐标链是 <code>map → odom → base_link → camera_link</code>。</p>
-<p>每个子坐标系只能有一个父坐标系，整棵树不能有环。同一段变换也要避免多个节点重复发布。</p></div>
+<div class="deck-fragment"><p>沿 <code>map → odom → base_link → camera_link</code> 找到相机。每个子坐标系只能有一个父坐标系，也不能绕一圈指回自己。</p></div>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">ros2 run tf2_ros tf2_echo base_link camera_link
 ros2 run tf2_tools view_frames</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>看树形图能发现环路或断开的分支。<code>TF_OLD_DATA</code> 通常提示变换时间过旧，不能据此判定树中有环。</p></div></div>
+<div class="deck-fragment"><ul><li>第一条读相机在底座中的位置和朝向。按 Ctrl+C 结束，再运行第二条查整棵树有没有断开。</li><li>消息太旧也会报 <code>TF_OLD_DATA</code>。看到它先核对时间，单靠这一条提示看不出有没有环。</li></ul></div>
+<div class="deck-fragment"><p><a href="/lab/kinematics/">自己搭一棵 TF 树</a>，把点 P 当成杯子，切换到世界坐标系读位置。</p></div></div>
       </section>
       
       <section class="slide" data-slide="9" id="10"
-               data-title="静态、动态与时钟">
-        <div class="slide-inner"><h2>静态、动态与时钟</h2>
-<div class="deck-fragment"><ul><li>相机与支架的安装关系固定，用静态 TF 表达。持久化策略让晚加入的节点也能取得这段变换。</li><li>关节角度和机器人位姿随时间变化，要用动态 TF。</li></ul></div>
-<div class="deck-fragment"><p>多台主机需要对时。仿真或回放 rosbag 时，也要统一 <code>use_sim_time</code> 和 <code>/clock</code>。</p>
-<p>收到消息却查不到 TF，先看<strong>采样时刻是否落在变换缓存的时间范围内</strong>。</p></div></div>
+               data-title="明明收到了照片，为什么查不到 TF？">
+        <div class="slide-inner"><h2>明明收到了照片，为什么查不到 TF？</h2>
+<div class="deck-fragment"><p>支架和相机固定在一起，这一段用<strong>静态 TF</strong>。底盘正转弯，底盘相对地面的位置和朝向要用<strong>动态 TF</strong>。</p></div>
+<div class="deck-fragment"><p>假设动态 TF 的缓存只覆盖第 8 到 12 秒。</p></div>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>照片的采样时刻</th><th>该查什么</th></tr></thead>
+<tbody>
+<tr><td>第 7 秒</td><td>太早了。检查数据积压和缓存长度</td></tr>
+<tr><td>第 10 秒</td><td>时间在范围内。继续检查整条坐标链是否齐全</td></tr>
+<tr><td>第 13 秒</td><td>比最新变换还晚。核对时钟，再看发布是否落后</td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p>静态 TF 的持久性设置方便晚来的节点补收。多台主机要对时，仿真或回放时要统一 <code>use_sim_time</code> 和 <code>/clock</code>。</p></div></div>
       </section>
       
       <section class="slide" data-slide="10" id="11"
@@ -1153,11 +1161,11 @@ ros2 bag play scan_run <span class="tok-operator">--</span>clock</code></pre><bu
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=76dfb12c" defer></script>
-<script src="/assets/docs.js?v=76dfb12c" defer></script>
-<script src="/assets/demo.js?v=76dfb12c" defer></script>
+<script src="/assets/site.js?v=f174d77c" defer></script>
+<script src="/assets/docs.js?v=f174d77c" defer></script>
+<script src="/assets/demo.js?v=f174d77c" defer></script>
 
-<script src="/assets/reading.js?v=76dfb12c" defer></script>
+<script src="/assets/reading.js?v=f174d77c" defer></script>
 </body>
 </html>
 
