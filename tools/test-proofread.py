@@ -46,6 +46,18 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), original)
         self.assertFalse(path.with_name("b.md").exists())
 
+    def test_index_file_is_a_literal_asset_but_a_route_alias(self):
+        report = self.root / "assets" / "reports" / "index.html"
+        report.parent.mkdir()
+        report.write_text("<title>Report</title>", encoding="utf8")
+        self.write("posts/b", "## 运动学")
+        result = self.scan("[报告](/assets/reports/index.html)\n"
+                           "[相对根路径](/blog/assets/reports/index.html?a=1)\n"
+                           "[文章](/posts/b/index.html#运动学)\n"
+                           "[缺失](/assets/missing/index.html)")
+        self.assertEqual([i["message"] for i in result["issues"]],
+                         ["找不到附件 · /assets/missing/index.html"])
+
     def test_links_to_aliases_tags_collections_and_existing_assets(self):
         self.write("posts/b", "## 运动学", "tags: [控制]\naliases: [/posts/old/]")
         self.write("pages/about", "介绍")

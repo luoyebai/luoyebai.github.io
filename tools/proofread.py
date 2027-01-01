@@ -228,7 +228,7 @@ def check_ref(page, raw, image, routes, assets, cfg):
             return None
     except ValueError:
         return "地址格式无效"
-    path = unquote(dst.path).removesuffix("index.html")
+    path = unquote(dst.path)
     base = cfg.get("build", {}).get("basePath", "").rstrip("/")
     if base and path.startswith(base + "/"):
         path = path[len(base):]
@@ -242,6 +242,9 @@ def check_ref(page, raw, image, routes, assets, cfg):
         return "找不到图片" if image else "找不到附件"
     if image:
         return "找不到图片"
+    # Normalize generated routes only. An asset may itself be named index.html.
+    if path.endswith("/index.html"):
+        path = path.removesuffix("index.html")
     if path not in routes:
         return "找不到站内页面"
     fragment = unquote(dst.fragment)
