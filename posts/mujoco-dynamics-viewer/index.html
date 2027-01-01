@@ -16,34 +16,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MuJoCo 动力学可视化，逐帧核对滑块受力 · 洛叶白</title>
-<meta name="description" content="在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。">
+<title>在 MuJoCo 里看滑块怎样减速、掉头 · 洛叶白</title>
+<meta name="description" content="电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="MuJoCo 动力学可视化，逐帧核对滑块受力">
-<meta property="og:description" content="在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。">
+<meta property="og:title" content="在 MuJoCo 里看滑块怎样减速、掉头">
+<meta property="og:description" content="电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/mujoco-dynamics-viewer/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/bg/lantern.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MuJoCo 动力学可视化，逐帧核对滑块受力">
-<meta name="twitter:description" content="在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。">
+<meta name="twitter:title" content="在 MuJoCo 里看滑块怎样减速、掉头">
+<meta name="twitter:description" content="电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/lantern.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"MuJoCo 动力学可视化，逐帧核对滑块受力","url":"https://luoyebai.github.io/posts/mujoco-dynamics-viewer/","inLanguage":"zh-CN","description":"在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。","image":"https://luoyebai.github.io/assets/bg/lantern.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"MuJoCo 动力学可视化，逐帧核对滑块受力","mainEntityOfPage":"https://luoyebai.github.io/posts/mujoco-dynamics-viewer/","keywords":["MuJoCo","仿真","运动控制","Python"],"timeRequired":"PT4M","datePublished":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"在 MuJoCo 里看滑块怎样减速、掉头","url":"https://luoyebai.github.io/posts/mujoco-dynamics-viewer/","inLanguage":"zh-CN","description":"电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。","image":"https://luoyebai.github.io/assets/bg/lantern.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"在 MuJoCo 里看滑块怎样减速、掉头","mainEntityOfPage":"https://luoyebai.github.io/posts/mujoco-dynamics-viewer/","keywords":["MuJoCo","仿真","运动控制","Python"],"timeRequired":"PT5M","datePublished":"2026-12-13","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/mujoco-dynamics-viewer/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
-<link rel="stylesheet" href="/assets/notebook.css?v=01c11203">
-<link rel="stylesheet" href="/assets/dynamics.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+<link rel="stylesheet" href="/assets/notebook.css?v=a43af008">
+<link rel="stylesheet" href="/assets/dynamics.css?v=a43af008">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -219,8 +219,8 @@
       </div>
       
 
-      <h1 class="phero-title">MuJoCo 动力学可视化，逐帧核对滑块受力</h1>
-      <p class="phero-lede">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</p>
+      <h1 class="phero-title">在 MuJoCo 里看滑块怎样减速、掉头</h1>
+      <p class="phero-lede">电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -233,9 +233,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          4 分钟
+          5 分钟
         </span>
         
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -285,50 +286,54 @@
           <summary>读前准备与章节提要</summary>
           <p><strong>读前准备</strong>理解速度、加速度和牛顿第二定律。浏览器可以直接运行实验，复核脚本另需 Python。</p>
           <ol>
-            
             <li><a href="#一条导轨上的三种力">
               <span class="study-num" aria-hidden="true">01</span>
               <span class="study-topic">一条导轨上的三种力</span><span class="study-time">约 1 分钟</span>
-              <span class="study-abstract">先用初始加速度与静态平衡位置检查质量和刚度。</span>
+              <span class="study-abstract">第 1 秒，弹簧和阻尼合起来向左拉了约 5.45 N，已经超过电机向右的 4 N 推力。</span>
             </a></li>
-            
             <li><a href="#把时间停在回弹之前">
               <span class="study-num" aria-hidden="true">02</span>
               <span class="study-topic">把时间停在回弹之前</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">在最右端附近，阻尼随速度一起趋近零，弹簧力仍然能让滑块掉头。</span>
             </a></li>
-            
             <li><a href="#在同一时刻核对加速度">
               <span class="study-num" aria-hidden="true">03</span>
               <span class="study-topic">在同一时刻核对加速度</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">积分后刷新派生量，分别检查逐帧力平衡和步长对轨迹的影响。</span>
             </a></li>
-            
             <li><a href="#换成并联踝会多出什么">
               <span class="study-num" aria-hidden="true">04</span>
               <span class="study-topic">换成并联踝会多出什么</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">迁移到闭链时，先分清电机坐标、约束反力和末端作用力。</span>
             </a></li>
-            
           </ol>
         </details>
       </section>
       
 
-      <div class="prose"><p>滑块向右运动，速度为正，加速度却已经是负值。此时把外力箭头画在屏幕上，最容易漏掉的是哪一支？</p>
-<p>这里用 MuJoCo 运行一个小到可以手算的模型。先停在 0 秒核对质量，再往前拖到速度最大处，最后找一帧速度接近零、加速度却明显向左的画面。</p>
+      <div class="prose"><p>电机从头到尾都在往右推，导轨上也没有挡块。可滑块往右跑了一段，自己停下来，又往左走了。</p>
+<p>如果把回放停在第 1 秒，还会看到一件有点反直觉的事。速度是 <strong>+0.585 m/s</strong>，加速度却是 <strong>−0.726 m/s²</strong>。这和骑车捏刹车一样，车还在往前走，只是越来越慢。滑块的「刹车」在哪里？</p>
 <h2 id="一条导轨上的三种力">一条导轨上的三种力<a class="heading-anchor" href="#一条导轨上的三种力" aria-label="锚点">#</a></h2>
-<p>一个质量 <span class="math-wrap"><span class="math-inline" data-tex="m=2">m=2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> kg 的滑块只能沿水平轴平移。零位是弹簧的自然位置，刚度 <span class="math-wrap"><span class="math-inline" data-tex="k=8">k=8</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> N/m，黏性阻尼 <span class="math-wrap"><span class="math-inline" data-tex="d=2">d=2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> N·s/m。初始静止，电机沿正方向持续施加 <span class="math-wrap"><span class="math-inline" data-tex="u=4">u=4</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> N 的力。关节传动比为 1，没有接触、限位或摩擦损失。</p>
+<p>滑块的质量是 2 千克，左边连着一根弹簧。开始时弹簧处在原长，滑块静止。沿导轨看，滑块受三股力，向右记正，向左记负。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>这股力从哪儿来</th><th>怎么算</th><th style="text-align:right">第 1 秒</th></tr></thead>
+<tbody>
+<tr><td>电机一直向右推</td><td>恒定推力 <span class="math-wrap"><span class="math-inline" data-tex="u">u</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span></td><td style="text-align:right">+4.00 N</td></tr>
+<tr><td>弹簧被拉长，想缩回去</td><td>每拉长 1 m 多拉 8 N</td><td style="text-align:right">−4.28 N</td></tr>
+<tr><td>阻尼阻碍运动</td><td>每快 1 m/s 多阻碍 2 N</td><td style="text-align:right">−1.17 N</td></tr>
+</tbody></table></div>
+<p>第 1 秒时，弹簧伸长了 0.535 米，光是弹簧往左拉的力就超过了电机推力。再加上阻尼，合力约为 −1.45 N。除以质量 2 kg，加速度约为 −0.73 m/s²。速度读数的正负说的是<strong>现在往哪儿走</strong>，加速度说的是<strong>速度正往哪个方向变</strong>。</p>
+<p>把位移、速度、加速度分别写成 <span class="math-wrap"><span class="math-inline" data-tex="x,v,a">x,v,a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，刚度是 <span class="math-wrap"><span class="math-inline" data-tex="k=8">k=8</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> N/m，阻尼系数是 <span class="math-wrap"><span class="math-inline" data-tex="d=2">d=2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> N·s/m。刚才的心算就是牛顿第二定律。</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="m a=u-kx-dv">$$m a=u-kx-dv$$</div></div>
-<p>这里 <span class="math-wrap"><span class="math-inline" data-tex="x">x</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是位移，<span class="math-wrap"><span class="math-inline" data-tex="v">v</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是速度，<span class="math-wrap"><span class="math-inline" data-tex="a">a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是加速度。开始时弹簧和阻尼都没有贡献，所以第一帧应是 2 m/s²。若运动最后停稳，则弹簧要承担全部外力，平衡点在 <span class="math-wrap"><span class="math-inline" data-tex="u/k=0.5">u/k=0.5</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> m。</p>
-<p><a href="https://mujoco.readthedocs.io/en/stable/computation/index.html" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo 动力学说明</a>把被动力、驱动力和约束力分开。这个模型只有一个平移自由度，才能把各项直接按牛顿相加。多关节系统还要考虑质量矩阵、偏置项、传动与约束。</p>
+<p>同一个式子还能算出两个容易核对的数。起步时 <span class="math-wrap"><span class="math-inline" data-tex="x=v=0">x=v=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，所以加速度是 <span class="math-wrap"><span class="math-inline" data-tex="4/2=2">4/2=2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> m/s²。要是最后停稳，速度和加速度都为零，弹簧就得伸长 <span class="math-wrap"><span class="math-inline" data-tex="4/8=0.5">4/8=0.5</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 米来抵消推力。</p>
 <h2 id="把时间停在回弹之前">把时间停在回弹之前<a class="heading-anchor" href="#把时间停在回弹之前" aria-label="锚点">#</a></h2>
-<p>点击「运行」下载本站的 MuJoCo WebAssembly 引擎。曲线是五秒内的位移，圆点标出当前时刻。可以暂停后按方向键逐帧查看，每帧间隔 10 ms。滑块没有碰到墙，图里的弹簧只表示它与原点的连接。</p>
+<p>点「运行 MuJoCo」。曲线画的是 5 秒内滑块走到的位置，圆点跟着时间轴走。暂停后选中时间滑块，用左右方向键每次挪 0.01 秒。先对照上表，再去找滑块掉头那一帧。</p>
 <div data-dynamics="slide" data-notebook="slide"><div class="slide-top"><button class="btn primary" type="button" data-demo-run>运行 MuJoCo</button><span role="status">首次加载约 10 MB</span></div><div data-demo-stage hidden></div></div>
-<p>先保留默认参数。把时间移到 1.00 s，判断弹簧和阻尼是否已经抵消了推力。再移到 1.62 s 左右。此时滑块接近最右端，阻尼力几乎消失，弹簧却仍然被拉长。使滑块掉头的主要是弹簧力。</p>
-<p>点「设为基准」，只把阻尼调到 8 N·s/m。这个数刚好是 <span class="math-wrap"><span class="math-inline" data-tex="2\sqrt{mk}">2\sqrt{mk}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，对应临界阻尼。两组的平衡点相同，新曲线不会再越过它。把阻尼改为零则会持续振荡，平衡位置依然存在，滑块却不会在那里停下。</p>
+<p>保留默认参数，拖到 <strong>1.62 秒</strong>。滑块走到了约 0.722 米，速度只剩 0.002 m/s，阻尼力几乎为零。这时把它拉回去的主要是弹簧。弹簧向左拉了约 5.78 N，电机只往右推 4 N，滑块自然会掉头。</p>
+<p>点「设为基准」，把阻尼调到 8 N·s/m。两次的平衡位置都是 0.5 米，第二次却不会冲过头。这个数刚好是 <span class="math-wrap"><span class="math-inline" data-tex="2\sqrt{mk}">2\sqrt{mk}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，叫临界阻尼。再把阻尼拖到 0。滑块还会一次次经过 0.5 米，但每次经过时都带着速度，停不下来。</p>
 <h2 id="在同一时刻核对加速度">在同一时刻核对加速度<a class="heading-anchor" href="#在同一时刻核对加速度" aria-label="锚点">#</a></h2>
-<p>最容易误读的地方在积分前后。<code>mj_step</code> 会推进状态。若直接把新的位置与求解过程中留下的加速度并排画，二者未必对应同一个时刻。下面对当前状态再执行一次 <code>mj_forward</code>，重算派生量，不继续推进时间。参见 <a href="https://mujoco.readthedocs.io/en/stable/programming/simulation.html" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo 仿真循环与状态更新</a>。</p>
+<p>如果拿到刚才的速度和位置，算出来的加速度总和画面差一点，先检查三个数是不是来自同一帧。</p>
+<p><code>mj_step</code> 会把仿真往前推。它返回时位置已经更新，计算过程中留下的加速度却未必对应这个新位置。下面的代码每次先用 <code>mj_forward</code> 根据当前位置和速度重新算一遍力与加速度，再把它们放在同一行输出。这个调用不会让时间往前走。参见 <a href="https://mujoco.readthedocs.io/en/stable/programming/simulation.html" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo 仿真循环与状态更新</a>。</p>
 <p>安装 Python 包 <code>mujoco</code> 后可以独立复核。浏览器和脚本使用相同质量、步长、驱动方式和 RK4 积分器。打印的每行依次为时间、位置、速度、加速度、受力平衡残差，均使用国际单位制。</p>
 <div class="code-block" data-lang="python" data-lines="24"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> mujoco <span class="tok-keyword">as</span> mj
 
@@ -354,10 +359,11 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
         <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-operator">*</span><span class="tok-punct">(</span><span class="tok-builtin">round</span><span class="tok-punct">(</span><span class="tok-builtin">float</span><span class="tok-punct">(</span>z<span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-number">5</span><span class="tok-punct">)</span> <span class="tok-keyword">for</span> z <span class="tok-keyword">in</span> <span class="tok-punct">(</span>data<span class="tok-punct">.</span>time<span class="tok-punct">,</span> x<span class="tok-punct">,</span> v<span class="tok-punct">,</span> a<span class="tok-punct">,</span> error<span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
     <span class="tok-keyword">if</span> i <span class="tok-operator">&lt;</span> <span class="tok-number">1000</span><span class="tok-punct">:</span>
         mj<span class="tok-punct">.</span><span class="tok-function">mj_step</span><span class="tok-punct">(</span>model<span class="tok-punct">,</span> data<span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>残差接近零，说明这些数在这一帧满足力平衡。它没有证明整条轨迹足够准确。把步长减半时，也要把总步数和取样序号加倍，才能在同一物理时刻比较位置。试着分别记录峰值、达到峰值的时间和 5 s 处的位移。</p>
+<p>对照程序打印的第二行。时间是 1 秒，位置 0.53532，速度 0.585，加速度 −0.72629。最后一列把「三股力的和」减去「质量乘加速度」，结果接近零，说明这一帧的账对上了。</p>
+<p>程序每 0.005 秒算一步，浏览器每两步画一帧，所以脚本里的第 200 步对应网页里的第 100 帧。想看看积分步长对结果的影响，可以把步长减半，同时把总步数和取数序号都翻倍，再比较同一秒的位置。</p>
 <h2 id="换成并联踝会多出什么">换成并联踝会多出什么<a class="heading-anchor" href="#换成并联踝会多出什么" aria-label="锚点">#</a></h2>
-<p>到<a href="/lab/ankle/">并联踝实验台</a>切换电机状态，再观察脚底姿态。此时两个电机坐标通过机构闭环联系到脚底，电机侧的力矩不能直接当作脚底受力。先记录关节位置和约束残差，再看驱动输入与力矩方向。</p>
-<p>如果实物和仿真差得很远，回到可分辨的量。先用慢速动作核对正方向和传动比例，再用自由衰减核对阻尼，最后引入接触。一次只引入一个新的力源，才知道哪一项改变了曲线。</p>
+<p>滑块只有一个平移方向，电机传动比是 1，也没有碰撞和限位，三股力都可以直接按牛顿相加。<a href="/lab/ankle/">并联踝实验台</a>里有两台电机和一套闭环连杆。电机报的是轴上的力矩，脚底受到的力还取决于连杆当时怎么摆。</p>
+<p>可以先切换电机状态，看脚底姿态跟着怎么变。核对模型时，先用慢动作查转动方向和传动比例，再用松开后的振荡查阻尼，最后才加接触。想知道这些力在仿真里分别存在哪儿，可以查 <a href="https://mujoco.readthedocs.io/en/stable/computation/index.html" target="_blank" rel="noopener" class="site-link" data-site="mujoco.readthedocs.io"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-readthedocs"/></svg>MuJoCo 动力学说明</a>。</p>
 </div>
       <script type="application/json" id="study-data">{"examples":{"0":{"steps":[{"start":3,"end":12,"text":"建立只有一个平移关节和一台电机的模型。"},{"start":13,"end":15,"text":"分开创建结构与可变状态，写入恒定控制输入。"},{"start":16,"end":20,"text":"先刷新当前状态的加速度，再用力平衡做独立检查。"},{"start":21,"end":24,"text":"指定帧输出后才推进一步，最后一帧停在五秒。"}],"variant":["data.ctrl[0] = 4","data.ctrl[0] = 6"]}},"symbols":{"":{"m":"滑块质量","a":"沿导轨的加速度","u":"电机施加的恒定推力","k":"弹簧刚度","x":"从自然位置量起的位移","d":"黏性阻尼系数","v":"沿导轨的速度"}},"anchors":["一条导轨上的三种力","把时间停在回弹之前","在同一时刻核对加速度","换成并联踝会多出什么"]}</script>
 
@@ -395,9 +401,9 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="29" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
+      <article class="card post-card reveal" data-tiltable data-minutes="36" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
   
-  <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span></a>
+  <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -417,17 +423,17 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/全身控制/">全身控制</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
       
-      <h3 class="card-title">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</h3>
-      <p class="card-summary">从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。</p>
+      <h3 class="card-title">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</h3>
+      <p class="card-summary">只伸胳膊还差 30 多厘米，腰腿一动就够到了。在 MuJoCo 里回放 G2 的全身 MPC 实验，比较停车和移动时的手部误差。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>29 分钟</span>
+        <span>36 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 的双手再往前 60 厘米，底盘该动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 把横杆往前送 60 厘米，底盘要动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -442,9 +448,9 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="14" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
+<article class="card post-card reveal" data-tiltable data-minutes="18" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
   
-  <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span></a>
+  <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">ServoID 测到的 15.52 毫秒，都是延迟吗？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -464,17 +470,17 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
         <a class="pill" href="/tags/系统辨识/">系统辨识</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
       
-      <h3 class="card-title">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</h3>
-      <p class="card-summary">用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。</p>
+      <h3 class="card-title">ServoID 测到的 15.52 毫秒，都是延迟吗？</h3>
+      <p class="card-summary">仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>14 分钟</span>
+        <span>18 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · ServoID 测到的 15.52 毫秒，都是延迟吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -489,9 +495,9 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
+<article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
   
-  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 从公式到求解器，两步走多远</span></a>
+  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 只走第一步，为什么要算第二步？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -511,17 +517,17 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
       </div>
       
-      <h3 class="card-title">MPC 从公式到求解器，两步走多远</h3>
-      <p class="card-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+      <h3 class="card-title">MPC 只走第一步，为什么要算第二步？</h3>
+      <p class="card-summary">滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · MPC 从公式到求解器，两步走多远" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -545,13 +551,13 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
     
     <a class="post-nav-item prev" href="/posts/mpc-qp-workshop/">
       <span class="dir">← 上一篇</span>
-      <span class="t">MPC 从公式到求解器，两步走多远</span>
+      <span class="t">MPC 只走第一步，为什么要算第二步？</span>
     </a>
     
     
     <a class="post-nav-item next" href="/posts/ros2-latency-benchmark/">
       <span class="dir">下一篇 →</span>
-      <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+      <span class="t">用三条消息看懂 ROS 2 通信的频率和延迟</span>
     </a>
     
   </nav>
@@ -602,19 +608,19 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1114,15 +1120,15 @@ data<span class="tok-punct">.</span>ctrl<span class="tok-punct">[</span><span cl
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/math.js?v=01c11203" defer></script>
-<script src="/assets/notebook.js?v=01c11203" defer></script>
-<script src="/assets/dynamics.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
+<script src="/assets/notebook.js?v=a43af008" defer></script>
+<script src="/assets/dynamics.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

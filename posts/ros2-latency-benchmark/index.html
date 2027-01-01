@@ -16,32 +16,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ROS 2 通信性能分析，如何找到最慢的那几包 · 洛叶白</title>
-<meta name="description" content="采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。">
+<title>用三条消息看懂 ROS 2 通信的频率和延迟 · 洛叶白</title>
+<meta name="description" content="把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="ROS 2 通信性能分析，如何找到最慢的那几包">
-<meta property="og:description" content="采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。">
+<meta property="og:title" content="用三条消息看懂 ROS 2 通信的频率和延迟">
+<meta property="og:description" content="把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/ros2-latency-benchmark/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ROS 2 通信性能分析，如何找到最慢的那几包">
-<meta name="twitter:description" content="采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。">
+<meta name="twitter:title" content="用三条消息看懂 ROS 2 通信的频率和延迟">
+<meta name="twitter:description" content="把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"ROS 2 通信性能分析，如何找到最慢的那几包","url":"https://luoyebai.github.io/posts/ros2-latency-benchmark/","inLanguage":"zh-CN","description":"采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。","image":"https://luoyebai.github.io/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"ROS 2 通信性能分析，如何找到最慢的那几包","mainEntityOfPage":"https://luoyebai.github.io/posts/ros2-latency-benchmark/","keywords":["ROS 2","DDS","中间件","实时性"],"timeRequired":"PT4M","datePublished":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"用三条消息看懂 ROS 2 通信的频率和延迟","url":"https://luoyebai.github.io/posts/ros2-latency-benchmark/","inLanguage":"zh-CN","description":"把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。","image":"https://luoyebai.github.io/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"用三条消息看懂 ROS 2 通信的频率和延迟","mainEntityOfPage":"https://luoyebai.github.io/posts/ros2-latency-benchmark/","keywords":["ROS 2","DDS","中间件","实时性"],"timeRequired":"PT6M","datePublished":"2026-12-13","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/ros2-latency-benchmark/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -217,8 +217,8 @@
       </div>
       
 
-      <h1 class="phero-title">ROS 2 通信性能分析，如何找到最慢的那几包</h1>
-      <p class="phero-lede">采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。</p>
+      <h1 class="phero-title">用三条消息看懂 ROS 2 通信的频率和延迟</h1>
+      <p class="phero-lede">把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -231,9 +231,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          4 分钟
+          6 分钟
         </span>
         
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -256,7 +257,7 @@
           </button>
           <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
         </div>
-        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两块表分别在量什么">两块表分别在量什么</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#采一段能重放的记录">采一段能重放的记录</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#看看最慢的那几包">看看最慢的那几包</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#做一次只改一个条件的对照">做一次只改一个条件的对照</a></div></li></ul></div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#横着减和竖着减各量到了什么">横着减和竖着减，各量到了什么？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#采一段能重放的记录">采一段能重放的记录</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#看看最慢的那几包">看看最慢的那几包</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#做一次只改一个条件的对照">做一次只改一个条件的对照</a></div></li></ul></div>
       </nav>
     </aside>
     
@@ -273,7 +274,7 @@
                   stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </summary>
-        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两块表分别在量什么">两块表分别在量什么</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#采一段能重放的记录">采一段能重放的记录</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#看看最慢的那几包">看看最慢的那几包</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#做一次只改一个条件的对照">做一次只改一个条件的对照</a></div></li></ul></nav>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#横着减和竖着减各量到了什么">横着减和竖着减，各量到了什么？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#采一段能重放的记录">采一段能重放的记录</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#看看最慢的那几包">看看最慢的那几包</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#做一次只改一个条件的对照">做一次只改一个条件的对照</a></div></li></ul></nav>
       </details>
       
 
@@ -283,45 +284,52 @@
           <summary>读前准备与章节提要</summary>
           <p><strong>读前准备</strong>会启动 ROS 2 节点，知道发布者和订阅者怎样匹配。可直接用合成数据做实验。</p>
           <ol>
-            
-            <li><a href="#两块表分别在量什么">
+            <li><a href="#横着减和竖着减各量到了什么">
               <span class="study-num" aria-hidden="true">01</span>
-              <span class="study-topic">两块表分别在量什么</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">横着减和竖着减，各量到了什么？</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">固定延迟可以完全藏在稳定的接收周期里，测量时要记录两个时刻。</span>
             </a></li>
-            
             <li><a href="#采一段能重放的记录">
               <span class="study-num" aria-hidden="true">02</span>
-              <span class="study-topic">采一段能重放的记录</span><span class="study-time">约 2 分钟</span>
+              <span class="study-topic">采一段能重放的记录</span><span class="study-time">约 3 分钟</span>
               <span class="study-abstract">用单机双进程采集，略过预热段，结束后再打印，避免逐条输出干扰回调。</span>
             </a></li>
-            
             <li><a href="#看看最慢的那几包">
               <span class="study-num" aria-hidden="true">03</span>
-              <span class="study-topic">看看最慢的那几包</span><span class="study-time">不到 1 分钟</span>
-              <span class="study-abstract">用最近秩法算分位数，同时保留最大值、缺样数和超预算数。</span>
+              <span class="study-topic">看看最慢的那几包</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">删掉 21 毫秒的最后一包，P99 仍是 8 毫秒。还得看最大值、缺号与超时次数。</span>
             </a></li>
-            
             <li><a href="#做一次只改一个条件的对照">
               <span class="study-num" aria-hidden="true">04</span>
               <span class="study-topic">做一次只改一个条件的对照</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">先加计算负载，再缩短队列，分别观察延迟和缺样的变化。</span>
             </a></li>
-            
           </ol>
         </details>
       </section>
       
 
-      <div class="prose"><p>假设订阅回调每隔 10 ms 触发一次，速度曲线也很平滑。把所有消息统一推迟 80 ms，回调间隔仍然是 10 ms。机器人现在看到的，却是八个周期以前的世界。</p>
-<p>做一次能区分这两种情况的测量。只有浏览器也可以从<a href="#看看最慢的那几包">延迟分布实验</a>开始，试着把最后几包从统计里去掉。</p>
-<h2 id="两块表分别在量什么">两块表分别在量什么<a class="heading-anchor" href="#两块表分别在量什么" aria-label="锚点">#</a></h2>
-<p>按实际回调的先后次序给收到的样本编号 <span class="math-wrap"><span class="math-inline" data-tex="i">i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。另给每条消息写入递增的发送序号和发布前的时间 <span class="math-wrap"><span class="math-inline" data-tex="s_i">s_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，在回调入口读时间 <span class="math-wrap"><span class="math-inline" data-tex="r_i">r_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。先用一台机器、两个进程和同一个单调时钟，保留每一行原始读数。</p>
+      <div class="prose"><p>假设订阅回调每隔 10 毫秒运行一次，每次都能读到一条关节消息。在终端里看 <code>ros2 topic hz</code>，接收频率也稳定在 100 Hz。能据此说控制器拿到的是最近 10 毫秒的关节角吗？</p>
+<p>先看三条假设的记录。左边是发布前记下的时刻，右边是订阅回调真正开始运行的时刻。两边用同一台电脑的单调时钟，起点也选在同一个地方。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>消息序号</th><th style="text-align:right">发送</th><th style="text-align:right">回调开始</th></tr></thead>
+<tbody>
+<tr><td>100</td><td style="text-align:right">0 ms</td><td style="text-align:right">80 ms</td></tr>
+<tr><td>101</td><td style="text-align:right">10 ms</td><td style="text-align:right">90 ms</td></tr>
+<tr><td>102</td><td style="text-align:right">20 ms</td><td style="text-align:right">100 ms</td></tr>
+</tbody></table></div>
+<p>沿着最后一列往下减，<span class="math-wrap"><span class="math-inline" data-tex="90-80=10">90-80=10</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="100-90=10">100-90=10</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，接收频率确实是 100 Hz。换个方向，沿着序号 101 那一行从右往左减，<span class="math-wrap"><span class="math-inline" data-tex="90-10=80">90-10=80</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。<strong>回调每 10 毫秒来一次，每次拿到的却都是 80 毫秒前发出的消息。</strong></p>
+<p>下面的程序会把每条消息的两个时刻都记下来。手边没有 ROS 2，也可以先打开<a href="#看看最慢的那几包">延迟分布实验</a>，看最慢的一条怎么从统计里消失。</p>
+<div id="两块表分别在量什么"></div>
+<h2 id="横着减和竖着减各量到了什么">横着减和竖着减，各量到了什么？<a class="heading-anchor" href="#横着减和竖着减各量到了什么" aria-label="锚点">#</a></h2>
+<p>按回调顺序给每条记录编号 <span class="math-wrap"><span class="math-inline" data-tex="i">i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。同一条消息的发送和接收时刻分别记作 <span class="math-wrap"><span class="math-inline" data-tex="s_i">s_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="r_i">r_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。消息里还带一个单独的发送序号，用来查哪几条没收到。</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="L_i=r_i-s_i,\qquad T_i=r_i-r_{i-1}">$$L_i=r_i-s_i,\qquad T_i=r_i-r_{i-1}$$</div></div>
-<p><span class="math-wrap"><span class="math-inline" data-tex="L_i">L_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 覆盖打时间戳后的消息处理、传输、接收队列和执行器调度。它没有覆盖传感器采样到发布之间的开销。<span class="math-wrap"><span class="math-inline" data-tex="T_i">T_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 描述回调节奏，短到接近零可能是积压后连续处理了两包。还想知道控制器实际用了多旧的数据，就在控制计算取值的地方再打一次点，并追溯到采样时间。</p>
+<p>横着减得到延迟 <span class="math-wrap"><span class="math-inline" data-tex="L_i">L_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。从打下发送时间戳起，消息打包、传输、接收端等候和线程调度都算在里面。竖着减得到回调间隔 <span class="math-wrap"><span class="math-inline" data-tex="T_i">T_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。如果两条消息积在队列里，线程一醒就接连取走，算出来的间隔可能接近零。</p>
+<p>还有两个时间点没写进表里。驱动可能早在发布前就读过编码器，控制器也可能在回调结束之后才取值。要知道控制器手里的角度到底有多旧，得从真正取值的时刻往回减到<strong>传感器采样</strong>的时刻。</p>
 <p><a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Topic-Statistics.rst" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>ROS 2 Jazzy 话题统计</a>也将消息年龄和相邻消息的接收周期分开。下面用自定义时间戳做逐包分析，不依赖消息头统计。</p>
 <h2 id="采一段能重放的记录">采一段能重放的记录<a class="heading-anchor" href="#采一段能重放的记录" aria-label="锚点">#</a></h2>
-<p>在有 ROS 2 Jazzy、<code>rclpy</code> 和 <code>std_msgs</code> 的环境里，把代码保存为 <code>probe.py</code>。先在一个终端运行 <code>python probe.py sub &gt; trace.csv</code>，再在另一个终端运行 <code>python probe.py pub</code>。发送端停止后，等接收端排空，再按 Ctrl+C 让它写出记录。示例缓存一轮数据，测试期间不要重启发布者。</p>
+<p>准备一台装有 ROS 2 Jazzy、<code>rclpy</code> 和 <code>std_msgs</code> 的电脑，把下面的代码存成 <code>probe.py</code>。两个进程跑在同一台机器上，时间都取自 <code>time.monotonic_ns()</code>。</p>
+<ol><li>在第一个终端执行 <code>python probe.py sub &gt; trace.csv</code>。先让接收端等着，测试期间只记数据。</li><li>在另一个终端执行 <code>python probe.py pub</code>。等它找到订阅者，就会每隔约 10 毫秒发一条。</li><li>发送端结束后，等接收队列排空，再回第一个终端按 Ctrl+C。这时程序才把缓存的各行写入文件。一次记录只启动一个发布者，中途别重启。</li></ol>
 <div class="code-block" data-lang="python" data-lines="47"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> sys<span class="tok-punct">,</span> time
 <span class="tok-keyword">import</span> rclpy
 <span class="tok-keyword">from</span> rclpy<span class="tok-punct">.</span>executors <span class="tok-keyword">import</span> <span class="tok-type">ExternalShutdownException</span>
@@ -369,10 +377,13 @@ topic <span class="tok-operator">=</span> <span class="tok-string">&quot;/latenc
                 <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-string">f&quot;{n},{(now - sent) / 1e6:.6f},{sent},{now}&quot;</span><span class="tok-punct">)</span>
     node<span class="tok-punct">.</span><span class="tok-function">destroy_node</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
     rclpy<span class="tok-punct">.</span><span class="tok-function">try_shutdown</span><span class="tok-punct">(</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>这个探针以 100 Hz 为目标，略过前 100 个发送序号，计划分析 100 到 1099 共 1,000 条。CSV 的后两列保留纳秒读数，按文件顺序对最后一列做相邻差就能算回调周期。下方分布图只取前两列。先核对首尾序号、行数、重复和空洞。发送后多等一秒只给队列留出时间，无法证明接收完整。若程序卡在匹配阶段，用 <code>ros2 topic info /latency_probe --verbose</code> 检查域、类型和两端的 <a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>QoS 匹配条件</a>。</p>
-<p>跨机运行需要说明校时方法、同步残差与漂移。不同主机的单调时钟起点没有共同含义。若只能量往返，就报告往返时间，并单列响应端耗时。</p>
+<p>打开 <code>trace.csv</code>，先别排序。前 100 个序号是预热，没写进文件。预期留下 100 到 1099 共 1,000 行数据。先看首尾和中间有无缺号、重号。程序最后多等了一秒，仍有必要数一遍。</p>
+<p>列名 <code>sent_ns</code> 和 <code>received_ns</code> 对应开头表里的两列时间。把两者相减再除以一百万，就得到了 <code>ms</code> 那列。要算两次回调隔了多久，在原文件顺序下用相邻两行的 <code>received_ns</code> 相减。下面的实验只读序号和毫秒数，也能直接粘贴四列原始数据。</p>
+<p>如果发布者一直在等，先核对两端的域和发现范围，再运行 <code>ros2 topic info /latency_probe --verbose</code> 查看类型与 <a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>QoS 匹配条件</a>。</p>
+<p>换成两台机器，单调时钟的起点就不一定相同。要测单程延迟，需要先对时并记录同步误差和漂移。只能量往返时，就保留往返读数，同时记下另一边花了多久处理请求。</p>
 <h2 id="看看最慢的那几包">看看最慢的那几包<a class="heading-anchor" href="#看看最慢的那几包" aria-label="锚点">#</a></h2>
-<p>点「运行」。初始数据是 100 条<strong>合成样本</strong>，最后两条分别为 8 和 21 ms。按最近秩法，P99 取升序第 99 条。删掉最后一行试试，看看样本数和最大值怎样影响你的判断。也可以把上面的 CSV 粘进来，数据留在浏览器里。</p>
+<p>点「运行」。输入框里有 100 条合成数据，序号从 100 到 199。预算先留在 5 ms。最慢的两条是 198 号和 199 号，分别用了 8 ms 和 21 ms。</p>
+<p>从小到大排好，P99 取第 99 条，所以是 8 ms。最长的 21 ms 排在第 100 条。删掉最后一行 <code>199,21</code>，猜猜 P99 和最大值谁会变。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js">demo<span class="tok-punct">.</span>root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
 &lt;label style=&quot;display:grid&quot;&gt;每行填写序号和延迟（毫秒）
 &lt;textarea rows=&quot;4&quot; maxlength=&quot;500000&quot; spellcheck=&quot;false&quot; style=&quot;width:100%;resize:vertical;font:13px/1.5 monospace&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;
@@ -419,7 +430,14 @@ reset<span class="tok-punct">.</span>onclick<span class="tok-operator">=</span><
   <span class="tok-function">draw</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span><span class="tok-punct">;</span>
 reset<span class="tok-punct">.</span><span class="tok-function">click</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"demo.root.innerHTML = `\n\u003clabel style=\"display:grid\">每行填写序号和延迟（毫秒）\n\u003ctextarea rows=\"4\" maxlength=\"500000\" spellcheck=\"false\" style=\"width:100%;resize:vertical;font:13px/1.5 monospace\">\u003c/textarea>\u003c/label>\n\u003cdiv class=\"demo-controls\">\u003cbutton>恢复合成数据\u003c/button>\u003clabel>预算（ms）\u003cinput type=\"number\" value=\"5\" min=\"0\" step=\".1\" style=\"width:6em\">\u003c/label>\u003c/div>\n\u003ccanvas width=\"640\" height=\"156\" role=\"img\" aria-label=\"按延迟从小到大排列的样本，虚线为预算\">\u003c/canvas>\n\u003coutput style=\"display:block;margin-top:10px\">\u003c/output>`;\nconst [box,reset,budget,chart,result]=demo.root.querySelectorAll('textarea,button,input,canvas,output');\nfunction draw(){\n  const lines=box.value.trim().split(/\\r?\\n/);\n  const full=/^seq,ms,sent_ns,received_ns$/i.test(lines[0]);\n  if(full||/^seq\\s*,\\s*ms$/i.test(lines[0]))lines.shift();\n  const limit=budget.valueAsNumber;\n  const ctx=chart.getContext(\"2d\");\n  ctx.clearRect(0,0,chart.width,chart.height);\n  if(!Number.isFinite(limit)||limit\u003c0||!lines.length)return result.textContent=\"请检查预算和数据行。\";\n  const ids=new Set(), rows=[];\n  for(const [i,s] of lines.entries()){\n    const [key,time,...rest]=s.split(',').map(x=>x.trim());\n    if(rest.length!==(full?2:0)||!/^\\d+$/.test(key)||!Number.isSafeInteger(+key)||!time||!Number.isFinite(+time)||+time\u003c0)\n      return result.textContent='第 '+(i+1)+' 条数据有误，请用 100,0.84 这样的格式。';\n    if(ids.has(+key))return result.textContent='序号 '+key+' 重复，请先按发布者和轮次拆分。';\n    ids.add(+key);rows.push({n:+key,t:+time});\n  }\n  const n=rows.length;\n  rows.sort((a,b)=>a.n-b.n);\n  const gaps=rows[n-1].n-rows[0].n+1-n;\n  rows.sort((a,b)=>a.t-b.t);\n  const q=p=>rows[Math.ceil(n*p)-1].t.toFixed(3);\n  const peak=rows[n-1], range=Math.max(1,peak.t,limit);\n  const y=t=>136-118*(t/range);\n  ctx.fillStyle='#111e30';ctx.fillRect(0,0,640,156);\n  rows.forEach(({t},i)=>{\n    ctx.fillStyle=t>limit?'#ffb182':'#84d5ee';\n    ctx.fillRect(12+616*i/n,y(t),Math.max(1,616/n),136-y(t));\n  });\n  ctx.strokeStyle='#fce4bd';ctx.setLineDash([6,6]);\n  ctx.beginPath();ctx.moveTo(8,y(limit));ctx.lineTo(632,y(limit));ctx.stroke();\n  result.textContent=n+' 条 · 序号区间内缺 '+gaps+' 条 · 超预算 '+rows.filter(r=>r.t>limit).length+' 条\\n'+\n    ' P50 / P95 / P99 为 '+[.5,.95,.99].map(q).join(' / ')+' ms。峰值 '+peak.t+' ms，序号 '+peak.n+'。';\n}\nbox.oninput=budget.oninput=draw;\nreset.onclick=()=>{\n  box.value='seq,ms\\n'+Array.from({length:100},(_,i)=>(100+i)+','+(i===99?21:i===98?8:(.5+(17*i%55)/100).toFixed(2))).join('\\n');\n  draw();\n};\nreset.click();"</script></div>
-<p>图按延迟排序，橙色表示超过预算。页面只知道输入区间内缺了多少序号。若序号 1099 根本没到，就要回看发送日志才知道尾部还少一条。同样，<strong>序号空洞只能说明缺样</strong>，单靠接收记录无法在网络、队列覆盖和采集程序之间定责。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>输入</th><th style="text-align:right">P99</th><th style="text-align:right">最大值</th><th style="text-align:right">超过 5 ms</th></tr></thead>
+<tbody>
+<tr><td>原来的 100 条</td><td style="text-align:right">8 ms</td><td style="text-align:right">21 ms</td><td style="text-align:right">2 条</td></tr>
+<tr><td>删掉最后一条</td><td style="text-align:right">8 ms</td><td style="text-align:right">8 ms</td><td style="text-align:right">1 条</td></tr>
+</tbody></table></div>
+<p>剩下 99 条，按最近秩法把 <span class="math-wrap"><span class="math-inline" data-tex="99\times0.99">99\times0.99</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 向上取整，还是第 99 条。<strong>最慢的一包消失了，P99 却没变。</strong> 对一台必须在 5 毫秒内给出响应的设备，超时次数和最长一次要另外看。</p>
+<p>再点「恢复合成数据」，这次只删掉倒数第二条。图下面会显示序号区间内缺 1 条。刚才删掉最后一条时为什么没提示？因为输入区间现在到 198 就结束了。只有对过发送记录，才知道本来还应该有 199。中间缺号也可能来自缓存覆盖或采集程序漏记，得沿着这条消息走过的路径继续查。</p>
 <h2 id="做一次只改一个条件的对照">做一次只改一个条件的对照<a class="heading-anchor" href="#做一次只改一个条件的对照" aria-label="锚点">#</a></h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>轮次</th><th>保持不变</th><th>只改变这一项</th><th>先检查什么</th></tr></thead>
@@ -430,7 +448,7 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
 </tbody></table></div>
 <p>逐轮保存分布和原始文件，多重复几轮，保留最差的一轮。不要把各轮 P99 的平均值当成合并后的 P99。若 C 看起来更快，同时缺了 30 条，先对照<a href="/posts/dds-qos-tuning/#小实验消息到了为什么还是旧的">接收队列实验</a>，再决定业务能不能接受旧数据被替换。</p>
 </div>
-      <script type="application/json" id="study-data">{"examples":{"0":{"steps":[{"start":13,"end":16,"text":"先取接收时间，再解包。两端均用纳秒，最后换成毫秒。"},{"start":18,"end":23,"text":"每发一条就推进序号，让缺口可追溯。"},{"start":27,"end":33,"text":"等待匹配后再启动定时器，按发送次数结束。"},{"start":36,"end":37,"text":"另一个进程只运行订阅回调。"},{"start":41,"end":45,"text":"跳过预热样本，导出延迟与两端时间戳。"}],"variant":["topic, receive, 10","topic, receive, 1"]}},"symbols":{"":{"L":"消息发出前到回调入口的耗时","T":"相邻回调的间隔","r":"回调入口读到的时刻","s":"发布前的时间戳","i":"按实际回调顺序排列的样本编号"}},"anchors":["两块表分别在量什么","采一段能重放的记录","看看最慢的那几包","做一次只改一个条件的对照"]}</script>
+      <script type="application/json" id="study-data">{"examples":{"0":{"steps":[{"start":13,"end":16,"text":"先取接收时间，再解包。两端均用纳秒，最后换成毫秒。"},{"start":18,"end":23,"text":"每发一条就推进序号，让缺口可追溯。"},{"start":27,"end":33,"text":"等待匹配后再启动定时器，按发送次数结束。"},{"start":36,"end":37,"text":"另一个进程只运行订阅回调。"},{"start":41,"end":45,"text":"跳过预热样本，导出延迟与两端时间戳。"}],"variant":["topic, receive, 10","topic, receive, 1"]}},"symbols":{"":{"L":"消息发出前到回调入口的耗时","T":"相邻回调的间隔","r":"回调入口读到的时刻","s":"发布前的时间戳","i":"按实际回调顺序排列的样本编号"}},"anchors":["横着减和竖着减各量到了什么","采一段能重放的记录","看看最慢的那几包","做一次只改一个条件的对照"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
@@ -445,7 +463,7 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
           </a></li>
           
           <li><a href="/posts/dds-qos-tuning/">
-            <span>文章</span><strong>DDS 选型与调参：从 QoS 到零拷贝</strong><span aria-hidden="true">→</span>
+            <span>文章</span><strong>DDS 队列从 1 条加到 8 条，消息怎么更旧了？</strong><span aria-hidden="true">→</span>
           </a></li>
           
           <li><a href="/projects/joysonrobot_comm/">
@@ -466,9 +484,9 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="8" data-featured="true" data-reading-url="/posts/dds-qos-tuning/">
+      <article class="card post-card reveal" data-tiltable data-minutes="10" data-featured="true" data-reading-url="/posts/dds-qos-tuning/">
   
-  <a class="card-link" href="/posts/dds-qos-tuning/"><span class="sr-only">DDS 选型与调参：从 QoS 到零拷贝</span></a>
+  <a class="card-link" href="/posts/dds-qos-tuning/"><span class="sr-only">DDS 队列从 1 条加到 8 条，消息怎么更旧了？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -488,17 +506,17 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
         <a class="pill" href="/tags/dds/">DDS</a><a class="pill" href="/tags/中间件/">中间件</a><a class="pill" href="/tags/系统工程/">系统工程</a>
       </div>
       
-      <h3 class="card-title">DDS 选型与调参：从 QoS 到零拷贝</h3>
-      <p class="card-summary">消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。</p>
+      <h3 class="card-title">DDS 队列从 1 条加到 8 条，消息怎么更旧了？</h3>
+      <p class="card-summary">一条消息在路上只花 40 毫秒，控制器拿到时却可能已经过去 400 毫秒。跟着前三条消息找原因，再选 ROS 2 的 QoS。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-04-12" title="2026 年 4 月 12 日">2026-04-12</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>8 分钟</span>
+        <span>10 分钟</span>
         <span class="card-meta-end">
   
   <span class="pin" title="精选">精选</span>
-  <button type="button" class="card-options" aria-label="更多操作 · DDS 选型与调参：从 QoS 到零拷贝" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · DDS 队列从 1 条加到 8 条，消息怎么更旧了？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -616,13 +634,13 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
     
     <a class="post-nav-item prev" href="/posts/mujoco-dynamics-viewer/">
       <span class="dir">← 上一篇</span>
-      <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+      <span class="t">在 MuJoCo 里看滑块怎样减速、掉头</span>
     </a>
     
     
     <a class="post-nav-item next" href="/posts/sim2real-policy-checklist/">
       <span class="dir">下一篇 →</span>
-      <span class="t">强化学习从训练到实机部署，先回放一帧</span>
+      <span class="t">从仿真到实机，先查左右膝有没有接反</span>
     </a>
     
   </nav>
@@ -673,19 +691,19 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1185,14 +1203,14 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
-<script src="/assets/math.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

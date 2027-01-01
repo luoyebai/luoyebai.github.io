@@ -36,12 +36,12 @@
 <link rel="canonical" href="https://luoyebai.github.io/posts/legacy-gait-tuning/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
 
 
 
@@ -230,7 +230,6 @@
         </span>
         
         <span class="meta-item muted">更新于 <time datetime="2026-09-24" title="2026 年 9 月 24 日">2026-09-24</time></span>
-        
       </div>
     </div>
   </header>
@@ -280,37 +279,31 @@
           <summary>读前准备与章节提要</summary>
           <p><strong>读前准备</strong>把一轮步态看成从 0 到 1 的相位。轨迹示例只需 Python 3。</p>
           <ol>
-            
             <li><a href="#trot-的相位关系">
               <span class="study-num" aria-hidden="true">01</span>
               <span class="study-topic">Trot 的相位关系</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">两组对角腿相差半个周期。每组支撑 55% 时，重叠总计 10%。</span>
             </a></li>
-            
             <li><a href="#轨迹示例从相位生成足端位置">
               <span class="study-num" aria-hidden="true">02</span>
               <span class="study-topic">轨迹示例：从相位生成足端位置</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">把支撑和摆动分别归一化，再核对交接处的位置和速度。</span>
             </a></li>
-            
             <li><a href="#比调参数更早的检查">
               <span class="study-num" aria-hidden="true">03</span>
               <span class="study-topic">比调参数更早的检查</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">先检查关节顺序、方向、坐标变换与接触时序。</span>
             </a></li>
-            
             <li><a href="#一次只改一个因素">
               <span class="study-num" aria-hidden="true">04</span>
               <span class="study-topic">一次只改一个因素</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">保持初始状态、地面和负载一致，每轮只改一个变量。</span>
             </a></li>
-            
             <li><a href="#后续学习方向">
               <span class="study-num" aria-hidden="true">05</span>
               <span class="study-topic">后续学习方向</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">把几何轨迹接到接触力规划、状态估计和全身控制。</span>
             </a></li>
-            
           </ol>
         </details>
       </section>
@@ -554,19 +547,19 @@ slider<span class="tok-punct">.</span><span class="tok-function">addEventListene
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1062,14 +1055,14 @@ slider<span class="tok-punct">.</span><span class="tok-function">addEventListene
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
-<script src="/assets/lab-embed.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/lab-embed.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

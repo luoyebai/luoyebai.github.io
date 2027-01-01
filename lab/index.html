@@ -36,15 +36,15 @@
 <link rel="canonical" href="https://luoyebai.github.io/lab/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=01c11203">
-<link rel="stylesheet" href="/assets/ankle-sketch.css?v=01c11203">
-<link rel="stylesheet" href="/assets/step-chart.css?v=01c11203">
-<link rel="stylesheet" href="/assets/lab.css?v=01c11203">
-<link rel="stylesheet" href="/assets/notebook.css?v=01c11203">
+<link rel="stylesheet" href="/assets/catalog.css?v=a43af008">
+<link rel="stylesheet" href="/assets/ankle-sketch.css?v=a43af008">
+<link rel="stylesheet" href="/assets/step-chart.css?v=a43af008">
+<link rel="stylesheet" href="/assets/lab.css?v=a43af008">
+<link rel="stylesheet" href="/assets/notebook.css?v=a43af008">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -570,7 +570,7 @@
       
       <a class="ui-panel catalog-entry" href="/posts/arm-impedance-control/#先用一个滑块感受阻尼" data-group="计算与控制">
         <span class="catalog-index" aria-hidden="true">09</span>
-        <div><h3>阻抗与阻尼</h3><p>跟踪 1 cm 的位置阶跃，观察阻尼怎样影响回弹。</p></div>
+        <div><h3>阻抗与阻尼</h3><p>滑块要走 10 毫米，调一调阻尼，看它会多走多远。</p></div>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -605,35 +605,35 @@
       
       <a class="ui-panel catalog-entry" href="/posts/ros2-latency-benchmark/#看看最慢的那几包" data-group="专题实验" id="专题实验">
         <span class="catalog-index" aria-hidden="true">14</span>
-        <div><h3>延迟分布</h3><p>用序号与延迟样本找出 P99、峰值和缺样。</p></div>
+        <div><h3>延迟分布</h3><p>丢掉最慢的一包，看看 P99 和最大值各变了多少。</p></div>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="ui-panel catalog-entry" href="/posts/mpc-qp-workshop/#拖动边界看最优点" data-group="专题实验">
         <span class="catalog-index" aria-hidden="true">15</span>
-        <div><h3>两步约束优化</h3><p>改变输入上限，比较截断与带约束的最优解。</p></div>
+        <div><h3>两步约束优化</h3><p>第一步最多走 60 厘米，第二步还能照旧走吗？</p></div>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="ui-panel catalog-entry" href="/lab/g2-mpc/" data-group="专题实验">
         <span class="catalog-index" aria-hidden="true">16</span>
-        <div><h3>精灵 G2 全身 MPC</h3><p>在 MuJoCo 中比较双臂、腰腿和底盘协同，核对双手轨迹与支撑余量。</p></div>
+        <div><h3>精灵 G2 全身 MPC</h3><p>把横杆往前送 60 厘米，看看底盘开动后，双手能跟得多准。</p></div>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="ui-panel catalog-entry" href="/posts/mujoco-dynamics-viewer/#把时间停在回弹之前" data-group="专题实验">
         <span class="catalog-index" aria-hidden="true">17</span>
-        <div><h3>滑块受力回放</h3><p>在 MuJoCo 里回放五秒，逐帧核对受力和加速度。</p></div>
+        <div><h3>滑块受力回放</h3><p>停在第 1 秒，找出哪股力让滑块慢了下来。</p></div>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="ui-panel catalog-entry" href="/posts/sim2real-policy-checklist/#找到第一个不同的数" data-group="专题实验">
         <span class="catalog-index" aria-hidden="true">18</span>
-        <div><h3>策略逐帧回放</h3><p>换序或引入旧帧，定位训练与部署第一次不同的数值。</p></div>
+        <div><h3>策略逐帧回放</h3><p>把左右膝的角度对调，再试试两边角度相同的情况。</p></div>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1063,19 +1063,19 @@ controlK<span class="tok-punct">.</span>oninput <span class="tok-operator">=</sp
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1575,14 +1575,14 @@ controlK<span class="tok-punct">.</span>oninput <span class="tok-operator">=</sp
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/response.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
-<script src="/assets/math.js?v=01c11203" defer></script>
-<script src="/assets/notebook.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/response.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
+<script src="/assets/notebook.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

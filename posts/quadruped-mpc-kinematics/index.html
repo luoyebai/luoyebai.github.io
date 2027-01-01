@@ -36,13 +36,13 @@
 <link rel="canonical" href="https://luoyebai.github.io/posts/quadruped-mpc-kinematics/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
-<link rel="stylesheet" href="/assets/notebook.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+<link rel="stylesheet" href="/assets/notebook.css?v=a43af008">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -236,7 +236,6 @@
         </span>
         
         <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
-        
       </div>
     </div>
   </header>
@@ -286,67 +285,56 @@
           <summary>读前准备与章节提要</summary>
           <p><strong>读前准备</strong>先复习矩阵乘法、离散状态方程和参考坐标系。可先用第 4 节的滑块验证直觉。</p>
           <ol>
-            
             <li><a href="#概述">
               <span class="study-num" aria-hidden="true">01</span>
               <span class="study-topic">概述</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">从机身速度目标追踪到十二个关节的指令，明确各层交换哪些量。</span>
             </a></li>
-            
             <li><a href="#mpc-控制简介">
               <span class="study-num" aria-hidden="true">02</span>
               <span class="study-topic">MPC 控制简介</span><span class="study-time">约 5 分钟</span>
               <span class="study-abstract">把预测窗内的状态堆叠起来，比较惩罚输入和惩罚输入变化的两种代价。</span>
             </a></li>
-            
             <li><a href="#机器狗运动学建模">
               <span class="study-num" aria-hidden="true">03</span>
               <span class="study-topic">机器狗运动学建模</span><span class="study-time">约 4 分钟</span>
               <span class="study-abstract">先统一单腿坐标系与装配方向，再把逆解代回正解验证足端位置。</span>
             </a></li>
-            
             <li><a href="#一个可以自己拖的-mpc-例子">
               <span class="study-num" aria-hidden="true">04</span>
               <span class="study-topic">一个可以自己拖的 MPC 例子</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">固定预测步数，改变输入权重，看第 60 步的误差和两路实际输入。</span>
             </a></li>
-            
             <li><a href="#wbc-控制简介">
               <span class="study-num" aria-hidden="true">05</span>
               <span class="study-topic">WBC 控制简介</span><span class="study-time">约 3 分钟</span>
               <span class="study-abstract">让关节加速度、力矩和接触力共同满足动力学与接触约束。</span>
             </a></li>
-            
             <li><a href="#机器狗mpc-wbc控制原理">
               <span class="study-num" aria-hidden="true">06</span>
               <span class="study-topic">机器狗MPC-WBC控制原理</span><span class="study-time">约 3 分钟</span>
               <span class="study-abstract">上层规划有时效的参考，下层按最新状态核对接触计划与可行性。</span>
             </a></li>
-            
             <li><a href="#从关节力矩到五个电机指令">
               <span class="study-num" aria-hidden="true">07</span>
               <span class="study-topic">从关节力矩到五个电机指令</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">将前馈力矩和位置、速度反馈分开，检查五项指令分别怎样影响出力。</span>
             </a></li>
-            
             <li><a href="#观测器mpc-的状态是估出来的">
               <span class="study-num" aria-hidden="true">08</span>
               <span class="study-topic">观测器：MPC 的状态是估出来的</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">用 IMU 与关节数据修正状态，特别留意零偏和支撑脚打滑。</span>
             </a></li>
-            
             <li><a href="#仿真平台mujoco-ocs2-ros-2">
               <span class="study-num" aria-hidden="true">09</span>
               <span class="study-topic">仿真平台：MuJoCo + OCS2 + ROS 2</span><span class="study-time">约 4 分钟</span>
               <span class="study-abstract">核对模型、控制频率与各模块接口，区分单刚体推导与完整质心模型。</span>
             </a></li>
-            
             <li><a href="#三种地形上的仿真结果">
               <span class="study-num" aria-hidden="true">10</span>
               <span class="study-topic">三种地形上的仿真结果</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">对照碎石、粗糙表面和高度图的仿真结果，记录机器人卡在何处。</span>
             </a></li>
-            
           </ol>
         </details>
       </section>
@@ -1152,9 +1140,9 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="29" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
+      <article class="card post-card reveal" data-tiltable data-minutes="36" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
   
-  <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span></a>
+  <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -1174,17 +1162,17 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/全身控制/">全身控制</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
       
-      <h3 class="card-title">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</h3>
-      <p class="card-summary">从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。</p>
+      <h3 class="card-title">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</h3>
+      <p class="card-summary">只伸胳膊还差 30 多厘米，腰腿一动就够到了。在 MuJoCo 里回放 G2 的全身 MPC 实验，比较停车和移动时的手部误差。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>29 分钟</span>
+        <span>36 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 的双手再往前 60 厘米，底盘该动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 把横杆往前送 60 厘米，底盘要动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -1199,9 +1187,9 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="14" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
+<article class="card post-card reveal" data-tiltable data-minutes="18" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
   
-  <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span></a>
+  <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">ServoID 测到的 15.52 毫秒，都是延迟吗？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -1221,17 +1209,17 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
         <a class="pill" href="/tags/系统辨识/">系统辨识</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
       
-      <h3 class="card-title">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</h3>
-      <p class="card-summary">用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。</p>
+      <h3 class="card-title">ServoID 测到的 15.52 毫秒，都是延迟吗？</h3>
+      <p class="card-summary">仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>14 分钟</span>
+        <span>18 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · ServoID 测到的 15.52 毫秒，都是延迟吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -1246,9 +1234,9 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
+<article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
   
-  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 从公式到求解器，两步走多远</span></a>
+  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 只走第一步，为什么要算第二步？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -1268,17 +1256,17 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
       </div>
       
-      <h3 class="card-title">MPC 从公式到求解器，两步走多远</h3>
-      <p class="card-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+      <h3 class="card-title">MPC 只走第一步，为什么要算第二步？</h3>
+      <p class="card-summary">滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · MPC 从公式到求解器，两步走多远" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -1302,7 +1290,7 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
     
     <a class="post-nav-item prev" href="/posts/dds-qos-tuning/">
       <span class="dir">← 上一篇</span>
-      <span class="t">DDS 选型与调参：从 QoS 到零拷贝</span>
+      <span class="t">DDS 队列从 1 条加到 8 条，消息怎么更旧了？</span>
     </a>
     
     
@@ -1359,19 +1347,19 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1871,16 +1859,16 @@ panel<span class="tok-punct">.</span><span class="tok-function">querySelectorAll
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
-<script src="/assets/lab-embed.js?v=01c11203" defer></script>
-<script src="/assets/math.js?v=01c11203" defer></script>
-<script src="/assets/notebook.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/lab-embed.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
+<script src="/assets/notebook.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

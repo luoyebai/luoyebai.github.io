@@ -16,32 +16,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>运控回路的实时性：1 kHz 到底能不能跑满 · 洛叶白</title>
+<title>1 kHz 控制循环里，消失的 270 微秒 · 洛叶白</title>
 <meta name="description" content="计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="运控回路的实时性：1 kHz 到底能不能跑满">
+<meta property="og:title" content="1 kHz 控制循环里，消失的 270 微秒">
 <meta property="og:description" content="计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/realtime-control-loop/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/bg/void.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="运控回路的实时性：1 kHz 到底能不能跑满">
+<meta name="twitter:title" content="1 kHz 控制循环里，消失的 270 微秒">
 <meta name="twitter:description" content="计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/void.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"运控回路的实时性：1 kHz 到底能不能跑满","url":"https://luoyebai.github.io/posts/realtime-control-loop/","inLanguage":"zh-CN","description":"计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。","image":"https://luoyebai.github.io/assets/bg/void.jpg","author":{"@type":"Person","name":"洛叶白"},"headline":"运控回路的实时性：1 kHz 到底能不能跑满","mainEntityOfPage":"https://luoyebai.github.io/posts/realtime-control-loop/","keywords":["实时系统","ROS 2","运控"],"timeRequired":"PT5M","datePublished":"2025-12-18","dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"1 kHz 控制循环里，消失的 270 微秒","url":"https://luoyebai.github.io/posts/realtime-control-loop/","inLanguage":"zh-CN","description":"计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。","image":"https://luoyebai.github.io/assets/bg/void.jpg","author":{"@type":"Person","name":"洛叶白"},"headline":"1 kHz 控制循环里，消失的 270 微秒","mainEntityOfPage":"https://luoyebai.github.io/posts/realtime-control-loop/","keywords":["实时系统","ROS 2","运控"],"timeRequired":"PT7M","datePublished":"2025-12-18","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/realtime-control-loop/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+
+
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
 
 
@@ -212,7 +215,7 @@
       </div>
       
 
-      <h1 class="phero-title">运控回路的实时性：1 kHz 到底能不能跑满</h1>
+      <h1 class="phero-title">1 kHz 控制循环里，消失的 270 微秒</h1>
       <p class="phero-lede">计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。</p>
 
       <div class="phero-meta">
@@ -226,11 +229,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          5 分钟
+          7 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
-        
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -253,7 +255,7 @@
           </button>
           <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
         </div>
-        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#四个时间概念">四个时间概念</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#算得够快为什么还会迟到">算得够快，为什么还会迟到？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#测量不要成为新的抖动来源">测量不要成为新的抖动来源</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从应用热路径开始">从应用热路径开始</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对调度策略是否生效">怎样核对调度策略是否生效</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#系统级测试如何分层">系统级测试如何分层</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样呈现结果才有意义">怎样呈现结果才有意义</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#周期由闭环需求和测量共同决定">周期由闭环需求和测量共同决定</a></div></li></ul></div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把一轮控制放在时间轴上">把一轮控制放在时间轴上</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#算得够快为什么还会迟到">算得够快，为什么还会迟到？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#测量不要成为新的抖动来源">测量不要成为新的抖动来源</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#哪一段偶尔会多花几百微秒">哪一段偶尔会多花几百微秒？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对调度策略是否生效">怎样核对调度策略是否生效</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#空循环准时接上驱动后呢">空循环准时，接上驱动后呢？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#最慢的唤醒和最慢的计算在同一轮吗">最慢的唤醒和最慢的计算在同一轮吗？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#改成-500-hz-就好了吗">改成 500 Hz 就好了吗？</a></div></li></ul></div>
       </nav>
     </aside>
     
@@ -270,7 +272,7 @@
                   stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </summary>
-        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#四个时间概念">四个时间概念</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#算得够快为什么还会迟到">算得够快，为什么还会迟到？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#测量不要成为新的抖动来源">测量不要成为新的抖动来源</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从应用热路径开始">从应用热路径开始</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对调度策略是否生效">怎样核对调度策略是否生效</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#系统级测试如何分层">系统级测试如何分层</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样呈现结果才有意义">怎样呈现结果才有意义</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#周期由闭环需求和测量共同决定">周期由闭环需求和测量共同决定</a></div></li></ul></nav>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把一轮控制放在时间轴上">把一轮控制放在时间轴上</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#算得够快为什么还会迟到">算得够快，为什么还会迟到？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#测量不要成为新的抖动来源">测量不要成为新的抖动来源</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#哪一段偶尔会多花几百微秒">哪一段偶尔会多花几百微秒？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对调度策略是否生效">怎样核对调度策略是否生效</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#空循环准时接上驱动后呢">空循环准时，接上驱动后呢？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#最慢的唤醒和最慢的计算在同一轮吗">最慢的唤醒和最慢的计算在同一轮吗？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#改成-500-hz-就好了吗">改成 500 Hz 就好了吗？</a></div></li></ul></nav>
       </details>
       
 
@@ -280,74 +282,70 @@
           <summary>读前准备与章节提要</summary>
           <p><strong>读前准备</strong>能读懂微秒和毫秒的换算。复现记录器需要支持 C++17 的编译器。</p>
           <ol>
-            
-            <li><a href="#四个时间概念">
+            <li><a href="#把一轮控制放在时间轴上">
               <span class="study-num" aria-hidden="true">01</span>
-              <span class="study-topic">四个时间概念</span><span class="study-time">不到 1 分钟</span>
-              <span class="study-abstract">周期、执行时间、数据年龄和截止时间要分别定义，跨设备还要核对时钟。</span>
+              <span class="study-topic">把一轮控制放在时间轴上</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">这轮计算提前 190 微秒结束，用的关节角却已经是 1,110 微秒前采的。</span>
             </a></li>
-            
             <li><a href="#算得够快为什么还会迟到">
               <span class="study-num" aria-hidden="true">02</span>
-              <span class="study-topic">算得够快，为什么还会迟到？</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">算得够快，为什么还会迟到？</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">计算耗时 730 微秒，晚醒 270 微秒刚好用完 1 毫秒预算。</span>
             </a></li>
-            
             <li><a href="#测量不要成为新的抖动来源">
               <span class="study-num" aria-hidden="true">03</span>
-              <span class="study-topic">测量不要成为新的抖动来源</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">测量不要成为新的抖动来源</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">循环中只写预分配的固定容量记录，结束后再统计超期和丢样。</span>
             </a></li>
-            
-            <li><a href="#从应用热路径开始">
+            <li><a href="#哪一段偶尔会多花几百微秒">
               <span class="study-num" aria-hidden="true">04</span>
-              <span class="study-topic">从应用热路径开始</span><span class="study-time">不到 1 分钟</span>
-              <span class="study-abstract">逐项排查分配、缺页、无界等待与同步读写。</span>
+              <span class="study-topic">哪一段偶尔会多花几百微秒？</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">把最慢一轮和正常一轮放在一起，分清晚醒、计算慢和输入过旧。</span>
             </a></li>
-            
             <li><a href="#怎样核对调度策略是否生效">
               <span class="study-num" aria-hidden="true">05</span>
-              <span class="study-topic">怎样核对调度策略是否生效</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-topic">怎样核对调度策略是否生效</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">设置策略后核对线程的实际调度状态和运行位置。</span>
             </a></li>
-            
-            <li><a href="#系统级测试如何分层">
+            <li><a href="#空循环准时接上驱动后呢">
               <span class="study-num" aria-hidden="true">06</span>
-              <span class="study-topic">系统级测试如何分层</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-topic">空循环准时，接上驱动后呢？</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">从调度延迟到整条应用回路逐层测量，保留当时的系统负载。</span>
             </a></li>
-            
-            <li><a href="#怎样呈现结果才有意义">
+            <li><a href="#最慢的唤醒和最慢的计算在同一轮吗">
               <span class="study-num" aria-hidden="true">07</span>
-              <span class="study-topic">怎样呈现结果才有意义</span><span class="study-time">不到 1 分钟</span>
-              <span class="study-abstract">延迟分布、最坏观测值和超期次数要和样本量一起读。</span>
+              <span class="study-topic">最慢的唤醒和最慢的计算在同一轮吗？</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-abstract">分开算 P99 相加只得 780 微秒，整轮的 P99 却是 1,010 微秒。</span>
             </a></li>
-            
-            <li><a href="#周期由闭环需求和测量共同决定">
+            <li><a href="#改成-500-hz-就好了吗">
               <span class="study-num" aria-hidden="true">08</span>
-              <span class="study-topic">周期由闭环需求和测量共同决定</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-topic">改成 500 Hz 就好了吗？</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">调整控制频率后，重新验证计算余量与闭环表现。</span>
             </a></li>
-            
           </ol>
         </details>
       </section>
       
 
-      <div class="prose"><p>“控制器运行在 1 kHz”说明目标周期是 1 ms，却没有说明输入多旧、计算何时结束、驱动何时执行。讨论实时性时，需要把这些时间分开。</p>
-<h2 id="四个时间概念">四个时间概念<a class="heading-anchor" href="#四个时间概念" aria-label="锚点">#</a></h2>
+      <div class="prose"><p>控制程序每秒跑 1,000 次，一轮有 1,000 微秒。把计算部分单独拎出来计时，跑了 730 微秒。看起来还剩 270 微秒。</p>
+<p>要是这一轮线程晚醒了 280 微秒呢？</p>
+<p><strong>280 + 730 = 1,010。</strong> 下一轮已经该开始了，这一轮还差 10 微秒才交得出结果。要找出这 10 微秒是怎么丢的，光在计算函数前后各打一次时间戳就不够了。</p>
+<div id="四个时间概念"></div>
+<h2 id="把一轮控制放在时间轴上">把一轮控制放在时间轴上<a class="heading-anchor" href="#把一轮控制放在时间轴上" aria-label="锚点">#</a></h2>
+<p>先看一轮赶得上的。把计划开始的时刻记作 0，传感器在这之前 300 微秒已经采好了关节角。为了好算，这里把计算结束当成交付点，暂时还没加上发送和驱动执行的时间。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>指标</th><th>定义</th><th>作用</th></tr></thead>
+<thead><tr><th>时刻</th><th>这一轮发生了什么</th></tr></thead>
 <tbody>
-<tr><td>唤醒抖动</td><td>实际开始减去计划开始</td><td>定位调度与定时问题</td></tr>
-<tr><td>执行时间</td><td>本次计算结束减去开始</td><td>评估计算预算</td></tr>
-<tr><td>数据年龄</td><td>使用时刻减去采样时刻</td><td>判断反馈是否新鲜</td></tr>
-<tr><td>截止时间违约</td><td>结束时刻晚于本周期 deadline</td><td>判断按时完成的比例</td></tr>
+<tr><td>−300 μs</td><td>编码器采到关节角</td></tr>
+<tr><td>0 μs</td><td>线程原计划在这里开始</td></tr>
+<tr><td>80 μs</td><td>线程真正开始，读入刚才的角度</td></tr>
+<tr><td>810 μs</td><td>计算结束</td></tr>
+<tr><td>1,000 μs</td><td>这一轮的截止时刻</td></tr>
 </tbody></table></div>
-<p>同一时钟域内使用单调时钟测间隔。跨设备测数据年龄要说明同步精度；ROS 时间发生暂停或跳变时，也不能直接拿它替代所有实时计时。</p>
+<p>从 80 到 810，计算还是用了 730 微秒。算完以后，离截止时刻还剩 190 微秒。这次按时交了。</p>
+<p>但用来计算的关节角有多旧？开始读时就已经过去 <span class="math-wrap"><span class="math-inline" data-tex="80-(-300)=380">80-(-300)=380</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 微秒。算完时，离采样已经过去 <strong>1,110 微秒</strong>。同一轮控制可以准时完成，也可以用着一毫秒以前的数据。</p>
 <h2 id="算得够快为什么还会迟到">算得够快，为什么还会迟到？<a class="heading-anchor" href="#算得够快为什么还会迟到" aria-label="锚点">#</a></h2>
-<p>假设这一轮计划在 <strong>0 μs</strong> 开始，必须在 <strong>1000 μs</strong> 之前或恰好在该时刻交出结果。线程晚了 80 μs 才开始，计算用去 730 μs。结束时刻就是 810 μs，余量为 190 μs。若输入是在计划唤醒前 300 μs 采集的，开始计算时数据已经有 380 μs 的历史，等结果算出来更是过去了 1110 μs。</p>
-<p>点 <strong>运行</strong>，保持计算耗时不变，把唤醒延迟拖到 270 μs，再往右一格。图中虚线是截止时刻，斜纹是等待，实色是计算。这里把计算结束当作交付点，暂不计发送和驱动耗时。</p>
+<p>点「运行」，保持计算时间为 730 μs。把唤醒延迟拖到 270 μs，再往右一格。斜纹是线程等着运行的时间，实色是计算，虚线就是下一轮开始的时刻。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-comment">// 一个假想的 1 kHz 周期。时间都相对计划唤醒时刻，单位为 μs。</span>
 <span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
 root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
@@ -391,10 +389,11 @@ root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span
 <span class="tok-punct">}</span>
 root<span class="tok-punct">.</span><span class="tok-function">addEventListener</span><span class="tok-punct">(</span><span class="tok-string">&#x27;input&#x27;</span><span class="tok-punct">,</span> update<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-function">update</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"// 一个假想的 1 kHz 周期。时间都相对计划唤醒时刻，单位为 μs。\nconst root = demo.root;\nroot.innerHTML = `\n\u003cstyle>\n  .budget {font:14px/1.6 system-ui}\n  .budget label {display:grid;grid-template-columns:1fr auto;gap:4px 8px}\n  .budget input {grid-column:1/-1;width:100%;margin:0}\n  .budget .row {display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px 22px}\n  .budget .track {position:relative;display:flex;background:var(--surface-3);border-radius:6px;height:24px;margin:14px 0 5px}\n  .budget .limit {position:absolute;left:66.6667%;top:-7px;bottom:-7px;border-left:2px dashed currentColor}\n  .budget .axis {display:flex;justify-content:space-between;position:relative;color:var(--text-2);font-size:12px}\n  .budget .axis span {position:absolute;left:66.6667%;transform:translateX(-50%)}\n  .budget .late {background:repeating-linear-gradient(-45deg,var(--accent-softer) 0 4px,var(--accent) 4px 6px);border-radius:6px 0 0 6px}\n  .budget .work {background:var(--accent-2);border-radius:0 6px 6px 0}\n  .budget p {margin:14px 0 0}\n\u003c/style>\n\u003csection class=\"budget\" aria-label=\"截止时间实验\">\n  \u003cdiv class=\"row\">\n    \u003clabel>唤醒延迟 · 斜纹 \u003coutput for=\"late\">\u003c/output>\n      \u003cinput id=\"late\" type=\"range\" min=\"0\" max=\"500\" step=\"10\" value=\"80\">\u003c/label>\n    \u003clabel>计算耗时 · 实色 \u003coutput for=\"work\">\u003c/output>\n      \u003cinput id=\"work\" type=\"range\" min=\"100\" max=\"1000\" step=\"10\" value=\"730\">\u003c/label>\n  \u003c/div>\n  \u003cdiv class=\"track\" aria-hidden=\"true\">\u003cspan class=\"late\">\u003c/span>\u003cspan class=\"work\">\u003c/span>\u003cspan class=\"limit\">\u003c/span>\u003c/div>\n  \u003cdiv class=\"axis\" aria-hidden=\"true\">0\u003cspan>截止 1 ms\u003c/span>\u003cb>1.5 ms\u003c/b>\u003c/div>\n  \u003cp role=\"status\">\u003c/p>\n\u003c/section>`;\nfunction update() {\n  let finish = 0;\n  for (const input of root.querySelectorAll('input')) {\n    const us = input.valueAsNumber;\n    input.previousElementSibling.value = us + ' μs';\n    input.setAttribute('aria-valuetext', us + ' 微秒');\n    root.querySelector('.' + input.id).style.width = us / 1500 * 100 + '%';\n    finish += us;\n  }\n  const margin = 1000 - finish;\n  root.querySelector('p').textContent = '第 ' + finish + ' μs 完成，' +\n    (margin === 0 ? '恰好赶上截止时刻。' :\n     margin > 0 ? '还剩 ' + margin + ' μs。' : '超时 ' + (-margin) + ' μs。');\n}\nroot.addEventListener('input', update);\nupdate();"</script></div>
-<p>即使计算只用掉 73% 的周期，晚醒 280 μs 也会让这轮超时 10 μs。反过来，即便每一轮都准时结束，传感器队列里积压的旧数据仍然会使反馈滞后。可以用 <a href="/posts/dds-qos-tuning/">DDS 队列实验</a> 单独观察这个问题。</p>
+<p>停在 270 μs 时正好赶上，往右一格就晚了 10 μs。把计算时间往左拖也能救回这 10 μs，但如果问题出在等候，就该回头看线程为什么醒得这么晚。</p>
+<p>还有一种等候不在图上。<a href="/posts/dds-qos-tuning/">DDS 队列实验</a>里，消息早就到了，程序却忙着处理前面的旧消息。要查这种延迟，需要把采样、回调和控制取值的时间都留下来。</p>
 <h2 id="测量不要成为新的抖动来源">测量不要成为新的抖动来源<a class="heading-anchor" href="#测量不要成为新的抖动来源" aria-label="锚点">#</a></h2>
-<p>在控制循环里写文件、打印日志或让 <code>std::vector</code> 不断扩容，会改变正在测量的系统。初始化时分配固定容量，运行时只写入，结束后再导出，是最简单的起点。</p>
-<p>下面是 <strong>C++17 独立示例</strong>。它演示有界记录，不运行控制器，也不证明操作系统已经满足实时要求。</p>
+<p>想找最慢的那一轮，很容易顺手在循环里加一行打印。偏偏这次写终端可能要等，原来想测的 730 微秒里就多了打印时间。</p>
+<p>下面用一个只能装两行的记录器做实验。每轮只往已经分配好的数组里填三个数，等循环结束再输出。复制到 C++17 工程里就能运行，里面三次的时间是手填的示例。</p>
 <div class="code-block" data-lang="cpp" data-lines="28"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>array<span class="tok-operator">&gt;</span>
 <span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>cstddef<span class="tok-operator">&gt;</span>
 <span class="tok-preproc">#include</span> <span class="tok-operator">&lt;</span>cstdint<span class="tok-operator">&gt;</span>
@@ -423,27 +422,46 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
         missed <span class="tok-operator">+=</span> trace<span class="tok-punct">.</span>rows<span class="tok-punct">[</span>i<span class="tok-punct">]</span><span class="tok-punct">.</span>finish_us <span class="tok-operator">&gt;</span> trace<span class="tok-punct">.</span>rows<span class="tok-punct">[</span>i<span class="tok-punct">]</span><span class="tok-punct">.</span>deadline_us<span class="tok-punct">;</span>
     <span class="tok-builtin">std</span><span class="tok-operator">::</span>cout <span class="tok-operator">&lt;&lt;</span> <span class="tok-string">&quot;missed=&quot;</span> <span class="tok-operator">&lt;&lt;</span> missed <span class="tok-operator">&lt;&lt;</span> <span class="tok-string">&quot;, dropped=&quot;</span> <span class="tok-operator">&lt;&lt;</span> trace<span class="tok-punct">.</span>dropped <span class="tok-operator">&lt;&lt;</span> <span class="tok-string">&#x27;\n&#x27;</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>预期输出是 <code>missed=1, dropped=1</code>。第二条记录在 2100 μs 完成，晚于 2000 μs 的截止时刻。第三条因为缓冲区已满而丢失。统计只能说明保留的两条里有一次超时，缺失样本的耗时无法从日志中恢复。</p>
-<p>长时间运行可使用有界环形缓冲或单生产者队列，但必须明确满缓冲策略和线程间的内存同步。</p>
-<h2 id="从应用热路径开始">从应用热路径开始<a class="heading-anchor" href="#从应用热路径开始" aria-label="锚点">#</a></h2>
-<p>检查动态内存分配、缺页、无界等待和同步 I/O。固定尺寸对象与预分配有帮助，但不能只凭用了 <code>std::array</code> 就宣布“零抖动”：库调用、消息传递、锁和驱动仍需要测量。ROS 的实时编程资料也强调避免缺页、动态分配及无界阻塞，见 <a href="https://design.ros2.org/articles/realtime_background.html" target="_blank" rel="noopener" class="site-link" data-site="design.ros2.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 实时系统设计说明</a>。</p>
-<p>一个快回调如果排在慢回调后面，仍可能晚执行。ROS 2 中可以隔离 callback group 与 executor，但还应检查组是否被自动加入其他执行器，以及线程的启动、退出和 join 生命周期。不要用一个无管理的 detached 线程掩盖退出问题。</p>
+<p>运行会得到 <code>missed=1, dropped=1</code>。注意这两个 1 算的是不同的事。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>写入</th><th style="text-align:right">完成时刻</th><th style="text-align:right">截止时刻</th><th>记录器里留下什么</th></tr></thead>
+<tbody>
+<tr><td>第一次</td><td style="text-align:right">800 μs</td><td style="text-align:right">1,000 μs</td><td>按时</td></tr>
+<tr><td>第二次</td><td style="text-align:right">2,100 μs</td><td style="text-align:right">2,000 μs</td><td>晚了 100 μs</td></tr>
+<tr><td>第三次</td><td style="text-align:right">2,700 μs</td><td style="text-align:right">3,000 μs</td><td>数组满了，丢掉这一行</td></tr>
+</tbody></table></div>
+<p>读源码知道第三次其实没迟到。可若手里只有运行结束后的日志，就只知道丢了一行，没法断定那一轮有没有超时。把 <code>TraceBuffer&lt;2&gt;</code> 改成 <code>TraceBuffer&lt;3&gt;</code>，再跑一次，变的是 <code>dropped</code>。</p>
+<p>长时间采集时，可以用固定大小的环形缓冲区。写满后覆盖旧记录还是拒绝新记录，要让读日志的人能分清。如果另一个线程同时读，还需要处理好读写同步。</p>
+<div id="从应用热路径开始"></div>
+<h2 id="哪一段偶尔会多花几百微秒">哪一段偶尔会多花几百微秒？<a class="heading-anchor" href="#哪一段偶尔会多花几百微秒" aria-label="锚点">#</a></h2>
+<p>把最慢一轮和紧挨着的正常一轮摆在一起，先对照开始和结束时间。</p>
+<ul><li><strong>开始得晚，计算用时差不多。</strong> 看那一刻谁在占用 CPU。比如关节回调只要几十微秒，和图像处理排在同一个执行线程上，就可能得等一整张图处理完。分开回调组后，还要看它们实际交给了哪个<a href="https://github.com/ros2/ros2_documentation/blob/jazzy/source/Concepts/Intermediate/About-Executors.rst" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>执行器</a>，有没有独立的线程可用，退出时能不能正常等线程结束。</li><li><strong>开始得准时，结束得晚。</strong> 查这一轮有没有分配内存、触发缺页、等锁或者同步读写文件。上面那个数组只省了记录器自己扩容的时间，调用的库和驱动还得逐个量。<a href="https://design.ros2.org/articles/realtime_background.html" target="_blank" rel="noopener" class="site-link" data-site="design.ros2.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 实时系统设计说明</a>里有这些等待的例子。</li><li><strong>两头都准时，动作却慢半拍。</strong> 顺着消息序号往前找采样时刻，往后找驱动执行时刻。跨设备要先对时，在同一台机器里量间隔尽量用同一单调时钟。仿真时钟一暂停，拿它量真实耗时就会出错。</li></ul>
 <h2 id="怎样核对调度策略是否生效">怎样核对调度策略是否生效<a class="heading-anchor" href="#怎样核对调度策略是否生效" aria-label="锚点">#</a></h2>
-<p><code>SCHED_FIFO</code> 线程持续占用 CPU 时会影响较低优先级任务。设置策略后应检查返回值，并核对权限、实时带宽限制、依赖线程和中断线程的优先级。不存在适合所有设备的“统一优先级 80”。Linux 的 <a href="https://docs.kernel.org/scheduler/sched-rt-group.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>实时调度文档</a>说明了相关预算机制。</p>
-<p>绑核也要看任务之间的数据与中断路径。把全部中断搬走，可能增加跨核通信；把所有相关工作塞到一个核，又可能造成竞争。先明确拓扑，再对照测量。</p>
-<p>不要把 <code>chrt ./controller</code> 和 <code>taskset ./controller</code> 分别执行当成同一进程的两个设置步骤，那会启动两份程序。正式启动配置应在服务或一个明确的启动命令中组合，并在运行后读取实际调度与亲和性确认。</p>
-<h2 id="系统级测试如何分层">系统级测试如何分层<a class="heading-anchor" href="#系统级测试如何分层" aria-label="锚点">#</a></h2>
-<ol><li>测定时唤醒延迟，记录系统空闲与压力负载两种条件。</li><li>加入计算和内存访问，定位是否由应用热路径造成长尾。</li><li>加入中间件与驱动，测端到端数据年龄及截止时间违约。</li><li>覆盖长时间运行、热状态、网络拥塞和故障恢复。</li></ol>
-<p><code>cyclictest</code> 等工具能提供调度延迟的线索，但不能替代完整控制回路测试。CPU 调速、PREEMPT_RT、内存锁定与隔离设置都应逐项评估，并保留版本与配置。</p>
-<h2 id="怎样呈现结果才有意义">怎样呈现结果才有意义<a class="heading-anchor" href="#怎样呈现结果才有意义" aria-label="锚点">#</a></h2>
-<p>报告样本量、时长、负载、p50/p95/p99、观测最大值与 deadline miss 次数。<strong>各环节的 p99 不能简单相加当作整环 p99</strong>；整环分布应从同一次循环的时间戳计算。</p>
-<p>有限测试中的最大值是“已观察最大值”，不是最坏执行时间证明。一次 30 秒测试没有超时，也不能保证未来不会发生。</p>
-<h2 id="周期由闭环需求和测量共同决定">周期由闭环需求和测量共同决定<a class="heading-anchor" href="#周期由闭环需求和测量共同决定" aria-label="锚点">#</a></h2>
-<p>降低频率可能改善计算余量，但也会改变采样与控制带宽。是否从 1 kHz 改成 500 Hz，需要控制稳定性、驱动行为与任务表现的验证，不能仅凭较低的 p99 决定。</p>
-<p>最终应留下三份可重复使用的产物：时间戳定义、固定条件的测试脚本，以及带版本号的结果记录。这样下一次换内核、驱动或中间件时，才能判断变化来自哪里。</p>
-<p>继续阅读：<a href="/posts/dds-qos-tuning/">DDS 调参与测量</a> · <a href="/posts/quadruped-mpc-kinematics/">四足 MPC 与 WBC 的接口</a>。</p>
+<p>假设希望控制线程固定在一个核上。启动以后，先看正在运行的线程究竟允许在哪些核上跑，再看同一个核还有什么任务。只看配置文件，不知道设置调用有没有成功，也看不出网卡中断和驱动线程挤在哪个核。</p>
+<p>Linux 上的 <code>SCHED_FIFO</code> 线程如果长时间不让出 CPU，低优先级的任务就可能等不到运行机会。控制线程如果又在等这些任务送数据，光提高它自己的优先级未必有帮助。检查设置返回值、权限、相关线程和<a href="https://docs.kernel.org/scheduler/sched-rt-group.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>实时调度的时间预算</a>，再用同一段输入比较。</p>
+<p>如果打算同时用 <code>chrt</code> 和 <code>taskset</code>，留意两条命令改的是不是同一个进程。分别带着程序名启动两次，会得到两份实例。把启动参数组合到同一次启动里，运行后按实际线程核对调度策略和 CPU 亲和性。</p>
+<div id="系统级测试如何分层"></div>
+<h2 id="空循环准时接上驱动后呢">空循环准时，接上驱动后呢？<a class="heading-anchor" href="#空循环准时接上驱动后呢" aria-label="锚点">#</a></h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>这轮多做了什么</th><th>若这时才开始超时，先看哪里</th></tr></thead>
+<tbody>
+<tr><td>只定时唤醒</td><td>空闲和高负载时，实际开始比计划晚多久</td></tr>
+<tr><td>加入控制计算</td><td>有没有扩容、缺页或等锁</td></tr>
+<tr><td>接上消息和驱动</td><td>关节数据在哪儿排队，命令什么时候生效</td></tr>
+<tr><td>持续运行并增加负载</td><td>温度升高、网络拥塞、节点重启后有何变化</td></tr>
+</tbody></table></div>
+<p><code>cyclictest</code> 能帮助观察第一行。后面几行得跑真正的程序。改 CPU 调速、PREEMPT_RT、内存锁定或隔离配置时，把对应的内核和配置版本跟结果一起保存。</p>
+<div id="怎样呈现结果才有意义"></div>
+<h2 id="最慢的唤醒和最慢的计算在同一轮吗">最慢的唤醒和最慢的计算在同一轮吗？<a class="heading-anchor" href="#最慢的唤醒和最慢的计算在同一轮吗" aria-label="锚点">#</a></h2>
+<p>假设连续测 100 轮。前 98 轮都晚醒 50 μs、计算 730 μs。第 99 轮晚醒 280 μs，计算仍是 730 μs。第 100 轮只晚醒 50 μs，计算却用了 960 μs。</p>
+<p>按<a href="/posts/ros2-latency-benchmark/#看看最慢的那几包">最近秩法</a>，唤醒的 P99 是 50 μs，计算的 P99 是 730 μs。直接加起来才 780 μs。可把每一轮的时间先加起来，最后两轮都用了 1,010 μs，整轮 P99 就是 <strong>1,010 μs</strong>。</p>
+<p>所以记录分布时要保留同一轮的时间戳。写清负载、测了多久、多少轮、超时几次，再列出中位数、P95、P99 和这次实际见过的最大值。下一次换了驱动，还能用相同输入重测。</p>
+<div id="周期由闭环需求和测量共同决定"></div>
+<h2 id="改成-500-hz-就好了吗">改成 500 Hz 就好了吗？<a class="heading-anchor" href="#改成-500-hz-就好了吗" aria-label="锚点">#</a></h2>
+<p>改成 500 Hz，一轮有 2,000 微秒，刚才的 1,010 微秒当然放得下。代价是两次更新之间也多等了 1 毫秒。要不要换，得回到运动本身，看控制带宽、驱动行为和跟踪误差能否接受。</p>
+<p>想接着追一条数据，可以从 <a href="/posts/dds-qos-tuning/">DDS 调参与测量</a>看到关节状态怎么到达控制器，再看<a href="/posts/quadruped-mpc-kinematics/">四足 MPC 与 WBC 的接口</a>如何使用它。</p>
 </div>
-      <script type="application/json" id="study-data">{"examples":{"1":{"steps":[{"start":1,"end":4,"text":"依次使用固定数组、容量类型、定宽整数和最后的输出流。"},{"start":6,"end":6,"text":"每次保存起始、完成与截止三个绝对时刻，单位为微秒。"},{"start":8,"end":9,"text":"用模板参数 N 在编译期决定记录容量。"},{"start":10,"end":10,"text":"一次分配 N 个槽位，采样时不扩容。"},{"start":11,"end":11,"text":"分别统计写入和丢弃的条数。"},{"start":12,"end":12,"text":"记录函数承诺不抛异常，但这不等于实时保证。"},{"start":13,"end":13,"text":"还有空位时先写当前槽位，再递增已用计数。"},{"start":14,"end":16,"text":"没有空位时只加丢样数，不覆盖此前记录。"},{"start":18,"end":19,"text":"容量只有 2，第三次写入将被丢弃。"},{"start":20,"end":20,"text":"第一轮在 800 微秒完成，比截止时刻早 200 微秒。"},{"start":21,"end":21,"text":"第二轮到 2100 微秒才完成，比截止时刻晚 100 微秒。"},{"start":22,"end":22,"text":"第三轮来不及记录，不会计入下面的超期统计。"},{"start":23,"end":24,"text":"采样结束后才开始读取，示例没有并发读写。"},{"start":25,"end":26,"text":"只检查真实写入的槽位，完成时刻等于截止时刻仍算准时。"},{"start":27,"end":28,"text":"本例记录到一次超期和一次丢样。把第二次的完成时刻改到截止线上再比较。"}],"variant":["2100, 2000","2000, 2000"]}},"symbols":{},"anchors":["四个时间概念","算得够快为什么还会迟到","测量不要成为新的抖动来源","从应用热路径开始","怎样核对调度策略是否生效","系统级测试如何分层","怎样呈现结果才有意义","周期由闭环需求和测量共同决定"]}</script>
+      <script type="application/json" id="study-data">{"examples":{"1":{"steps":[{"start":1,"end":4,"text":"依次使用固定数组、容量类型、定宽整数和最后的输出流。"},{"start":6,"end":6,"text":"每次保存起始、完成与截止三个绝对时刻，单位为微秒。"},{"start":8,"end":9,"text":"用模板参数 N 在编译期决定记录容量。"},{"start":10,"end":10,"text":"一次分配 N 个槽位，采样时不扩容。"},{"start":11,"end":11,"text":"分别统计写入和丢弃的条数。"},{"start":12,"end":12,"text":"记录函数承诺不抛异常，但这不等于实时保证。"},{"start":13,"end":13,"text":"还有空位时先写当前槽位，再递增已用计数。"},{"start":14,"end":16,"text":"没有空位时只加丢样数，不覆盖此前记录。"},{"start":18,"end":19,"text":"容量只有 2，第三次写入将被丢弃。"},{"start":20,"end":20,"text":"第一轮在 800 微秒完成，比截止时刻早 200 微秒。"},{"start":21,"end":21,"text":"第二轮到 2100 微秒才完成，比截止时刻晚 100 微秒。"},{"start":22,"end":22,"text":"第三轮来不及记录，不会计入下面的超期统计。"},{"start":23,"end":24,"text":"采样结束后才开始读取，示例没有并发读写。"},{"start":25,"end":26,"text":"只检查真实写入的槽位，完成时刻等于截止时刻仍算准时。"},{"start":27,"end":28,"text":"本例记录到一次超期和一次丢样。把第二次的完成时刻改到截止线上再比较。"}],"variant":["2100, 2000","2000, 2000"]}},"symbols":{},"anchors":["把一轮控制放在时间轴上","算得够快为什么还会迟到","测量不要成为新的抖动来源","哪一段偶尔会多花几百微秒","怎样核对调度策略是否生效","空循环准时接上驱动后呢","最慢的唤醒和最慢的计算在同一轮吗","改成-500-hz-就好了吗"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
@@ -458,7 +476,7 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
           </a></li>
           
           <li><a href="/posts/dds-qos-tuning/">
-            <span>文章</span><strong>DDS 选型与调参：从 QoS 到零拷贝</strong><span aria-hidden="true">→</span>
+            <span>文章</span><strong>DDS 队列从 1 条加到 8 条，消息怎么更旧了？</strong><span aria-hidden="true">→</span>
           </a></li>
           
           <li><a href="/projects/joysonrobot_comm/">
@@ -479,9 +497,9 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/ros2-latency-benchmark/">
+      <article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/ros2-latency-benchmark/">
   
-  <a class="card-link" href="/posts/ros2-latency-benchmark/"><span class="sr-only">ROS 2 通信性能分析，如何找到最慢的那几包</span></a>
+  <a class="card-link" href="/posts/ros2-latency-benchmark/"><span class="sr-only">用三条消息看懂 ROS 2 通信的频率和延迟</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -501,17 +519,17 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
         <a class="pill" href="/tags/ros-2/">ROS 2</a><a class="pill" href="/tags/dds/">DDS</a><a class="pill" href="/tags/中间件/">中间件</a><a class="pill" href="/tags/实时性/">实时性</a>
       </div>
       
-      <h3 class="card-title">ROS 2 通信性能分析，如何找到最慢的那几包</h3>
-      <p class="card-summary">采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。</p>
+      <h3 class="card-title">用三条消息看懂 ROS 2 通信的频率和延迟</h3>
+      <p class="card-summary">把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · ROS 2 通信性能分析，如何找到最慢的那几包" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 用三条消息看懂 ROS 2 通信的频率和延迟" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -639,19 +657,19 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1143,17 +1161,22 @@ root<span class="tok-punct">.</span><span class="tok-function">addEventListener<
 
 
 
-<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-linux" viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol><symbol id="site-ros" viewBox="0 0 24 24"><path d="M2.807 0C1.353 0 .173 1.22.173 2.722c0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.635-1.22 2.635-2.723S4.262 0 2.807 0zM12 0c-1.455 0-2.634 1.22-2.634 2.722 0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.634-1.22 2.634-2.723S13.454 0 12 0zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723S22.647 0 21.193 0zM2.807 9.277C1.353 9.277.173 10.497.173 12s1.18 2.722 2.634 2.722c1.455 0 2.635-1.219 2.635-2.722 0-1.504-1.18-2.723-2.635-2.723zm9.193 0c-1.455 0-2.634 1.22-2.634 2.723s1.18 2.722 2.634 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zm9.193 0c-1.455 0-2.635 1.22-2.635 2.723s1.18 2.722 2.635 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zM2.807 18.555c-1.454 0-2.634 1.22-2.634 2.722C.173 22.781 1.353 24 2.807 24c1.455 0 2.635-1.22 2.635-2.723s-1.18-2.722-2.635-2.722zm9.193 0c-1.455 0-2.634 1.22-2.634 2.722C9.366 22.781 10.546 24 12 24c1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722z"/></symbol></svg>
+<svg class="site-icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="site-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="site-linux" viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol><symbol id="site-ros" viewBox="0 0 24 24"><path d="M2.807 0C1.353 0 .173 1.22.173 2.722c0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.635-1.22 2.635-2.723S4.262 0 2.807 0zM12 0c-1.455 0-2.634 1.22-2.634 2.722 0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.634-1.22 2.634-2.723S13.454 0 12 0zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723S22.647 0 21.193 0zM2.807 9.277C1.353 9.277.173 10.497.173 12s1.18 2.722 2.634 2.722c1.455 0 2.635-1.219 2.635-2.722 0-1.504-1.18-2.723-2.635-2.723zm9.193 0c-1.455 0-2.634 1.22-2.634 2.723s1.18 2.722 2.634 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zm9.193 0c-1.455 0-2.635 1.22-2.635 2.723s1.18 2.722 2.635 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zM2.807 18.555c-1.454 0-2.634 1.22-2.634 2.722C.173 22.781 1.353 24 2.807 24c1.455 0 2.635-1.22 2.635-2.723s-1.18-2.722-2.635-2.722zm9.193 0c-1.455 0-2.634 1.22-2.634 2.722C9.366 22.781 10.546 24 12 24c1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722z"/></symbol></svg>
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script defer src="/assets/vendor/katex/katex.min.js"></script>
+
+
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
+
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

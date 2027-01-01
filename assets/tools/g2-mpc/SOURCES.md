@@ -10,6 +10,8 @@
 python serve.py
 ```
 
+文章可以直接跳到某一帧。例如 `?group=upper&frame=112` 会在「向前转运」的 2.24 秒暂停，`?group=mobile&frame=100&preview=0` 会在关闭预瞄后停在第 2 秒。帧号从 0 开始，每帧间隔 20 ms。重新计算时恢复正常播放，点击「恢复默认」可回到原始参数。
+
 从博客源码运行时，在仓库根目录执行 `python tools/build.py --serve`，打开 http://127.0.0.1:4173/lab/g2-mpc/ 。下列命令都在 `assets/tools/g2-mpc` 目录执行。单独移动这个目录时需要一并保留 `assets/vendor/mujoco` 和 `assets/vendor/three` 的相对位置。
 
 ## 复核数值

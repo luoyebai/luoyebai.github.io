@@ -31,6 +31,26 @@ for(const record of records){
   assert.ok(m.com_margin_mm>0 && m.arm_pair_gap_mm>0 && m.min_joint_margin_rad>0);
   assert.ok(m.peak_cmd_rate_fraction<=1.00001 && m.peak_cmd_accel_fraction<=1.00001);
   if(row.mode!=='mobile')assert.equal(m.base_path_mm,0);
+  // These are the readouts at the article's paused links, not whole-motion averages.
+  if(row.case==='far' && +row.travel_cost===1 && +row.lag===1){
+    const {frames}=result;
+    const mm=values=>Array.from(values,v=>v.toFixed(2));
+    if(row.mode==='upper'){
+      const point=frames[112];
+      assert.equal(point.t.toFixed(2),'2.24');
+      assert.deepEqual(mm([...point.errors,point.err,point.ikErr]),['1.92','1.96','1.94','0.25']);
+      assert.deepEqual(mm(frames.at(-1).errors),['0.75','0.92']);
+    }
+    if(row.mode==='mobile'){
+      assert.deepEqual(mm([frames[100].err,frames.at(-1).err]),
+        +row.preview===12 ? ['0.29','0.20'] : ['18.77','0.18']);
+      if(+row.preview===12){
+        assert.deepEqual(mm(frames[112].errors),['0.20','0.27']);
+        assert.equal(frames[61].errors[1],m.peak_hand_mm);
+        assert.equal(m.peak_hand_mm.toFixed(2),'0.39');
+      }
+    }
+  }
   if(row.mode==='mobile' && row.case==='far' && +row.preview===12 && +row.travel_cost===1 && +row.lag===1) {
     const {q,c,ref,goal}=result.frames[100];
     const left4=sim.meta.names.indexOf('idx24_arm_l_joint4');

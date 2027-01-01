@@ -16,32 +16,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DDS 选型与调参：从 QoS 到零拷贝 · 洛叶白</title>
-<meta name="description" content="消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。">
+<title>DDS 队列从 1 条加到 8 条，消息怎么更旧了？ · 洛叶白</title>
+<meta name="description" content="一条消息在路上只花 40 毫秒，控制器拿到时却可能已经过去 400 毫秒。跟着前三条消息找原因，再选 ROS 2 的 QoS。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="DDS 选型与调参：从 QoS 到零拷贝">
-<meta property="og:description" content="消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。">
+<meta property="og:title" content="DDS 队列从 1 条加到 8 条，消息怎么更旧了？">
+<meta property="og:description" content="一条消息在路上只花 40 毫秒，控制器拿到时却可能已经过去 400 毫秒。跟着前三条消息找原因，再选 ROS 2 的 QoS。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/dds-qos-tuning/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/uploads/o5g367-o5g367-7c1a3f136a.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DDS 选型与调参：从 QoS 到零拷贝">
-<meta name="twitter:description" content="消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。">
+<meta name="twitter:title" content="DDS 队列从 1 条加到 8 条，消息怎么更旧了？">
+<meta name="twitter:description" content="一条消息在路上只花 40 毫秒，控制器拿到时却可能已经过去 400 毫秒。跟着前三条消息找原因，再选 ROS 2 的 QoS。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/o5g367-o5g367-7c1a3f136a.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"DDS 选型与调参：从 QoS 到零拷贝","url":"https://luoyebai.github.io/posts/dds-qos-tuning/","inLanguage":"zh-CN","description":"消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。","image":"https://luoyebai.github.io/assets/uploads/o5g367-o5g367-7c1a3f136a.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"DDS 选型与调参：从 QoS 到零拷贝","mainEntityOfPage":"https://luoyebai.github.io/posts/dds-qos-tuning/","keywords":["DDS","中间件","系统工程"],"timeRequired":"PT8M","datePublished":"2026-04-12","dateModified":"2026-12-15"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"DDS 队列从 1 条加到 8 条，消息怎么更旧了？","url":"https://luoyebai.github.io/posts/dds-qos-tuning/","inLanguage":"zh-CN","description":"一条消息在路上只花 40 毫秒，控制器拿到时却可能已经过去 400 毫秒。跟着前三条消息找原因，再选 ROS 2 的 QoS。","image":"https://luoyebai.github.io/assets/uploads/o5g367-o5g367-7c1a3f136a.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"DDS 队列从 1 条加到 8 条，消息怎么更旧了？","mainEntityOfPage":"https://luoyebai.github.io/posts/dds-qos-tuning/","keywords":["DDS","中间件","系统工程"],"timeRequired":"PT10M","datePublished":"2026-04-12","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/dds-qos-tuning/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+
+
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
 
 
@@ -212,8 +215,8 @@
       </div>
       
 
-      <h1 class="phero-title">DDS 选型与调参：从 QoS 到零拷贝</h1>
-      <p class="phero-lede">消息都到了，控制器为什么还在用旧数据？改一改队列深度，再看怎么选 QoS、测延迟和判断零拷贝的收益。</p>
+      <h1 class="phero-title">DDS 队列从 1 条加到 8 条，消息怎么更旧了？</h1>
+      <p class="phero-lede">一条消息在路上只花 40 毫秒，控制器拿到时却可能已经过去 400 毫秒。跟着前三条消息找原因，再选 ROS 2 的 QoS。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -226,11 +229,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          8 分钟
+          10 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-12-15" title="2026 年 12 月 15 日">2026-12-15</time></span>
-        
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -253,7 +255,7 @@
           </button>
           <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
         </div>
-        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先画出消息经过的路径">先画出消息经过的路径</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样在两个-dds-实现之间做选择">怎样在两个 DDS 实现之间做选择</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#qos-先保证匹配再讨论取舍">QoS 先保证匹配，再讨论取舍</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#不同消息需要不同的交付语义">不同消息，需要不同的交付语义</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#小实验消息到了为什么还是旧的">小实验：消息到了，为什么还是旧的？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#三种优化别混为一谈">三种优化，别混为一谈</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一份能复现的压测记录">一份能复现的压测记录</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#发现与启动也要单独测试">发现与启动也要单独测试</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#调整顺序">调整顺序</a></div></li></ul></div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#小实验消息到了为什么还是旧的">小实验，消息到了，为什么还是旧的？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先画出消息经过的路径">先画出消息经过的路径</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样在两个-dds-实现之间做选择">怎样在两个 DDS 实现之间做选择</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#qos-先保证匹配再讨论取舍">QoS 先保证匹配，再讨论取舍</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#关节角配置和动作命令哪些值得补发">关节角、配置和动作命令，哪些值得补发？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#同一张相机图究竟复制了几次">同一张相机图，究竟复制了几次？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一份能复现的压测记录">一份能复现的压测记录</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#发现与启动也要单独测试">发现与启动也要单独测试</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#调整顺序">调整顺序</a></div></li></ul></div>
       </nav>
     </aside>
     
@@ -270,7 +272,7 @@
                   stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </summary>
-        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先画出消息经过的路径">先画出消息经过的路径</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样在两个-dds-实现之间做选择">怎样在两个 DDS 实现之间做选择</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#qos-先保证匹配再讨论取舍">QoS 先保证匹配，再讨论取舍</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#不同消息需要不同的交付语义">不同消息，需要不同的交付语义</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#小实验消息到了为什么还是旧的">小实验：消息到了，为什么还是旧的？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#三种优化别混为一谈">三种优化，别混为一谈</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一份能复现的压测记录">一份能复现的压测记录</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#发现与启动也要单独测试">发现与启动也要单独测试</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#调整顺序">调整顺序</a></div></li></ul></nav>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#小实验消息到了为什么还是旧的">小实验，消息到了，为什么还是旧的？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先画出消息经过的路径">先画出消息经过的路径</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样在两个-dds-实现之间做选择">怎样在两个 DDS 实现之间做选择</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#qos-先保证匹配再讨论取舍">QoS 先保证匹配，再讨论取舍</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#关节角配置和动作命令哪些值得补发">关节角、配置和动作命令，哪些值得补发？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#同一张相机图究竟复制了几次">同一张相机图，究竟复制了几次？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一份能复现的压测记录">一份能复现的压测记录</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#发现与启动也要单独测试">发现与启动也要单独测试</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#调整顺序">调整顺序</a></div></li></ul></nav>
       </details>
       
 
@@ -280,122 +282,72 @@
           <summary>读前准备与章节提要</summary>
           <p><strong>读前准备</strong>知道话题、发布者和订阅者怎样配对。看队列实验不需要安装 ROS 2。</p>
           <ol>
-            
-            <li><a href="#先画出消息经过的路径">
+            <li><a href="#小实验消息到了为什么还是旧的">
               <span class="study-num" aria-hidden="true">01</span>
+              <span class="study-topic">小实验，消息到了，为什么还是旧的？</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">两组都处理 64 条。容量变大后少淘汰的 7 条，还在排队。</span>
+            </a></li>
+            <li><a href="#先画出消息经过的路径">
+              <span class="study-num" aria-hidden="true">02</span>
               <span class="study-topic">先画出消息经过的路径</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">记录采样、排队、传输和回调时刻，找出数据真正在哪一步等得最久。</span>
             </a></li>
-            
             <li><a href="#怎样在两个-dds-实现之间做选择">
-              <span class="study-num" aria-hidden="true">02</span>
-              <span class="study-topic">怎样在两个 DDS 实现之间做选择</span><span class="study-time">约 1 分钟</span>
-              <span class="study-abstract">假设要为同一台机器人比较 Fast DDS 和 Cyclone DDS。</span>
-            </a></li>
-            
-            <li><a href="#qos-先保证匹配再讨论取舍">
               <span class="study-num" aria-hidden="true">03</span>
+              <span class="study-topic">怎样在两个 DDS 实现之间做选择</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">用同一段输入比较控制器取到的数据年龄、图像积压和重启恢复时间。</span>
+            </a></li>
+            <li><a href="#qos-先保证匹配再讨论取舍">
+              <span class="study-num" aria-hidden="true">04</span>
               <span class="study-topic">QoS 先保证匹配，再讨论取舍</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">两端的可靠性与持久性要能匹配，否则调大缓存也收不到消息。</span>
             </a></li>
-            
-            <li><a href="#不同消息需要不同的交付语义">
-              <span class="study-num" aria-hidden="true">04</span>
-              <span class="study-topic">不同消息，需要不同的交付语义</span><span class="study-time">约 2 分钟</span>
-              <span class="study-abstract">队列加深能少丢消息，却可能让控制器处理更旧的采样。</span>
-            </a></li>
-            
-            <li><a href="#三种优化别混为一谈">
+            <li><a href="#关节角配置和动作命令哪些值得补发">
               <span class="study-num" aria-hidden="true">05</span>
-              <span class="study-topic">三种优化，别混为一谈</span><span class="study-time">约 1 分钟</span>
-              <span class="study-abstract">进程内通信、共享内存和零拷贝解决的问题不同，需要分别测量。</span>
+              <span class="study-topic">关节角、配置和动作命令，哪些值得补发？</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">关节角更看重新鲜程度，参数要留给后来者，动作命令要防止重复执行。</span>
             </a></li>
-            
-            <li><a href="#一份能复现的压测记录">
+            <li><a href="#同一张相机图究竟复制了几次">
               <span class="study-num" aria-hidden="true">06</span>
+              <span class="study-topic">同一张相机图，究竟复制了几次？</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">每秒 30 张全高清 RGB 图像，多复制一遍就多搬约 187 MB 数据。</span>
+            </a></li>
+            <li><a href="#一份能复现的压测记录">
+              <span class="study-num" aria-hidden="true">07</span>
               <span class="study-topic">一份能复现的压测记录</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">同时报告样本数、分位数、最大值和超期比例，保留可复测的负载条件。</span>
             </a></li>
-            
             <li><a href="#发现与启动也要单独测试">
-              <span class="study-num" aria-hidden="true">07</span>
+              <span class="study-num" aria-hidden="true">08</span>
               <span class="study-topic">发现与启动也要单独测试</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">区分节点发现、首次收包和稳定运行，单独测量掉线重连。</span>
             </a></li>
-            
             <li><a href="#调整顺序">
-              <span class="study-num" aria-hidden="true">08</span>
+              <span class="study-num" aria-hidden="true">09</span>
               <span class="study-topic">调整顺序</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">先确认能通信，再查消息是否过期，最后优化传输和线程调度。</span>
             </a></li>
-            
           </ol>
         </details>
       </section>
       
 
-      <div class="prose"><p>机器人通信首先要回答三个问题：这条消息过期后还有没有价值，丢失后是否需要补发，接收端多久收不到数据就必须改变行为。QoS 的选择应当从这些问题出发。</p>
-<p>可以先跑一轮 <a href="#小实验消息到了为什么还是旧的">接收队列实验</a>，比较队列容量为 1 和 8 时，哪一组丢得少，哪一组收到的数据更新鲜。如果已经在测系统，直接看 <a href="#一份能复现的压测记录">压测记录和统计代码</a>。</p>
-<p>本文以 ROS 2 中的 DDS 通信为背景。实现、RMW、消息类型和版本会影响实际路径，同一组配置不能保证在所有平台上得到相同延迟。</p>
-<h2 id="先画出消息经过的路径">先画出消息经过的路径<a class="heading-anchor" href="#先画出消息经过的路径" aria-label="锚点">#</a></h2>
-<div class="code-block" data-lang="text" data-lines="1"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">采样 → 应用发布 → 中间件缓存 → 传输 → 接收缓存 → 执行器调度 → 控制计算</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>通信慢不一定是网络慢。序列化、消息复制、资源不足、线程唤醒和回调排队，都可能让数据在使用时已经过期。先测出时间花在哪里，再调整传输或调度。</p>
+      <div class="prose"><p>假设机器人每秒发 20 次关节角，接收它的程序每秒只能处理 8 次。队列只留一条，旧消息很快就被挤掉了。把队列加到 8 条，丢掉的消息少了，程序就能多处理几条吗？</p>
+<p>跑完下面的<a href="#小实验消息到了为什么还是旧的">接收队列实验</a>，两边处理的消息一样多，都是 <strong>64 条</strong>。不过只留一条时，读到的角度平均是约 63 毫秒前的。改成 8 条后，平均已经过去了 <strong>402 毫秒</strong>。</p>
+<p>从接收端第一次取到消息的时刻算起，就能看出区别。要在自己的程序上比较，还可以照着后面的<a href="#一份能复现的压测记录">压测记录</a>留一份数据。</p>
+<h2 id="小实验消息到了为什么还是旧的">小实验，消息到了，为什么还是旧的？<a class="heading-anchor" href="#小实验消息到了为什么还是旧的" aria-label="锚点">#</a></h2>
+<p>发送端每 50 毫秒采一次样，接收端每 125 毫秒从队首取一次。为了让事情简单一点，每条消息都准时在路上走 40 毫秒，队列满了就挤掉最旧的那条。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>测量点</th><th>要回答的问题</th><th>一起记录的字段</th></tr></thead>
+<thead><tr><th>消息</th><th style="text-align:right">采样时刻</th><th style="text-align:right">到达时刻</th><th>到 125 ms 时</th></tr></thead>
 <tbody>
-<tr><td>采样到发布</td><td>驱动或上游处理是否积压</td><td>采样时间、序号</td></tr>
-<tr><td>发布到接收</td><td>传输与缓存是否有长尾</td><td>消息大小、QoS、丢失序号</td></tr>
-<tr><td>接收到回调</td><td>执行器是否被其他任务阻塞</td><td>回调起止时间、线程</td></tr>
-<tr><td>采样到控制使用</td><td>控制器真正拿到多旧的数据</td><td>数据年龄、拒收原因</td></tr>
+<tr><td>A</td><td style="text-align:right">0 ms</td><td style="text-align:right">40 ms</td><td>已到</td></tr>
+<tr><td>B</td><td style="text-align:right">50 ms</td><td style="text-align:right">90 ms</td><td>已到</td></tr>
+<tr><td>C</td><td style="text-align:right">100 ms</td><td style="text-align:right">140 ms</td><td>还在路上</td></tr>
 </tbody></table></div>
-<p>跨设备时间戳相减需要时钟同步与误差说明；不能把两台机器各自的单调时钟直接相减。</p>
-<h2 id="怎样在两个-dds-实现之间做选择">怎样在两个 DDS 实现之间做选择<a class="heading-anchor" href="#怎样在两个-dds-实现之间做选择" aria-label="锚点">#</a></h2>
-<p>假设要为同一台机器人比较 Fast DDS 和 Cyclone DDS。先固定 ROS 2 发行版、硬件、消息、发布频率和 QoS，分别用对应的 RMW 运行同一段回放。每次记录实现版本和配置文件，保留可复查的原始时间戳。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>测试场景</th><th>两边都要记录</th><th>如何取舍</th></tr></thead>
-<tbody>
-<tr><td>同机高频状态</td><td>控制器取数时的数据年龄、超期率、CPU 占用</td><td>先剔除超过业务时限的配置，再比较资源开销</td></tr>
-<tr><td>跨机传图</td><td>固定带宽下的丢帧率、帧龄和内存峰值</td><td>同时检查图像积压是否拖慢控制消息</td></tr>
-<tr><td>节点重启</td><td>从重启到重新收到有效样本的耗时</td><td>按系统允许的恢复时间判断</td></tr>
-</tbody></table></div>
-<p>第一轮用共同支持的配置建立基线。第二轮再分别启用共享内存等优化，确认优化确实生效。把两轮结果分开记录，才能看出收益来自哪里。</p>
-<h2 id="qos-先保证匹配再讨论取舍">QoS 先保证匹配，再讨论取舍<a class="heading-anchor" href="#qos-先保证匹配再讨论取舍" aria-label="锚点">#</a></h2>
-<p>订阅者请求的可靠性不能高于发布者提供的可靠性。例如，<code>BEST_EFFORT</code> 发布者无法满足 <code>RELIABLE</code> 订阅者；反向组合可以匹配。其他参与匹配的策略也必须兼容。完整规则见 <a href="https://docs.ros.org/en/humble/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 QoS 文档</a>。</p>
-<div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-comment"># 在已经配置 ROS 2 环境的终端里，检查两端实际生效的配置</span>
-ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok-operator">--</span>verbose</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>如果话题存在却没有数据，先核对类型、Domain ID、发现范围与 QoS，不要立即归因于丢包。</p>
-<p>还有一种更隐蔽的故障。配置节点启动时发布一次参数，五秒后控制器才上线。即使两端都选了可靠传输，控制器也可能一直等到下一次发布。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>发布者的持久性</th><th>订阅者的持久性</th><th>晚加入的订阅者能拿到什么</th></tr></thead>
-<tbody>
-<tr><td>VOLATILE</td><td>VOLATILE</td><td>匹配后的新样本</td></tr>
-<tr><td>VOLATILE</td><td>TRANSIENT_LOCAL</td><td>两端不兼容</td></tr>
-<tr><td>TRANSIENT_LOCAL</td><td>VOLATILE</td><td>能匹配，只收新样本</td></tr>
-<tr><td>TRANSIENT_LOCAL</td><td>TRANSIENT_LOCAL</td><td>发布者仍保留的历史样本，以及新样本</td></tr>
-</tbody></table></div>
-<p>表格假定其他策略兼容。可以先让发布者保持运行，晚开订阅者，再只改订阅者的持久性做一次对照。若发布者已经退出，不能指望 <code>TRANSIENT_LOCAL</code> 把旧进程里的快照带回来。详见 <a href="https://github.com/ros2/ros2_documentation/blob/humble/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>ROS 2 Humble 的持久性兼容表</a>。</p>
-<h2 id="不同消息需要不同的交付语义">不同消息，需要不同的交付语义<a class="heading-anchor" href="#不同消息需要不同的交付语义" aria-label="锚点">#</a></h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>消息</th><th>可评估的起点</th><th>应用层仍需处理</th></tr></thead>
-<tbody>
-<tr><td>周期传感器流</td><td>BEST_EFFORT、较浅 KEEP_LAST、VOLATILE</td><td>时间戳、丢帧统计、数据过期</td></tr>
-<tr><td>周期控制参考</td><td>按失包容忍度比较 BEST_EFFORT 与 RELIABLE</td><td>序号、有效期、超时降级</td></tr>
-<tr><td>配置快照</td><td>RELIABLE；需要晚加入者拿到快照时使用 TRANSIENT_LOCAL</td><td>版本号、校验、原子切换</td></tr>
-<tr><td>一次性模式切换</td><td>带请求编号和结果确认的服务或协议</td><td>幂等、拒绝原因、超时状态</td></tr>
-<tr><td>高频图像或点云</td><td>按处理吞吐选择队列和可靠性</td><td>丢弃策略、缓冲区所有权</td></tr>
-</tbody></table></div>
-<p><code>KEEP_LAST(1)</code> 限制历史缓存深度，不会自动清理应用自己排队的数据。<code>DEADLINE</code> 可以报告期望更新周期未满足，不能代替控制器的看门狗。<code>TRANSIENT_LOCAL</code> 适合保留状态快照，不应无条件用于一次性运动命令，以免晚加入的节点收到不适合重放的旧命令。</p>
-<p>下面是 ROS 2 C++ 的 QoS 构造片段，需要放进已有节点并包含 <code>rclcpp</code> 头文件；它不是一份独立可执行程序。</p>
-<div class="code-block" data-lang="cpp" data-lines="7"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">auto</span> sensor_qos <span class="tok-operator">=</span> rclcpp<span class="tok-operator">::</span><span class="tok-function">QoS</span><span class="tok-punct">(</span>rclcpp<span class="tok-operator">::</span><span class="tok-function">KeepLast</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
-    <span class="tok-punct">.</span><span class="tok-function">best_effort</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
-    <span class="tok-punct">.</span><span class="tok-function">durability_volatile</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
-
-<span class="tok-keyword">auto</span> config_qos <span class="tok-operator">=</span> rclcpp<span class="tok-operator">::</span><span class="tok-function">QoS</span><span class="tok-punct">(</span>rclcpp<span class="tok-operator">::</span><span class="tok-function">KeepLast</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
-    <span class="tok-punct">.</span><span class="tok-function">reliable</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
-    <span class="tok-punct">.</span><span class="tok-function">transient_local</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<h3 id="小实验消息到了为什么还是旧的">小实验：消息到了，为什么还是旧的？<a class="heading-anchor" href="#小实验消息到了为什么还是旧的" aria-label="锚点">#</a></h3>
-<p>把发送频率固定为 <strong>20 Hz</strong>、处理频率固定为 <strong>8 Hz</strong>，观察 <strong>数据年龄 = 处理时刻 − 采样时刻</strong>。下面只模拟一个应用接收队列：满时丢弃最旧消息，消费时取队首；容量 1 与容量 8 的区别，可以帮助理解缓存深度的取舍。</p>
-<p>这里只模拟缓存，不含发现、重传或真实线程调度。<strong>队列淘汰不代表网络丢包。</strong> 点击「开始」可以看数据如何积压。只想比较结果，展开「两种容量对照」，拖动传输时间，表格会重新计算同一段 8 秒内的两组结果。</p>
+<p>接收端在 0 毫秒扑了个空，到 125 毫秒再来取。A 和 B 都已经到达。两条还能不能都留在队列里，就看它的容量了。</p>
+<ul><li><strong>只能放 1 条。</strong> B 到的时候，A 被挤掉了。取出 B，读到的是 <span class="math-wrap"><span class="math-inline" data-tex="125-50=75">125-50=75</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 毫秒前的角度。</li><li><strong>能放 8 条。</strong> A 排在 B 前面，先取 A，读到的是 <span class="math-wrap"><span class="math-inline" data-tex="125-0=125">125-0=125</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 毫秒前的角度。</li></ul>
+<p>从采样到真正用上的这段时间，下面叫它<strong>数据年龄</strong>。两条消息都只传了 40 毫秒，剩下的时间花在了等待上。</p>
+<p>点「运行」，再点「开始」，看看第 250 毫秒取到了谁。也可以直接展开「两种容量对照」，读完一整轮 8 秒的结果。这里模拟的是一个应用里的队列，不涉及网络丢包、重传和线程调度。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js">demo<span class="tok-punct">.</span>root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
 &lt;style&gt;.queue-demo{font:13px/1.5 system-ui}.queue-demo canvas{width:100%;height:auto;background:#0c1624;border-radius:12px}.queue-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.queue-fields label{flex:1;min-width:145px;display:grid;gap:4px}.queue-fields input,.queue-fields select{width:100%}.queue-actions{display:flex;gap:7px;flex-wrap:wrap}.queue-stats{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:12px}.queue-status{min-height:36px;font-size:12px;margin:6px 0}.queue-pair{font-size:12px;line-height:1.7;font-variant-numeric:tabular-nums}.queue-pair summary{cursor:pointer;font-weight:600;padding-block:6px}.queue-pair table{width:100%;font:inherit;border-collapse:collapse}.queue-pair th,.queue-pair td{padding:4px 2px;text-align:right}.queue-pair th:first-child{text-align:left}.queue-pair thead{border-bottom:1px solid #8997aa66}&lt;/style&gt;
 &lt;section class=&quot;queue-demo&quot; aria-label=&quot;消息队列与数据年龄实验&quot;&gt;
@@ -477,20 +429,84 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
 <span class="tok-function">queueNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;start&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>onclick<span class="tok-operator">=</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-operator">=&gt;</span><span class="tok-punct">{</span><span class="tok-keyword">if</span><span class="tok-punct">(</span>queue<span class="tok-punct">.</span>mode<span class="tok-operator">===</span><span class="tok-string">&#x27;done&#x27;</span><span class="tok-punct">)</span><span class="tok-function">resetQueue</span><span class="tok-punct">(</span>false<span class="tok-punct">)</span><span class="tok-punct">;</span>queue<span class="tok-punct">.</span>mode<span class="tok-operator">=</span><span class="tok-string">&#x27;running&#x27;</span><span class="tok-punct">;</span><span class="tok-function">drawQueue</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span><span class="tok-function">queueNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;status&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>textContent<span class="tok-operator">=</span><span class="tok-string">&#x27;观察黄点的传输、接收缓存与下方的数据年龄曲线。&#x27;</span><span class="tok-punct">;</span>queueLoop<span class="tok-punct">.</span><span class="tok-function">start</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span><span class="tok-punct">}</span><span class="tok-punct">;</span>
 <span class="tok-function">queueNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;pause&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>onclick<span class="tok-operator">=</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-operator">=&gt;</span><span class="tok-punct">{</span><span class="tok-keyword">if</span><span class="tok-punct">(</span>queue<span class="tok-punct">.</span>mode<span class="tok-operator">!==</span><span class="tok-string">&#x27;running&#x27;</span><span class="tok-punct">)</span><span class="tok-keyword">return</span><span class="tok-punct">;</span>queueLoop<span class="tok-punct">.</span><span class="tok-function">pause</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span>queue<span class="tok-punct">.</span>mode<span class="tok-operator">=</span><span class="tok-string">&#x27;paused&#x27;</span><span class="tok-punct">;</span><span class="tok-function">drawQueue</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span><span class="tok-function">queueNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;status&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>textContent<span class="tok-operator">=</span><span class="tok-string">&#x27;已暂停；再次开始会保留队列，从当前时刻继续。&#x27;</span><span class="tok-punct">;</span><span class="tok-punct">}</span><span class="tok-punct">;</span>
 <span class="tok-function">queueNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;reset&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>onclick<span class="tok-operator">=</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-operator">=&gt;</span><span class="tok-function">resetQueue</span><span class="tok-punct">(</span>true<span class="tok-punct">)</span><span class="tok-punct">;</span><span class="tok-function">queueNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;depth&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>onchange<span class="tok-operator">=</span><span class="tok-function">queueNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;delay&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>oninput<span class="tok-operator">=</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-operator">=&gt;</span><span class="tok-function">resetQueue</span><span class="tok-punct">(</span>false<span class="tok-punct">)</span><span class="tok-punct">;</span><span class="tok-function">compareQueues</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span><span class="tok-function">drawQueue</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"demo.root.innerHTML = `\n\u003cstyle>.queue-demo{font:13px/1.5 system-ui}.queue-demo canvas{width:100%;height:auto;background:#0c1624;border-radius:12px}.queue-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.queue-fields label{flex:1;min-width:145px;display:grid;gap:4px}.queue-fields input,.queue-fields select{width:100%}.queue-actions{display:flex;gap:7px;flex-wrap:wrap}.queue-stats{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:12px}.queue-status{min-height:36px;font-size:12px;margin:6px 0}.queue-pair{font-size:12px;line-height:1.7;font-variant-numeric:tabular-nums}.queue-pair summary{cursor:pointer;font-weight:600;padding-block:6px}.queue-pair table{width:100%;font:inherit;border-collapse:collapse}.queue-pair th,.queue-pair td{padding:4px 2px;text-align:right}.queue-pair th:first-child{text-align:left}.queue-pair thead{border-bottom:1px solid #8997aa66}\u003c/style>\n\u003csection class=\"queue-demo\" aria-label=\"消息队列与数据年龄实验\">\n \u003ccanvas id=\"queue-canvas\" width=\"640\" height=\"190\" role=\"img\" aria-label=\"消息从发送到队列再到处理端的动画，下方曲线为已处理消息的数据年龄\">\u003c/canvas>\n \u003cdiv class=\"queue-fields\">\u003clabel>接收队列容量\u003cselect id=\"queue-depth\" aria-label=\"接收队列容量\">\u003coption value=\"1\">1 条 · 只留最新\u003c/option>\u003coption value=\"8\">8 条 · 缓冲更多\u003c/option>\u003c/select>\u003c/label>\u003clabel>固定传输时间 \u003coutput id=\"queue-delay-value\">\u003c/output>\u003cinput id=\"queue-delay\" aria-label=\"固定传输时间，毫秒\" type=\"range\" min=\"0\" max=\"250\" step=\"10\" value=\"40\">\u003c/label>\u003c/div>\n \u003cdiv class=\"queue-actions\">\u003cbutton id=\"queue-start\" type=\"button\">开始\u003c/button>\u003cbutton id=\"queue-pause\" type=\"button\" disabled>暂停\u003c/button>\u003cbutton id=\"queue-reset\" type=\"button\">重置参数\u003c/button>\u003c/div>\n \u003cdiv class=\"queue-stats\">\u003cspan>已处理 \u003coutput id=\"queue-consumed\">0\u003c/output>\u003c/span>\u003cspan>队列淘汰 \u003coutput id=\"queue-dropped\">0\u003c/output>\u003c/span>\u003cspan>平均数据年龄 \u003coutput id=\"queue-age\">—\u003c/output>\u003c/span>\u003c/div>\n \u003cp id=\"queue-status\" class=\"queue-status\" role=\"status\" aria-live=\"polite\">修改容量或传输时间后重新开始，比较相同 8 秒内的数据。滑块支持方向键与触屏。\u003c/p>\n \u003cdetails class=\"queue-pair\">\u003csummary>两种容量对照 · 同一传输时间，模拟 8 秒\u003c/summary>\n  \u003ctable aria-label=\"两种容量在 8 秒内的模拟结果\">\n   \u003cthead>\u003ctr>\u003cth scope=\"col\">容量\u003c/th>\u003cth scope=\"col\">处理\u003c/th>\u003cth scope=\"col\">淘汰\u003c/th>\u003cth scope=\"col\">待处理\u003c/th>\u003cth scope=\"col\">平均年龄\u003c/th>\u003c/tr>\u003c/thead>\n   \u003ctbody id=\"queue-pair\">\u003c/tbody>\n  \u003c/table>\n  \u003cp id=\"queue-balance\">\u003c/p>\n \u003c/details>\n\u003c/section>`;\nconst queueNode=id=>demo.root.querySelector('#queue-'+id);\nconst queueCanvas=queueNode('canvas'), queuePaint=queueCanvas.getContext('2d');\nfunction newQueue(){return {steps:0,time:0,pending:0,nextPublish:0,nextConsume:0,created:0,consumed:0,dropped:0,ageTotal:0,lastAge:null,inflight:[],buffer:[],trace:[],mode:'ready'};}\nfunction queueParameters(){return {depth:Number(queueNode('depth').value)===8?8:1,delay:Number(queueNode('delay').value)/1000};}\nfunction stepQueue(s,p){\n if(s.mode!=='running')return;\n s.steps+=1;s.time=s.steps*0.005;\n while(s.nextPublish\u003c=s.time+1e-9){\n  const created=s.nextPublish;s.inflight.push({id:++s.created,created,arrival:created+p.delay});s.nextPublish=s.created/20;\n }\n while(s.inflight.length&&s.inflight[0].arrival\u003c=s.time+1e-9){\n  const message=s.inflight.shift();\n  if(s.buffer.length>=p.depth){s.buffer.shift();s.dropped+=1;}\n  s.buffer.push(message);\n }\n while(s.nextConsume\u003c=s.time+1e-9){\n  const time=s.nextConsume;s.nextConsume+=1/8;\n  if(s.buffer.length&&s.buffer[0].arrival\u003c=time+1e-9){\n   const message=s.buffer.shift(),age=Math.max(0,time-message.created);\n   s.consumed+=1;s.ageTotal+=age;s.lastAge=age;s.trace.push({t:time,age});\n  }\n }\n if(s.steps>=1600)s.mode='done';\n}\n// 独立运行同一个模型。改变参数才重算，不干扰动画时钟。\nfunction compareQueues(){\n const {delay}=queueParameters();\n const results=[1,8].map(depth=>{\n  const state=newQueue();\n  state.mode='running';\n  while(state.mode==='running')stepQueue(state,{depth,delay});\n  return {depth,...state};\n });\n queueNode('pair').innerHTML=results.map(s=>{\n  const ms=(s.ageTotal*1000/s.consumed).toFixed(0);\n  return '\u003ctr>\u003cth scope=\"row\">'+s.depth+' 条\u003c/th>\u003ctd>'+s.consumed+'\u003c/td>\u003ctd>'+s.dropped+'\u003c/td>\u003ctd>'+s.buffer.length+'\u003c/td>\u003ctd>'+ms+' ms\u003c/td>\u003c/tr>';\n }).join('');\n const s=results[0];\n queueNode('balance').textContent='共发送 '+s.created+' 条，另有 '+s.inflight.length+' 条仍在传输。每行的处理、淘汰、待处理加上在途数，正好等于发送数。';\n}\n\nlet queue=newQueue();\nfunction drawQueue(){\n const g=queuePaint,p=queueParameters(),px=t=>45+t/8*569,py=age=>162-age/0.7*72;\n g.clearRect(0,0,640,190);g.font='11px system-ui';g.fillStyle='#bacada';\n g.fillText('发送 20 Hz',16,18);g.fillText('传输 '+Math.round(p.delay*1000)+' ms',115,18);g.fillText('队列 '+queue.buffer.length+' / '+p.depth,289,18);g.fillText('处理 8 Hz',542,18);\n g.strokeStyle='#354e61';g.lineWidth=2;g.beginPath();g.moveTo(55,42);g.lineTo(570,42);g.stroke();\n g.fillStyle='#6de0c4';g.fillRect(24,30,45,25);g.fillStyle='#cba5ed';g.fillRect(552,30,45,25);\n for(const message of queue.inflight){const progress=p.delay?Math.max(0,Math.min(1,(queue.time-message.created)/p.delay)):1;g.fillStyle='#e5c680';g.beginPath();g.arc(90+progress*166,42,4,0,Math.PI*2);g.fill();}\n for(let i=0;i\u003cp.depth;i++){g.fillStyle=i\u003cqueue.buffer.length?'#5cc3ae':'#1c3041';g.fillRect(274+i*28,31,23,22);}\n g.fillStyle='#b6c8da';g.fillText('数据年龄 / ms',14,78);g.fillText('0',43,182);g.fillText('4',325,182);g.fillText('8 s',595,182);\n g.lineWidth=1;for(const age of [0,0.2,0.4,0.6]){g.strokeStyle='#243a4d';g.beginPath();g.moveTo(45,py(age));g.lineTo(614,py(age));g.stroke();g.fillText(String(Math.round(age*1000)),12,py(age)+4);}\n g.strokeStyle='#6de0c4';g.lineWidth=2;g.beginPath();queue.trace.forEach((s,i)=>{i?g.lineTo(px(s.t),py(s.age)):g.moveTo(px(s.t),py(s.age));});g.stroke();\n queueNode('delay-value').textContent=Math.round(p.delay*1000)+' ms';queueNode('consumed').textContent=String(queue.consumed);queueNode('dropped').textContent=String(queue.dropped);\n queueNode('age').textContent=queue.consumed?(queue.ageTotal/queue.consumed*1000).toFixed(0)+' ms':'—';\n queueNode('pause').disabled=queue.mode!=='running';queueNode('start').disabled=queue.mode==='running';queueNode('start').textContent=queue.mode==='paused'?'继续':'开始';\n}\nconst queueLoop=demo.animate(({delta})=>{\n queue.pending+=delta;const p=queueParameters();while(queue.pending+1e-12>=0.005&&queue.mode==='running'){queue.pending-=0.005;stepQueue(queue,p);}drawQueue();\n if(queue.mode==='done'){queueNode('status').textContent='8 秒完成。较大缓存可能保留更多旧消息；容量 1 优先新鲜度，但会淘汰尚未消费的消息。';return false;}\n});\nfunction resetQueue(defaults){queueLoop.reset();if(defaults){queueNode('depth').value='1';queueNode('delay').value='40';}queue=newQueue();compareQueues();drawQueue();queueNode('status').textContent='已准备新实验。传输时间只影响到达时刻，处理端仍每 125 ms 取一条。';}\nqueueNode('start').onclick=()=>{if(queue.mode==='done')resetQueue(false);queue.mode='running';drawQueue();queueNode('status').textContent='观察黄点的传输、接收缓存与下方的数据年龄曲线。';queueLoop.start();};\nqueueNode('pause').onclick=()=>{if(queue.mode!=='running')return;queueLoop.pause();queue.mode='paused';drawQueue();queueNode('status').textContent='已暂停；再次开始会保留队列，从当前时刻继续。';};\nqueueNode('reset').onclick=()=>resetQueue(true);queueNode('depth').onchange=queueNode('delay').oninput=()=>resetQueue(false);compareQueues();drawQueue();"</script></div>
-<p><strong>跟着时钟算第一条。</strong> 传输时间为 40 ms 时，0、50、100 ms 采样的三条消息分别在 40、90、140 ms 到达。处理端在 0 ms 扑了个空，到 125 ms 再取时，第三条还在路上。</p>
-<ul><li>容量为 1，第一条已被第二条替换。取到 50 ms 的样本，年龄为 125 − 50 = <strong>75 ms</strong>。</li><li>容量为 8，最早的样本还在队首。取到 0 ms 的样本，年龄为 <strong>125 ms</strong>。</li></ul>
-<p>8 秒后，两组都处理了 64 条。大队列少淘汰 7 条，末尾也恰好多积压了 7 条，处理能力并没有提高。这里计入了 0 秒和第 8 秒整的两次发布，所以发送总数是 161 条。</p>
-<p>如果把这个数据年龄带进控制回路，还会改变什么？<a href="/lab/#把控制环调稳">机器人实验室的延迟关</a> 可以接着观察反馈落后时的响应。</p>
-<h2 id="三种优化别混为一谈">三种优化，别混为一谈<a class="heading-anchor" href="#三种优化别混为一谈" aria-label="锚点">#</a></h2>
-<p><strong>进程内通信</strong>处理同一进程中节点之间的数据传递。是否减少复制，还与发布方式、订阅者数量和消息所有权有关。</p>
-<p><strong>共享内存传输</strong>处理同机进程间的数据通路。传输绕过 socket，并不等于应用到订阅回调的每一层都不复制。</p>
-<p><strong>借用消息与零拷贝</strong>要求中间件、类型和调用路径共同支持，还需要管理样本归还与生命周期。启用一个开关后，应通过跟踪、性能数据或实现提供的诊断确认路径，不能只看“配置加载成功”。</p>
-<p>以 Fast DDS 为例，先分清 <a href="https://fast-dds.docs.eprosima.com/en/stable/fastdds/transport/datasharing.html" target="_blank" rel="noopener">Data-sharing 与共享内存传输</a>，再核对 <a href="https://fast-dds.docs.eprosima.com/en/stable/fastdds/use_cases/zero_copy/zero_copy.html" target="_blank" rel="noopener">零拷贝示例</a> 中的三段路径。发布端是否借到了写入缓冲区？读写双方是否能共享历史样本？订阅端是否直接读取借用的样本并按时归还？如果回调把图像复制进另一个工作队列，这次复制也要单独计入总成本。</p>
-<p>因此，先把普通传输测稳定，再逐项切换。不要用同进程结果与跨机结果作直接的“优化前后”对照。</p>
+<p>到 250 毫秒，小队列取到 200 毫秒采的样本，只隔了 50 毫秒。大队列这时才轮到 B，已经隔了 200 毫秒。</p>
+<p>等 8 秒跑完，再把所有消息数一遍。0 秒和第 8 秒整都有一次采样，所以一共发了 161 条，最后一条还在路上。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>容量</th><th style="text-align:right">已处理</th><th style="text-align:right">被新消息挤掉</th><th style="text-align:right">留在队列</th><th style="text-align:right">还在路上</th></tr></thead>
+<tbody>
+<tr><td>1 条</td><td style="text-align:right">64</td><td style="text-align:right">96</td><td style="text-align:right">0</td><td style="text-align:right">1</td></tr>
+<tr><td>8 条</td><td style="text-align:right">64</td><td style="text-align:right">89</td><td style="text-align:right">7</td><td style="text-align:right">1</td></tr>
+</tbody></table></div>
+<p>大队列少挤掉的 7 条，正好还在后面排着。若控制器只想知道膝盖现在弯了多少，先把旧角度挨个读完可能反而耽误事。若要把每个角度存下来离线分析，就得想办法提高写入速度，或者允许积压后慢慢补完。</p>
+<h2 id="先画出消息经过的路径">先画出消息经过的路径<a class="heading-anchor" href="#先画出消息经过的路径" aria-label="锚点">#</a></h2>
+<p>在 ROS 2 中，DDS 负责很多节点间的数据传递。QoS 是发布者和订阅者各自给出的通信要求，包括保留几条、要不要可靠传输、后来加入的人能不能读到之前的消息。刚才我们只改了一个队列，实际程序里消息可能等好几次。</p>
+<div class="code-block" data-lang="text" data-lines="1"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">采样 → 应用发布 → 中间件缓存 → 传输 → 接收缓存 → 执行器调度 → 控制计算</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>比如一条关节消息在 50 ms 采样，90 ms 已经到了，125 ms 回调才读，150 ms 才被控制器使用。看回调，数据年龄是 75 ms。看控制器，已经是 100 ms。要找出那 25 ms，就必须在控制程序真正取值的地方也记一次时间。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>测量点</th><th>要回答的问题</th><th>一起记录的字段</th></tr></thead>
+<tbody>
+<tr><td>采样到发布</td><td>驱动或上游处理是否积压</td><td>采样时间、序号</td></tr>
+<tr><td>发布到接收</td><td>传输与缓存是否有长尾</td><td>消息大小、QoS、丢失序号</td></tr>
+<tr><td>接收到回调</td><td>执行器是否被其他任务阻塞</td><td>回调起止时间、线程</td></tr>
+<tr><td>采样到控制使用</td><td>控制器真正拿到多旧的数据</td><td>数据年龄、拒收原因</td></tr>
+</tbody></table></div>
+<p>最好先在同一台机器上用同一个单调时钟记时间。跨设备测试时，两台机器各自的单调时钟起点不同，要先对时，记录还能差多少。可以接着看<a href="/posts/ros2-latency-benchmark/">用两个 ROS 2 进程测延迟</a>，或在<a href="/lab/#把控制环调稳">机器人实验室的延迟关</a>看反馈晚到会怎样影响控制。</p>
+<h2 id="怎样在两个-dds-实现之间做选择">怎样在两个 DDS 实现之间做选择<a class="heading-anchor" href="#怎样在两个-dds-实现之间做选择" aria-label="锚点">#</a></h2>
+<p>回到开头，如果接收程序还是每秒处理 8 条，换掉 DDS 也不会让它消化掉每秒 20 条消息。把这一段等待查清楚以后，比较 Fast DDS 和 Cyclone DDS 才好解释。</p>
+<p>ROS 2 通过中间件接口（RMW）接入不同的实现。固定硬件、ROS 2 版本、消息内容、频率和 QoS，换一种 RMW 重放同一段数据。选哪个实现，取决于这台机器人最怕哪件事。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>测试场景</th><th>两边都要记录</th><th>如何取舍</th></tr></thead>
+<tbody>
+<tr><td>同机高频状态</td><td>控制器取数时的数据年龄、超期率、CPU 占用</td><td>先剔除超过业务时限的配置，再比较资源开销</td></tr>
+<tr><td>跨机传图</td><td>固定带宽下的丢帧率、帧龄和内存峰值</td><td>同时检查图像积压是否拖慢控制消息</td></tr>
+<tr><td>节点重启</td><td>从重启到重新收到有效样本的耗时</td><td>按系统允许的恢复时间判断</td></tr>
+</tbody></table></div>
+<p>第一轮用共同支持的配置建立基线。第二轮再分别启用共享内存等优化，确认优化确实生效。把两轮结果分开记录，才能看出收益来自哪里。</p>
+<h2 id="qos-先保证匹配再讨论取舍">QoS 先保证匹配，再讨论取舍<a class="heading-anchor" href="#qos-先保证匹配再讨论取舍" aria-label="锚点">#</a></h2>
+<p>在终端里能列出 <code>/joint_states</code>，回调里却一条也没有，先看发布者和订阅者能不能配成一对。</p>
+<div class="code-block" data-lang="bash" data-lines="2"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash"><span class="tok-comment"># 在已经配置 ROS 2 环境的终端里，检查两端实际生效的配置</span>
+ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok-operator">--</span>verbose</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>先核对消息类型、Domain ID 和节点的发现范围。然后在输出里找 <code>Reliability</code>。如果发布者给的是 <code>BEST_EFFORT</code>，订阅者却要求 <code>RELIABLE</code>，两端就配不上。反过来，发布者愿意可靠传输，订阅者只要求尽力送达，可靠性这一项就通过了。其他条件还得按 <a href="https://docs.ros.org/en/humble/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>ROS 2 QoS 文档</a> 逐项核对。</p>
+<p>换成一份只在启动时发一次的关节配置。配置节点先开，五秒后控制器才上线。这五秒里没丢过一包，为什么控制器还是等不到配置？这次要看 <code>Durability</code>，也就是发布者是否为晚来的订阅者保留旧消息。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>发布者的持久性</th><th>订阅者的持久性</th><th>晚加入的订阅者能拿到什么</th></tr></thead>
+<tbody>
+<tr><td>VOLATILE</td><td>VOLATILE</td><td>匹配后的新样本</td></tr>
+<tr><td>VOLATILE</td><td>TRANSIENT_LOCAL</td><td>两端不兼容</td></tr>
+<tr><td>TRANSIENT_LOCAL</td><td>VOLATILE</td><td>能匹配，只收新样本</td></tr>
+<tr><td>TRANSIENT_LOCAL</td><td>TRANSIENT_LOCAL</td><td>发布者仍保留的历史样本，以及新样本</td></tr>
+</tbody></table></div>
+<p>表格假定其他策略兼容。可以先让发布者保持运行，晚开订阅者，再只改订阅者的持久性做一次对照。若发布者已经退出，不能指望 <code>TRANSIENT_LOCAL</code> 把旧进程里的快照带回来。详见 <a href="https://github.com/ros2/ros2_documentation/blob/humble/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>ROS 2 Humble 的持久性兼容表</a>。</p>
+<div id="不同消息需要不同的交付语义"></div>
+<h2 id="关节角配置和动作命令哪些值得补发">关节角、配置和动作命令，哪些值得补发？<a class="heading-anchor" href="#关节角配置和动作命令哪些值得补发" aria-label="锚点">#</a></h2>
+<p>一条旧关节角可以让给更新的角度。最新配置要留给重启的节点。而一条「开始运动」的旧命令，节点重启后如果再执行一次，就可能做出意料之外的动作。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>消息</th><th>可评估的起点</th><th>应用层仍需处理</th></tr></thead>
+<tbody>
+<tr><td>周期传感器流</td><td>BEST_EFFORT、较浅 KEEP_LAST、VOLATILE</td><td>时间戳、丢帧统计、数据过期</td></tr>
+<tr><td>周期控制参考</td><td>按失包容忍度比较 BEST_EFFORT 与 RELIABLE</td><td>序号、有效期、超时降级</td></tr>
+<tr><td>配置快照</td><td>RELIABLE，需要给后来者保留时加 TRANSIENT_LOCAL</td><td>版本号、校验、原子切换</td></tr>
+<tr><td>一次性模式切换</td><td>带请求编号和结果确认的服务或协议</td><td>幂等、拒绝原因、超时状态</td></tr>
+<tr><td>高频图像或点云</td><td>按处理吞吐选择队列和可靠性</td><td>丢弃策略、缓冲区所有权</td></tr>
+</tbody></table></div>
+<p>下面两种配置都只保留最近一条。前一种给周期更新的状态，后一种给晚加入的节点也需要的配置快照。把片段放到已经包含 <code>rclcpp</code> 头文件的 C++ 节点里使用。</p>
+<div class="code-block" data-lang="cpp" data-lines="7"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">auto</span> sensor_qos <span class="tok-operator">=</span> rclcpp<span class="tok-operator">::</span><span class="tok-function">QoS</span><span class="tok-punct">(</span>rclcpp<span class="tok-operator">::</span><span class="tok-function">KeepLast</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+    <span class="tok-punct">.</span><span class="tok-function">best_effort</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
+    <span class="tok-punct">.</span><span class="tok-function">durability_volatile</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
+
+<span class="tok-keyword">auto</span> config_qos <span class="tok-operator">=</span> rclcpp<span class="tok-operator">::</span><span class="tok-function">QoS</span><span class="tok-punct">(</span>rclcpp<span class="tok-operator">::</span><span class="tok-function">KeepLast</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+    <span class="tok-punct">.</span><span class="tok-function">reliable</span><span class="tok-punct">(</span><span class="tok-punct">)</span>
+    <span class="tok-punct">.</span><span class="tok-function">transient_local</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
+<p>即使设置了 <code>KEEP_LAST(1)</code>，回调也可能把每条消息都塞进应用自己的队列。那样开头的积压会在下一个队列里重演。再加一个 <code>DEADLINE</code> 可以知道更新周期没达到预期，控制器超时后该怎么处理，仍要在应用里规定。</p>
+<div id="三种优化别混为一谈"></div>
+<h2 id="同一张相机图究竟复制了几次">同一张相机图，究竟复制了几次？<a class="heading-anchor" href="#同一张相机图究竟复制了几次" aria-label="锚点">#</a></h2>
+<p>假设一张未经压缩的 1920 × 1080 RGB 图像，每像素 3 字节，不算行尾填充。拷贝一次要搬约 6.22 MB，每秒 30 张就是约 187 MB 的图像数据。哪怕传输本身很快，回调里多做一次整图复制，也值得单独计时。</p>
+<ul><li><strong>发布和订阅在同一进程里。</strong> 先查进程内通信。只有一个订阅者接手图像，和三个订阅者都需要修改图像，对缓冲区的用法就不同。</li><li><strong>两个进程在同一台机器上。</strong> 共享内存能改变进程之间传图的方式。图像进入和离开这块内存时，仍可能各有一次复制。</li><li><strong>想让应用直接读写同一份样本。</strong> 看发布端能不能借到缓冲区，读写端能不能共享历史样本，订阅端读完后何时归还。再查回调有没有把图像整块复制到另一个工作队列里。</li></ul>
+<p>Fast DDS 的 <a href="https://fast-dds.docs.eprosima.com/en/stable/fastdds/transport/datasharing.html" target="_blank" rel="noopener">Data-sharing 与共享内存传输</a> 和<a href="https://fast-dds.docs.eprosima.com/en/stable/fastdds/use_cases/zero_copy/zero_copy.html" target="_blank" rel="noopener">零拷贝示例</a>分别说明了这些路径的条件。先确认消息类型和实现版本支持，再在同一套进程布局下测前后差别。</p>
 <h2 id="一份能复现的压测记录">一份能复现的压测记录<a class="heading-anchor" href="#一份能复现的压测记录" aria-label="锚点">#</a></h2>
-<p>每次只改变一个变量，保留以下信息：</p>
+<p>如果要比较两轮数据，我会把每轮的原始记录和当时的运行条件放在一起。</p>
 <ul><li>CPU、系统与内核版本、ROS 2 / RMW / DDS 版本。</li><li>同进程、同机跨进程或跨机拓扑，以及网卡和链路条件。</li><li>消息类型、大小、频率、发布者与订阅者数量。</li><li>暖机时间、采样时长、后台负载与时钟同步方法。</li><li>p50、p95、p99、观测最大值、丢失率、超期率与 CPU 占用。</li></ul>
-<p>下面的 <strong>Python 3 独立示例</strong>只说明统计方法，输入是教学数据，不是本站机器人的实测结果。</p>
+<p>先拿 5 个假设的延迟值试一下统计程序。上限 1000 微秒，最后一条是 1400 微秒。用 Python 3 就能算。</p>
 <div class="code-block" data-lang="python" data-lines="17"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> math
 
 <span class="tok-keyword">def</span> <span class="tok-function">summarize_us</span><span class="tok-punct">(</span>samples<span class="tok-punct">,</span> deadline_us<span class="tok-punct">)</span><span class="tok-punct">:</span>
@@ -508,15 +524,16 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
     <span class="tok-punct">}</span>
 
 <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-function">summarize_us</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-number">80</span><span class="tok-punct">,</span> <span class="tok-number">90</span><span class="tok-punct">,</span> <span class="tok-number">100</span><span class="tok-punct">,</span> <span class="tok-number">110</span><span class="tok-punct">,</span> <span class="tok-number">1400</span><span class="tok-punct">]</span><span class="tok-punct">,</span> <span class="tok-number">1000</span><span class="tok-punct">)</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>这段代码采用向上取整的秩。五个样本里，第 5 个就是 p99，因此 p99 和最大值都是 1400 μs。严格超过 1000 μs 的有 1 个，超期率为 20%。没收到的消息没有延迟样本，要另外按序号统计缺口。正式比较需要更长时间和多轮重复测试。</p>
+<p>把五个数从小到大排序，取 <span class="math-wrap"><span class="math-inline" data-tex="5\times0.99=4.95">5\times0.99=4.95</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，向上取整到第 5 个。这个数就是 p99，因此 p99 和最大值都是 1400 μs。严格超过 1000 μs 的有 1 个，超期率为 20%。没收到的消息没有延迟样本，要另外按序号统计缺口。正式比较需要更长时间和多轮重复测试。</p>
 <h2 id="发现与启动也要单独测试">发现与启动也要单独测试<a class="heading-anchor" href="#发现与启动也要单独测试" aria-label="锚点">#</a></h2>
-<p>固定拓扑可以评估静态对端或受控的发现机制，但配置项及其作用取决于 DDS 实现。关闭组播不等于只配置对端地址；网卡选择、参与者端口、防火墙与重启行为都需要核对。</p>
-<p>分别测“冷启动到首次匹配”“节点重启后的恢复时间”和“稳定运行时的数据年龄”。它们是三个问题，不应只给出一个平均延迟。</p>
+<p>假设运行时每条消息只花 1 毫秒，重启订阅节点后却要等两秒才重新收到关节角。把这两秒混进上万条消息算平均，很容易把问题藏起来。</p>
+<p>把日志分开。冷启动记录进程开始、两端匹配、收到第一条有效消息的时间。重启再测一次恢复时间。等正常运行后，再统计每条消息从采样到使用过了多久。</p>
+<p>固定网络里还可以测试静态对端。改动组播配置时，要把网卡、参与者端口、防火墙和重启后的表现一起核对。不同 DDS 实现需要的配置会有差异。</p>
 <h2 id="调整顺序">调整顺序<a class="heading-anchor" href="#调整顺序" aria-label="锚点">#</a></h2>
-<p>先确认两端匹配，再检查数据过期与回调积压，然后评估队列、可靠性和传输路径，最后结合 CPU 与执行器调度优化。每一步都保留能够回退的配置和相同条件下的测量。</p>
-<p>继续阅读：<a href="/posts/realtime-control-loop/">控制回路的实时性</a> · <a href="/projects/joysonrobot_comm/">中间件项目记录</a>。</p>
+<p>如果一条也收不到，查发现和 QoS。如果一直有回调，机器人却跟不上，像开头那样挑出一条关节消息，算算它在每个地方等了多久。如果时间主要花在搬运图像上，再查共享内存和复制次数。换过配置以后，用原来那段输入再跑一次。</p>
+<p>接下来可以看<a href="/posts/realtime-control-loop/">控制回路的实时性</a>，也可以对照<a href="/projects/joysonrobot_comm/">中间件项目记录</a>里状态和命令是怎么分开的。</p>
 </div>
-      <script type="application/json" id="study-data">{"examples":{"2":{"steps":[{"start":1,"end":1,"text":"最新的一条历史消息足以表示这类传感器的当前值。"},{"start":2,"end":2,"text":"允许少量消息丢失，避免把补发当成首要目标。"},{"start":3,"end":3,"text":"晚加入的订阅者从加入后的消息开始接收。"},{"start":5,"end":5,"text":"配置也只保留最近一条，但后两行改变了它的交付方式。"},{"start":6,"end":6,"text":"请求可靠传输，并不承诺到达时间。"},{"start":7,"end":7,"text":"发布端存活时保留历史，匹配的后来订阅者可以读取。"}],"variant":[".best_effort()",".reliable()"]},"4":{"steps":[{"start":1,"end":1,"text":"分位数用到向上取整，输入校验还要排除非有限值。"},{"start":3,"end":3,"text":"所有时间都用微秒，包括超期阈值。"},{"start":4,"end":4,"text":"排序后才能按名次取出分位数。"},{"start":5,"end":6,"text":"空数组没有分位数，非正或无穷大的截止时间也不接受。"},{"start":7,"end":8,"text":"逐项排除负延迟、无穷大和非数。"},{"start":9,"end":9,"text":"按最近秩法向上取整，再减去 1 转成下标。"},{"start":10,"end":12,"text":"样本量和 p99 一起报告，避免把五个点误作大规模压测。"},{"start":13,"end":13,"text":"最后一个元素就是最大值。"},{"start":14,"end":15,"text":"每个严格超期的样本贡献一次计数，再除以样本量。"},{"start":17,"end":17,"text":"五次观测里一次超过 1000 微秒，超期比例为 20%。"}],"variant":["1400","1000"]}},"symbols":{},"anchors":["先画出消息经过的路径","怎样在两个-dds-实现之间做选择","qos-先保证匹配再讨论取舍","不同消息需要不同的交付语义","三种优化别混为一谈","一份能复现的压测记录","发现与启动也要单独测试","调整顺序"]}</script>
+      <script type="application/json" id="study-data">{"examples":{"3":{"steps":[{"start":1,"end":1,"text":"最新的一条历史消息足以表示这类传感器的当前值。"},{"start":2,"end":2,"text":"允许少量消息丢失，避免把补发当成首要目标。"},{"start":3,"end":3,"text":"晚加入的订阅者从加入后的消息开始接收。"},{"start":5,"end":5,"text":"配置也只保留最近一条，但后两行改变了它的交付方式。"},{"start":6,"end":6,"text":"请求可靠传输，并不承诺到达时间。"},{"start":7,"end":7,"text":"发布端存活时保留历史，匹配的后来订阅者可以读取。"}],"variant":[".best_effort()",".reliable()"]},"4":{"steps":[{"start":1,"end":1,"text":"分位数用到向上取整，输入校验还要排除非有限值。"},{"start":3,"end":3,"text":"所有时间都用微秒，包括超期阈值。"},{"start":4,"end":4,"text":"排序后才能按名次取出分位数。"},{"start":5,"end":6,"text":"空数组没有分位数，非正或无穷大的截止时间也不接受。"},{"start":7,"end":8,"text":"逐项排除负延迟、无穷大和非数。"},{"start":9,"end":9,"text":"按最近秩法向上取整，再减去 1 转成下标。"},{"start":10,"end":12,"text":"样本量和 p99 一起报告，避免把五个点误作大规模压测。"},{"start":13,"end":13,"text":"最后一个元素就是最大值。"},{"start":14,"end":15,"text":"每个严格超期的样本贡献一次计数，再除以样本量。"},{"start":17,"end":17,"text":"五次观测里一次超过 1000 微秒，超期比例为 20%。"}],"variant":["1400","1000"]}},"symbols":{},"anchors":["小实验消息到了为什么还是旧的","先画出消息经过的路径","怎样在两个-dds-实现之间做选择","qos-先保证匹配再讨论取舍","关节角配置和动作命令哪些值得补发","同一张相机图究竟复制了几次","一份能复现的压测记录","发现与启动也要单独测试","调整顺序"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
@@ -531,7 +548,7 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
           </a></li>
           
           <li><a href="/posts/realtime-control-loop/">
-            <span>文章</span><strong>运控回路的实时性：1 kHz 到底能不能跑满</strong><span aria-hidden="true">→</span>
+            <span>文章</span><strong>1 kHz 控制循环里，消失的 270 微秒</strong><span aria-hidden="true">→</span>
           </a></li>
           
           <li><a href="/projects/joysonrobot_comm/">
@@ -552,9 +569,9 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/ros2-latency-benchmark/">
+      <article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/ros2-latency-benchmark/">
   
-  <a class="card-link" href="/posts/ros2-latency-benchmark/"><span class="sr-only">ROS 2 通信性能分析，如何找到最慢的那几包</span></a>
+  <a class="card-link" href="/posts/ros2-latency-benchmark/"><span class="sr-only">用三条消息看懂 ROS 2 通信的频率和延迟</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -574,17 +591,17 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
         <a class="pill" href="/tags/ros-2/">ROS 2</a><a class="pill" href="/tags/dds/">DDS</a><a class="pill" href="/tags/中间件/">中间件</a><a class="pill" href="/tags/实时性/">实时性</a>
       </div>
       
-      <h3 class="card-title">ROS 2 通信性能分析，如何找到最慢的那几包</h3>
-      <p class="card-summary">采一段单机双进程记录，把 CSV 粘进延迟分布图，核对 P99、最慢的一包和缺失序号。</p>
+      <h3 class="card-title">用三条消息看懂 ROS 2 通信的频率和延迟</h3>
+      <p class="card-summary">把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · ROS 2 通信性能分析，如何找到最慢的那几包" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 用三条消息看懂 ROS 2 通信的频率和延迟" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -759,19 +776,19 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1267,13 +1284,18 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script defer src="/assets/vendor/katex/katex.min.js"></script>
+
+
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
+
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

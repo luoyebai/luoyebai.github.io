@@ -16,32 +16,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？ · 洛叶白</title>
-<meta name="description" content="用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。">
+<title>ServoID 测到的 15.52 毫秒，都是延迟吗？ · 洛叶白</title>
+<meta name="description" content="仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？">
-<meta property="og:description" content="用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。">
+<meta property="og:title" content="ServoID 测到的 15.52 毫秒，都是延迟吗？">
+<meta property="og:description" content="仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/servoid-position-loop-identification/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？">
-<meta name="twitter:description" content="用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。">
+<meta name="twitter:title" content="ServoID 测到的 15.52 毫秒，都是延迟吗？">
+<meta name="twitter:description" content="仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？","url":"https://luoyebai.github.io/posts/servoid-position-loop-identification/","inLanguage":"zh-CN","description":"用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。","image":"https://luoyebai.github.io/assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？","mainEntityOfPage":"https://luoyebai.github.io/posts/servoid-position-loop-identification/","keywords":["系统辨识","运动控制","MPC","MuJoCo","C++"],"timeRequired":"PT14M","datePublished":"2027-01-01"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"ServoID 测到的 15.52 毫秒，都是延迟吗？","url":"https://luoyebai.github.io/posts/servoid-position-loop-identification/","inLanguage":"zh-CN","description":"仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。","image":"https://luoyebai.github.io/assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"ServoID 测到的 15.52 毫秒，都是延迟吗？","mainEntityOfPage":"https://luoyebai.github.io/posts/servoid-position-loop-identification/","keywords":["系统辨识","运动控制","MPC","MuJoCo","C++"],"timeRequired":"PT18M","datePublished":"2027-01-01","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/servoid-position-loop-identification/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -219,8 +219,8 @@
       </div>
       
 
-      <h1 class="phero-title">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</h1>
-      <p class="phero-lede">用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。</p>
+      <h1 class="phero-title">ServoID 测到的 15.52 毫秒，都是延迟吗？</h1>
+      <p class="phero-lede">仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -233,9 +233,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          14 分钟
+          18 分钟
         </span>
         
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -250,7 +251,7 @@
                   aria-controls="toc-list" aria-label="折叠或展开目录">
             <span class="toc-title">目录</span>
             <span class="toc-current" data-toc-current aria-hidden="true"></span>
-            <span class="toc-count">8 节</span>
+            <span class="toc-count">10 节</span>
             <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round"/>
@@ -258,7 +259,7 @@
           </button>
           <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
         </div>
-        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一条指令三个时间点">一条指令，三个时间点</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先验证自己的辨识器">先验证自己的辨识器</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#激励轨迹怎么设计">激励轨迹怎么设计</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两条时间线怎样对齐">两条时间线怎样对齐</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#复现开头的-mujoco-实验">复现开头的 MuJoCo 实验</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两个关节一起动逐轴预测还够用吗">两个关节一起动，逐轴预测还够用吗</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把结果放回-mpc">把结果放回 MPC</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#精灵-g2-的-19-个关节怎么安排">精灵 G2 的 19 个关节怎么安排</a></div></li></ul></div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一条指令三个时间点">一条指令，三个时间点</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#明明只等了-13-毫秒为什么测出-1552">明明只等了 13 毫秒，为什么测出 15.52？</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#打开一行记录看看">打开一行记录看看</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先验证自己的辨识器">先验证自己的辨识器</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#激励轨迹怎么设计">激励轨迹怎么设计</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两条时间线怎样对齐">两条时间线怎样对齐</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#复现开头的-mujoco-实验">复现开头的 MuJoCo 实验</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两个关节一起动逐轴预测还够用吗">两个关节一起动，逐轴预测还够用吗？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把结果放回-mpc">把结果放回 MPC</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#精灵-g2-的-19-个关节怎么安排">精灵 G2 的 19 个关节怎么安排</a></div></li></ul></div>
       </nav>
     </aside>
     
@@ -275,85 +276,79 @@
                   stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </summary>
-        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一条指令三个时间点">一条指令，三个时间点</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先验证自己的辨识器">先验证自己的辨识器</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#激励轨迹怎么设计">激励轨迹怎么设计</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两条时间线怎样对齐">两条时间线怎样对齐</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#复现开头的-mujoco-实验">复现开头的 MuJoCo 实验</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两个关节一起动逐轴预测还够用吗">两个关节一起动，逐轴预测还够用吗</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把结果放回-mpc">把结果放回 MPC</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#精灵-g2-的-19-个关节怎么安排">精灵 G2 的 19 个关节怎么安排</a></div></li></ul></nav>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一条指令三个时间点">一条指令，三个时间点</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#明明只等了-13-毫秒为什么测出-1552">明明只等了 13 毫秒，为什么测出 15.52？</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#打开一行记录看看">打开一行记录看看</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先验证自己的辨识器">先验证自己的辨识器</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#激励轨迹怎么设计">激励轨迹怎么设计</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两条时间线怎样对齐">两条时间线怎样对齐</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#复现开头的-mujoco-实验">复现开头的 MuJoCo 实验</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#两个关节一起动逐轴预测还够用吗">两个关节一起动，逐轴预测还够用吗？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#把结果放回-mpc">把结果放回 MPC</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#精灵-g2-的-19-个关节怎么安排">精灵 G2 的 19 个关节怎么安排</a></div></li></ul></nav>
       </details>
       
 
       
       <section class="study-guide" aria-label="阅读导览">
         <details>
-          <summary>章节提要</summary>
-          
+          <summary>读前准备与章节提要</summary>
+          <p><strong>读前准备</strong>从两条曲线开始。指令角度是想让电机转到哪儿，反馈角度是它真正转到了哪儿。</p>
           <ol>
-            
             <li><a href="#一条指令三个时间点">
               <span class="study-num" aria-hidden="true">01</span>
-              <span class="study-topic">一条指令，三个时间点</span><span class="study-time">约 1 分钟</span>
-              <span class="study-abstract">上一篇全身 MPC里，每 20 ms 给关节一个目标位置。</span>
+              <span class="study-topic">一条指令，三个时间点</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">20 毫秒里先等 13.5 毫秒，留给电机转动的就只剩 6.5 毫秒。</span>
             </a></li>
-            
-            <li><a href="#先验证自己的辨识器">
+            <li><a href="#明明只等了-13-毫秒为什么测出-1552">
               <span class="study-num" aria-hidden="true">02</span>
-              <span class="study-topic">先验证自己的辨识器</span><span class="study-time">约 1 分钟</span>
-              <span class="study-abstract">直接上真机有个麻烦。</span>
+              <span class="study-topic">明明只等了 13 毫秒，为什么测出 15.52？</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">把额外等待去掉再测一次，肩关节仍拟合出 2.55 毫秒。两次相减，才接近设定值。</span>
             </a></li>
-            
-            <li><a href="#激励轨迹怎么设计">
+            <li><a href="#先验证自己的辨识器">
               <span class="study-num" aria-hidden="true">03</span>
-              <span class="study-topic">激励轨迹怎么设计</span><span class="study-time">约 2 分钟</span>
-              <span class="study-abstract">模拟两连杆时，我从一个静止姿态出发，一次只变一个位置目标，同时记录两根轴。</span>
+              <span class="study-topic">先验证自己的辨识器</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">用两根已知快慢的虚拟轴，看看能不能找回设定的半毫秒延迟。</span>
             </a></li>
-            
-            <li><a href="#两条时间线怎样对齐">
+            <li><a href="#激励轨迹怎么设计">
               <span class="study-num" aria-hidden="true">04</span>
-              <span class="study-topic">两条时间线怎样对齐</span><span class="study-time">约 2 分钟</span>
-              <span class="study-abstract">假设位置命令 100 Hz，反馈 200 Hz，第一条命令在 0 ms 发送，下一条在 10 ms 发送。</span>
+              <span class="study-topic">激励轨迹怎么设计</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">先慢慢往返，再让关节快慢交替，最后留一整段新动作做验证。</span>
             </a></li>
-            
-            <li><a href="#复现开头的-mujoco-实验">
+            <li><a href="#两条时间线怎样对齐">
               <span class="study-num" aria-hidden="true">05</span>
-              <span class="study-topic">复现开头的 MuJoCo 实验</span><span class="study-time">约 1 分钟</span>
-              <span class="study-abstract">从仓库根目录打开终端。</span>
+              <span class="study-topic">两条时间线怎样对齐</span><span class="study-time">约 3 分钟</span>
+              <span class="study-abstract">15 毫秒时收到的反馈，还来不及反映第 10 毫秒发出的那条指令。</span>
             </a></li>
-            
-            <li><a href="#两个关节一起动逐轴预测还够用吗">
+            <li><a href="#复现开头的-mujoco-实验">
               <span class="study-num" aria-hidden="true">06</span>
-              <span class="study-topic">两个关节一起动，逐轴预测还够用吗</span><span class="study-time">约 2 分钟</span>
-              <span class="study-abstract">单独动肩时，肘的指令没有变化，肘的实测角却会变化。</span>
+              <span class="study-topic">复现开头的 MuJoCo 实验</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">一组直接执行，一组多等 13 毫秒，比较同一条手臂的两份拟合结果。</span>
             </a></li>
-            
-            <li><a href="#把结果放回-mpc">
+            <li><a href="#两个关节一起动逐轴预测还够用吗">
               <span class="study-num" aria-hidden="true">07</span>
-              <span class="study-topic">把结果放回 MPC</span><span class="study-time">约 2 分钟</span>
-              <span class="study-abstract">举个很容易写错的例子。</span>
+              <span class="study-topic">两个关节一起动，逐轴预测还够用吗？</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">想象前臂保持弯曲，只让大臂向前抬。</span>
             </a></li>
-            
-            <li><a href="#精灵-g2-的-19-个关节怎么安排">
+            <li><a href="#把结果放回-mpc">
               <span class="study-num" aria-hidden="true">08</span>
-              <span class="study-topic">精灵 G2 的 19 个关节怎么安排</span><span class="study-time">约 2 分钟</span>
-              <span class="study-abstract">沿用上一篇的控制范围，两条手臂各 7 轴，躯干 5 轴。</span>
+              <span class="study-topic">把结果放回 MPC</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">一条新指令只赶上本周期最后几毫秒，预测时要把上一条指令也带上。</span>
             </a></li>
-            
+            <li><a href="#精灵-g2-的-19-个关节怎么安排">
+              <span class="study-num" aria-hidden="true">09</span>
+              <span class="study-topic">精灵 G2 的 19 个关节怎么安排</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">一根轴动时记录其余关节，最终回到两只手检查预测误差。</span>
+            </a></li>
           </ol>
         </details>
       </section>
       
 
-      <div class="prose"><p>我在 MuJoCo 里搭了一条两连杆机械臂。积分步长 1 ms，让电机比平时晚 13 个积分步收到位置指令。只看下发记录和关节角，肩关节拟合出 <strong>15.52 ms</strong>，肘关节是 <strong>14.21 ms</strong>。</p>
-<p>多出来的时间从哪儿来？我把这 13 个积分步拿掉，其他条件全部不变，又跑了一遍。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>关节</th><th style="text-align:right">没有额外等待</th><th style="text-align:right">增加 13 ms</th><th style="text-align:right">两次拟合之差</th></tr></thead>
-<tbody>
-<tr><td>肩</td><td style="text-align:right">2.55 ms</td><td style="text-align:right">15.52 ms</td><td style="text-align:right">12.97 ms</td></tr>
-<tr><td>肘</td><td style="text-align:right">1.30 ms</td><td style="text-align:right">14.21 ms</td><td style="text-align:right">12.91 ms</td></tr>
-</tbody></table></div>
-<p><strong>同一个实验做两次，差值才接近人为加进去的延迟。</strong> 连杆有惯量，驱动有阻尼，两根杆会互相影响。用一个一阶环节去解释这些过程，拟合器会把一部分相位差计入延迟。拿 15.52 ms 直接给网络定责，很可能查错地方。</p>
-<p>我把这套实验整理成了 <a href="/projects/servoid/">ServoID 项目</a>。<a href="https://github.com/luoyebai/ServoID" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>C++17 源码</a>、<a href="/assets/tools/servoid/joint/index.html">逐轴报告</a>和<a href="/assets/tools/servoid/multi/index.html">多轴报告</a>都能直接打开。本文的数值来自合成信号和仓库里的两连杆模型。文末讨论怎么把实验迁移到精灵 G2。</p>
+      <div class="prose"><p><a href="/posts/agibot-g2-whole-body-mpc/">让 G2 往前送横杆</a>时，程序每隔 20 毫秒就给电机发一次目标角度。现在只看其中一个关节。发完指令，过了 20 毫秒，编码器显示它只动了一点点。</p>
+<p>有两种可能。电机很早就收到指令，一直在慢慢转。也可能是指令在路上等了很久，电机刚刚才开始转。只读这一个角度，分得清吗？</p>
 <h2 id="一条指令三个时间点">一条指令，三个时间点<a class="heading-anchor" href="#一条指令三个时间点" aria-label="锚点">#</a></h2>
-<p><a href="/posts/agibot-g2-whole-body-mpc/">上一篇全身 MPC</a>里，每 20 ms 给关节一个目标位置。现在只看一根轴。以保持指令 <span class="math-wrap"><span class="math-inline" data-tex="u_0">u_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为中心，实测平衡位置是 <span class="math-wrap"><span class="math-inline" data-tex="q_e">q_e</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，先拟合一个<a href="https://apmonitor.com/pdc/index.php/Main/FirstOrderSystems" target="_blank" rel="noopener">带延迟的一阶模型</a>。</p>
-<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\tau \dot q(t)+q(t)=q_e+K[u(t-L)-u_0].">$$\tau \dot q(t)+q(t)=q_e+K[u(t-L)-u_0].$$</div></div>
-<p><span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 决定什么时候开始响应，<span class="math-wrap"><span class="math-inline" data-tex="\tau">\tau</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 决定响应开始后跟得多快，<span class="math-wrap"><span class="math-inline" data-tex="K">K</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 决定停稳后走多少。平衡位置 <span class="math-wrap"><span class="math-inline" data-tex="q_e">q_e</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 可能因为载荷和重力补偿误差而偏离 <span class="math-wrap"><span class="math-inline" data-tex="u_0">u_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
-<p>假设只做数学上的单位阶跃。下发时刻是 0，模型从 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 开始动，到 <span class="math-wrap"><span class="math-inline" data-tex="L+\tau">L+\tau</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 时走完最终变化量的 63.2%。下面把延迟和时间常数分开拖动，观察第一个 20 ms 控制周期结束时的位置。这里的阶跃只用于画图。</p>
+<p>先把电机想得简单一点。给它一个新的目标角度，等它慢慢转过去。用下面这组假设，看看前 20 毫秒发生了什么。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>时刻</th><th>发生了什么</th></tr></thead>
+<tbody>
+<tr><td>0 ms</td><td>发出新指令</td></tr>
+<tr><td>13.5 ms</td><td>指令开始起作用，关节开始动</td></tr>
+<tr><td>60.5 ms</td><td>又过了 47 ms，关节走完最终变化量的约 63%</td></tr>
+</tbody></table></div>
+<p>前面等的 13.5 毫秒叫延迟 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。动作开始后，用了 47 毫秒走完约 63%，这段时间叫时间常数 <span class="math-wrap"><span class="math-inline" data-tex="\tau">\tau</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。<strong>一段管什么时候开始，另一段管开始后走得多快。</strong></p>
+<p>把这两个数代进去，第 20 毫秒读编码器，电机实际上只动了 6.5 毫秒，走完约 <strong>12.9%</strong>。点「运行」，只把延迟拖到 0，关节还是原来那么快，同一时刻却已经走完了 <strong>34.7%</strong>。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js">demo<span class="tok-punct">.</span>root<span class="tok-punct">.</span>innerHTML<span class="tok-operator">=</span><span class="tok-string">`
 &lt;div class=&quot;demo-controls&quot;&gt;
  &lt;label&gt;延迟 L &lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;60&quot; step=&quot;0.5&quot; value=&quot;13.5&quot;&gt;&lt;output&gt;&lt;/output&gt;&lt;/label&gt;
@@ -393,9 +388,36 @@
   status<span class="tok-punct">.</span>textContent<span class="tok-operator">=</span><span class="tok-string">&#x27;第一拍走完 &#x27;</span><span class="tok-operator">+</span><span class="tok-punct">(</span><span class="tok-number">100</span><span class="tok-operator">*</span><span class="tok-function">y</span><span class="tok-punct">(</span><span class="tok-number">20</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">.</span><span class="tok-function">toFixed</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-operator">+</span><span class="tok-string">&#x27;%，到 &#x27;</span><span class="tok-operator">+</span><span class="tok-punct">(</span>l<span class="tok-operator">+</span>t<span class="tok-punct">)</span><span class="tok-punct">.</span><span class="tok-function">toFixed</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-operator">+</span><span class="tok-string">&#x27; ms 走完 63.2%，到 240 ms 走完 &#x27;</span><span class="tok-operator">+</span><span class="tok-punct">(</span><span class="tok-number">100</span><span class="tok-operator">*</span><span class="tok-function">y</span><span class="tok-punct">(</span><span class="tok-number">240</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">.</span><span class="tok-function">toFixed</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-operator">+</span><span class="tok-string">&#x27;%。&#x27;</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span>
 <span class="tok-type">L</span><span class="tok-punct">.</span>oninput<span class="tok-operator">=</span><span class="tok-type">T</span><span class="tok-punct">.</span>oninput<span class="tok-operator">=</span>draw<span class="tok-punct">;</span><span class="tok-function">draw</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"demo.root.innerHTML=`\n\u003cdiv class=\"demo-controls\">\n \u003clabel>延迟 L \u003cinput type=\"range\" min=\"0\" max=\"60\" step=\"0.5\" value=\"13.5\">\u003coutput>\u003c/output>\u003c/label>\n \u003clabel>时间常数 τ \u003cinput type=\"range\" min=\"10\" max=\"180\" step=\"1\" value=\"47\">\u003coutput>\u003c/output>\u003c/label>\n\u003c/div>\n\u003ccanvas width=\"640\" height=\"284\" style=\"width:100%;height:auto;max-width:720px;margin:auto\" role=\"img\" aria-label=\"蓝色为单位阶跃响应，橙色为第一个控制周期的采样点\">\u003c/canvas>\n\u003cdiv role=\"status\" style=\"font:14px/1.8 system-ui;font-variant-numeric:tabular-nums;margin:4px 8px\">\u003c/div>`;\nconst [L,T]=demo.root.querySelectorAll('input'),o=demo.root.querySelectorAll('output');\nconst c=demo.root.querySelector('canvas'),ctx=c.getContext('2d');\nconst status=demo.root.querySelector('[role=status]');\nfunction draw(){\n  const l=+L.value,t=+T.value;\n  const y=x=>x\u003c=l?0:1-Math.exp(-(x-l)/t);\n  o[0].value=l.toFixed(1)+' ms'; o[1].value=t+' ms';\n  const X=x=>60+x*550/400,Y=q=>238-200*q;\n  ctx.clearRect(0,0,640,284);ctx.font='16px system-ui';\n  function line(x,y,u,v,color,width=1){\n    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);\n    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();\n  }\n  ctx.fillStyle='#77869e';ctx.textAlign='right';\n  for(const q of [0,.25,.5,.75,1]){\n    line(60,Y(q),610,Y(q),'#94a3b84d');ctx.fillText(100*q+'%',52,Y(q)+5);\n  }\n  ctx.textAlign='center';\n  for(let j=0;j\u003c=400;j+=100){\n    line(X(j),38,X(j),238,'#94a3b84d');ctx.fillText(j+' ms',X(j),266);\n  }\n  ctx.setLineDash([5,4]);line(X(l+t),Y(y(l+t)),X(l+t),Y(0),'#109780',2);\n  line(X(20),38,X(20),238,'#da7825',2);ctx.setLineDash([]);\n  for(let j=0;j\u003c400;j++)line(X(j),Y(y(j)),X(j+1),Y(y(j+1)),'#397ede',3);\n  for(const [time,color] of [[20,'#da7825'],[l+t,'#109780']]){\n    ctx.beginPath();ctx.arc(X(time),Y(y(time)),5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();\n  }\n  ctx.fillStyle='#109780';ctx.fillText('63.2%',X(l+t)+34,Y(y(l+t))+24);\n  ctx.fillStyle='#da7825';ctx.fillText('20 ms',X(20),23);\n  status.textContent='第一拍走完 '+(100*y(20)).toFixed(1)+'%，到 '+(l+t).toFixed(1)+' ms 走完 63.2%，到 240 ms 走完 '+(100*y(240)).toFixed(1)+'%。';\n}\nL.oninput=T.oninput=draw;draw();"</script></div>
-<p>把 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 拖过 20 ms，第一拍的变化就变成零。只把 <span class="math-wrap"><span class="math-inline" data-tex="\tau">\tau</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 调大，同一拍仍能看到一点运动。这两种情况在 MPC 里需要不同的状态更新方式。</p>
+<p>试着把 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 调到 20 ms 以上，橙点就落在零上了。再把 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 调回 13.5 ms，单独增大 <span class="math-wrap"><span class="math-inline" data-tex="\tau">\tau</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。橙点会越来越低，关节仍然从 13.5 ms 开始动。这个阶跃只用来画图。</p>
+<details class="article-derivation"><summary>12.9% 和 63.2% 从哪里来？</summary>
+<p>把初始保持指令记作 <span class="math-wrap"><span class="math-inline" data-tex="u_0">u_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，停稳时的读数记作 <span class="math-wrap"><span class="math-inline" data-tex="q_e">q_e</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。受载荷和重力补偿影响，两个值可能不一样。用<a href="https://apmonitor.com/pdc/index.php/Main/FirstOrderSystems" target="_blank" rel="noopener">带延迟的一阶模型</a>近似关节的位置响应。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\tau \dot q(t)+q(t)=q_e+K[u(t-L)-u_0].">$$\tau \dot q(t)+q(t)=q_e+K[u(t-L)-u_0].$$</div></div>
+<p><span class="math-wrap"><span class="math-inline" data-tex="K">K</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是稳态增益。指令改变一个单位，等足够久，关节角就改变 <span class="math-wrap"><span class="math-inline" data-tex="K">K</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 个单位。对一次阶跃，在 <span class="math-wrap"><span class="math-inline" data-tex="t\ge L">t\ge L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 时，已经走完的比例是 <span class="math-wrap"><span class="math-inline" data-tex="1-e^{-(t-L)/\tau}">1-e^{-(t-L)/\tau}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。代入 6.5 ms 和 47 ms 得到 12.9%。等够一个 <span class="math-wrap"><span class="math-inline" data-tex="\tau">\tau</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，比例就变成 <span class="math-wrap"><span class="math-inline" data-tex="1-e^{-1}\approx63.2\%">1-e^{-1}\approx63.2\%</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+</details>
+<h2 id="明明只等了-13-毫秒为什么测出-1552">明明只等了 13 毫秒，为什么测出 15.52？<a class="heading-anchor" href="#明明只等了-13-毫秒为什么测出-1552" aria-label="锚点">#</a></h2>
+<p>现在反过来。假设手上只有发出去的指令和编码器读数，能不能找一组延迟、时间常数和增益，把刚才那条曲线画回来？这个过程就叫<strong>位置环辨识</strong>。</p>
+<p>我在 MuJoCo 里搭了一台两连杆机械臂，肩和肘各有一个电机。仿真每步 1 ms，我让每条新指令多等 13 步才交给电机。把记录交给 <a href="/projects/servoid/">ServoID</a> 去拟合，肩关节给出的延迟是 <strong>15.52 ms</strong>，肘关节是 <strong>14.21 ms</strong>。</p>
+<p>两个电机等的时间明明一样。把那 13 步去掉，再用同一套动作试一遍。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>关节</th><th style="text-align:right">直接交给电机</th><th style="text-align:right">多等 13 ms</th><th style="text-align:right">两次拟合值相减</th></tr></thead>
+<tbody>
+<tr><td>肩</td><td style="text-align:right">2.55 ms</td><td style="text-align:right">15.52 ms</td><td style="text-align:right">12.97 ms</td></tr>
+<tr><td>肘</td><td style="text-align:right">1.30 ms</td><td style="text-align:right">14.21 ms</td><td style="text-align:right">12.91 ms</td></tr>
+</tbody></table></div>
+<p>即使指令直接交给电机，拟合结果也没回到零。连杆有惯量，驱动有阻尼，肩和肘还会互相带动。拿刚才的简单模型去拟合这两个关节的运动，把曲线往右挪一点，往往贴得更好。拟合器就把这部分差别也算进了延迟。</p>
+<p>所以读到 15.52 毫秒，我会先问它是怎么量出来的。这里能和人为加进去的 13 毫秒对上的，是两次结果的<strong>差值</strong>。如果要查网络里到底花了多久，还得在消息经过的地方分别记时间。</p>
+<h3 id="打开一行记录看看">打开一行记录看看<a class="heading-anchor" href="#打开一行记录看看" aria-label="锚点">#</a></h3>
+<p><a href="/assets/tools/servoid/joint/index.html">逐轴报告</a>里选肩关节，手指点一下曲线就能看读数。图上显示相对起始位置的变化量，单位是毫弧度。要看绝对角度，打开<a href="/assets/tools/servoid/joint/traces/axis_0.csv">肩关节的 CSV</a>，找 <code>t_s</code> 为 2.5 和 2.74 的两行。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>时间</th><th style="text-align:right">指令角度</th><th style="text-align:right">实际角度</th><th style="text-align:right">模型算出的角度</th></tr></thead>
+<tbody>
+<tr><td>2.50 s</td><td style="text-align:right">0.183681</td><td style="text-align:right">0.186908</td><td style="text-align:right">0.186909</td></tr>
+<tr><td>2.74 s</td><td style="text-align:right">0.183680</td><td style="text-align:right">0.184096</td><td style="text-align:right">0.184096</td></tr>
+</tbody></table></div>
+<p>表里的单位是 rad。这 240 毫秒里，指令几乎没变，肩膀却还在转。它在追前面发出的指令。两行相差 240 毫秒，也正好是 G2 控制器向前看的时间。这里的模型列是整段轨迹的拟合回放，专门考察「从现在开始预测 240 毫秒」要看报告里的窗口末端误差。</p>
+<p>如果只想拿系数接控制器，可以直接跳到<a href="#把结果放回-mpc">把结果放回 MPC</a>。下面从已知答案的例子开始，走一遍 <a href="https://github.com/luoyebai/ServoID" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>C++ 工具</a>的使用过程。</p>
 <h2 id="先验证自己的辨识器">先验证自己的辨识器<a class="heading-anchor" href="#先验证自己的辨识器" aria-label="锚点">#</a></h2>
-<p>直接上真机有个麻烦。即使程序稳定地给出一个数字，也不知道它离真值有多远。我的第一组输入来自代码生成的两个虚拟关节，有静态偏置、非整数拍延迟、两路采样抖动和小幅测量噪声。</p>
+<p>两连杆到底该用多少毫秒描述，很难事先写出标准答案。先让程序自己造两根虚拟轴，一根快，一根慢。生成数据时把延迟和时间常数记下来，再加入固定偏移、采样抖动和少量噪声，最后只把指令和反馈交给拟合器。</p>
 <div class="code-block" data-lang="sh" data-lines="6"><div class="code-head"><span class="code-lang">sh</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-sh">git clone https:<span class="tok-operator">//</span>github.com<span class="tok-operator">/</span>luoyebai<span class="tok-operator">/</span><span class="tok-type">ServoID</span>.git
 cd <span class="tok-type">ServoID</span>
 cmake <span class="tok-operator">-</span><span class="tok-type">S</span> . <span class="tok-operator">-</span><span class="tok-type">B</span> build <span class="tok-operator">-</span><span class="tok-type">DCMAKE_BUILD_TYPE</span><span class="tok-operator">=</span><span class="tok-type">Release</span>
@@ -409,11 +431,12 @@ ctest <span class="tok-operator">--</span>test-dir build <span class="tok-operat
 <tr><td>fast</td><td style="text-align:right">47 / 13.5 ms</td><td style="text-align:right">47.00 / 13.50 ms</td><td style="text-align:right">99.83%</td></tr>
 <tr><td>slow</td><td style="text-align:right">320 / 24.25 ms</td><td style="text-align:right">320.00 / 24.25 ms</td><td style="text-align:right">99.82%</td></tr>
 </tbody></table></div>
-<p>这一步检查单位、符号、时间轴和求解器。真实机械系统的模型阶次是否合适，要换一组数据再看。</p>
+<p>比如快轴原来设的是 13.5 毫秒，程序找回了 13.50 毫秒，连半毫秒也保留下来了。最后一列 FIT 衡量模型在另一段动作上和记录有多贴近。这个例子是按同一种数学模型生成和拟合的，接下来再换成有惯量的连杆。</p>
 <h2 id="激励轨迹怎么设计">激励轨迹怎么设计<a class="heading-anchor" href="#激励轨迹怎么设计" aria-label="锚点">#</a></h2>
 <p>模拟两连杆时，我从一个静止姿态出发，一次只变一个位置目标，同时记录两根轴。训练约 23.60 s，验证约 18.53 s。可以先生成<a href="https://github.com/luoyebai/ServoID/blob/main/examples/axes.csv" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>示例配置</a>里的轨迹，检查 <code>peaks.csv</code> 和 <code>offsets.csv</code>。</p>
 <div class="code-block" data-lang="sh" data-lines="1"><div class="code-head"><span class="code-lang">sh</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-sh">.<span class="tok-operator">/</span>build<span class="tok-operator">/</span>servoid plan <span class="tok-operator">--</span>axes examples<span class="tok-operator">/</span>axes.csv <span class="tok-operator">--</span>command-hz <span class="tok-number">100</span> <span class="tok-operator">--</span>out out<span class="tok-operator">/</span>plan</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p><strong>先做低频往返。</strong> 依次从保持点走到正偏移、回到保持点、走到负偏移、再回来。每次到位后停一段时间。正负方向的稳态增益、回到原点后的残余误差、是否有方向相关的迟滞，都能从这一段看出来。</p>
+<p><strong>先慢慢往返。</strong> 从停住的位置往正方向走一点，回来，再往负方向走一点，回来。每到一个位置都等它停稳。往两边发一样大的变化量，最后走得一样远吗？从两边回到原点，编码器读数一样吗？这两次比较可以查增益和方向相关的迟滞。</p>
+<details class="article-derivation"><summary>一段往返至少要留多长时间？</summary>
 <p>从 <span class="math-wrap"><span class="math-inline" data-tex="u_a">u_a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 运动到 <span class="math-wrap"><span class="math-inline" data-tex="u_b">u_b</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，用五次曲线使起止速度和加速度为零。令 <span class="math-wrap"><span class="math-inline" data-tex="s=t/T">s=t/T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="d=|u_b-u_a|">d=|u_b-u_a|</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
 P(s)&amp;=10s^3-15s^4+6s^5,\\
@@ -434,11 +457,22 @@ T_a&amp;=\sqrt{5.774d/a_{\max}},\\
 T_j&amp;=\sqrt[3]{60d/j_{\max}},\\
 T&amp;\ge \max(T_v,T_a,T_j).
 \end{aligned}$$</div></div>
-<p><strong>再补频带。</strong> 单个很慢的往返里，较大的 <span class="math-wrap"><span class="math-inline" data-tex="\tau">\tau</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和较大的 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 都能把曲线推迟，拟合器很难分清它们。我加了 7 个对数间隔的正弦，外面乘 <span class="math-wrap"><span class="math-inline" data-tex="\sin^4(\pi t/T)">\sin^4(\pi t/T)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 窗，频率范围 0.25–7 Hz。高频分量会显著放大加速度和加加速度，所以每个频率都单独限幅。这个频带只用于示例。</p>
+</details>
+<p><strong>再让动作有快有慢。</strong> 只来回慢慢走一遍，延迟多一点和电机转得慢一点，画出来很像。换几个频率再试，两种情况就更容易分开。我加了 7 个对数间隔的正弦，外面乘 <span class="math-wrap"><span class="math-inline" data-tex="\sin^4(\pi t/T)">\sin^4(\pi t/T)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 窗，频率范围 0.25–7 Hz。高频分量会显著放大加速度和加加速度，所以每个频率都单独限幅。这个频带只用于示例。</p>
 <p>换成其他设备，可以先用小幅平滑往返粗估 <span class="math-wrap"><span class="math-inline" data-tex="\tau">\tau</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，再看 <span class="math-wrap"><span class="math-inline" data-tex="f_c=1/(2\pi\tau)">f_c=1/(2\pi\tau)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。假如 <span class="math-wrap"><span class="math-inline" data-tex="\tau=0.4">\tau=0.4</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> s，拐点约 0.40 Hz，只扫 3–7 Hz 会丢掉关键低频信息。若 <span class="math-wrap"><span class="math-inline" data-tex="\tau=0.04">\tau=0.04</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> s，拐点接近 4 Hz，只有低频保持段也不够。先看实际采样和信噪比是否支持所选频带。</p>
-<p><strong>最后换题。</strong> 验证改成先负后正、幅值不对称的往返和线性扫频。我会把整条轨迹留出来，不从同一条时序里随机抽点凑验证集。<a href="https://www.mathworks.com/help/ident/ug/selecting-subsets-of-data.html" target="_blank" rel="noopener">独立验证数据的选择</a>也适用于这里。</p>
+<p><strong>留一段新动作做验证。</strong> 这次先负后正，两边幅度不一样，再从低频一路扫到高频。整段都留到最后再用。相邻几帧往往很像，从同一条曲线里随机抽几个点来考模型，题目就太容易了。<a href="https://www.mathworks.com/help/ident/ug/selecting-subsets-of-data.html" target="_blank" rel="noopener">独立验证数据的选择</a>也适用于这里。</p>
 <h2 id="两条时间线怎样对齐">两条时间线怎样对齐<a class="heading-anchor" href="#两条时间线怎样对齐" aria-label="锚点">#</a></h2>
-<p>假设位置命令 100 Hz，反馈 200 Hz，第一条命令在 0 ms 发送，下一条在 10 ms 发送。若第一条命令要等 13.5 ms，到 15 ms 采到反馈时，模型只受它影响了 1.5 ms。此时把 10 ms 的新指令和 15 ms 的反馈直接配对，因果关系就错了。</p>
+<p>假设每 10 ms 发一条指令，每 5 ms 收一帧反馈，指令要等 13.5 ms 才起作用。收到 15 ms 那帧反馈时，离它最近的是 10 ms 发的指令。可它们能配成一对吗？</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>时间</th><th>指令和反馈</th></tr></thead>
+<tbody>
+<tr><td>0 ms</td><td>发出 A</td></tr>
+<tr><td>10 ms</td><td>发出 B</td></tr>
+<tr><td>13.5 ms</td><td>A 开始起作用</td></tr>
+<tr><td>15 ms</td><td>读反馈，A 只作用了 1.5 ms</td></tr>
+<tr><td>23.5 ms</td><td>B 到现在才开始起作用</td></tr>
+</tbody></table></div>
+<p>这帧反馈里甚至还看不到 B 的影响。两份日志按行号拼起来，或者给反馈找一条时间最近的指令，都会在这里配错。</p>
 <p>我分两个文件记。下面是示意片段，命令和状态的时间戳分别递增。</p>
 <div class="code-block" data-lang="csv" data-lines="3"><div class="code-head"><span class="code-lang">csv</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-csv">joint,split,t_ns,seq,u_rad,accepted,limited,reply_ns
 shoulder,train,1000000000,0,0.2,1,0,1000300000
@@ -447,6 +481,8 @@ shoulder,train,1010000000,1,0.2,1,0,1010300000</code></pre><button class="code-m
 shoulder,train,1001000000,0,0.1999,0,1001800000
 shoulder,train,1006000000,1,0.2001,0,1006800000</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
 <p><code>t_ns</code> 用同一个单调时基。设备时钟和主机时钟要先校准偏移和漂移。若拿不到采样时刻，只能用到达时间拟合，得到的延迟会包含反馈链路。接口返回时间 <code>reply_ns</code> 也不能证明电机在那一刻执行了命令。</p>
+<p>程序会试很多组参数。每试一组，就按这组延迟去排 A 和 B 生效的先后顺序，画出一条预测的角度曲线，再和编码器记录比较。</p>
+<details class="article-derivation"><summary>指令在两帧反馈之间生效，怎样算出下一帧？</summary>
 <p>给定候选 <span class="math-wrap"><span class="math-inline" data-tex="\tau,L">\tau,L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，把每条命令生效的时刻 <span class="math-wrap"><span class="math-inline" data-tex="t_i+L">t_i+L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 插入测量时间线，在两次事件之间按零阶保持精确推进。令 <span class="math-wrap"><span class="math-inline" data-tex="z">z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 表示单位增益、去工作点的响应。</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
 \lambda&amp;=e^{-\Delta/\tau},\\
@@ -456,6 +492,7 @@ z(t+\Delta)&amp;=\lambda z(t)+(1-\lambda)(u-u_0).
 z(t+\Delta)&amp;=\lambda z(t)+(1-\lambda)(u-u_0).
 \end{aligned}$$</div></div>
 <p>只剩 <span class="math-wrap"><span class="math-inline" data-tex="\hat q=q_e+Kz">\hat q=q_e+Kz</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，一次线性最小二乘就能求出 <span class="math-wrap"><span class="math-inline" data-tex="q_e,K">q_e,K</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。对 <span class="math-wrap"><span class="math-inline" data-tex="\log\tau,L">\log\tau,L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 做网格搜索和局部细化，选择训练段整条位置曲线误差最小的那一组。这个做法无需对有噪声的编码器位置求导。</p>
+</details>
 <p>用前面生成的日志走一遍相同流程。真实记录只需按<a href="https://github.com/luoyebai/ServoID/blob/main/docs/logs.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>采集协议</a>保存成 <code>commands.csv</code> 和 <code>feedback.csv</code>，再替换 <code>--logs</code> 目录。</p>
 <div class="code-block" data-lang="sh" data-lines="2"><div class="code-head"><span class="code-lang">sh</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-sh">.<span class="tok-operator">/</span>build<span class="tok-operator">/</span>servoid check <span class="tok-operator">--</span>logs out<span class="tok-operator">/</span>demo<span class="tok-operator">/</span>logs
 .<span class="tok-operator">/</span>build<span class="tok-operator">/</span>servoid fit <span class="tok-operator">--</span>logs out<span class="tok-operator">/</span>demo<span class="tok-operator">/</span>logs <span class="tok-operator">--</span>out out<span class="tok-operator">/</span>fit <span class="tok-operator">--</span>step-ms <span class="tok-number">20</span> <span class="tok-operator">--</span>horizon <span class="tok-number">12</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
@@ -473,13 +510,16 @@ ctest <span class="tok-operator">--</span>test-dir sim <span class="tok-operator
 <span class="tok-punct">.</span>\sim\servoid_mj<span class="tok-punct">.</span>exe <span class="tok-operator">--</span>model examples<span class="tok-operator">/</span>two_link<span class="tok-punct">.</span>xml <span class="tok-operator">--</span>axes examples<span class="tok-operator">/</span>axes<span class="tok-punct">.</span>csv <span class="tok-operator">--</span>lag-ms <span class="tok-number">13</span> <span class="tok-operator">--</span>frames <span class="tok-number">1</span> <span class="tok-operator">--</span>out out<span class="tok-operator">/</span>arm
 <span class="tok-punct">.</span>\sim\servoid<span class="tok-punct">.</span>exe fit <span class="tok-operator">--</span>logs out<span class="tok-operator">/</span>arm <span class="tok-operator">--</span>out out<span class="tok-operator">/</span>joint</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
 <p>在<a href="/assets/tools/servoid/joint/index.html">逐轴报告</a>里选肩关节，辨识出的时间常数约 117.13 ms，肘关节约 48.53 ms。如果两个关节都写成 60 ms，肩的动作会被预测得过快，肘则相反。点开<a href="/assets/tools/servoid/joint/summary.csv">完整拟合表</a>可以检查各自的窗口误差。</p>
-<h2 id="两个关节一起动逐轴预测还够用吗">两个关节一起动，逐轴预测还够用吗<a class="heading-anchor" href="#两个关节一起动逐轴预测还够用吗" aria-label="锚点">#</a></h2>
-<p>单独动肩时，肘的指令没有变化，肘的实测角却会变化。我会先打开 <code>coupling.csv</code>，比较未激励关节的最大偏移和本次输入峰值。这个比值随姿态、频带、负载变化。是否值得为它增加模型维数，最终还得看任务允许多少末端误差。</p>
-<p>ServoID 还实现了一个多轴模型。设 <span class="math-wrap"><span class="math-inline" data-tex="p_k=q_k-q_0">p_k=q_k-q_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="v_k=q_k-q_{k-1}">v_k=q_k-q_{k-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="w_k=u_k-u_0">w_k=u_k-u_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这里的 <span class="math-wrap"><span class="math-inline" data-tex="v_k">v_k</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是相邻采样帧的角度差。</p>
+<h2 id="两个关节一起动逐轴预测还够用吗">两个关节一起动，逐轴预测还够用吗？<a class="heading-anchor" href="#两个关节一起动逐轴预测还够用吗" aria-label="锚点">#</a></h2>
+<p>想象前臂保持弯曲，只让大臂向前抬。即便没有给肘换目标，肩的运动也会带着前臂走，肘关节的读数可能跟着变。这种相互影响叫耦合。先打开 <code>coupling.csv</code>，比较未激励关节的最大偏移和本次输入峰值。这个比值随姿态、频带、负载变化。是否值得为它增加模型维数，最终还得看任务允许多少末端误差。</p>
+<p>逐轴模型只看各自收到的指令。多轴模型还会看另一个关节刚才收到了什么指令、转了多少。这样就能用肩的变化去解释肘的偏移。</p>
+<details class="article-derivation"><summary>怎样让预测同时用到肩和肘最近 20 毫秒的指令？</summary>
+<p>设 <span class="math-wrap"><span class="math-inline" data-tex="p_k=q_k-q_0">p_k=q_k-q_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="v_k=q_k-q_{k-1}">v_k=q_k-q_{k-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="w_k=u_k-u_0">w_k=u_k-u_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这里的 <span class="math-wrap"><span class="math-inline" data-tex="v_k">v_k</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是相邻采样帧的角度差。</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="v_{k+1}-v_k=Cp_k+Dv_k+\sum_{i=0}^{P-1}E_i w_{k-i}.">$$v_{k+1}-v_k=Cp_k+Dv_k+\sum_{i=0}^{P-1}E_i w_{k-i}.$$</div></div>
 <p>非对角项允许肩的输入影响肘的响应。5 ms 一帧时，取 <span class="math-wrap"><span class="math-inline" data-tex="P=5">P=5</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，包括当前输入以及过去 5、10、15、20 ms 的输入，覆盖了示例的等待时间。回归前按特征列能量做缩放，用岭回归求系数，再检查无输入时预测是否衰减。</p>
+</details>
 <div class="code-block" data-lang="powershell" data-lines="1"><div class="code-head"><span class="code-lang">powershell</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-powershell"><span class="tok-punct">.</span>\sim\servoid<span class="tok-punct">.</span>exe mimo <span class="tok-operator">--</span>frames out<span class="tok-operator">/</span>arm<span class="tok-operator">/</span>frames<span class="tok-punct">.</span>csv <span class="tok-operator">--</span>taps <span class="tok-number">5</span> <span class="tok-operator">--</span>compare-logs out<span class="tok-operator">/</span>arm <span class="tok-operator">--</span>out out<span class="tok-operator">/</span>multi</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>我用逐轴运动训练两种模型，再在<strong>同一条双关节同时运动的轨迹</strong>上测试。每个起点用那一刻已知的状态，接下来 240 ms 只喂记录的输入。最后才拿预测角度和实测角度比较。下面取绝对误差的第 95 百分位，单位为微弧度。</p>
+<p>我用逐轴运动训练两种模型，再在<strong>同一条双关节同时运动的轨迹</strong>上测试。例如从第 2 秒出发，只给模型当时已知的状态和后面 240 ms 的指令，先把这段里的编码器读数遮住。等模型算出第 2.24 秒的角度，再揭开答案。换很多个起点重复这个过程，把绝对误差从小到大排好，取排在 95% 位置的那个数（P95）。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>预测 240 ms 后</th><th style="text-align:right">逐轴模型 P95</th><th style="text-align:right">耦合模型 P95</th></tr></thead>
 <tbody>
@@ -489,7 +529,17 @@ ctest <span class="tok-operator">--</span>test-dir sim <span class="tok-operator
 <p><a href="/assets/tools/servoid/multi/index.html">打开多轴报告</a>可以切换关节。报告用 mrad，表格放大了 1000 倍换成 µrad。上面的差距来自无传感器噪声、无接触、小范围运动的仿真。即使是逐轴模型，32.574 µrad 对一根 0.5 m 的力臂也只对应约 0.016 mm 的局部位移。若工艺容许的误差远大于它，我会优先保留简单模型。</p>
 <p>真机编码器有噪声，二阶差分会放大它。可以在训练段尝试 <code>--smooth-ms</code>，给指令和反馈同时施加相同的离线滤波。单独对反馈滤波容易改变输入输出的相位关系。保留原始验证数据，不要一边看最终测试结果一边调参数。</p>
 <h2 id="把结果放回-mpc">把结果放回 MPC<a class="heading-anchor" href="#把结果放回-mpc" aria-label="锚点">#</a></h2>
-<p>举个很容易写错的例子。<span class="math-wrap"><span class="math-inline" data-tex="h=20">h=20</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> ms、<span class="math-wrap"><span class="math-inline" data-tex="L=13.5">L=13.5</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> ms 时，第一拍的前 13.5 ms 仍然由上一条命令驱动。将延迟四舍五入到一拍，就把本拍最后 6.5 ms 的作用丢了。</p>
+<p>回到开头的 20 ms。假想的快轴要等 13.5 ms，前半段仍在执行旧指令，新指令只有最后 6.5 ms 能起作用。把延迟凑成一整拍，这 6.5 ms 就丢了。</p>
+<p>实际两连杆的肩关节又是另一组数。打开 <a href="/assets/tools/servoid/joint/mpc.csv">mpc.csv</a>，读第一行。<code>lag_steps</code> 写着 0，意思是还没等满一个周期。延迟的影响能在后面两列看到。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>系数</th><th style="text-align:right">肩关节的值</th><th>乘在哪个读数上</th></tr></thead>
+<tbody>
+<tr><td><code>a</code></td><td style="text-align:right">0.84303</td><td>当前实测角度</td></tr>
+<tr><td><code>b</code></td><td style="text-align:right">0.03752</td><td>这次发出的指令</td></tr>
+<tr><td><code>b_old</code></td><td style="text-align:right">0.11945</td><td>上次发出的指令</td></tr>
+</tbody></table></div>
+<p>把这三项加起来，再加上 <code>c_rad</code>，就是下一次预测的角度。保持当前角度和上次指令不变，假设只把本次指令增加 0.01 rad，下一帧的预测只增加约 <strong>0.000375 rad</strong>。仿真里这根轴的拟合延迟是 15.52 ms，新指令只赶上最后约 4.48 ms。</p>
+<details class="article-derivation"><summary>把一拍拆成新旧两段指令，计算上表的系数</summary>
 <p>令 <span class="math-wrap"><span class="math-inline" data-tex="L=mh+r">L=mh+r</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，其中 <span class="math-wrap"><span class="math-inline" data-tex="0\leq r&lt;h">0\leq r&lt;h</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="a=e^{-h/\tau}">a=e^{-h/\tau}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="\alpha=e^{-(h-r)/\tau}">\alpha=e^{-(h-r)/\tau}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。将前后两段常值输入分别积分得到</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="q_{k+1}=a q_k+b u_{k-m}+b_{\rm old}u_{k-m-1}+c,">$$q_{k+1}=a q_k+b u_{k-m}+b_{\rm old}u_{k-m-1}+c,$$</div></div>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
@@ -501,20 +551,22 @@ b&amp;=K(1-\alpha),\\
 b_{\rm old}&amp;=K(\alpha-a),\\
 c&amp;=(1-a)(q_e-Ku_0).
 \end{aligned}$$</div></div>
-<p>这几列已经写进 <a href="/assets/tools/servoid/joint/mpc.csv">mpc.csv</a>。若使用 C++ 库，<code>predict</code> 做的是同一件事。</p>
+</details>
+<p>若使用 C++ 库，<code>predict</code> 做的是同一件事。</p>
 <div class="code-block" data-lang="cpp" data-lines="3"><div class="code-head"><span class="code-lang">cpp</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-cpp"><span class="tok-keyword">auto</span> d <span class="tok-operator">=</span> servoid<span class="tok-operator">::</span><span class="tok-function">discretize</span><span class="tok-punct">(</span>fit<span class="tok-punct">.</span>model<span class="tok-punct">,</span> <span class="tok-number">0.020</span><span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-keyword">double</span> q_next <span class="tok-operator">=</span> d<span class="tok-punct">.</span><span class="tok-function">predict</span><span class="tok-punct">(</span>q<span class="tok-punct">,</span> <span class="tok-function">command_at</span><span class="tok-punct">(</span>k <span class="tok-operator">-</span> d<span class="tok-punct">.</span>lag<span class="tok-punct">)</span><span class="tok-punct">,</span>
                               <span class="tok-function">command_at</span><span class="tok-punct">(</span>k <span class="tok-operator">-</span> d<span class="tok-punct">.</span>lag <span class="tok-operator">-</span> <span class="tok-number">1</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>这里的 <code>command_at</code> 由应用提供。过去的指令从已发送历史取，未来的指令来自优化变量，启动时缺少的历史由真实保持值补齐。使用带符号的时间索引。若 TinyMPC 的优化量是位置增量，先把上次位置参考并入状态，再累加增量。若伺服内部有插补，还要用插补后的输入规律复核预测。</p>
+<p>这里的 <code>command_at</code> 由应用提供。过去的指令从已发送历史取，未来的指令来自优化变量，启动时缺少的历史由真实保持值补齐。使用带符号的时间索引。若 TinyMPC 的优化量是位置增量，先把上次实际发出的位置指令并入状态，再累加增量。若伺服内部有插补，还要用插补后的输入规律复核预测。</p>
 <p>多轴模式导出<a href="/assets/tools/servoid/multi/A.csv">矩阵 A</a>、<a href="/assets/tools/servoid/multi/B.csv">矩阵 B</a>和<a href="/assets/tools/servoid/multi/offsets.csv">工作点及轴顺序</a>。状态依次是位置偏差、原始采样帧之间的角度差和过去的输入偏差。5 ms 模型升到 20 ms 时，输入在四个子步内保持不变。每拍的更新用 <span class="math-wrap"><span class="math-inline" data-tex="A=F^4">A=F^4</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和 <span class="math-wrap"><span class="math-inline" data-tex="B=(I+F+F^2+F^3)G">B=(I+F+F^2+F^3)G</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这里 <span class="math-wrap"><span class="math-inline" data-tex="F,G">F,G</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是原始帧周期下的状态和输入矩阵。</p>
 <h2 id="精灵-g2-的-19-个关节怎么安排">精灵 G2 的 19 个关节怎么安排<a class="heading-anchor" href="#精灵-g2-的-19-个关节怎么安排" aria-label="锚点">#</a></h2>
 <p>沿用上一篇的控制范围，两条手臂各 7 轴，躯干 5 轴。头部、夹爪和底盘另行处理。以下是实验设计建议，示例文件里的角度、频率和动力学参数不能当作 G2 的硬件配置。</p>
 <aside class="callout callout-note"><div class="callout-title">真机前先确认</div><div class="callout-body"><p>参照<a href="https://www.agibot.com.cn/support/manuals/genie/g2/user-manual" target="_blank" rel="noopener">智元 G2 用户手册</a>及实际版本的控制接口说明，由现场合格人员确认调试权限、底座状态、保持与制动、安全区、急停和停止流程。保留现有保护，避开夹点和碰撞区。出现异常或保护触发应立即按现场规程停机，紧急情况使用急停。ServoID 不接管机器人。</p></div></aside>
 <ol><li><strong>先静止采样。</strong> 在批准的工况下确认 19 个名字、实际顺序、角度单位、零点和编码器所在侧。检查设备帧号和新鲜度。对外发布状态的时刻可能晚于真正的采样时刻。</li><li><strong>先选一根易观察的腕轴。</strong> 其余轴保持。参考从当前已确认的保持指令开始，避免切换控制权时突跳。由小幅低速往返开始，在安全边界内确认响应高于静止噪声，再决定是否扩展频带。静止测量角和保持指令可能不同。</li><li><strong>按组推进。</strong> 腕、肘、肩分别试，左右臂分别核对。躯干会改变两只手的位置、整机重心与稳定裕度，独立评估后再测。每次同时记录其余 18 轴的响应、速度、电流或力矩、温度、控制模式、限幅、故障和底座运动。</li><li><strong>按工况留数据。</strong> 不同姿态、工具和负载分别建目录，做重复试验。丢帧、拒收、限幅、外部接触和模式变化单独标记，避免把保护动作拟合进正常模型。</li><li><strong>按双手任务验收。</strong> 把同一时刻的整组预测关节角和实测角分别送进正运动学，计算两只手的位置、方向和相对位姿误差。先对耦合明显的小组增加模型维数。如果手上的误差已经满足任务预算，就没有必要把所有关节并成一个大模型。</li></ol>
-<p>回到开头。要查网络，就对齐设备和主机的时钟，分段测传输、排队与执行。要做 MPC，最有用的检验是换一条动作，看 12 拍后两只手会出现在什么地方。</p>
+<p>回到最开始那次读数。只看 20 毫秒后转了多少，分不开「等得久」和「转得慢」。把前后几次指令和反馈放到同一条时间线上，才有机会分清它们。最后再拿一段没参与拟合的动作，看看模型能不能说准 12 个周期后手在哪里。</p>
 <p><a href="https://github.com/luoyebai/ServoID" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>项目源码</a> · <a href="https://github.com/luoyebai/ServoID/blob/main/docs/logs.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>日志与被动采集接口</a> · <a href="https://github.com/luoyebai/ServoID/blob/main/docs/model.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>完整模型推导</a></p>
-<p>封面来自 <a href="https://wallhaven.cc/w/m3vo2y" target="_blank" rel="noopener">Wallhaven</a> · <a href="https://www.pixiv.net/en/artworks/86544307" target="_blank" rel="noopener">插画原作</a>。</p></div>
-      <script type="application/json" id="study-data">{"examples":{},"symbols":{},"anchors":["一条指令三个时间点","先验证自己的辨识器","激励轨迹怎么设计","两条时间线怎样对齐","复现开头的-mujoco-实验","两个关节一起动逐轴预测还够用吗","把结果放回-mpc","精灵-g2-的-19-个关节怎么安排"]}</script>
+<p>封面来自 <a href="https://wallhaven.cc/w/m3vo2y" target="_blank" rel="noopener">Wallhaven</a> · <a href="https://www.pixiv.net/en/artworks/86544307" target="_blank" rel="noopener">插画原作</a>。</p>
+</div>
+      <script type="application/json" id="study-data">{"examples":{},"symbols":{"":{"L":"指令开始生效前的等待时间","τ":"一阶响应走完最终变化量约 63% 所需的时间","K":"关节停稳后的角度变化与指令变化的比值","q":"编码器读到的角度","h":"控制周期","u":"位置指令"}},"anchors":["一条指令三个时间点","明明只等了-13-毫秒为什么测出-1552","先验证自己的辨识器","激励轨迹怎么设计","两条时间线怎样对齐","复现开头的-mujoco-实验","两个关节一起动逐轴预测还够用吗","把结果放回-mpc","精灵-g2-的-19-个关节怎么安排"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
@@ -524,20 +576,20 @@ c&amp;=(1-a)(q_e-Ku_0).
         <h2>接着学什么</h2>
         <ol>
           
-          <li><a href="/docs/shell-and-languages/">
-            <span>课件</span><strong>编程语言的使用</strong><span aria-hidden="true">→</span>
+          <li><a href="/docs/ros-sim/">
+            <span>课件</span><strong>仿真</strong><span aria-hidden="true">→</span>
           </a></li>
           
           <li><a href="/posts/agibot-g2-whole-body-mpc/">
-            <span>文章</span><strong>精灵 G2 的双手再往前 60 厘米，底盘该动吗？</strong><span aria-hidden="true">→</span>
+            <span>文章</span><strong>精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</strong><span aria-hidden="true">→</span>
           </a></li>
           
           <li><a href="/projects/servoid/">
             <span>项目</span><strong>ServoID</strong><span aria-hidden="true">→</span>
           </a></li>
           
-          <li><a href="/lab/">
-            <span>实验</span><strong>机器人实验室</strong><span aria-hidden="true">→</span>
+          <li><a href="/lab/g2-mpc/">
+            <span>实验</span><strong>精灵 G2 全身 MPC</strong><span aria-hidden="true">→</span>
           </a></li>
           
         </ol>
@@ -550,9 +602,9 @@ c&amp;=(1-a)(q_e-Ku_0).
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="29" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
+      <article class="card post-card reveal" data-tiltable data-minutes="36" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
   
-  <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span></a>
+  <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -572,17 +624,17 @@ c&amp;=(1-a)(q_e-Ku_0).
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/全身控制/">全身控制</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
       
-      <h3 class="card-title">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</h3>
-      <p class="card-summary">从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。</p>
+      <h3 class="card-title">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</h3>
+      <p class="card-summary">只伸胳膊还差 30 多厘米，腰腿一动就够到了。在 MuJoCo 里回放 G2 的全身 MPC 实验，比较停车和移动时的手部误差。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>29 分钟</span>
+        <span>36 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 的双手再往前 60 厘米，底盘该动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 把横杆往前送 60 厘米，底盘要动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -597,9 +649,9 @@ c&amp;=(1-a)(q_e-Ku_0).
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
+<article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
   
-  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 从公式到求解器，两步走多远</span></a>
+  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 只走第一步，为什么要算第二步？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -619,17 +671,17 @@ c&amp;=(1-a)(q_e-Ku_0).
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
       </div>
       
-      <h3 class="card-title">MPC 从公式到求解器，两步走多远</h3>
-      <p class="card-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+      <h3 class="card-title">MPC 只走第一步，为什么要算第二步？</h3>
+      <p class="card-summary">滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · MPC 从公式到求解器，两步走多远" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -644,9 +696,9 @@ c&amp;=(1-a)(q_e-Ku_0).
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mujoco-dynamics-viewer/">
+<article class="card post-card reveal" data-tiltable data-minutes="5" data-featured="" data-reading-url="/posts/mujoco-dynamics-viewer/">
   
-  <a class="card-link" href="/posts/mujoco-dynamics-viewer/"><span class="sr-only">MuJoCo 动力学可视化，逐帧核对滑块受力</span></a>
+  <a class="card-link" href="/posts/mujoco-dynamics-viewer/"><span class="sr-only">在 MuJoCo 里看滑块怎样减速、掉头</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -666,17 +718,17 @@ c&amp;=(1-a)(q_e-Ku_0).
         <a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/仿真/">仿真</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/python/">Python</a>
       </div>
       
-      <h3 class="card-title">MuJoCo 动力学可视化，逐帧核对滑块受力</h3>
-      <p class="card-summary">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</p>
+      <h3 class="card-title">在 MuJoCo 里看滑块怎样减速、掉头</h3>
+      <p class="card-summary">电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>5 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · MuJoCo 动力学可视化，逐帧核对滑块受力" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 在 MuJoCo 里看滑块怎样减速、掉头" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -700,13 +752,13 @@ c&amp;=(1-a)(q_e-Ku_0).
     
     <a class="post-nav-item prev" href="/posts/agibot-g2-whole-body-mpc/">
       <span class="dir">← 上一篇</span>
-      <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+      <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
     </a>
     
     
     <a class="post-nav-item next" href="/posts/mpc-qp-workshop/">
       <span class="dir">下一篇 →</span>
-      <span class="t">MPC 从公式到求解器，两步走多远</span>
+      <span class="t">MPC 只走第一步，为什么要算第二步？</span>
     </a>
     
   </nav>
@@ -757,19 +809,19 @@ c&amp;=(1-a)(q_e-Ku_0).
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1269,14 +1321,14 @@ c&amp;=(1-a)(q_e-Ku_0).
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
-<script src="/assets/math.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

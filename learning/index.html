@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/learning/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/discovery.css?v=01c11203">
+<link rel="stylesheet" href="/assets/discovery.css?v=a43af008">
 
 
 
@@ -208,39 +208,16 @@
 
       <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    
-    <g id="sketch-middleware">
-      <path d="M13 68c15 14 55 7 48-7-5-10-19 1-7 12 8 7 22 2 26-9"
-            stroke-dasharray="4 6" stroke-width="2" opacity=".8"/>
-      <path d="M34 21c-10 0-17 7-16 17s8 16 17 16c9-1 16-8 16-17-1-10-7-16-17-16Z"/>
-      <path d="M34 28v10l8 4M30 14h8m-4 0v6m13 4 4-4"/>
-      <path d="M65 40Q94 26 132 14q-5 24-21 54L91 52l-6 9-3-16Z"/>
-      <path d="M82 45q24-16 50-31L91 52"/>
+    <g id="logo-middleware">
+      <image x="32" y="4" width="112" height="40" href="/assets/docs/brand/ros.svg"/>
     </g>
-    
-    <g id="sketch-motion">
-      <path d="M46 82h38m16 0h27" opacity=".55"/>
-      <path d="M76 65C89 42 109 48 116 71" stroke-width="2.2" stroke-dasharray="4 6"/>
-      <path d="m107 67 10 6 3-11"/>
-      <path d="M48 11q15 2 33 0m-16 2v5"/>
-      <path d="M58 25 36 40m27-8L43 46M39 53l18 16m-13-23 19 16"/>
-      <circle cx="65" cy="25" r="7"/>
-      <circle cx="37" cy="47" r="7"/>
-      <circle cx="63" cy="68" r="6"/>
-      <path d="M63 74v3l15-2M23 32q-8 10-5 21m-5-5 6 7 5-8"/>
+    <g id="logo-motion">
+      <svg x="4" width="140" height="48" viewBox="95 30 411 90">
+        <use href="/assets/docs/brand/mujoco.svg#c"/>
+      </svg>
     </g>
-    
-    <g id="sketch-bot">
-      <path d="M-15-3q0-5 5-5h20q5 0 5 5v12q0 5-5 5h-20q-5 0-5-5Zm14-5v-6"/>
-      <circle cx="-1" cy="-16" r="2"/>
-      <path d="M-6 1v4M6 1v4" stroke-width="3.5"/>
-    </g>
-    <g id="sketch-rl">
-      <path d="M11 31q0-5 5-5 22-1 45 0 5 0 5 5v30q0 5-5 5-23 1-45 0-5 0-5-5Zm27 36v8m-12 1q12-1 24 0"/>
-      <use href="#sketch-bot" transform="translate(38 47) scale(.87)"/>
-      <path d="M70 21q17-12 33 2m-1-9 3 10-11-1"/>
-      <use href="#sketch-bot" x="108" y="47"/>
-      <path d="M94 52q-9 2-12 10m41-11q8-1 9-9M101 62l-3 12h-6m23-12 3 11 6 1"/>
+    <g id="logo-rl">
+      <image x="12" y="4" width="132" height="40" href="/assets/docs/brand/onnx.svg"/>
     </g>
   </defs>
 </svg>
@@ -249,7 +226,7 @@
 <div class="route-controls" data-route-controls role="group" aria-label="选择学习方向" hidden><button type="button" data-route-filter="all" aria-pressed="true">全部</button><button type="button" data-route-filter="middleware" aria-pressed="false">中间件</button><button type="button" data-route-filter="motion" aria-pressed="false">运动控制</button><button type="button" data-route-filter="rl" aria-pressed="false">仿真与部署</button></div>
 <section class="learning-path" id="middleware" data-learning-path="middleware">
 <header class="path-heading">
-<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-middleware"/></svg>
+<svg class="route-logo" viewBox="0 0 144 48" role="img" aria-label="ROS"><use href="#logo-middleware"/></svg>
 <div class="path-tools"><span class="direction-number">01 / ROS 2 &amp; DDS</span><a class="path-demo" href="/?orbit=signal">信号演示</a></div>
 <h2>消息到了，还够快吗？</h2>
 <p>沿一条传感器消息从采样走到控制计算。画出它在哪些地方排队，标出每一段该记录的时间戳。</p>
@@ -259,31 +236,31 @@
 <li><a href="/docs/cpp-build-packages/" data-reading-url="/docs/cpp-build-packages/"><span class="path-kind">工具 · 课件</span><h3>C++ 构建与包管理</h3><p>从空目录配置、编译，再运行一次测试。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/docs/ros-intro/" data-reading-url="/docs/ros-intro/"><span class="path-kind">通信 · 课件</span><h3>ROS 2 通信基础</h3><p>启动发布者和订阅者，确认谁在往哪个话题发消息。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/dds-qos-tuning/" data-reading-url="/posts/dds-qos-tuning/"><span class="path-kind">通信 · 文章与实验</span><h3>DDS 与 QoS</h3><p>把接收队列从 1 条加到 8 条，比较淘汰数和数据年龄。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/ros2-latency-benchmark/" data-reading-url="/posts/ros2-latency-benchmark/"><span class="path-kind">专题 · 文章与实验</span><h3>ROS 2 通信性能分析</h3><p>用序号与延迟样本找出 P99、峰值和缺样。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/ros2-latency-benchmark/" data-reading-url="/posts/ros2-latency-benchmark/"><span class="path-kind">专题 · 文章与实验</span><h3>ROS 2 通信性能分析</h3><p>丢掉最慢的一包，看看 P99 和最大值各变了多少。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/realtime-control-loop/" data-reading-url="/posts/realtime-control-loop/"><span class="path-kind">验证 · 文章与实验</span><h3>控制回路的实时性</h3><p>每轮只有 1 ms，计算用去 730 μs，最晚能何时唤醒？</p><span data-reading-status>未开始</span></a></li>
 </ol>
 <a class="path-result" href="/projects/joysonrobot_comm/">项目 <strong>看 joysonrobot_comm 怎样接入 ROS 2</strong><span aria-hidden="true">↗</span></a>
 </section>
 <section class="learning-path" id="motion" data-learning-path="motion">
 <header class="path-heading">
-<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-motion"/></svg>
+<svg class="route-logo" viewBox="0 0 144 48" role="img" aria-label="MuJoCo"><use href="#logo-motion"/></svg>
 <div class="path-tools"><span class="direction-number">02 / MOTION CONTROL</span><a class="path-demo" href="/?orbit=motion">轨迹演示</a></div>
 <h2>电机转了，脚底怎么动？</h2>
-<p>先理清坐标关系，再看控制器如何把目标分到各个关节。最后换成机械臂，看看碰到工件后该控制什么。</p>
+<p>先看两台电机怎样带动脚底，再看机械臂碰到桌面时怎样让一让。想把多个关节放到一起看，可以从<a href="/posts/agibot-g2-whole-body-mpc/">精灵 G2 送横杆</a>读到<a href="/posts/servoid-position-loop-identification/">关节收到指令后多久能跟上</a>。</p>
 </header>
 <ol class="path-steps">
 <li><a href="/docs/ros-tools/" data-reading-url="/docs/ros-tools/"><span class="path-kind">前置 · 课件</span><h3>ROS 2 工具与坐标</h3><p>查话题和坐标变换，确认足端位置相对哪个坐标系。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/parallel-ankle-kinematics/" data-reading-url="/posts/parallel-ankle-kinematics/"><span class="path-kind">模型 · 文章与实验</span><h3>并联踝运动学</h3><p>让两台电机先同向、再反向转动，观察脚底姿态。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/quadruped-mpc-kinematics/" data-reading-url="/posts/quadruped-mpc-kinematics/"><span class="path-kind">规划 · 文章与实验</span><h3>四足运动学与 MPC</h3><p>调大权重，比较惩罚输入和惩罚输入增量时第 60 步的误差。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/mpc-qp-workshop/" data-reading-url="/posts/mpc-qp-workshop/"><span class="path-kind">专题 · 文章与实验</span><h3>MPC 从公式到求解器</h3><p>改变输入上限，比较截断与带约束的最优解。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/arm-impedance-control/" data-reading-url="/posts/arm-impedance-control/"><span class="path-kind">接触 · 文章与实验</span><h3>阻抗与力位混合控制</h3><p>固定质量和刚度，调节阻尼比，看响应怎样越过目标。</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/mujoco-dynamics-viewer/" data-reading-url="/posts/mujoco-dynamics-viewer/"><span class="path-kind">专题 · 文章与实验</span><h3>MuJoCo 动力学可视化</h3><p>在 MuJoCo 里回放五秒，逐帧核对受力和加速度。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/mpc-qp-workshop/" data-reading-url="/posts/mpc-qp-workshop/"><span class="path-kind">专题 · 文章与实验</span><h3>MPC 的两步规划</h3><p>第一步最多走 60 厘米，第二步还能照旧走吗？</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/arm-impedance-control/" data-reading-url="/posts/arm-impedance-control/"><span class="path-kind">接触 · 文章与实验</span><h3>阻抗与力位混合控制</h3><p>桌面高了 2 毫米，机械臂和海绵各要让多少？</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/mujoco-dynamics-viewer/" data-reading-url="/posts/mujoco-dynamics-viewer/"><span class="path-kind">专题 · 文章与实验</span><h3>MuJoCo 动力学可视化</h3><p>停在第 1 秒，找出哪股力让滑块慢了下来。</p><span data-reading-status>未开始</span></a></li>
 </ol>
 <a class="path-result" href="/lab/ankle/">实验 <strong>用 MuJoCo 对比电机通电和断电时的脚底姿态</strong><span aria-hidden="true">↗</span></a>
 </section>
 <section class="learning-path" id="rl" data-learning-path="rl">
 <header class="path-heading">
-<svg class="route-sketch" viewBox="0 0 144 96" aria-hidden="true"><use href="#sketch-rl"/></svg>
+<svg class="route-logo" viewBox="0 0 144 48" role="img" aria-label="ONNX"><use href="#logo-rl"/></svg>
 <div class="path-tools"><span class="direction-number">03 / SIM2REAL</span><a class="path-demo" href="/?orbit=policy">策略演示</a></div>
 <h2>仿真跑通了，真机也行吗？</h2>
 <p>把仿真里的关节、传感器和更新频率逐项对到真机接口。用同一段状态回放训练端和部署端的输出，找出第一处偏差。</p>
@@ -293,7 +270,7 @@
 <li><a href="/docs/ros-sim/" data-reading-url="/docs/ros-sim/"><span class="path-kind">仿真 · 课件</span><h3>仿真步长与控制周期</h3><p>算一算每次控制更新之间，仿真器推进了几步。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/small-humanoid-consensus/" data-reading-url="/posts/small-humanoid-consensus/"><span class="path-kind">硬件 · 文章</span><h3>小型人形机器人的系统约束</h3><p>把关节、算力、传感器与通信接口放在一起看。</p><span data-reading-status>未开始</span></a></li>
 <li><a href="/posts/humanoid-0-to-1-toolchain/" data-reading-url="/posts/humanoid-0-to-1-toolchain/"><span class="path-kind">部署 · 文章与实验</span><h3>从 URDF 到真机工具链</h3><p>状态包每秒发 500 次，为什么两包会用到同一次 IMU 采样？</p><span data-reading-status>未开始</span></a></li>
-<li><a href="/posts/sim2real-policy-checklist/" data-reading-url="/posts/sim2real-policy-checklist/"><span class="path-kind">专题 · 文章与实验</span><h3>强化学习从训练到实机部署</h3><p>换序或引入旧帧，定位训练与部署第一次不同的数值。</p><span data-reading-status>未开始</span></a></li>
+<li><a href="/posts/sim2real-policy-checklist/" data-reading-url="/posts/sim2real-policy-checklist/"><span class="path-kind">专题 · 文章与实验</span><h3>强化学习策略的离线回放</h3><p>把左右膝的角度对调，再试试两边角度相同的情况。</p><span data-reading-status>未开始</span></a></li>
 </ol>
 <a class="path-result" href="/lab/#把控制环调稳">实验 <strong>把控制环调稳，再到第 3、4 关加入延迟和噪声</strong><span aria-hidden="true">↗</span></a>
 </section>
@@ -347,19 +324,19 @@
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -855,10 +832,10 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/learning.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/learning.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

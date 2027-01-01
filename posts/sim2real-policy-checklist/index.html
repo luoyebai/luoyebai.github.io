@@ -16,32 +16,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>强化学习从训练到实机部署，先回放一帧 · 洛叶白</title>
-<meta name="description" content="用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。">
+<title>从仿真到实机，先查左右膝有没有接反 · 洛叶白</title>
+<meta name="description" content="给左右膝各填 0.4，交换两列也能通过测试。把左边改成 0.7，跟着这一帧走完采样、推理和下发，找到第一处差异。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="强化学习从训练到实机部署，先回放一帧">
-<meta property="og:description" content="用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。">
+<meta property="og:title" content="从仿真到实机，先查左右膝有没有接反">
+<meta property="og:description" content="给左右膝各填 0.4，交换两列也能通过测试。把左边改成 0.7，跟着这一帧走完采样、推理和下发，找到第一处差异。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/sim2real-policy-checklist/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/bg/neon.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="强化学习从训练到实机部署，先回放一帧">
-<meta name="twitter:description" content="用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。">
+<meta name="twitter:title" content="从仿真到实机，先查左右膝有没有接反">
+<meta name="twitter:description" content="给左右膝各填 0.4，交换两列也能通过测试。把左边改成 0.7，跟着这一帧走完采样、推理和下发，找到第一处差异。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/neon.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"强化学习从训练到实机部署，先回放一帧","url":"https://luoyebai.github.io/posts/sim2real-policy-checklist/","inLanguage":"zh-CN","description":"用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。","image":"https://luoyebai.github.io/assets/bg/neon.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"强化学习从训练到实机部署，先回放一帧","mainEntityOfPage":"https://luoyebai.github.io/posts/sim2real-policy-checklist/","keywords":["强化学习","Sim2Real","仿真","Python"],"timeRequired":"PT5M","datePublished":"2026-12-13","dateModified":"2026-12-15"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"从仿真到实机，先查左右膝有没有接反","url":"https://luoyebai.github.io/posts/sim2real-policy-checklist/","inLanguage":"zh-CN","description":"给左右膝各填 0.4，交换两列也能通过测试。把左边改成 0.7，跟着这一帧走完采样、推理和下发，找到第一处差异。","image":"https://luoyebai.github.io/assets/bg/neon.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"从仿真到实机，先查左右膝有没有接反","mainEntityOfPage":"https://luoyebai.github.io/posts/sim2real-policy-checklist/","keywords":["强化学习","Sim2Real","仿真","Python"],"timeRequired":"PT7M","datePublished":"2026-12-13","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/sim2real-policy-checklist/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -217,8 +217,8 @@
       </div>
       
 
-      <h1 class="phero-title">强化学习从训练到实机部署，先回放一帧</h1>
-      <p class="phero-lede">用一帧关节数据检查归一化、动作顺序和时延，再用 ONNX Runtime 对照训练端输出。</p>
+      <h1 class="phero-title">从仿真到实机，先查左右膝有没有接反</h1>
+      <p class="phero-lede">给左右膝各填 0.4，交换两列也能通过测试。把左边改成 0.7，跟着这一帧走完采样、推理和下发，找到第一处差异。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -231,11 +231,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          5 分钟
+          7 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-12-15" title="2026 年 12 月 15 日">2026-12-15</time></span>
-        
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -285,67 +284,78 @@
           <summary>读前准备与章节提要</summary>
           <p><strong>读前准备</strong>了解观测、动作与奖励的关系，能读懂 NumPy 数组。实验只用两维数据，不需要机器人。</p>
           <ol>
-            
             <li><a href="#训练结束时多存一份样本">
               <span class="study-num" aria-hidden="true">01</span>
               <span class="study-topic">训练结束时多存一份样本</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">记录原始观测、预处理结果、网络动作和下发前目标，才能定位第一次偏离。</span>
             </a></li>
-            
             <li><a href="#对齐时钟和关节">
               <span class="study-num" aria-hidden="true">02</span>
-              <span class="study-topic">对齐时钟和关节</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">对齐时钟和关节</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">用仿真步长和动作保持步数算出策略频率，核对归一化、缩放和限幅的顺序。</span>
             </a></li>
-            
             <li><a href="#找到第一个不同的数">
               <span class="study-num" aria-hidden="true">03</span>
-              <span class="study-topic">找到第一个不同的数</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-topic">找到第一个不同的数</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">用不对称样本暴露左右交换，再用限幅边界检查容易被掩盖的错误。</span>
             </a></li>
-            
             <li><a href="#用-onnx-runtime-核对推理">
               <span class="study-num" aria-hidden="true">04</span>
-              <span class="study-topic">用 ONNX Runtime 核对推理</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">用 ONNX Runtime 核对推理</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">对三帧输入逐元素核对输出，再主动交换两列验证测试能够失败。</span>
             </a></li>
-            
             <li><a href="#从回放走到实机">
               <span class="study-num" aria-hidden="true">05</span>
-              <span class="study-topic">从回放走到实机</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-topic">从回放走到实机</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">先只读状态并测量数据年龄，把真实时延带回仿真后再评估下一步。</span>
             </a></li>
-            
           </ol>
         </details>
       </section>
       
 
-      <div class="prose"><p>同一段录制动作，训练环境里左膝抬起，接到部署程序后却成了右膝。程序没报错，输入输出形状也完全正确。先把电机输出断开，拿同一帧原始观测分别喂给训练端和部署端，从第一个不同的数字查起。</p>
-<h2 id="训练结束时多存一份样本">训练结束时多存一份样本<a class="heading-anchor" href="#训练结束时多存一份样本" aria-label="锚点">#</a></h2>
-<p>训练过程中，策略根据观测产生动作，环境推进并计算奖励。奖励提高只说明策略适应了这套环境。在训练侧评估时，固定一个检查点，关闭探索噪声，冻结归一化统计量。保留一次转弯前后的一小段数据，连同模型版本一起交付。</p>
+      <div class="prose"><p>假设你刚把一个走路策略从训练环境搬到机器人的电脑上。程序读到左右膝的角度，算出下一次希望它们弯到哪儿。模型能打开，输入有两列，输出也有两列。拿机器人站直时的一帧数据回放，两边的结果完全相同。</p>
+<p>能放心说左右腿没弄反吗？</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>存什么</th><th>回放时检查什么</th></tr></thead>
+<thead><tr><th>测试时的姿势</th><th>训练程序读到的左 / 右</th><th>部署程序把两列读反了</th></tr></thead>
 <tbody>
-<tr><td>时间与原始状态</td><td>时间基准、关节名、单位、符号、缺失值</td></tr>
-<tr><td>策略输入</td><td>特征顺序、历史帧、均值、标准差与裁剪</td></tr>
-<tr><td>网络输出</td><td>确定性动作、模型精度、循环网络隐状态</td></tr>
-<tr><td>下发前目标</td><td>缩放、默认位姿、动作限幅和索引映射</td></tr>
+<tr><td>两条腿弯得一样多</td><td>0.4 / 0.4</td><td>0.4 / 0.4</td></tr>
+<tr><td>只把左膝再弯一点</td><td>0.7 / 0.4</td><td>0.4 / 0.7</td></tr>
 </tbody></table></div>
-<p>将训练、验证场景分开。训练时可以在有依据的范围内改变质量、摩擦和延迟，验证时固定一组没见过的组合，按速度跟踪误差、跌倒次数和动作变化率分别看结果。若只保存总回报，部署时很难判断失效发生在哪个环节。</p>
+<p>角度都用弧度。第一行即使接反也看不出来。第二行更有用，只动左边，变化却跑到了右边。下面就用这一帧做一次离线检查，整个过程不用给电机发指令。</p>
+<h2 id="训练结束时多存一份样本">训练结束时多存一份样本<a class="heading-anchor" href="#训练结束时多存一份样本" aria-label="锚点">#</a></h2>
+<p>只有导出的模型文件，出了问题很难知道它在训练时看见过什么。选定一个训练好的版本，让它在仿真里走几步、转个弯。关掉为了探索而加的随机扰动，固定用来处理输入的均值和标准差，把同一时刻的四份数据一起存下来。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>保存的位置</th><th>这一帧的左 / 右</th><th>在部署程序里核对</th></tr></thead>
+<tbody>
+<tr><td>刚采到的关节角</td><td>0.7 / 0.4</td><td>时间、关节名、单位、正方向</td></tr>
+<tr><td>准备送进网络的数</td><td>1 / −0.5</td><td>排列顺序、归一化、历史帧</td></tr>
+<tr><td>网络给出的动作</td><td>0.8 / −0.4</td><td>使用的模型、计算精度、内部状态</td></tr>
+<tr><td>准备下发的目标角</td><td>0.7 / 0.4</td><td>动作放大了多少、加了什么偏置、发给哪个关节</td></tr>
+</tbody></table></div>
+<p>第一行和最后一行碰巧一样。要是程序干脆把输入抄到输出，这一帧居然也能通过。下一段就来挑一帧让它露馅。</p>
 <h2 id="对齐时钟和关节">对齐时钟和关节<a class="heading-anchor" href="#对齐时钟和关节" aria-label="锚点">#</a></h2>
-<p>假设训练环境的物理步长为 2.5 ms，一次动作保持 8 个物理步。策略更新周期为 <span class="math-wrap"><span class="math-inline" data-tex="T=8\Delta t=20">T=8\Delta t=20</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> ms，也就是 50 Hz。<a href="https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/envs/manager_based_env_cfg.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Isaac Lab 的环境配置</a>把这类分频参数称作 <code>decimation</code>。采样频率、推理频率和底层控制频率要分开记录。</p>
-<p>用两条腿的关节角做缩小版练习。左、右关节的参考角均为 0.5 rad，标准差均为 0.2 rad。下式只是一层线性映射加限幅，便于手算，实际训练模型会复杂得多。</p>
-<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="z=\frac{q-0.5}{0.2},\qquad
-a=\operatorname{clip}(0.8z,-1,1),\qquad
-q^*=0.5+0.25a">$$z=\frac{q-0.5}{0.2},\qquad
-a=\operatorname{clip}(0.8z,-1,1),\qquad
-q^*=0.5+0.25a$$</div></div>
-<p>当前角度为 <span class="math-wrap"><span class="math-inline" data-tex="(0.7,0.4)">(0.7,0.4)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，归一化后是 <span class="math-wrap"><span class="math-inline" data-tex="(1,-0.5)">(1,-0.5)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，动作是 <span class="math-wrap"><span class="math-inline" data-tex="(0.8,-0.4)">(0.8,-0.4)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，对应的目标角为 <span class="math-wrap"><span class="math-inline" data-tex="(0.7,0.4)">(0.7,0.4)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这是特意选择的自检样本。把左侧输入换成 0.9，输出会碰到限幅，目标只到 0.75。输入输出相同只是第一组样本的巧合。</p>
-<p>这里有两次缩放。先把归一化输入 <span class="math-wrap"><span class="math-inline" data-tex="z">z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 乘以 <span class="math-wrap"><span class="math-inline" data-tex="0.8">0.8</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，再将结果限制在 <span class="math-wrap"><span class="math-inline" data-tex="[-1,1]">[-1,1]</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 内，得到动作 <span class="math-wrap"><span class="math-inline" data-tex="a">a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。最后把 <span class="math-wrap"><span class="math-inline" data-tex="a">a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 乘以 <span class="math-wrap"><span class="math-inline" data-tex="0.25">0.25</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，加上参考角 <span class="math-wrap"><span class="math-inline" data-tex="0.5">0.5</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，得到目标角 <span class="math-wrap"><span class="math-inline" data-tex="q^*">q^*</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
-<p>实际项目要按训练时的动作接口核对缩放、偏置和限幅的先后顺序。使用 Isaac Lab 时，可以对照<a href="https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/envs/mdp/actions/joint_actions.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>关节动作实现</a>。</p>
+<p>先确认「同一帧」指的是什么。假设仿真每 2.5 毫秒算一次，策略算出一个动作后，仿真连续用它走 8 步。这样每隔 <span class="math-wrap"><span class="math-inline" data-tex="8\times 2.5=20">8\times 2.5=20</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 毫秒才需要一个新动作，一秒算 50 次。<a href="https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/envs/manager_based_env_cfg.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Isaac Lab 的环境配置</a>里把这里的 8 叫作 <code>decimation</code>。</p>
+<p>所以要按时间把传感器采样、策略更新和底层控制对到一起。拿仿真的第 8 个物理步去对策略的第 8 次输出，很可能已经在比较两个不同的时刻。</p>
+<p>接着只看左膝。为了能在纸上算完，这里把策略缩成一个乘法加一道上下限。</p>
+<ol><li>左膝现在是 0.7 rad。减去平均角度 0.5，再除以标准差 0.2，得到 <strong>1</strong>。也就是比平均值高一个标准差。</li><li>把 1 乘以 0.8，得到动作 <strong>0.8</strong>。动作只能取 −1 到 1 之间的数，超出就停在边界。</li><li>动作乘以 0.25 rad，再加上默认角度 0.5 rad，得到目标角 <strong>0.7 rad</strong>。</li></ol>
+<p>把左膝再弯到 <strong>0.9 rad</strong>。第一步算出 2，第二步算出 1.6，超过上限只能取 1。最后的目标角就停在 <span class="math-wrap"><span class="math-inline" data-tex="0.5+0.25\times1=0.75">0.5+0.25\times1=0.75</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> rad。现在，直接抄输入的程序会给出 0.9，错误就能看见了。</p>
+<details class="article-derivation">
+<summary>把这三步对应到代码里的 q、z 和 a</summary>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
+z&amp;=(q-0.5)/0.2\\
+a&amp;=\operatorname{clip}(0.8z,-1,1)\\
+q^*&amp;=0.5+0.25a
+\end{aligned}">$$\begin{aligned}
+z&amp;=(q-0.5)/0.2\\
+a&amp;=\operatorname{clip}(0.8z,-1,1)\\
+q^*&amp;=0.5+0.25a
+\end{aligned}$$</div></div>
+<p><span class="math-wrap"><span class="math-inline" data-tex="q">q</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是采到的角度，<span class="math-wrap"><span class="math-inline" data-tex="z">z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是送进网络的数，<span class="math-wrap"><span class="math-inline" data-tex="a">a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是限幅后的动作，<span class="math-wrap"><span class="math-inline" data-tex="q^*">q^*</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是目标角。这里输入的均值和输出的默认角度刚好都是 0.5，换个模型两者可以不同。</p>
+<p>接自己的策略时，还要检查缩放、加偏置和限幅的先后顺序。用 Isaac Lab 的话，可以直接翻<a href="https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/envs/mdp/actions/joint_actions.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>关节动作实现</a>，对着变量看每一步在哪里发生。</p>
+</details>
 <h2 id="找到第一个不同的数">找到第一个不同的数<a class="heading-anchor" href="#找到第一个不同的数" aria-label="锚点">#</a></h2>
-<p>运行后只打开一个开关。换序时总长度仍为 2，使用旧帧时数据类型也完全正确。比较每一行，找到第一个发生变化的阶段。旧帧来自人为设定的上一组角度，页面只在本地算数，不连接控制器。</p>
+<p>点「运行」，保留默认的 0.7，只勾「左右顺序反了」。先别看最后的目标角，从上往下看哪一行最早变色。然后保持勾选，把左侧角度拖到 0.4，看那一行还在不在。</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js">demo<span class="tok-punct">.</span>root<span class="tok-punct">.</span>innerHTML<span class="tok-operator">=</span><span class="tok-string">`
 &lt;div class=&quot;demo-controls&quot;&gt;
 &lt;label&gt;&lt;input type=&quot;checkbox&quot;&gt;取前一帧&lt;/label&gt;
@@ -391,9 +401,18 @@ q^*=0.5+0.25a$$</div></div>
   info<span class="tok-punct">.</span>value<span class="tok-operator">=</span>first<span class="tok-operator">?</span><span class="tok-string">&#x27;首次差异出现在「&#x27;</span><span class="tok-operator">+</span>first<span class="tok-operator">+</span><span class="tok-string">&#x27;」。&#x27;</span><span class="tok-operator">:</span><span class="tok-string">&#x27;这帧数值一致。换一组输入再试。&#x27;</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span>
 demo<span class="tok-punct">.</span>root<span class="tok-punct">.</span><span class="tok-function">addEventListener</span><span class="tok-punct">(</span><span class="tok-string">&#x27;input&#x27;</span><span class="tok-punct">,</span>show<span class="tok-punct">)</span><span class="tok-punct">;</span><span class="tok-function">show</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"demo.root.innerHTML=`\n\u003cdiv class=\"demo-controls\">\n\u003clabel>\u003cinput type=\"checkbox\">取前一帧\u003c/label>\n\u003clabel>\u003cinput type=\"checkbox\">左右顺序反了\u003c/label>\n\u003clabel>\u003cinput type=\"checkbox\">跳过归一化\u003c/label>\n\u003c/div>\n\u003clabel>左侧角度（rad）\u003cinput type=\"range\" min=\".2\" max=\".9\" step=\".05\" value=\".7\">\u003coutput>\u003c/output>\u003c/label>\n\u003cdiv id=\"pairs\">\u003c/div>\u003coutput role=\"status\">\u003c/output>`;\nconst [old,swap,raw,angle]=demo.root.querySelectorAll('input');\nconst [value,info]=demo.root.querySelectorAll('output');\nconst area=demo.root.querySelector('#pairs');\nfunction stages(q,deploy){\n  const frame=deploy&&old.checked?[.6,.45]:q.slice();\n  const order=deploy&&swap.checked?frame.slice().reverse():frame;\n  const z=deploy&&raw.checked?order:order.map(x=>(x-.5)/.2);\n  const a=z.map(x=>Math.max(-1,Math.min(1,.8*x)));\n  return [frame,order,z,a,a.map(x=>.5+.25*x)];\n}\nfunction show(){\n  const q=[+angle.value,.4], names=['采样角度','关节排序','策略输入','网络动作','目标角度'];\n  value.value=q[0].toFixed(2);\n  const left=stages(q,false),right=stages(q,true);\n  let first='';\n  area.replaceChildren();\n  function row(...cells){\n    const line=document.createElement('div');\n    line.style='display:grid;grid-template-columns:minmax(0,.86fr) repeat(2,minmax(0,1.2fr));gap:4px;padding:8px 0;border-bottom:1px solid var(--border);font:13px/1.5 system-ui;font-variant-numeric:tabular-nums';\n    for(const text of cells){\n      const item=document.createElement('span');\n      item.textContent=text;line.append(item);\n    }\n    area.append(line);return line;\n  }\n  row('阶段','训练侧','部署侧');\n  const pair=xs=>xs.map(x=>x.toFixed(2)).join(' / ');\n  names.forEach((name,i)=>{\n    const mismatch=left[i].some((x,j)=>Math.abs(x-right[i][j])>1e-6);\n    const mark=!first&&mismatch;\n    if(mark) first=name;\n    const line=row(name,pair(left[i]),pair(right[i]));\n    if(mark){line.style.color='var(--accent)';line.style.fontWeight='700'}\n  });\n  info.value=first?'首次差异出现在「'+first+'」。':'这帧数值一致。换一组输入再试。';\n}\ndemo.root.addEventListener('input',show);show();"</script></div>
-<p>把左侧角度拖到 0.4，再单独交换左右。两边刚好相等，错误就藏起来了。回归样本要包含非对称姿态、接近零输入和刚好触发限幅的状态。再想想另一种漏检情形，两个不同的网络输出都被裁到了 1。</p>
+<p>把左边调回 0.7，取消刚才的勾选。每次只开一个选项，可以得到三种完全不同的排查方向。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>第一次不一样的地方</th><th>这次动了什么</th><th>先去看哪里</th></tr></thead>
+<tbody>
+<tr><td>采样角度</td><td>取了前一帧的 0.6 / 0.45</td><td>时间戳、缓存读到了哪一帧</td></tr>
+<tr><td>关节排序</td><td>左右顺序反了</td><td>关节名到数组下标的对应关系</td></tr>
+<tr><td>策略输入</td><td>跳过归一化</td><td>均值、标准差和预处理代码</td></tr>
+</tbody></table></div>
+<p>三种情况都可能让目标角出错。只盯着最后一行，连该打开哪个文件都不好判断。如果前面几行不同，最后一行却相同，也别跳过。比如两个动作原本是 1.2 和 1.6，经过限幅就都成了 1。</p>
 <h2 id="用-onnx-runtime-核对推理">用 ONNX Runtime 核对推理<a class="heading-anchor" href="#用-onnx-runtime-核对推理" aria-label="锚点">#</a></h2>
-<p>下面在内存里构造一个小型 ONNX 模型，仅包含乘法和裁剪。它用来验证回放程序，不包含训练得到的权重。安装 <code>numpy onnx onnxruntime</code> 后即可运行，不需要下载模型文件。<a href="https://onnxruntime.ai/docs/api/python/api_summary.html" target="_blank" rel="noopener">ONNX Runtime 的 Python 接口</a>支持从序列化模型创建推理会话。</p>
+<p>假如两边已经给出了相同的策略输入，接下来才轮到检查模型。下面在内存里建一个只做乘法和限幅的 ONNX 模型，用 NumPy 单独算出参考动作，再让 ONNX Runtime 算一遍。</p>
+<p>安装 <code>numpy onnx onnxruntime</code> 即可运行，不用下载权重文件。对照 <a href="https://onnxruntime.ai/docs/api/python/api_summary.html" target="_blank" rel="noopener">ONNX Runtime 的 Python 接口</a>可以看到怎样传入一组数组。这里传给 <code>session.run</code> 的是标准化后的 <code>z</code>，取回的是限幅后的动作 <code>a</code>。</p>
 <div class="code-block" data-lang="python" data-lines="23"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> numpy <span class="tok-keyword">as</span> np
 <span class="tok-keyword">import</span> onnx
 <span class="tok-keyword">import</span> onnxruntime <span class="tok-keyword">as</span> ort
@@ -417,13 +436,17 @@ train <span class="tok-operator">=</span> np<span class="tok-punct">.</span><spa
 deploy <span class="tok-operator">=</span> session<span class="tok-punct">.</span><span class="tok-function">run</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-string">&quot;a&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span> <span class="tok-punct">{</span><span class="tok-string">&quot;z&quot;</span><span class="tok-punct">:</span> z<span class="tok-punct">}</span><span class="tok-punct">)</span><span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">]</span>
 np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span class="tok-function">assert_allclose</span><span class="tok-punct">(</span>deploy<span class="tok-punct">,</span> train<span class="tok-punct">,</span> rtol<span class="tok-operator">=</span><span class="tok-number">1e-6</span><span class="tok-punct">,</span> atol<span class="tok-operator">=</span><span class="tok-number">1e-6</span><span class="tok-punct">)</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span>np<span class="tok-punct">.</span><span class="tok-builtin">round</span><span class="tok-punct">(</span><span class="tok-punct">.</span><span class="tok-number">5</span> <span class="tok-operator">+</span> <span class="tok-punct">.</span><span class="tok-number">25</span> <span class="tok-operator">*</span> deploy<span class="tok-punct">,</span> <span class="tok-number">3</span><span class="tok-punct">)</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>第一行目标应是 <code>[0.7, 0.4]</code>，后两行分别是 <code>[0.75, 0.4]</code> 和 <code>[0.25, 0.5]</code>。把传入会话的两列反过来，断言应该失败。若接入自己的策略，把 <code>train</code> 换成训练端保存的独立参考输出。共用同一份错误预处理代码，会让两端同时算错又彼此一致。</p>
+<p>正常运行时，打印的是最后一步的目标角。第一行是 <code>[0.7, 0.4]</code>，第二行是 <code>[0.75, 0.4]</code>，第三行是 <code>[0.25, 0.5]</code>。第二行试了上限，第三行试了下限。</p>
+<p>点「对比」，把传给 <code>session.run</code> 的两列反过来再运行。程序会在打印前报 <code>AssertionError</code>。三帧、每帧两列，六个动作值全都没对上。第一帧本来是 0.8 和 −0.4，现在读成了 −0.4 和 0.8，远远超过这段代码给浮点误差留的余量。</p>
+<p>换成自己的策略，参考动作要从训练侧保存的记录里取。假如两边直接共用一段写错的排序代码，比较多少遍都可能一致。带记忆的策略还要恢复同一时刻的内部状态，或者从同一个起点把前面的帧按顺序放一遍。</p>
 <h2 id="从回放走到实机">从回放走到实机<a class="heading-anchor" href="#从回放走到实机" aria-label="锚点">#</a></h2>
-<p>先让部署进程只读设备状态，输出写入日志。记录每帧采样、开始推理、结束推理和预计下发时间。一次推理用 3 ms，若输入已在队列里放了 25 ms，输出产生时数据至少已有 28 ms，超过了示例里一个策略周期。</p>
-<p>下一步把录得的延迟分布带回仿真，复测转弯和停止。实机测试需要依据具体硬件、控制接口和现场条件确定边界与退出方式，离线数值吻合无法替代这一步。每次保留模型、配置、输入日志和首次偏离的时间戳，换模型时重放同一段记录。</p>
-<p>继续看<a href="/posts/humanoid-0-to-1-toolchain/#提前验证">工具链里的 IMU 采样示例</a>，再用<a href="/posts/ros2-latency-benchmark/#看看最慢的那几包">通信延迟实验</a>判断偶发慢帧来自哪里。</p>
+<p>最后多看一眼时间。假设策略每 20 毫秒算一次，电脑跑模型只用了 3 毫秒，听起来很宽裕。但如果它取到的是 25 毫秒前的角度，等结果出来，这条腿的状态已经是 <strong>28 毫秒前</strong> 的了。</p>
+<p>先让部署程序只读设备状态，把准备下发的目标写进日志。给采样、开始推理、结束推理和准备下发分别记时间，看看最慢的几帧在哪里等。再把测到的延迟带回仿真，重放同一段转弯、停止动作。</p>
+<p>训练时可以在有依据的范围内改变质量、摩擦和延迟。验证时留出训练没用过的组合，分别看速度误差、跌倒次数和动作变化有多快。离线回放能检查两段程序算得是否一致，真机接触地面后的表现，还要按硬件、控制接口和现场条件另行验证。</p>
+<p>再看一眼开头那张表。下次存样本时，除了站直的那一帧，记得把迈出第一步的那一帧也存下来。</p>
+<p>如果两边在第一行就对不上，可以接着看<a href="/posts/humanoid-0-to-1-toolchain/#提前验证">工具链里的 IMU 采样示例</a>，或用<a href="/posts/ros2-latency-benchmark/#看看最慢的那几包">通信延迟实验</a>查哪一帧来晚了。</p>
 </div>
-      <script type="application/json" id="study-data">{"examples":{"1":{"steps":[{"start":6,"end":10,"text":"每一帧两维，权重和限幅值用标量。"},{"start":11,"end":16,"text":"建立乘法和裁剪节点，检查模型后在 CPU 上创建会话。"},{"start":18,"end":20,"text":"准备非对称和限幅样本，独立计算参考动作。"},{"start":21,"end":23,"text":"逐项核对推理结果后才还原到关节角。"}],"variant":["{\"z\": z}","{\"z\": z[:, ::-1].copy()}"]}},"symbols":{"":{"q":"两侧关节角，单位 rad","z":"标准化后的输入","a":"限幅后的策略动作","T":"一次策略更新所用的时间间隔","t":"时间"}},"anchors":["训练结束时多存一份样本","对齐时钟和关节","找到第一个不同的数","用-onnx-runtime-核对推理","从回放走到实机"]}</script>
+      <script type="application/json" id="study-data">{"examples":{"1":{"steps":[{"start":6,"end":10,"text":"每一帧两维，权重和限幅值用标量。"},{"start":11,"end":16,"text":"建立乘法和裁剪节点，检查模型后在 CPU 上创建会话。"},{"start":18,"end":20,"text":"准备非对称和限幅样本，独立计算参考动作。"},{"start":21,"end":23,"text":"逐项核对推理结果后才还原到关节角。"}],"variant":["{\"z\": z}","{\"z\": z[:, ::-1].copy()}"]}},"symbols":{"":{"q":"两侧关节角，单位 rad","z":"标准化后的输入","a":"限幅后的策略动作","q*":"下发前的目标角，单位 rad"}},"anchors":["训练结束时多存一份样本","对齐时钟和关节","找到第一个不同的数","用-onnx-runtime-核对推理","从回放走到实机"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
@@ -459,9 +482,9 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
+      <article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
   
-  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 从公式到求解器，两步走多远</span></a>
+  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 只走第一步，为什么要算第二步？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -481,17 +504,17 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
       </div>
       
-      <h3 class="card-title">MPC 从公式到求解器，两步走多远</h3>
-      <p class="card-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+      <h3 class="card-title">MPC 只走第一步，为什么要算第二步？</h3>
+      <p class="card-summary">滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · MPC 从公式到求解器，两步走多远" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -506,9 +529,9 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mujoco-dynamics-viewer/">
+<article class="card post-card reveal" data-tiltable data-minutes="5" data-featured="" data-reading-url="/posts/mujoco-dynamics-viewer/">
   
-  <a class="card-link" href="/posts/mujoco-dynamics-viewer/"><span class="sr-only">MuJoCo 动力学可视化，逐帧核对滑块受力</span></a>
+  <a class="card-link" href="/posts/mujoco-dynamics-viewer/"><span class="sr-only">在 MuJoCo 里看滑块怎样减速、掉头</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -528,17 +551,17 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
         <a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/仿真/">仿真</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/python/">Python</a>
       </div>
       
-      <h3 class="card-title">MuJoCo 动力学可视化，逐帧核对滑块受力</h3>
-      <p class="card-summary">在浏览器里运行 MuJoCo，拖动时间轴，逐帧核对驱动力、弹簧力、阻尼力和加速度。</p>
+      <h3 class="card-title">在 MuJoCo 里看滑块怎样减速、掉头</h3>
+      <p class="card-summary">电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>5 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · MuJoCo 动力学可视化，逐帧核对滑块受力" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 在 MuJoCo 里看滑块怎样减速、掉头" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -609,7 +632,7 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
     
     <a class="post-nav-item prev" href="/posts/ros2-latency-benchmark/">
       <span class="dir">← 上一篇</span>
-      <span class="t">ROS 2 通信性能分析，如何找到最慢的那几包</span>
+      <span class="t">用三条消息看懂 ROS 2 通信的频率和延迟</span>
     </a>
     
     
@@ -666,19 +689,19 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1178,14 +1201,14 @@ np<span class="tok-punct">.</span>testing<span class="tok-punct">.</span><span c
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
-<script src="/assets/math.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

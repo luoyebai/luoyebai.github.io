@@ -16,32 +16,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>机械臂运控：阻抗控制与力位混合 · 洛叶白</title>
-<meta name="description" content="从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。">
+<title>机械臂擦桌子，桌面比预想的高了 2 毫米 · 洛叶白</title>
+<meta name="description" content="海绵在压缩，机械臂也可能跟着抬起。沿着擦桌子的动作，看阻抗、导纳和力位混合控制各管哪件事。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="机械臂运控：阻抗控制与力位混合">
-<meta property="og:description" content="从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。">
+<meta property="og:title" content="机械臂擦桌子，桌面比预想的高了 2 毫米">
+<meta property="og:description" content="海绵在压缩，机械臂也可能跟着抬起。沿着擦桌子的动作，看阻抗、导纳和力位混合控制各管哪件事。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/arm-impedance-control/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/bg/cyber.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="机械臂运控：阻抗控制与力位混合">
-<meta name="twitter:description" content="从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。">
+<meta name="twitter:title" content="机械臂擦桌子，桌面比预想的高了 2 毫米">
+<meta name="twitter:description" content="海绵在压缩，机械臂也可能跟着抬起。沿着擦桌子的动作，看阻抗、导纳和力位混合控制各管哪件事。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/cyber.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"机械臂运控：阻抗控制与力位混合","url":"https://luoyebai.github.io/posts/arm-impedance-control/","inLanguage":"zh-CN","description":"从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。","image":"https://luoyebai.github.io/assets/bg/cyber.jpg","author":{"@type":"Person","name":"洛叶白"},"headline":"机械臂运控：阻抗控制与力位混合","mainEntityOfPage":"https://luoyebai.github.io/posts/arm-impedance-control/","keywords":["机械臂","运动控制","力控"],"timeRequired":"PT6M","datePublished":"2026-01-22","dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"机械臂擦桌子，桌面比预想的高了 2 毫米","url":"https://luoyebai.github.io/posts/arm-impedance-control/","inLanguage":"zh-CN","description":"海绵在压缩，机械臂也可能跟着抬起。沿着擦桌子的动作，看阻抗、导纳和力位混合控制各管哪件事。","image":"https://luoyebai.github.io/assets/bg/cyber.jpg","author":{"@type":"Person","name":"洛叶白"},"headline":"机械臂擦桌子，桌面比预想的高了 2 毫米","mainEntityOfPage":"https://luoyebai.github.io/posts/arm-impedance-control/","keywords":["机械臂","运动控制","力控"],"timeRequired":"PT9M","datePublished":"2026-01-22","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/arm-impedance-control/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/themes.css?v=01c11203">
-<link rel="stylesheet" href="/assets/site.css?v=01c11203">
+<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
+<link rel="stylesheet" href="/assets/site.css?v=a43af008">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=01c11203">
-<link rel="stylesheet" href="/assets/study.css?v=01c11203">
+<link rel="stylesheet" href="/assets/library.css?v=a43af008">
+<link rel="stylesheet" href="/assets/study.css?v=a43af008">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -215,8 +215,8 @@
       </div>
       
 
-      <h1 class="phero-title">机械臂运控：阻抗控制与力位混合</h1>
-      <p class="phero-lede">从接口、量纲与坐标系出发区分阻抗、导纳和力位混合控制，给出可运行的一维示例与接触任务的验证方法。</p>
+      <h1 class="phero-title">机械臂擦桌子，桌面比预想的高了 2 毫米</h1>
+      <p class="phero-lede">海绵在压缩，机械臂也可能跟着抬起。沿着擦桌子的动作，看阻抗、导纳和力位混合控制各管哪件事。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -229,11 +229,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          6 分钟
+          9 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
-        
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -283,75 +282,91 @@
           <summary>读前准备与章节提要</summary>
           <p><strong>读前准备</strong>分清位置、速度、力和力矩。复算只用 Python 3 标准库。</p>
           <ol>
-            
             <li><a href="#三种方式输入和输出不同">
               <span class="study-num" aria-hidden="true">01</span>
-              <span class="study-topic">三种方式，输入和输出不同</span><span class="study-time">不到 1 分钟</span>
-              <span class="study-abstract">从机器人能接收的指令和能测得的量出发，选择接触控制方式。</span>
+              <span class="study-topic">三种方式，输入和输出不同</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">桌面高出的 2 毫米由手腕上移和海绵压缩共同承担，先量手腕动了多少。</span>
             </a></li>
-            
             <li><a href="#先把符号与单位写对">
               <span class="study-num" aria-hidden="true">02</span>
               <span class="study-topic">先把符号与单位写对</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">把位置偏差写成实际值减目标值，再核对刚度和阻尼的单位。</span>
             </a></li>
-            
             <li><a href="#一个可运行的一维计算">
               <span class="study-num" aria-hidden="true">03</span>
-              <span class="study-topic">一个可运行的一维计算</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">一个可运行的一维计算</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">同样偏离目标 1 厘米，离开和返回时阻尼力方向相反。</span>
             </a></li>
-            
             <li><a href="#导纳把力反馈变成运动参考">
               <span class="study-num" aria-hidden="true">04</span>
-              <span class="study-topic">导纳：把力反馈变成运动参考</span><span class="study-time">不到 1 分钟</span>
-              <span class="study-abstract">用测量力与期望力的差修正运动参考，再交给位置或速度控制器。</span>
+              <span class="study-topic">导纳：把力反馈变成运动参考</span><span class="study-time">约 1 分钟</span>
+              <span class="study-abstract">恒定的 2 N 力差除以 400 N/m 得到 5 毫米的静态参考偏移，接触时力差会变。</span>
             </a></li>
-            
             <li><a href="#力位混合先选对坐标系">
               <span class="study-num" aria-hidden="true">05</span>
               <span class="study-topic">力位混合：先选对坐标系</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">在接触坐标系中让法向跟踪力、切向跟踪运动。</span>
             </a></li>
-            
             <li><a href="#参数调试的顺序">
               <span class="study-num" aria-hidden="true">06</span>
               <span class="study-topic">参数调试的顺序</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">先核对力传感器、坐标系和符号，再逐项改变刚度和阻尼。</span>
             </a></li>
-            
             <li><a href="#评价一次接触任务">
               <span class="study-num" aria-hidden="true">07</span>
               <span class="study-topic">评价一次接触任务</span><span class="study-time">不到 1 分钟</span>
               <span class="study-abstract">对照峰值接触力、误差、饱和次数和任务完成时间，保留失败样本。</span>
             </a></li>
-            
           </ol>
         </details>
       </section>
       
 
-      <div class="prose"><p>想象机械臂拿着一块海绵沿桌面擦过。桌面比模型高了 2 毫米。若机械臂仍执意走原轨迹，海绵会多压缩 2 毫米。要让它沿桌面走完，又不把海绵压得太紧，可以从三个角度看这次接触。</p>
-<ul><li>已经偏离目标这么多，应该产生多大的恢复力？这是阻抗的思路。</li><li>已经测到额外的压力，运动参考该退让多少？这是导纳的思路。</li><li>沿桌面走多快、垂直桌面压多紧，分别由谁管？这是力位混合要划分的任务。</li></ul>
+      <div class="prose"><p>让机械臂拿一块海绵，从桌子这头擦到那头。轨迹已经教好了。第二天换了张桌子，桌面高了 2 毫米。</p>
+<p>如果机械臂还沿原来的高度走，海绵就得多压下去 2 毫米。换你用手擦，手腕大概会跟着往上让一点，海绵也会比原来压得扁一点。<strong>桌面高出来的 2 毫米，手腕和海绵各承担了多少？</strong></p>
+<p>光看桌子量不出来。先盯住机械臂的手腕。</p>
 <h2 id="三种方式输入和输出不同">三种方式，输入和输出不同<a class="heading-anchor" href="#三种方式输入和输出不同" aria-label="锚点">#</a></h2>
+<p>假设手腕和原定轨迹之间连着一根看不见的弹簧。桌面把手腕往上顶，弹簧就往下拉。我们可以在程序里规定这根弹簧有多硬。</p>
+<p>比如刚度设成 400 N/m，每偏离 1 毫米就多拉 0.4 N。等手腕停稳，看看它比原来的位置高多少。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>方法</th><th>核心关系</th><th>常见实现条件</th></tr></thead>
+<thead><tr><th style="text-align:right">手腕上移</th><th style="text-align:right">海绵比原来多压了</th><th style="text-align:right">虚拟弹簧多往下拉</th></tr></thead>
 <tbody>
-<tr><td>阻抗</td><td>运动偏差产生期望作用力或力矩</td><td>可用的力矩接口，或厂商提供的阻抗模式</td></tr>
-<tr><td>导纳</td><td>测得的外力产生运动修正</td><td>力反馈与可跟踪的位置 / 速度接口</td></tr>
-<tr><td>力位混合</td><td>在任务坐标系中分别指定力与运动目标</td><td>明确的接触几何与相应控制接口</td></tr>
+<tr><td style="text-align:right">0 mm</td><td style="text-align:right">2 mm</td><td style="text-align:right">0 N</td></tr>
+<tr><td style="text-align:right">1 mm</td><td style="text-align:right">1 mm</td><td style="text-align:right">0.4 N</td></tr>
+<tr><td style="text-align:right">2 mm</td><td style="text-align:right">0 mm</td><td style="text-align:right">0.8 N</td></tr>
 </tbody></table></div>
-<p>这些分类不意味着某一种方式天然稳定。离散周期、延迟、滤波、饱和、环境刚度和内环行为，都属于闭环的一部分。</p>
+<p>三行都假设手腕已经停稳，手腕上移的距离加上海绵多压缩的距离，刚好是 2 毫米。最后一列只算程序里这根弹簧的增量。要知道海绵实际压着桌子多大的力，还得知道原来压了多少、海绵有多软。这里先忽略手腕转动和其他部件的变形。</p>
+<p>从手腕偏了多少，算出该往回拉多用力，这就是一种简单的<strong>阻抗控制</strong>。如果手里的机械臂只接受位置指令，倒是有个力传感器可读，可以换个方向算。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>你手上有的量</th><th>下一步算什么</th><th>常用做法</th></tr></thead>
+<tbody>
+<tr><td>手腕的位置和速度</td><td>产生多大的恢复力，再换成关节力矩</td><td>阻抗</td></tr>
+<tr><td>测得的力和期望力相差多少</td><td>给位置控制器的新目标</td><td>导纳</td></tr>
+<tr><td>沿桌面要走的路径、垂直桌面要维持的力</td><td>哪些方向跟踪运动，哪些方向跟踪力</td><td>力位混合</td></tr>
+</tbody></table></div>
+<p>前两行可以对着同一根弹簧来理解。第三行关心方向。擦桌子时，手腕愿意上下让一让，沿桌面该擦到的地方仍然要擦到。</p>
 <h2 id="先把符号与单位写对">先把符号与单位写对<a class="heading-anchor" href="#先把符号与单位写对" aria-label="锚点">#</a></h2>
-<p>对单个平移方向，定义偏差 <span class="math-wrap"><span class="math-inline" data-tex="e=x-x_d">e=x-x_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="F_{ext}">F_{ext}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 表示环境施加在机器人上的力。一个期望的阻抗关系是：</p>
+<p>约定向上为正。实际高度减去目标高度，得到偏差 <span class="math-wrap"><span class="math-inline" data-tex="e=x-x_d">e=x-x_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。手腕高了 2 毫米，就把 <strong>+0.002 米</strong> 代进去。弹簧给出的力是 <span class="math-wrap"><span class="math-inline" data-tex="-400\times 0.002=-0.8">-400\times 0.002=-0.8</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> N，负号表示向下。</p>
+<p>现在让手腕动起来。同样在目标上方 2 毫米，手腕可能还在被顶起，也可能正往回落。希望它回到目标附近能停住，可以再加一项专门阻碍相对运动的力，叫阻尼。目标高度固定时，手腕往上走，阻尼朝下。手腕往下走，阻尼就朝上。</p>
+<details class="article-derivation">
+<summary>怎样从这根弹簧写到关节力矩？</summary>
+<p>如果还想指定受到外力时手腕加速有多快，可以把期望的运动关系写成</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="M_d\ddot e+D_d\dot e+K_de=F_{ext}">$$M_d\ddot e+D_d\dot e+K_de=F_{ext}$$</div></div>
-<p>三项单位都是牛顿：<span class="math-wrap"><span class="math-inline" data-tex="M_d">M_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是 kg，<span class="math-wrap"><span class="math-inline" data-tex="D_d">D_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是 N·s/m，<span class="math-wrap"><span class="math-inline" data-tex="K_d">K_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是 N/m。改变外力的正方向时，方程右侧符号也必须随之改变。</p>
-<p>对于简单的笛卡尔弹簧阻尼控制，先生成作用力，再用雅可比转置映射到关节力矩：</p>
-<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\mathbf F_{cmd}=-\mathbf K\mathbf e-\mathbf D\dot{\mathbf e},\qquad \boldsymbol\tau=\mathbf J^\top\mathbf F_{cmd}+\boldsymbol\tau_{comp}">$$\mathbf F_{cmd}=-\mathbf K\mathbf e-\mathbf D\dot{\mathbf e},\qquad \boldsymbol\tau=\mathbf J^\top\mathbf F_{cmd}+\boldsymbol\tau_{comp}$$</div></div>
-<p>不能把笛卡尔加速度直接乘 <span class="math-wrap"><span class="math-inline" data-tex="J^\top">J^\top</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 当成关节力矩。完整惯量整形还需要动力学推导；上式只是弹簧阻尼形式，不承诺任意期望惯量都能被准确实现。</p>
-<p>补偿项由接口约定决定。驱动已补偿重力时，再加一遍重力会出错。可对照 <a href="https://frankarobotics.github.io/libfranka/0.15.0/cartesian_impedance_control_8cpp-example.html" target="_blank" rel="noopener">libfranka 的无惯量整形阻抗示例</a>，理解它的误差、雅可比与补偿项约定。</p>
+<p>这里 <span class="math-wrap"><span class="math-inline" data-tex="F_{ext}">F_{ext}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是环境作用在机器人上的力。质量 <span class="math-wrap"><span class="math-inline" data-tex="M_d">M_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 用 kg，阻尼 <span class="math-wrap"><span class="math-inline" data-tex="D_d">D_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 用 N·s/m，刚度 <span class="math-wrap"><span class="math-inline" data-tex="K_d">K_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 用 N/m。左边每一项算出来都是牛顿。</p>
+<p>只实现弹簧和阻尼时，可以先算末端的指令力，再用雅可比矩阵的转置换成关节力矩。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
+\mathbf F_{cmd}&amp;=-\mathbf K\mathbf e-\mathbf D\dot{\mathbf e}\\
+\boldsymbol\tau&amp;=\mathbf J^\top\mathbf F_{cmd}+\boldsymbol\tau_{comp}
+\end{aligned}">$$\begin{aligned}
+\mathbf F_{cmd}&amp;=-\mathbf K\mathbf e-\mathbf D\dot{\mathbf e}\\
+\boldsymbol\tau&amp;=\mathbf J^\top\mathbf F_{cmd}+\boldsymbol\tau_{comp}
+\end{aligned}$$</div></div>
+<p><span class="math-wrap"><span class="math-inline" data-tex="J^\top">J^\top</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 在这里接收的是力。直接把加速度乘上去，单位就对不上。要让机器人表现出任意指定的惯量，还需要结合机器人本身的动力学来设计控制器。</p>
+<p>读 <a href="https://frankarobotics.github.io/libfranka/0.15.0/cartesian_impedance_control_8cpp-example.html" target="_blank" rel="noopener">libfranka 的阻抗示例</a> 时，可以从输出力矩往前找误差、雅可比和补偿项。特别留意驱动已经补偿了哪些力，重力补偿重复加一次也会造成偏差。</p>
+</details>
 <h3 id="先用一个滑块感受阻尼">先用一个滑块感受阻尼<a class="heading-anchor" href="#先用一个滑块感受阻尼" aria-label="锚点">#</a></h3>
-<p>下面把质量固定为 <strong>1 kg</strong>，让简化执行器跟踪 <strong>1 cm</strong> 的位置阶跃：<span class="math-wrap"><span class="math-inline" data-tex="m\ddot x=K(x_d-x)-D\dot x">m\ddot x=K(x_d-x)-D\dot x</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，其中 <span class="math-wrap"><span class="math-inline" data-tex="D=2\zeta\sqrt{mK}">D=2\zeta\sqrt{mK}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。先点运行，再开始；改变参数会清空曲线并暂停，以相同起点重新比较。这里没有接触环境或驱动内环，不能把结果直接当成机械臂参数。</p>
+<p>点「运行」，再点「开始」。先让质量为 1 kg 的滑块从 0 走到 <strong>10 毫米</strong>。青线是它走到的位置，虚线是目标。刚度留在 16 N/m，只改阻尼比。每次改完都从头开始。</p>
+<ul><li>保持默认的 0.35，滑块第一次冲到约 <strong>13.08 毫米</strong>，多走了 30.8%。</li><li>调到 1，青线从下方靠近虚线。第 1 秒时走到了约 9.08 毫米。</li><li>调到 2，还是没越过虚线，可第 1 秒只走了约 6.32 毫米。阻尼大了，走向目标的过程也慢了下来。</li></ul>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js">demo<span class="tok-punct">.</span>root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
 &lt;style&gt;.damping-demo{font:13px/1.5 system-ui}.damping-demo canvas{width:100%;height:auto;background:#0c1624;border-radius:12px}.damping-fields{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.damping-fields label{flex:1;min-width:130px;display:grid;gap:3px}.damping-fields input{width:100%}.damping-actions{display:flex;gap:7px;flex-wrap:wrap}.damping-message{min-height:38px;margin:8px 0 0;font-size:12px}&lt;/style&gt;
 &lt;section class=&quot;damping-demo&quot; aria-label=&quot;阻尼响应实验&quot;&gt;
@@ -399,9 +414,9 @@
 <span class="tok-function">dampingNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;reset&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>onclick<span class="tok-operator">=</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-operator">=&gt;</span><span class="tok-function">resetDamping</span><span class="tok-punct">(</span>true<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-function">dampingNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;z&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>oninput<span class="tok-operator">=</span><span class="tok-function">dampingNode</span><span class="tok-punct">(</span><span class="tok-string">&#x27;k&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">.</span>oninput<span class="tok-operator">=</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-operator">=&gt;</span><span class="tok-function">resetDamping</span><span class="tok-punct">(</span>false<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-function">drawDamping</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"demo.root.innerHTML = `\n\u003cstyle>.damping-demo{font:13px/1.5 system-ui}.damping-demo canvas{width:100%;height:auto;background:#0c1624;border-radius:12px}.damping-fields{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.damping-fields label{flex:1;min-width:130px;display:grid;gap:3px}.damping-fields input{width:100%}.damping-actions{display:flex;gap:7px;flex-wrap:wrap}.damping-message{min-height:38px;margin:8px 0 0;font-size:12px}\u003c/style>\n\u003csection class=\"damping-demo\" aria-label=\"阻尼响应实验\">\n \u003ccanvas id=\"damping-canvas\" width=\"640\" height=\"180\" role=\"img\" aria-label=\"一厘米位置阶跃响应，青色为位置，虚线为目标\">\u003c/canvas>\n \u003cdiv class=\"damping-fields\">\u003clabel>阻尼比 ζ \u003coutput id=\"damping-z-value\">\u003c/output>\u003cinput id=\"damping-z\" aria-label=\"阻尼比\" type=\"range\" min=\"0.1\" max=\"2\" step=\"0.05\" value=\"0.35\">\u003c/label>\u003clabel>刚度 K \u003coutput id=\"damping-k-value\">\u003c/output>\u003cinput id=\"damping-k\" aria-label=\"刚度，牛顿每米\" type=\"range\" min=\"4\" max=\"64\" step=\"1\" value=\"16\">\u003c/label>\u003c/div>\n \u003cdiv class=\"damping-actions\">\u003cbutton id=\"damping-start\" type=\"button\">开始\u003c/button>\u003cbutton id=\"damping-pause\" type=\"button\" disabled>暂停\u003c/button>\u003cbutton id=\"damping-reset\" type=\"button\">重置参数\u003c/button>\u003c/div>\n \u003cp id=\"damping-metrics\" class=\"demo-readout\">\u003c/p>\u003cp id=\"damping-status\" class=\"damping-message\" role=\"status\" aria-live=\"polite\">用方向键或触屏调滑块，再开始观察 6 秒响应。\u003c/p>\n\u003c/section>`;\nconst dampingNode = id => demo.root.querySelector('#damping-' + id);\nconst dampingCanvas = dampingNode('canvas'), dampingPaint = dampingCanvas.getContext('2d');\nfunction newDamping() { return { x: 0, v: 0, steps: 0, time: 0, pending: 0, peak: 0, trace: [{t:0,x:0}], mode: 'ready' }; }\nfunction dampingParameters() {\n const k = Number(dampingNode('k').value), zeta = Number(dampingNode('z').value);\n return { k, zeta, d: 2 * zeta * Math.sqrt(k) };\n}\nfunction stepDamping(s, p) {\n if (s.mode !== 'running') return;\n const dt = 0.005, target = 0.01;\n s.v += (p.k * (target - s.x) - p.d * s.v) * dt; s.x += s.v * dt;\n s.steps += 1; s.time = s.steps * dt; s.peak = Math.max(s.peak, s.x);\n if (s.steps % 4 === 0) s.trace.push({ t: s.time, x: s.x });\n if (s.steps >= 1200) s.mode = 'done';\n}\nlet damping = newDamping();\nfunction drawDamping() {\n const g = dampingPaint, p = dampingParameters(), mapX = t => 44 + t / 6 * 572, mapY = x => 151 - x / 0.02 * 124;\n g.clearRect(0,0,640,180); g.font='11px system-ui'; g.fillStyle='#b6c8da';\n g.fillText('位置 / mm',12,16); g.fillText('0',42,172); g.fillText('3',328,172); g.fillText('6 s',594,172);\n for (const y of [0,0.01,0.02]) {g.strokeStyle='#294052';g.beginPath();g.moveTo(44,mapY(y));g.lineTo(616,mapY(y));g.stroke();g.fillText(String(y*1000),14,mapY(y)+4);}\n g.strokeStyle='#d8b570';g.setLineDash([4,5]);g.beginPath();g.moveTo(44,mapY(0.01));g.lineTo(616,mapY(0.01));g.stroke();g.setLineDash([]);\n g.strokeStyle='#6de0c4';g.lineWidth=2;g.beginPath();damping.trace.forEach((s,i)=>{i?g.lineTo(mapX(s.t),mapY(s.x)):g.moveTo(mapX(s.t),mapY(s.x));});g.stroke();g.lineWidth=1;\n dampingNode('z-value').textContent=p.zeta.toFixed(2);dampingNode('k-value').textContent=p.k+' N/m';\n dampingNode('metrics').textContent='D = '+p.d.toFixed(2)+' N·s/m · 超调 '+(Math.max(0,damping.peak/0.01-1)*100).toFixed(1)+'% · 误差 '+(Math.abs(0.01-damping.x)*1000).toFixed(2)+' mm';\n dampingNode('pause').disabled=damping.mode!=='running'; dampingNode('start').disabled=damping.mode==='running';\n dampingNode('start').textContent=damping.mode==='paused'?'继续':'开始';\n}\nconst dampingLoop=demo.animate(({delta})=>{\n damping.pending+=delta;const p=dampingParameters();\n while(damping.pending+1e-12>=0.005&&damping.mode==='running'){damping.pending-=0.005;stepDamping(damping,p);}\n drawDamping();if(damping.mode==='done'){dampingNode('status').textContent='6 秒记录结束。试试 ζ = 0.2、1、2，比较振荡与接近目标的速度。';return false;}\n});\nfunction resetDamping(defaults){dampingLoop.reset();if(defaults){dampingNode('z').value='0.35';dampingNode('k').value='16';}damping=newDamping();drawDamping();dampingNode('status').textContent='已准备新实验，点击开始。参数只用于简化模型。';}\ndampingNode('start').onclick=()=>{if(damping.mode==='done')resetDamping(false);damping.mode='running';drawDamping();dampingNode('status').textContent='计算中；青色为真实位置，虚线为目标。';dampingLoop.start();};\ndampingNode('pause').onclick=()=>{if(damping.mode!=='running')return;dampingLoop.pause();damping.mode='paused';drawDamping();dampingNode('status').textContent='已暂停，曲线与参数保留。';};\ndampingNode('reset').onclick=()=>resetDamping(true);\ndampingNode('z').oninput=dampingNode('k').oninput=()=>resetDamping(false);\ndrawDamping();"</script></div>
-<p>加入负载、反馈延迟或测量噪声后，同一组参数会有什么变化？可以到 <a href="/lab/#把控制环调稳">机器人实验室</a> 继续挑战。</p>
+<p>这个实验把海绵和桌子都拿走了，滑块只受虚拟弹簧和阻尼的作用。想看换了负载或反馈晚到时的曲线，可以去<a href="/lab/#把控制环调稳">机器人实验室</a>。</p>
 <h2 id="一个可运行的一维计算">一个可运行的一维计算<a class="heading-anchor" href="#一个可运行的一维计算" aria-label="锚点">#</a></h2>
-<p>下面使用 Python 3 标准库，展示偏差与阻尼如何改变指令力。它只做数值计算，不连接机器人。</p>
+<p>再做一次更短的实验。只取同一个位置，把速度反过来，看指令力会差多少。下面用 Python 3 标准库计算，质量换成 2 kg，刚度回到 400 N/m，阻尼比取 1。</p>
 <div class="code-block" data-lang="python" data-lines="13"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> math
 
 <span class="tok-keyword">def</span> <span class="tok-function">spring_damper</span><span class="tok-punct">(</span>error_m<span class="tok-punct">,</span> velocity_mps<span class="tok-punct">,</span> stiffness<span class="tok-punct">,</span> mass<span class="tok-punct">,</span> zeta<span class="tok-operator">=</span><span class="tok-number">1.0</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
@@ -415,26 +430,46 @@
 
 force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span> <span class="tok-function">spring_damper</span><span class="tok-punct">(</span><span class="tok-number">0.01</span><span class="tok-punct">,</span> <span class="tok-number">0.02</span><span class="tok-punct">,</span> <span class="tok-number">400.0</span><span class="tok-punct">,</span> <span class="tok-number">2.0</span><span class="tok-punct">)</span>
 <span class="tok-builtin">print</span><span class="tok-punct">(</span><span class="tok-string">f&#x27;D = {damping:.3f} N·s/m, F = {force:.3f} N&#x27;</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>运行结果为 <code>D = 56.569 N·s/m, F = -5.131 N</code>。单独看弹簧项，位置正偏 1 cm 产生 −4 N；速度为正，说明偏差还在增大，阻尼再贡献约 −1.131 N。把速度改成 −0.02 m/s，阻尼就会抵消一部分恢复力，合力变成约 −2.869 N。两次计算的位置完全相同，差别来自运动方向。</p>
-<p>这里的临界阻尼公式针对解耦的标量二阶模型。不要把矩阵乘积的逐元素平方根直接推广到任意耦合的六维系统。平移与转动的单位不同，姿态误差也需要合适的旋转表示。</p>
+<p>先运行原版，再把最后一次调用里的 <code>0.02</code> 改成 <code>-0.02</code>，也可以点代码旁的「对比」查看要改哪一处。两次算出的阻尼系数都是 56.569 N·s/m。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>高出目标 1 cm 时</th><th style="text-align:right">弹簧力</th><th style="text-align:right">阻尼力</th><th style="text-align:right">合力</th></tr></thead>
+<tbody>
+<tr><td>还在上升，+0.02 m/s</td><td style="text-align:right">−4 N</td><td style="text-align:right">−1.131 N</td><td style="text-align:right">−5.131 N</td></tr>
+<tr><td>已经往回落，−0.02 m/s</td><td style="text-align:right">−4 N</td><td style="text-align:right">+1.131 N</td><td style="text-align:right">−2.869 N</td></tr>
+</tbody></table></div>
+<p>两个位置读数一模一样。只看位置误差，很难解释为什么第二次向下拉的力小了。把速度一起记下来，就能看见阻尼在帮它减速。</p>
+<p>这里用 <span class="math-wrap"><span class="math-inline" data-tex="D=2\zeta\sqrt{mK}">D=2\zeta\sqrt{mK}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 计算阻尼系数，<span class="math-wrap"><span class="math-inline" data-tex="\zeta">\zeta</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 就是滑块实验里的阻尼比。这个公式适用于单个独立方向。六个方向互相耦合时，不能照着对矩阵逐项开平方，转动还涉及姿态表示和不同的单位。</p>
 <h2 id="导纳把力反馈变成运动参考">导纳：把力反馈变成运动参考<a class="heading-anchor" href="#导纳把力反馈变成运动参考" aria-label="锚点">#</a></h2>
-<p>一种一维形式为：</p>
-<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="M_d\ddot x_r+D_d\dot x_r+K_d(x_r-x_0)=F_{ext}-F_d">$$M_d\ddot x_r+D_d\dot x_r+K_d(x_r-x_0)=F_{ext}-F_d$$</div></div>
-<p>这里 <span class="math-wrap"><span class="math-inline" data-tex="x_0">x_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是初始参考位置，<span class="math-wrap"><span class="math-inline" data-tex="x_r">x_r</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是修正后的运动参考，<span class="math-wrap"><span class="math-inline" data-tex="F_d">F_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是与测得外力同号约定的期望力。举例来说，若恒定的力差为 +2 N、刚度为 400 N/m，把速度与加速度都置零，就得到相对初始参考的静态偏移 +5 mm。这个量描述外环给出的位置修正，实际位置还取决于内环跟踪。离散实现需要明确积分方法和实际采样周期，并限制参考速度、加速度与可达位置。</p>
-<p>当位置内环无法及时跟随，外环积累的位移可能在稍后集中释放。调低增益不能替代对延迟、内环带宽、饱和与积分状态的检查。</p>
+<p>换一台只能接收位置指令的机械臂。你算出了 −0.8 N，却没有地方填这个数。现在看手腕上的力传感器，假设桌子向上顶的力比希望的多了 2 N。下一条位置指令该往哪儿改？</p>
+<p>手往上抬，海绵就会松一点。仍然借用刚度为 400 N/m 的虚拟弹簧，反过来做除法。假如这 2 N 的差一直保持到模型静止，参考位置会往上移 <span class="math-wrap"><span class="math-inline" data-tex="2/400=0.005">2/400=0.005</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 米，也就是 <strong>5 毫米</strong>。</p>
+<p>为什么桌面只高了 2 毫米，这里却算出 5 毫米？这一次给定的是一个持续的力差。真去擦桌子，刚抬起一点，海绵的压缩量就变了，下一次测到的力差也会变。5 毫米是用来核对单位和方向的静态结果。</p>
+<details class="article-derivation">
+<summary>每次读到新的力，怎样更新位置参考？</summary>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\begin{aligned}
+F_{ext}-F_d&amp;=M_d\ddot x_r+D_d\dot x_r\\
+&amp;\quad+K_d(x_r-x_0)
+\end{aligned}">$$\begin{aligned}
+F_{ext}-F_d&amp;=M_d\ddot x_r+D_d\dot x_r\\
+&amp;\quad+K_d(x_r-x_0)
+\end{aligned}$$</div></div>
+<p><span class="math-wrap"><span class="math-inline" data-tex="x_0">x_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是原始参考位置，<span class="math-wrap"><span class="math-inline" data-tex="x_r">x_r</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是修正后准备交给位置控制器的目标。测得的外力 <span class="math-wrap"><span class="math-inline" data-tex="F_{ext}">F_{ext}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和期望力 <span class="math-wrap"><span class="math-inline" data-tex="F_d">F_d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 都以向上为正。把速度和加速度置零，就得到刚才那道除法。</p>
+<p>运动中要根据实际采样间隔积分，同时限制参考位置、速度和加速度。把 <span class="math-wrap"><span class="math-inline" data-tex="x_r">x_r</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和实际位置画在一起。如果参考已经抬高，手腕还没动，外环可能一直在累积修正。等内环跟上，就容易一下子抬过头。此时要检查延迟、内环带宽、饱和和积分状态。</p>
+</details>
 <h2 id="力位混合先选对坐标系">力位混合：先选对坐标系<a class="heading-anchor" href="#力位混合先选对坐标系" aria-label="锚点">#</a></h2>
-<p>沿平面移动时，可以让法向跟踪力，切向跟踪运动。在接触坐标系中，用选择矩阵划分方向，再将力和运动量一致地变换到控制坐标系。</p>
-<p>回到擦桌子的例子。如果桌面倾斜了，接触法向也跟着转。直接沿世界坐标的竖直轴施力，就会把一部分力分到桌面切向。检查控制日志时，应先把测得的力投影到桌面法向，再比较目标压力。</p>
-<p>仅凭几个有摩擦的接触力样本，不一定能准确估计表面法向。几何模型、标定误差、摩擦与传感器偏置都可能影响结果。初次接触与稳定接触也应作为不同阶段处理。</p>
+<p>把桌子的一头垫高。假如手腕还沿水平直线往前走，越靠近高处，海绵就会被压得越扁。即便力传感器的竖直读数没变，垂直桌面的力也未必没变。</p>
+<p>在桌面上画两根箭头，一根沿着要擦的路线，另一根垂直桌面向外。沿第一根箭头检查走到了哪里，沿第二根箭头检查压了多紧。实际计算时，把测得的力投影到桌面法向，再同目标力比较。控制器可以用选择矩阵把各个方向分给力控制和运动控制。</p>
+<p>海绵擦过桌面还有摩擦力。把测得的合力箭头直接当作桌面法向，方向就可能偏掉。需要另行核对桌面几何、标定和传感器零偏。</p>
 <h2 id="参数调试的顺序">参数调试的顺序<a class="heading-anchor" href="#参数调试的顺序" aria-label="锚点">#</a></h2>
-<ol><li>核对坐标系、力的正负号、传感器零偏、工具质量与重心补偿。</li><li>在可控条件下验证单轴运动，记录实际周期、力反馈和驱动饱和。</li><li>由允许位移与任务力范围估计刚度，再按简化模型选择阻尼起点。</li><li>观察接触与脱离接触的瞬态，检查滤波延迟和积分残留。</li><li>再扩展到耦合方向与完整任务，保留各阶段的配置和记录。</li></ol>
-<p>零刚度在自由方向或拖动模式中可以有意义，不会自动导致雅可比伪逆发散；但它也意味着没有位置恢复力，必须处理漂移、速度和工作空间限制。旋转刚度是否为零同样由任务决定。</p>
-<p>先把接触力放在一边，单独检查运动参考。选「越界」后，途经点超出了机械臂的可达范围。即使只考虑几何关系，末端也会留下误差。调低 B 点，看看误差在哪个高度消失。</p>
+<p>假如日志里显示「越往前擦，力越大」，可以先把力的曲线暂时关掉，只看运动。点下面的「越界」，看看途经点 B。调低 B 点，找出末端刚好能跟上目标的高度。</p>
 <section class="mujoco-embed lab-embed" data-lab-tool="trajectory" aria-label="机械臂轨迹规划"><div class="mujoco-embed-intro"><span class="mujoco-tag">ROBOT LAB · 交互实验</span><h3>机械臂轨迹规划</h3><div class="mujoco-embed-actions"><button type="button" data-lab-load>加载实验</button><a href="/lab/kinematics/?scene=trajectory" data-lab-link="trajectory" target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">点击加载后即可在这里调节参数，观察变化。</p></div><div data-lab-mount hidden></div><button class="mujoco-unload" type="button" data-lab-unload hidden>关闭实验并释放资源</button></section>
+<p>这次实验连桌子都没有，末端也可能跟不上。遇到同样的现象，先检查目标是否可达。再把原始目标、修正目标和手腕实测位置画在一起，就能分清是哪两条曲线先分开。</p>
+<p>回到接触实验，按顺序核对坐标方向、传感器零点、工具质量和重心补偿。比较单个方向的响应时，保留实际周期、接触力、速度和驱动饱和记录。再按允许的偏移和力的范围估算刚度，一次只改一个参数。</p>
+<p>某个方向的刚度设成零，手腕在这个方向就少了把它拉回原位的力。拖动时这可能正合需要，同时要考虑漂移、速度和工作空间限制。能否求出雅可比的伪逆是另一个问题。</p>
 <h2 id="评价一次接触任务">评价一次接触任务<a class="heading-anchor" href="#评价一次接触任务" aria-label="锚点">#</a></h2>
-<p>同时记录峰值力、稳态误差、超调、饱和次数、完成时间和失败原因。比较不同参数时保持工具、工件、接触速度与误差分布一致，并给出试验次数。</p>
-<p>低刚度能改善某些装配误差下的顺应性，却不保证任务更快；力矩限幅也不等于精确限制接触力。应通过对应硬件上的反馈与验证来判断。</p>
-<p>继续阅读：<a href="/projects/arm-impedance-ctrl/">机械臂控制项目</a> · <a href="/docs/camera-handeye-calibration/">相机与手眼标定</a>。</p>
+<p>擦完整张桌子，平均力刚好等于目标，结果就算好吗？如果海绵刚碰到桌子时砸得很重，随后又有一段悬了空，平均值也可能很漂亮。</p>
+<p>把记录分成三段看。刚碰到时查峰值和超调，沿桌面走时查稳态力误差和漏擦的位置，离开时看手腕有没有突然弹起。比较两套参数要用同样的工具、工件、接触速度和高度误差范围，列出试验次数、完成时间、饱和次数和失败原因。</p>
+<p>文中的数字只用于一维模型。实际接触还取决于工具、环境、驱动响应和保护机制，关节力矩限幅也不能直接当作末端接触力上限。</p>
+<p>相关项目有<a href="/projects/arm-impedance-ctrl/">机械臂控制</a>和<a href="/docs/camera-handeye-calibration/">相机与手眼标定</a>。</p>
 </div>
       <script type="application/json" id="study-data">{"examples":{"1":{"steps":[{"start":1,"end":1,"text":"使用标准库检查数值并计算平方根。"},{"start":3,"end":3,"text":"接口统一使用米、米每秒和千克，阻尼比默认是 1。"},{"start":4,"end":5,"text":"拒绝无穷大和非数，避免错误值传到输出。"},{"start":6,"end":7,"text":"质量必须为正，刚度和阻尼比允许为零。"},{"start":8,"end":8,"text":"固定质量和刚度后，阻尼系数随阻尼比成正比。"},{"start":9,"end":9,"text":"恢复力反向拉回位置，阻尼项始终抵消速度。"},{"start":10,"end":10,"text":"返回指令力和阻尼系数，便于分别检查。"},{"start":12,"end":12,"text":"正偏 1 厘米且继续远离目标，两个力分量同向。"},{"start":13,"end":13,"text":"打印三位小数与单位。切到对比，把速度方向反过来。"}],"variant":["0.01, 0.02","0.01, -0.02"]}},"symbols":{"":{"e":"实际位置相对目标位置的偏差","x":"位置，带下标时区分目标和参考","M":"期望惯量","m":"一维模型质量，单位为千克","D":"阻尼系数，平移方向用 N·s/m","K":"刚度，平移方向用 N/m","ζ":"阻尼比，临界阻尼时等于 1","F":"力，下标区分外力、指令力和期望力","J":"末端雅可比，把关节速度映射到末端速度","τ":"关节力矩，单位为 N·m"}},"anchors":["三种方式输入和输出不同","先把符号与单位写对","一个可运行的一维计算","导纳把力反馈变成运动参考","力位混合先选对坐标系","参数调试的顺序","评价一次接触任务"]}</script>
 
@@ -472,9 +507,9 @@ force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="29" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
+      <article class="card post-card reveal" data-tiltable data-minutes="36" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
   
-  <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span></a>
+  <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -494,17 +529,17 @@ force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/全身控制/">全身控制</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
       
-      <h3 class="card-title">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</h3>
-      <p class="card-summary">从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。</p>
+      <h3 class="card-title">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</h3>
+      <p class="card-summary">只伸胳膊还差 30 多厘米，腰腿一动就够到了。在 MuJoCo 里回放 G2 的全身 MPC 实验，比较停车和移动时的手部误差。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>29 分钟</span>
+        <span>36 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 的双手再往前 60 厘米，底盘该动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 把横杆往前送 60 厘米，底盘要动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -519,9 +554,9 @@ force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="14" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
+<article class="card post-card reveal" data-tiltable data-minutes="18" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
   
-  <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span></a>
+  <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">ServoID 测到的 15.52 毫秒，都是延迟吗？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -541,17 +576,17 @@ force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span
         <a class="pill" href="/tags/系统辨识/">系统辨识</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
       
-      <h3 class="card-title">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</h3>
-      <p class="card-summary">用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。</p>
+      <h3 class="card-title">ServoID 测到的 15.52 毫秒，都是延迟吗？</h3>
+      <p class="card-summary">仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>14 分钟</span>
+        <span>18 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · ServoID 测到的 15.52 毫秒，都是延迟吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -566,9 +601,9 @@ force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
+<article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
   
-  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 从公式到求解器，两步走多远</span></a>
+  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 只走第一步，为什么要算第二步？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -588,17 +623,17 @@ force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
       </div>
       
-      <h3 class="card-title">MPC 从公式到求解器，两步走多远</h3>
-      <p class="card-summary">第一步碰到限幅，第二步还按原计划走吗？拖动可行域，手算最优点，再用 OSQP 复核。</p>
+      <h3 class="card-title">MPC 只走第一步，为什么要算第二步？</h3>
+      <p class="card-summary">滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>4 分钟</span>
+        <span>6 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · MPC 从公式到求解器，两步走多远" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -679,19 +714,19 @@ force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span
       <h4>推荐阅读</h4>
       
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
-        <span class="t">精灵 G2 的双手再往前 60 厘米，底盘该动吗？</span>
+        <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
+        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
       <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1191,15 +1226,15 @@ force<span class="tok-punct">,</span> damping <span class="tok-operator">=</span
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=01c11203" defer></script>
-<script src="/assets/library.js?v=01c11203" defer></script>
-<script src="/assets/annotation-sync.js?v=01c11203" defer></script>
-<script src="/assets/study.js?v=01c11203" defer></script>
-<script src="/assets/demo.js?v=01c11203" defer></script>
-<script src="/assets/lab-embed.js?v=01c11203" defer></script>
-<script src="/assets/math.js?v=01c11203" defer></script>
+<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/library.js?v=a43af008" defer></script>
+<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
+<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/lab-embed.js?v=a43af008" defer></script>
+<script src="/assets/math.js?v=a43af008" defer></script>
 
-<script src="/assets/reading.js?v=01c11203" defer></script>
+<script src="/assets/reading.js?v=a43af008" defer></script>
 </body>
 </html>
 

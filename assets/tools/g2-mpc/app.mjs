@@ -127,6 +127,7 @@ function show(i){
   timeline.style.setProperty('--fill',(index/last*100)+'%');
   $('clock').value=seconds(f.t)+' / '+seconds(r.frames[last].t)+' s';
   $('left').textContent=fmt(f.errors[0]);$('right').textContent=fmt(f.errors[1]);
+  $('err').textContent=fmt(f.err);$('ik').textContent=fmt(f.ikErr);
   $('com').textContent=fmt(f.margin);$('base').textContent=fmt(f.path);
   $('mark').textContent='G2 · '+(index>r.n?'保持目标':'轨迹跟踪')+(view.type==='3D'?'':' · 投影');
   view.draw(r.frames,index);drawPlot();joints();
@@ -202,7 +203,10 @@ function finished({out,errors:bad}){
   if(!mode){controls(true);status.textContent='无有效回放';return;}
   index=0;controls(false);choose(mode);
   status.textContent=changed?'参数已改，请重算':('预瞄 '+(settings.look*20)+' ms · '+(settings.lag===1?'标称响应':'慢响应')+(settings.budget>400?' · 4,000 轮上限':''));
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)seek(byMode().n);
+  // Article links point to a measured sample. A subsequent run uses normal playback.
+  const frame=params.get('frame');
+  if(request===1 && /^\d{1,3}$/.test(frame) && Number(frame)<byMode().frames.length)seek(Number(frame));
+  else if(matchMedia('(prefers-reduced-motion: reduce)').matches)seek(byMode().n);
   else playing(true);
 }
 function dispatch(){
@@ -272,6 +276,10 @@ async function start(){
   new ResizeObserver(drawPlot).observe(canvas);
   new MutationObserver(drawPlot).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode','data-theme']});
   preset(params.get('case')||'far');
+  if(params.get('preview')==='0'){
+    form.elements.preview.checked=false;
+    $('advanced').open=true;
+  }
   dispatch();
 }
 if(embedded){
