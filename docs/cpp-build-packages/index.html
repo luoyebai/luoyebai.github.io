@@ -34,13 +34,13 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"C++ 的构建与包管理","url":"https://luoyebai.github.io/docs/cpp-build-packages/","inLanguage":"zh-CN","description":"从一个整数限幅函数出发，搭起 CMake 库、应用和 CTest 测试。故意改错一行验证测试，再用 vcpkg 或 Conan 给应用接入 fmt。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/cpp-build-packages/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=a43af008">
+<link rel="stylesheet" href="/assets/docs.css?v=eaf2b3be">
 
 
 
@@ -103,18 +103,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -335,7 +325,7 @@
 <div class="deck-fragment"><p>一个函数负责把输入限制在区间内。上限明明是 10，传入 12 却还是得到 12。<strong>谁能抓住这个错误？</strong></p>
 <p>让应用和测试链接同一个库，再故意改错函数，看看会发生什么。</p></div>
 <div class="deck-fragment"><p>使用 C++17 编译器和 CMake 3.20 或更高版本。下载后，除 fmt 扩展外均可离线练习。</p></div>
-<div class="deck-fragment"><figure class="deck-meme"><img width="318" height="314" loading="lazy" src="/assets/docs/memes/bot-parcels.webp" alt="机器人抱着一摞包裹" decoding="async"><figcaption>一个库，两位收件人。应用和测试都要签收。</figcaption></figure></div></div>
+<div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img src="/assets/docs/brand/cmake.svg" alt="CMake 标志" decoding="async"><figcaption>改坏库里的函数，应用和测试会一起发现吗？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
@@ -429,7 +419,7 @@ ctest <span class="tok-operator">--</span>test-dir build <span class="tok-operat
 <div class="deck-fragment"><p>先测区间内、低于下界和高于上界的输入，再试试两端相等和上下界反转。</p></div>
 <div class="deck-fragment"><ol><li>把 <code>src/clamp.cpp</code> 的 <code>return high;</code> 改成 <code>return value;</code>。</li><li>重新构建，运行 CTest。</li><li>预期仅 <code>above range</code> 和 <code>maximum int</code> 失败。</li></ol></div>
 <div class="deck-fragment"><p>恢复原实现后，<strong>先构建，再测试</strong>。只跑 <code>ctest</code> 会重测旧程序。</p></div>
-<div class="deck-fragment"><figure class="deck-meme"><img width="313" height="314" loading="lazy" src="/assets/docs/memes/bot-green.webp" alt="冒烟的机器人高举绿色对勾" decoding="async"><figcaption>测试全绿！原来 NDEBUG 给 assert 放了假。</figcaption></figure></div></div>
+<div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img width="360" height="405" loading="lazy" src="/assets/docs/brand/cpp.png" alt="C++ 标志" decoding="async"><figcaption>把 assert 去掉，故意写错的那两项还能报错吗？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="8"
@@ -488,7 +478,7 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
 <div class="deck-fragment"><ul><li>Debug / Release、静态或动态链接等选项。</li></ul></div>
 <div class="deck-fragment"><ul><li>同一套配置下的测试结果。</li></ul></div>
 <div class="deck-fragment"><p>交叉编译时要分清构建机与目标机。目标程序未必能在构建机上运行。</p></div>
-<div class="deck-fragment"><figure class="deck-meme"><img width="309" height="314" loading="lazy" src="/assets/docs/memes/cat-cables.webp" alt="三花猫藏起一团旧线缆" decoding="async"><figcaption>我换了编译器，CMake 还惦记着前任。</figcaption></figure></div></div>
+<div class="deck-fragment"><figure class="deck-figure" data-art="illustration"><img width="1920" height="1080" loading="lazy" srcset="/assets/responsive/631773194f7261375c92-480.webp 480w, /assets/responsive/631773194f7261375c92-864.webp 864w, /assets/responsive/631773194f7261375c92-1280.webp 1280w, /assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp" alt="低头看手机的粉发女孩" decoding="async"><figcaption>换了编译器，新建构建目录后再看配置输出。</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="12"
@@ -553,14 +543,7 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1095,10 +1078,10 @@ cmake <span class="tok-operator">--</span>build build-conan <span class="tok-ope
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/docs.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/docs.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

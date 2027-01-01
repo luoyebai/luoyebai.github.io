@@ -34,13 +34,13 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"节点和工具","url":"https://luoyebai.github.io/docs/ros-tools/","inLanguage":"zh-CN","description":"相机话题能被发现，检测器却收不到图像。用两个可切换的 QoS 策略复现问题，再从消息头、坐标变换和录包中找线索。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/docs/ros-tools/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=a43af008">
+<link rel="stylesheet" href="/assets/docs.css?v=eaf2b3be">
 
 
 
@@ -103,18 +103,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -334,7 +324,7 @@
         <div class="slide-inner"><h2 data-slide-hook>看得见话题，为什么收不到数据？</h2>
 <div class="deck-fragment"><p>在 ROS 2 Jazzy 里，相机驱动正在运行，话题列表里也有 <code>/image_raw</code>。检测器怎么还是没有输出？</p>
 <p>先查接口和 QoS，再核对时间戳和 TF，看看消息在哪一步出了问题。</p></div>
-<div class="deck-fragment"><figure class="deck-meme"><img width="309" height="314" loading="lazy" src="/assets/docs/memes/bot-headphones.webp" alt="机器人戴着没插线的耳机" decoding="async"><figcaption>话题听了半天，耳机还没插上。</figcaption></figure></div></div>
+<div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img src="/assets/docs/brand/ros.svg" alt="ROS 标志" decoding="async"><figcaption>只收一帧 /image_raw，能读到它的时间戳吗？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="1"
@@ -358,7 +348,7 @@
 <div class="deck-fragment"><p>一条重要命令发出后，接收方怎样确认、何时报告结果？超时多久可以重试，重复请求怎么处理？</p>
 <p>周期性状态消息能帮助判断设备情况，但它本身也可能丢失或过期。</p></div>
 <div class="deck-fragment"><p>比如发出使能命令后，publish 返回了，仍要看<strong>设备反馈</strong>才能确认是否使能。</p></div>
-<div class="deck-fragment"><figure class="deck-meme"><img width="314" height="314" loading="lazy" src="/assets/docs/memes/bot-inbox.webp" alt="机器人抱着信封等回音" decoding="async"><figcaption>消息已签收。机械臂说它还没动。</figcaption></figure></div></div>
+<div class="deck-fragment"><figure class="deck-figure" data-art="model"><img width="760" height="460" loading="lazy" src="/assets/docs/lab/arm.webp" alt="实验室中的三维机械臂与末端目标" decoding="async"><figcaption>使能命令已经发出，哪条反馈能证明电机已使能？</figcaption></figure></div></div>
       </section>
       
       <section class="slide" data-slide="3"
@@ -612,14 +602,7 @@ ros2 bag play scan_run <span class="tok-operator">--</span>clock</code></pre><bu
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1154,11 +1137,11 @@ ros2 bag play scan_run <span class="tok-operator">--</span>clock</code></pre><bu
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/docs.js?v=a43af008" defer></script>
-<script src="/assets/demo.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/docs.js?v=eaf2b3be" defer></script>
+<script src="/assets/demo.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

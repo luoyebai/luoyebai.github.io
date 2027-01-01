@@ -193,6 +193,14 @@ function configureInputs(teaching) {
     : 'LimX 官方 HU-D04 左踝局部模型 · 固定小腿、无足地接触。原始几何与惯性；PD 控制器为本实验设置。';
 }
 
+function showPreview() {
+  const model = $('model').value;
+  for (const preview of document.querySelectorAll('[data-ankle-preview]')) {
+    preview.hidden = preview.dataset.anklePreview !== model;
+  }
+  $('scene-name').textContent = model === 'teaching' ? '双杆教学模型 · 公式对照' : 'LimX HU-D04 · 左踝';
+}
+
 async function loadModel() {
   if (loading) return;
   loading = true;
@@ -271,8 +279,10 @@ function setTargets(values) {
   } catch (error) { halt(error); }
 }
 
+showPreview();
 $('load').addEventListener('click', loadModel);
 $('model').addEventListener('change', () => {
+  showPreview();
   if (engine) return loadModel();
   const teaching = $('model').value === 'teaching';
   $('load-message').textContent = `首次下载约 ${teaching ? 11 : 14} MB，仿真在浏览器内运行。`;

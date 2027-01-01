@@ -16,32 +16,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>用 SAM3 与 FoundationPose 做工件 6D 姿态估计 · 洛叶白</title>
-<meta name="description" content="用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。">
+<title>用 SAM3 和 FoundationPose 算工件的 6D 位姿 · 洛叶白</title>
+<meta name="description" content="相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="用 SAM3 与 FoundationPose 做工件 6D 姿态估计">
-<meta property="og:description" content="用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。">
+<meta property="og:title" content="用 SAM3 和 FoundationPose 算工件的 6D 位姿">
+<meta property="og:description" content="相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="用 SAM3 与 FoundationPose 做工件 6D 姿态估计">
-<meta name="twitter:description" content="用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。">
+<meta name="twitter:title" content="用 SAM3 和 FoundationPose 算工件的 6D 位姿">
+<meta name="twitter:description" content="相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"用 SAM3 与 FoundationPose 做工件 6D 姿态估计","url":"https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/","inLanguage":"zh-CN","description":"用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。","image":"https://luoyebai.github.io/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"用 SAM3 与 FoundationPose 做工件 6D 姿态估计","mainEntityOfPage":"https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/","keywords":["机器视觉","机械臂","ROS 2"],"timeRequired":"PT7M","datePublished":"2025-12-26","dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"用 SAM3 和 FoundationPose 算工件的 6D 位姿","url":"https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/","inLanguage":"zh-CN","description":"相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。","image":"https://luoyebai.github.io/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"用 SAM3 和 FoundationPose 算工件的 6D 位姿","mainEntityOfPage":"https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/","keywords":["机器视觉","机械臂","ROS 2"],"timeRequired":"PT9M","datePublished":"2025-12-26","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=a43af008">
-<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+<link rel="stylesheet" href="/assets/library.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/study.css?v=eaf2b3be">
 
 
 
@@ -104,18 +104,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -212,8 +202,8 @@
       </div>
       
 
-      <h1 class="phero-title">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</h1>
-      <p class="phero-lede">用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。</p>
+      <h1 class="phero-title">用 SAM3 和 FoundationPose 算工件的 6D 位姿</h1>
+      <p class="phero-lede">相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -226,10 +216,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          7 分钟
+          9 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -281,7 +271,7 @@
           <ol>
             <li><a href="#概述">
               <span class="study-num" aria-hidden="true">01</span>
-              <span class="study-topic">概述</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">概述</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">分割提供工件区域，位姿估计再把模型配准到相机坐标系。</span>
             </a></li>
             <li><a href="#效果图">
@@ -296,12 +286,12 @@
             </a></li>
             <li><a href="#环境搭建">
               <span class="study-num" aria-hidden="true">04</span>
-              <span class="study-topic">环境搭建</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-topic">环境搭建</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">先检查深度与彩色图对齐、单位、内参和模型尺度，再评估注册。</span>
             </a></li>
             <li><a href="#c绑定和性能优化">
               <span class="study-num" aria-hidden="true">05</span>
-              <span class="study-topic">C++绑定和性能优化</span><span class="study-time">约 2 分钟</span>
+              <span class="study-topic">C++绑定和性能优化</span><span class="study-time">约 3 分钟</span>
               <span class="study-abstract">按调用分段测量注册耗时，定位批量裁剪与候选姿态数量的影响。</span>
             </a></li>
             <li><a href="#g2-本体测试">
@@ -311,7 +301,7 @@
             </a></li>
             <li><a href="#精度优化方案">
               <span class="study-num" aria-hidden="true">07</span>
-              <span class="study-topic">精度优化方案</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">精度优化方案</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">先做同场景重复测量，分清掩码、深度和标定分别引入的误差。</span>
             </a></li>
           </ol>
@@ -320,18 +310,21 @@
       
 
       <div class="prose"><h2 id="概述">概述<a class="heading-anchor" href="#概述" aria-label="锚点">#</a></h2>
-<p>换一种工件，能省去重新训练模型这一步吗？这次用 <a href="https://github.com/facebookresearch/sam3" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>SAM 3</a> 根据文字提示或示例图分出工件，再让 FoundationPose 估计并跟踪它相对于相机的位置和朝向。三维平移加上三维旋转，就是标题里的 6D 位姿。</p>
-<p>FoundationPose 支持基于模型和无模型两种设置，可以提供 CAD 模型或少量参考图像。这里用工件的三维数模（OBJ、STL 等），无需针对每个新工件微调。</p>
+<p>下面这张图里，绿色的框已经把桌上的工件套住了。假如现在要从开口这侧下夹爪，光看框，能看出来开口朝哪边吗？</p>
+<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-02.webp" alt="桌面上的金属工件。对照右侧的原图，找左下角绿框里工件的开口和孔位" loading="lazy" decoding="async"></p>
+<p>这次想做的是，换一款工件，给一份新的三维数模，尽量不用再为它单独训练模型。桌面上先用 RealSense 测，后面换成 <a href="#g2-本体测试">G2 本体的相机看料箱</a>。</p>
 <h3 id="一张掩码能告诉我们什么">一张掩码能告诉我们什么？<a class="heading-anchor" href="#一张掩码能告诉我们什么" aria-label="锚点">#</a></h3>
-<p>掩码标出了工件占据的像素。要知道它在相机前多远、哪一面朝上，还要把这些像素和深度、相机内参、工件模型对应起来。可以按 <a href="https://github.com/NVlabs/FoundationPose/blob/main/run_demo.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>官方示例的两次调用</a> 读下面的视频。</p>
+<p>给 <a href="https://github.com/facebookresearch/sam3" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>SAM 3</a> 一段文字或者一张示例图，它能把属于工件的那部分像素标出来，这张图就是掩码。把原图其他地方都涂黑，剩下的工件在画面中占多大、在左边还是右边，一眼就能看出来。</p>
+<p>再看开口。假设工件两头轮廓一样，只有一头打了孔，把工件在桌上掉个头，外面的框可能纹丝不动，孔已经跑到另一头了。我们还要知道工件离相机多远、转了多少。沿三个轴的位置，加上绕三个轴的转动，就是这里要算的 6D 位姿。</p>
+<p>手里没有工件数模，也可以从多角度拍的参考图像入手，<a href="https://github.com/NVlabs/FoundationPose" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>FoundationPose 的仓库</a>里有这种做法。这次有现成的三维图纸，直接读入工件的 OBJ 或 STL。</p>
+<p>打开 <a href="https://github.com/NVlabs/FoundationPose/blob/main/run_demo.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>官方示例</a>，看这两处调用就能分清第一次和后面的处理有什么区别。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
-<thead><tr><th>时机</th><th>输入</th><th>观察什么</th></tr></thead>
+<thead><tr><th>相机拍到的画面</th><th>调用</th><th>具体在做什么</th></tr></thead>
 <tbody>
-<tr><td>首次注册 <code>register</code></td><td>同帧的 RGB、深度、内参和工件掩码，模型已载入</td><td>三维框投回画面后，棱边和孔位是否与工件吻合</td></tr>
-<tr><td>逐帧跟踪 <code>track_one</code></td><td>上次估计的位姿和新一帧 RGB、深度、内参</td><td>工件转动后，坐标轴能否连续跟随，遮挡后有没有突然翻转</td></tr>
+<tr><td>第一次看到工件</td><td><code>register</code></td><td>用这一帧的彩色图、深度图、相机内参和掩码，把数模摆成不同的朝向，找出跟实物最吻合的一种。这一步叫注册</td></tr>
+<tr><td>工件在桌上转了一点</td><td><code>track_one</code></td><td>从上一次的位姿接着算，用新一帧彩色图、深度图和内参修正位置和朝向</td></tr>
 </tbody></table></div>
-<p>例如，一个两端轮廓相同、只有一端有孔的工件，旋转 180° 后仍可能被三维框完整包围。对照孔的位置，才容易发现朝向估反了。若几何和外观都对称，还需先约定哪些旋转对当前任务等价。</p>
-<p>先看 <a href="#效果图">桌面测试</a> 里的分割和跟踪效果，再对照 <a href="#g2-本体测试">G2 本体相机</a>。在 G2 上已经能分出工件，位姿精度还有待验证。</p>
+<p>看 <a href="#效果图">两段桌面录像</a> 时，可以挑一个孔或者一条短边盯着看。工件掉头了，坐标轴有没有跟着转？如果零件本身完全对称，还要看这个转角对实际装配有没有影响。</p>
 <hr>
 <h2 id="效果图">效果图<a class="heading-anchor" href="#效果图" aria-label="锚点">#</a></h2>
 <p>先用 SAM2 和 FoundationPose 做对照。</p>
@@ -340,7 +333,6 @@
 <p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-01.webp" alt="SAM3 分割时的显存读数和 RealSense 相机画面" loading="lazy" decoding="async"></p>
 <p>接入 FoundationPose 后，可以从工件上的三维框和坐标轴观察姿态变化。</p>
 <figure class="docvideo media-shim"><video src="/assets/feishu/sam3-foundationpose-6d-pose/video-02.mp4" poster="/assets/feishu/sam3-foundationpose-6d-pose/video-02.jpg" preload="none" muted loop playsinline controls aria-label="SAM3 + FoundationPose 的分割与跟踪效果"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>SAM3 + FoundationPose 的分割与跟踪效果</figcaption></figure>
-<p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-02.webp" alt="跟踪画面中，绿色三维框包围工件，彩色坐标轴标出朝向" loading="lazy" decoding="async"></p>
 <p>这组测试使用 ROS 2 Humble、RealSense 相机和 4070 TiS 显卡。各阶段分开看，SAM3 的推理耗时只覆盖分割这一步。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>阶段</th><th>这次测到的数值</th></tr></thead>
@@ -349,18 +341,22 @@
 <tr><td>FoundationPose 首次注册</td><td><a href="#c绑定和性能优化">调整旋转网格参数后</a> 约 700 ms</td></tr>
 <tr><td>FoundationPose 跟踪</td><td>显存约 3 GB</td></tr>
 </tbody></table></div>
-<p>这次相机帧率为 30 fps。工件快速移动时，RGB 图像会出现严重拖影，FoundationPose 也会跟错姿态。</p>
-<p>30 fps 意味着每隔约 33 ms 来一帧。700 ms 的首次注册跨过了约 21 个采样间隔。若这段时间内工件仍在运动，就要同时记录图像时间戳和位姿输出时间，才能判断拿到的结果落后了多少。表中没有逐帧跟踪耗时，不能从分割耗时推算整条链路的帧率。</p>
+<p>当时遇到两个问题。一是把工件挪快了，彩色图会拖影，跟踪也会跟错。二是工件就算拍清楚了，第一次算完位姿时，它还在原地吗？</p>
+<p>这台相机开的是 30 fps，两帧之间大约隔 33 ms。第一次注册用掉 700 ms，相当于过了 <strong>21 个拍摄间隔</strong>。举个例子，假设传送带每秒走 10 cm，拿第一帧算出来的位置直接去找，工件已经往前走了 7 cm。</p>
+<p>所以复测时我会把拍到图像的时刻和算出位姿的时刻一起记下来。表里的 20～25 ms 只算了 SAM3 分割，700 ms 是首次注册。后续每帧跟踪要花多久，这次没有单独测。</p>
 <hr>
 <h2 id="代码与模型">代码与模型<a class="heading-anchor" href="#代码与模型" aria-label="锚点">#</a></h2>
 <p>原方案的两份代码压缩包与 SAM3 权重（约 3 GB）都不随本文转载。复现时，分割部分可以参考 <a href="https://docs.ultralytics.com/zh/models/sam-3" target="_blank" rel="noopener">Ultralytics SAM 3</a>，姿态估计用 NVlabs 的 <a href="https://github.com/NVlabs/FoundationPose" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>FoundationPose</a> 官方实现。</p>
 <hr>
 <h2 id="环境搭建">环境搭建<a class="heading-anchor" href="#环境搭建" aria-label="锚点">#</a></h2>
-<p>按 FoundationPose 仓库的 README 建环境：CUDA + PyTorch + nvdiffrast，外加 RealSense 的 ROS 2 驱动。这套依赖里最费时间的是 nvdiffrast 与 PyTorch / CUDA 的版本对齐，建议直接用仓库自带的镜像起，别在裸机上从零配。</p>
+<p>这边用的是 ROS 2 Humble。RealSense 用 ROS 2 驱动，FoundationPose 需要 CUDA、PyTorch 和 nvdiffrast。最费时间的是后面这几个库的版本匹配，可以直接从 <a href="https://github.com/NVlabs/FoundationPose#env-setup-option-1-docker-recommended" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>仓库给的 Docker 环境</a> 起步。</p>
+<p>接自己的相机前，先跑一遍示例数据。接进来以后我会先停在第一帧，找工件和桌面交界的一条边，把彩色图、掩码和对齐后的深度图叠起来看。彩色图上已经到桌面了，深度还落在工件上，拿这个掩码去取深度就会把桌面带进来。内参也要和这幅图的分辨率、坐标系对应。</p>
+<p>还有个很容易漏掉的地方，数模导出时用的是什么单位？比如图纸上量出来长 120 mm，程序里按米读，模型对应的长度应该是 <code>0.12</code>。先把模型和相机的深度值换到同一个单位，再去调下面的参数。</p>
 <hr>
 <h2 id="c绑定和性能优化">C++绑定和性能优化<a class="heading-anchor" href="#c绑定和性能优化" aria-label="锚点">#</a></h2>
 <p><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-03.webp" alt="终端按阶段打印姿态优化、评分和注册的耗时" loading="lazy" decoding="async"></p>
-<p>这次分段计时中，耗时最长的调用是 <code>make_crop_data_batch</code>。先看它接收的候选位姿批次，再决定是减少候选数量，还是优化单个候选的处理开销。下面保留原实现的参数名，便于对照性能日志。</p>
+<p>截图里有一轮 <code>register</code> 用了 <strong>1244.04 ms</strong>。往上看两行，修正候选姿态的 <code>refiner</code> 用了 970.74 ms，给候选打分的 <code>scorer</code> 用了 257.67 ms。两项加起来 1228.41 ms，已经占了这一轮的大头。这里的注册时间是总时间，不能把三行再相加。</p>
+<p>继续往里计时，花时间最多的地方是 <code>make_crop_data_batch</code>。看它的第二个参数 <code>B_in_cams</code>，传进去的是一批可能的位姿。假如只想找桌面上这一个工件，为什么还会传这么多组位姿进去？</p>
 <div class="code-block" data-lang="python" data-lines="8"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python">pose_data <span class="tok-operator">=</span> <span class="tok-function">make_crop_data_batch</span><span class="tok-punct">(</span>
     <span class="tok-keyword">self</span><span class="tok-punct">.</span>cfg<span class="tok-punct">.</span>input_resize<span class="tok-punct">,</span> <span class="tok-type">B_in_cams</span><span class="tok-punct">,</span> mesh_centered<span class="tok-punct">,</span>
     rgb_tensor<span class="tok-punct">,</span> depth_tensor<span class="tok-punct">,</span> <span class="tok-type">K</span><span class="tok-punct">,</span>
@@ -369,7 +365,7 @@
     mesh_tensors<span class="tok-operator">=</span>mesh_tensors<span class="tok-punct">,</span> dataset<span class="tok-operator">=</span><span class="tok-keyword">self</span><span class="tok-punct">.</span>dataset<span class="tok-punct">,</span>
     mesh_diameter<span class="tok-operator">=</span>mesh_diameter<span class="tok-punct">,</span>
 <span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>首次注册时，下面的函数按旋转网格生成候选姿态。默认配置在这次测试中生成了 252 个姿态。把 <code>min_n_views</code> 改为 12、<code>inplane_step</code> 改为 90 后，注册耗时约 700 ms。</p>
+<p>往前翻到 <a href="https://github.com/NVlabs/FoundationPose/blob/main/estimater.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>生成旋转网格的代码</a>。可以想象把相机绕着数模挪到不同的位置，每到一个位置，再把相机原地转一圈。外层循环换观察位置，内层循环换转角。</p>
 <div class="code-block" data-lang="python" data-lines="21"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">make_rotation_grid</span><span class="tok-punct">(</span><span class="tok-keyword">self</span><span class="tok-punct">,</span> min_n_views<span class="tok-operator">=</span><span class="tok-number">40</span><span class="tok-punct">,</span> inplane_step<span class="tok-operator">=</span><span class="tok-number">60</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
         cam_in_obs <span class="tok-operator">=</span> <span class="tok-function">sample_views_icosphere</span><span class="tok-punct">(</span>n_views<span class="tok-operator">=</span>min_n_views<span class="tok-punct">)</span>
         <span class="tok-comment"># logging.info(f&#x27;cam_in_obs:{cam_in_obs.shape}&#x27;)</span>
@@ -391,18 +387,29 @@
         <span class="tok-keyword">self</span><span class="tok-punct">.</span>rot_grid <span class="tok-operator">=</span> torch<span class="tok-punct">.</span><span class="tok-function">as_tensor</span><span class="tok-punct">(</span>
             rot_grid<span class="tok-punct">,</span> device<span class="tok-operator">=</span><span class="tok-string">&#x27;cuda&#x27;</span><span class="tok-punct">,</span> dtype<span class="tok-operator">=</span>torch<span class="tok-punct">.</span><span class="tok-builtin">float</span><span class="tok-punct">)</span>
         <span class="tok-comment"># logging.info(f&quot;self.rot_grid: {self.rot_grid.shape}&quot;)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p><a href="https://github.com/NVlabs/FoundationPose/blob/main/estimater.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>旋转网格实现</a> 有一个容易忽略的细节。<code>min_n_views</code> 是视点采样的下限，实际数量要读 <code>len(cam_in_obs)</code>。每个视点再绕视线旋转一圈，步长 60°、90°、120° 分别产生 6、4、3 个角度。最后还会按工件对称性聚类，所以要分别记录聚类前后的数量。复测时应确认初始化调用实际传入的值，显式实参会覆盖函数定义里的默认值。</p>
-<p>下面这段视频对比了不同 <code>inplane_step</code> 下的注册效果。</p>
+<p>把上面三处打印形状的注释放开，就能看到视点数、组合后的姿态数，以及调用 C++ 的 <code>mycpp.cluster_poses</code> 合并相近或对称的姿态后还剩多少组。</p>
+<p>比如固定在一个视点，只改 <code>inplane_step</code>，内层循环实际取的角度如下。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>步长</th><th>这一圈试哪些角度</th><th>每个视点试几次</th></tr></thead>
+<tbody>
+<tr><td>60°</td><td>0°、60°、120°、180°、240°、300°</td><td>6</td></tr>
+<tr><td>90°</td><td>0°、90°、180°、270°</td><td>4</td></tr>
+<tr><td>120°</td><td>0°、120°、240°</td><td>3</td></tr>
+</tbody></table></div>
+<p>默认配置下这次看到了 252 组。为什么代码里写着 40，却不能直接算成 40 × 6？<code>min_n_views</code> 给的是最少采几个视点，实际采到多少看 <code>len(cam_in_obs)</code>。例如采到 42 个，聚类前正好就是 42 × 6 = 252 组。</p>
+<p>我把 <code>min_n_views</code> 调到 12，<code>inplane_step</code> 调到 90，这时首次注册大约 <strong>700 ms</strong>。改的时候还要搜一下初始化里的 <code>self.make_rotation_grid(...)</code>。调用处传了参数，只改函数定义里的默认值，跑出来还是原来的配置。</p>
+<p>再往下减，效果怎么样？</p>
 <figure class="docvideo media-shim"><video src="/assets/feishu/sam3-foundationpose-6d-pose/video-03.mp4" poster="/assets/feishu/sam3-foundationpose-6d-pose/video-03.jpg" preload="none" muted loop playsinline controls aria-label="inplane_step 取不同值时的注册效果对比"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>inplane_step 取不同值时的注册效果对比</figcaption></figure>
-<p>把 <code>inplane_step</code> 调到 120 时，姿态估计出现了明显错误。对这次测试的工件，90° 左右的效果最好。换另一种工件时，可以固定同一段录像，逐档对照注册耗时和朝向错误次数。</p>
+<p>步长调到 120° 时，这件工件的朝向已经明显估错了。上面几档里，90° 的效果最好。换一种工件，可以拿同一段录像，挑出正放、侧放、掉头的几帧，分别从头注册。除了记耗时，也数一下孔位跑到另一头的次数。</p>
 <hr>
 <h2 id="g2-本体测试">G2 本体测试<a class="heading-anchor" href="#g2-本体测试" aria-label="锚点">#</a></h2>
 <div class="media-row" data-cols="2" style="--cols:2"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-04.webp" alt="G2 相机视野中的料箱、工件与机械臂" loading="lazy" decoding="async"></div><figcaption>G2 相机视野中的料箱、工件与机械臂</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/sam3-foundationpose-6d-pose/fig-05.webp" alt="同一场景的深度图" loading="lazy" decoding="async"></div><figcaption>同一场景的深度图</figcaption></figure></div>
 <figure class="docvideo media-shim"><video src="/assets/feishu/sam3-foundationpose-6d-pose/video-04.mp4" poster="/assets/feishu/sam3-foundationpose-6d-pose/video-04.jpg" preload="none" muted loop playsinline controls aria-label="机械臂本体相机上的分割结果"></video><button class="docvideo-play" type="button" aria-label="播放视频"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.6v12.8L19 12z"/></svg><span>播放</span></button><figcaption>机械臂本体相机上的分割结果</figcaption></figure>
-<p>这段视频展示的是分割结果。姿态估计还存在问题，下一步要测试相机靠近工件后，深度估计能改善多少。需要把相机坐标转换到机械臂坐标时，可以参看 <a href="/docs/camera-handeye-calibration/">相机与手眼标定</a>。</p>
+<p>在桌面上，工件旁边是空的。换到 G2 上，往下看是整箱相似的工件。把上面两张图放大，沿着料箱边缘往里看，深度图上有些地方是空的。就算分割把工件圈出来了，能用来和数模对齐的深度点还有多少？</p>
+<p>目前这段录像能确认 G2 上跑通了分割。工件位姿还有问题，暂时没有量出抓取点会偏多少毫米。</p>
 <hr>
 <h2 id="精度优化方案">精度优化方案<a class="heading-anchor" href="#精度优化方案" aria-label="锚点">#</a></h2>
-<p>先做一轮可复现的对照，再决定要不要加传感器。下面是下一轮计划，尚未得到 G2 的精度结论。</p>
+<p>最想试的一件事是让相机靠近一点，能不能把孔和边缘看清楚。这里有个麻烦，靠近的同时往往也把工件移到了画面中间。效果变好了，是哪个动作起的作用？</p>
 <h3 id="先区分偏心和距离的影响">先区分偏心和距离的影响<a class="heading-anchor" href="#先区分偏心和距离的影响" aria-label="锚点">#</a></h3>
 <p>固定同一件工件、光照和相机配置，每次只改一个条件。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -411,12 +418,12 @@
 <tr><td>画面位置</td><td>相机与工件的距离</td><td>让目标从视野边缘移到光学中心附近</td></tr>
 <tr><td>拍摄距离</td><td>工件在画面中的中心位置、观察方向</td><td>比较远处粗定位与近处二次定位</td></tr>
 </tbody></table></div>
-<p>每个位置都留一段静止录像，统计掩码内有效深度像素占比、注册成功次数和位姿抖动。静止时抖动变小只说明结果更稳定。要报告绝对精度，还得用独立测得的工件参考位姿做比较，分别列出平移误差和角度误差。</p>
+<p>每个位置都留一段静止录像，统计掩码内有效深度像素占比、注册成功次数和位姿抖动。举个例子，连续十次都算在孔中心左边 5 mm，十次的结果可以非常接近，夹爪仍然会偏 5 mm。所以还得单独量一个参考位姿，把位置差多少毫米、朝向差多少度分开记。这部分是接下来要做的实验。</p>
 <h3 id="外接传感器">外接传感器<a class="heading-anchor" href="#外接传感器" aria-label="锚点">#</a></h3>
-<p>若近距离确有改善，再评估手部加装 RealSense 的方案。头部相机给出大致位置，手部相机补拍局部细节。比较两次估计前，先用手眼标定和对应时刻的关节状态，把结果转换到同一个机器人基坐标系。</p>
+<p>若近距离确有改善，再评估手部加装 RealSense 的方案。头部相机给出大致位置，手部相机补拍局部细节。比较两次估计前，先用 <a href="/docs/camera-handeye-calibration/">手眼标定</a> 和对应时刻的关节状态，把结果转换到同一个机器人基坐标系。</p>
 <p>&lt;span id="vl-方案"&gt;</span></p>
 <h3 id="vlm-方案">VLM 方案<a class="heading-anchor" href="#vlm-方案" aria-label="锚点">#</a></h3>
-<p>视觉语言模型（VLM）可以先在离线录像上尝试选择下一步观察动作，例如继续跟踪、重新分割或请求另一视角。单独统计遮挡、误分割和跟踪丢失时的选择是否合理。定位置信度不足时回到观测步骤，保留失败帧供复查。</p>
+<p>还有个想法，先把录像停在夹爪挡住工件的那一帧，给视觉语言模型（VLM）看。现在该接着跟踪，重新分割，还是换个角度再拍一张？可以把它选的动作和后面几帧对照，看看哪些遮挡会让它认成旁边那一件。这一步先离线试，抓取精度还得靠上面的测量来判断。</p>
 </div>
       <script type="application/json" id="study-data">{"examples":{"0":{"steps":[{"start":1,"end":1,"text":"这里调用一次批量裁剪，耗时应和整轮注册分开记录。"},{"start":2,"end":2,"text":"输入图像尺寸、候选位姿和已居中的网格。"},{"start":3,"end":3,"text":"彩色图、深度与内参 K 共同定义投影关系。"},{"start":4,"end":4,"text":"裁剪范围和法线图会影响生成的局部观测。"},{"start":5,"end":5,"text":"传入点坐标、配置和图形上下文。"},{"start":6,"end":6,"text":"提供网格张量与数据接口，复用已经准备好的模型。"},{"start":7,"end":8,"text":"用物体尺度约束裁剪范围，返回一批候选的观测数据。"}]},"1":{"steps":[{"start":1,"end":1,"text":"两个参数分别控制采样视点数量与平面内角度间隔。"},{"start":2,"end":4,"text":"先在球面上选视点，创建保存候选的列表。"},{"start":5,"end":5,"text":"外层逐个遍历视点。"},{"start":6,"end":6,"text":"内层从 0 度转到不足 360 度，按步长取样并转成弧度。"},{"start":7,"end":8,"text":"取出该视点，再构造绕视轴的旋转。"},{"start":9,"end":9,"text":"用矩阵乘法把两次变换组合起来。"},{"start":10,"end":10,"text":"对相机在物体系下的变换求逆，得到物体在相机系下的变换。"},{"start":11,"end":11,"text":"将当前候选加入列表。"},{"start":13,"end":14,"text":"候选转为数组，可在此处核对维度。"},{"start":15,"end":16,"text":"聚类时把物体的对称变换传进去，归并等价姿态。"},{"start":17,"end":18,"text":"核对聚类后剩余的候选数。"},{"start":19,"end":21,"text":"最终候选转换成 CUDA 上的浮点张量。"}],"variant":["inplane_step=60","inplane_step=90"]}},"symbols":{},"anchors":["概述","效果图","代码与模型","环境搭建","c绑定和性能优化","g2-本体测试","精度优化方案"]}</script>
 
@@ -627,14 +634,7 @@
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1169,12 +1169,12 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/library.js?v=a43af008" defer></script>
-<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
-<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/library.js?v=eaf2b3be" defer></script>
+<script src="/assets/annotation-sync.js?v=eaf2b3be" defer></script>
+<script src="/assets/study.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

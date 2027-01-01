@@ -16,32 +16,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>小型人形机器人的结构、硬件与算法共识 · 洛叶白</title>
-<meta name="description" content="对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。">
+<title>小型人形机器人的关节和 SDK 有哪些区别？ · 洛叶白</title>
+<meta name="description" content="把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
-<meta property="og:title" content="小型人形机器人的结构、硬件与算法共识">
-<meta property="og:description" content="对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。">
+<meta property="og:title" content="小型人形机器人的关节和 SDK 有哪些区别？">
+<meta property="og:description" content="把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？">
 <meta property="og:url" content="https://luoyebai.github.io/posts/small-humanoid-consensus/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="小型人形机器人的结构、硬件与算法共识">
-<meta name="twitter:description" content="对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。">
+<meta name="twitter:title" content="小型人形机器人的关节和 SDK 有哪些区别？">
+<meta name="twitter:description" content="把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"小型人形机器人的结构、硬件与算法共识","url":"https://luoyebai.github.io/posts/small-humanoid-consensus/","inLanguage":"zh-CN","description":"对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。","image":"https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"小型人形机器人的结构、硬件与算法共识","mainEntityOfPage":"https://luoyebai.github.io/posts/small-humanoid-consensus/","keywords":["人形","强化学习","系统工程"],"timeRequired":"PT13M","datePublished":"2026-02-20","dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"小型人形机器人的关节和 SDK 有哪些区别？","url":"https://luoyebai.github.io/posts/small-humanoid-consensus/","inLanguage":"zh-CN","description":"把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？","image":"https://luoyebai.github.io/assets/uploads/gpzko7-gpzko7-996c03172c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"小型人形机器人的关节和 SDK 有哪些区别？","mainEntityOfPage":"https://luoyebai.github.io/posts/small-humanoid-consensus/","keywords":["人形","强化学习","系统工程"],"timeRequired":"PT15M","datePublished":"2026-02-20","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/small-humanoid-consensus/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=a43af008">
-<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+<link rel="stylesheet" href="/assets/library.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/study.css?v=eaf2b3be">
 
 
 
@@ -104,18 +104,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -212,8 +202,8 @@
       </div>
       
 
-      <h1 class="phero-title">小型人形机器人的结构、硬件与算法共识</h1>
-      <p class="phero-lede">对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。</p>
+      <h1 class="phero-title">小型人形机器人的关节和 SDK 有哪些区别？</h1>
+      <p class="phero-lede">把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -226,10 +216,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          13 分钟
+          15 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -296,7 +286,7 @@
             </a></li>
             <li><a href="#软件上的共同点">
               <span class="study-num" aria-hidden="true">04</span>
-              <span class="study-topic">软件上的共同点</span><span class="study-time">约 7 分钟</span>
+              <span class="study-topic">软件上的共同点</span><span class="study-time">约 8 分钟</span>
               <span class="study-abstract">SDK 能说明哪些数据可读取、哪些指令能下发，控制效果仍需单独验证。</span>
             </a></li>
           </ol>
@@ -304,19 +294,20 @@
       </section>
       
 
-      <div class="prose"><aside class="callout callout-note"><div class="callout-title">怎么看这几张表</div><div class="callout-body"><p>想把现有步态代码移到另一台机器人上，先问三个问题。能控制的关节有几路？每一帧状态从哪里来？切到目标模式后，谁持有控制权？下面依次看 <a href="#结构上的共同点">关节布局</a>、<a href="#硬件上的共同点">硬件配置</a> 和 <a href="#sdk接口的共同点">SDK 接口</a>。原始对照表记录的是当时查到或接触到的配置，厂商后续改版单独注明。最后一节将开源代码可验证的内容与实机算法推测分开。</p></div></aside>
+      <div class="prose"><p>在做 <a href="/posts/humanoid-0-to-1-toolchain/">小型人形机器人 0→1</a> 之前，先要定下来一件事，身上这二十多个电机分别装在哪里？</p>
+<p>我翻了几款机器人的资料，发现一个挺有意思的地方。宇树 G1 基础款和加速进化 T1 都有 23 个自由度。对着下面的照片看，T1 的头可以左右转、上下点，G1 的头部却没分到这两路。两边总数一样，差的两个关节去哪了？</p>
 <h2 id="市面上常见的人形机器人产品">市面上常见的人形机器人产品<a class="heading-anchor" href="#市面上常见的人形机器人产品" aria-label="锚点">#</a></h2>
-<p>本文对照 <a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">宇树 G1</a>、<a href="https://www.engineai.com.cn/product-pm01.html" target="_blank" rel="noopener">众擎 PM01</a>、<a href="https://docs.booster.tech/docs/product-manual/t1/getting-started/overview/" target="_blank" rel="noopener">加速进化 T1</a> 和 <a href="https://www.agibot.com.cn/products/X2" target="_blank" rel="noopener">智元灵犀 X2</a>。同名产品也有多个版本。部署前先确定机型、版本和选配件，再选对应的模型与 SDK。</p>
+<p>依次是 <a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">宇树 G1</a>、<a href="https://www.engineai.com.cn/product-pm01.html" target="_blank" rel="noopener">众擎 PM01</a>、<a href="https://docs.booster.tech/docs/product-manual/t1/getting-started/overview/" target="_blank" rel="noopener">加速进化 T1</a> 和 <a href="https://www.agibot.com.cn/products/X2" target="_blank" rel="noopener">智元灵犀 X2</a>。下面两张大表是当时做方案时记下来的。同名机器后来有过改版，我把能查到的版本差异放在表后面，方便对照手上的机器。</p>
 <div class="media-row" data-cols="4" style="--cols:4"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-01.webp" alt="宇树 G1" loading="lazy" decoding="async"></div><figcaption>宇树 G1</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-02.webp" alt="众擎 PM01" loading="lazy" decoding="async"></div><figcaption>众擎 PM01</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-03.webp" alt="加速进化 T1" loading="lazy" decoding="async"></div><figcaption>加速进化 T1</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-04.webp" alt="智元灵犀 X2" loading="lazy" decoding="async"></div><figcaption>智元灵犀 X2</figcaption></figure></div>
 <hr>
 <h2 id="结构上的共同点">结构上的共同点<a class="heading-anchor" href="#结构上的共同点" aria-label="锚点">#</a></h2>
-<p>读下肢结构时，可以沿着承重路径从髋关节（hip）走到膝关节（knee），再到踝关节（ankle）和脚底。腰部连接骨盆与躯干，手臂和头部的运动会改变整机的质量分布。</p>
-<p><strong>先数一条腿。</strong> 髋部俯仰、横滚、偏航各一轴，膝部屈伸一轴，踝部俯仰、横滚各一轴，合计 3 + 1 + 2 = 6 个自由度。到了并联踝，脚底的两个转动方向和两台电机的角度之间还要做一次转换。</p>
+<p>先把上半身挡住，只看一条腿。拿自己的腿比划一下，大腿可以往前抬、往外张，还能带着膝盖往里转，对应髋部（hip）的三个自由度。膝盖（knee）弯曲、伸直占一个。脚尖往上勾，或者把脚底往一边翻，踝关节（ankle）又占两个。</p>
+<p>这样一条腿就是 3 + 1 + 2 = 6 个，两条腿用掉 12 个。23 个里面还剩 11 个，给腰部一个，上半身的其他地方就剩 10 个了。</p>
 <p><img src="/assets/feishu/small-humanoid-consensus/fig-05.webp" alt="髋部、膝部与脚踝连成的双腿机构示意" loading="lazy" decoding="async"></p>
 <p><img src="/assets/feishu/small-humanoid-consensus/fig-06.webp" alt="腿部连杆模型与原型机照片的尺寸对照" loading="lazy" decoding="async"></p>
-<p>按下表记录的版本，G1、PM01 和 T1 的脚踝采用并联结构，X2 的设计有所不同。核对其他版本时要看关节传动图，单看踝部有两个自由度不能判断传动结构。</p>
+<p>再看脚踝。下面 G1 的图上标了 Pitch 和 Roll，分别是勾脚和侧翻的方向。按照调研时的版本，G1、PM01 和 T1 用的是并联踝，X2 的结构不一样。同样是脚底能往两个方向转，把小腿外壳拆开看，电机和脚板之间的连接方式可能完全不同。</p>
 <p><img src="/assets/feishu/small-humanoid-consensus/fig-07.webp" alt="G1 单腿各关节及脚踝 Pitch、Roll 两个转动方向" loading="lazy" decoding="async"></p>
-<p>两台电机怎样配合才能让脚底只向一个方向转？可以在 <a href="/lab/ankle/">并联踝实验台</a> 观察教学机构，再对照 <a href="/posts/parallel-ankle-kinematics/#先统一坐标顺序和单位">正逆运动学推导</a>。实验台上的模型与这四款机器人的实际尺寸和零位有区别。</p>
+<p>可以打开 <a href="/lab/ankle/">并联踝实验台</a>，只改 Pitch，看看两根连杆会怎么动。为什么只想勾一下脚，两台电机都得转？这个问题我在 <a href="/posts/parallel-ankle-kinematics/#先统一坐标顺序和单位">并联踝正逆运动学</a> 里单独算了一遍。实验台用来观察传动关系，尺寸和零位要看各自的机型。</p>
 <h3 id="如何核对规格表">如何核对规格表<a class="heading-anchor" href="#如何核对规格表" aria-label="锚点">#</a></h3>
 <p>先看原始调研记录。P、R、Y 分别表示俯仰、横滚、偏航。G1 腰部沿用资料里的 X、Y、Z 轴标法。单侧关节角的正负依赖坐标系和零位定义，表中范围只用于对照，不能直接复制成另一台机器人的限位。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -335,19 +326,21 @@
 <tr><td>大致重量（kg）</td><td>35</td><td>42</td><td>30</td><td>35</td></tr>
 <tr><td>并联踝</td><td>是</td><td>是</td><td>是</td><td>否</td></tr>
 </tbody></table></div>
-<p><strong>用总数反查分项。</strong> 按表中 T1 的构型，两条腿占 12 个自由度，两臂占 8 个，再加头部 2 个和腰部 1 个，得到 23。把同一算法套到 X2 的旧记录上，有些组合不能相加得到总数。这提示我们，当时的资料混有不同版本或统计口径，不能把同一列中每个最大值拼成一台机器。</p>
+<p>回到开头那 10 个名额。把表里这两列的手臂和头部加一遍就清楚了。</p>
+<ul><li><strong>G1 基础款</strong>每条手臂 5 个，两条手臂刚好用完 10 个。</li><li><strong>T1 这款配置</strong>每条手臂 4 个，左右一共 8 个，多出来的两个放在头上。</li></ul>
+<p>这也是我后来对照表格时发现 X2 那一列有问题的原因。按旧表的上限去加，单腿 7、单臂 5、腰 3、头 1，总共是 28，和记录里的 29、30 都对不上。几份资料里有不同的版本，这一列保留原记录，实际选型要回到对应版本的图纸。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>型号</th><th>回看产品资料时要注意的口径</th></tr></thead>
 <tbody>
 <tr><td><a href="https://www.unitree.com/cn/g1" target="_blank" rel="noopener">G1 与 G1 EDU</a></td><td>G1 基础款列 23 路。EDU 可增配腰部、手腕和手部关节，整机宣传的上限不能直接当作基础款的控制维数。</td></tr>
-<tr><td><a href="https://www.engineai.com.cn/open/docs/pm01/pm01/01?entry=home" target="_blank" rel="noopener">PM01 教育版</a></td><td>文档列出 24 个自由度和约 43 kg 的带电重量。原表的约 42 kg 没有注明是否含电池，称重条件应单独记录。</td></tr>
+<tr><td><a href="https://engineai.com.cn/open/docs/pm01/pm01/01?product=pm01" target="_blank" rel="noopener">PM01 教育版</a></td><td>文档列出 24 个自由度和约 43 kg 的带电重量。原表的约 42 kg 没有注明是否含电池，称重条件应单独记录。</td></tr>
 <tr><td><a href="https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.xml" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>T1（23 自由度模型）</a></td><td>先按具体配置核对 23 路版本。选配手臂或手部模组后，重新检查模型和状态数组。</td></tr>
 <tr><td><a href="https://www.agibot.com.cn/products/X2" target="_blank" rel="noopener">X2 焕新版</a></td><td>青春焕新版与旗舰焕新版分别为 30、31 个本体自由度。单臂均为 7、腰部 3、单腿 6，头部的 1 或 2 解释了总数之差。末端灵巧手另计。</td></tr>
 </tbody></table></div>
-<p>原表中整机约重 30～42 kg。早期把 40 kg 作为目标的想法不能当成四款产品的共同上限。做结构设计时应先冻结关节名称、顺序、方向和可控范围。模型、SDK 和策略都从这份清单核对，脚底接触形状再单独检查。</p>
+<p>当时想把小机器人做到 40 kg 以内。再看这四列，轻的约 30 kg，重的带电已经到 43 kg。把电池、末端、计算板都算进去再称重，才知道留给结构件的重量还有多少。</p>
 <hr>
 <h2 id="硬件上的共同点">硬件上的共同点<a class="heading-anchor" href="#硬件上的共同点" aria-label="锚点">#</a></h2>
-<p>下面保留当时记录的计算平台、感知设备、电池和电机。选配件与推测值已标出。对比这张表时，先圈出实际交付清单中的项目。</p>
+<p>关节定了，接下来选电机，算电池能撑多久，还得给计算板和相机留位置。表里带「可选」的要看具体采购配置，有两处电池电压当时没查到，先标成推测。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>机器人</th><th>G1</th><th>PM01</th><th>T1</th><th>X2</th></tr></thead>
 <tbody>
@@ -356,17 +349,29 @@
 <tr><td>电池容量</td><td>48 V 9 Ah</td><td>48 V（推测） 10 Ah</td><td>48 V 10.5 Ah</td><td>48 V（推测） 10.42 Ah</td></tr>
 <tr><td>电机选型</td><td>双编码器旋转电机</td><td>双编码器全行星旋转电机</td><td>双编码器全行星旋转电机（因克斯）</td><td>未知</td></tr>
 </tbody></table></div>
-<p><strong>电池。</strong> Ah 表示电荷容量，Wh 才是能量单位。若铭牌标称电压为 48 V，容量为 9 Ah，标称能量约为 48 × 9 = 432 Wh。两列电压仍属推测，所以不能把四台都按 48 V 算续航。即使标称能量相同，站立、行走和上肢操作的平均功率也会不同。</p>
-<p><strong>电机。</strong> 这组样本以旋转关节为主，常见组合是电机、减速机构和编码器。选型时要把峰值扭矩、持续负载、速度范围和安装空间放在一起看。直线执行器是另一条机构路线，脱离具体传动与负载数据，很难仅凭构型判断效率高低。</p>
-<p><strong>感知与计算。</strong> 对步态控制，先列出 IMU 和关节反馈，标明时间戳与更新频率。对环境感知，再看深度相机、双目相机和激光雷达覆盖的视场。计算平台要分清哪一块板运行底层程序，哪一块给开发者部署模型。仅凭 TOPS 数值无法推算一次策略推理耗时。</p>
+<p><strong>一块电池够走多久？</strong> 拿第一列算，标称 48 V、9 Ah，乘起来是 432 Wh。假设整机平均消耗 216 W，把标称能量全部用完，理论上能用 2 小时。平均功率换成 432 W，就只剩 1 小时。这是举例算量级，做续航测试还要分开量站着、走路和搬东西时的功率。表里 PM01、X2 的电压没确认，就先不拿来算了。</p>
+<p><strong>膝盖弯着不动，电机够用吗？</strong> 站直时膝关节离地面反力的作用线近一些。保持半蹲，同样撑着这几十公斤，力臂变长，膝盖需要的力矩也会变大。选电机时，除了迈步那一下要多大的峰值力矩，还得看半蹲能持续输出多久、减速机构占多大空间。要换成直线执行器，还得按安装点重新算力臂和行程。</p>
+<p><strong>板子留给谁用？</strong> 如果先把步态跑起来，我会先找 IMU 和关节反馈从哪儿读、多久更新一次，策略能部署在哪块板子上。要做避障，再看相机装在头部还是腰部，靠近脚边时能不能看见障碍物。即使两块板子都标着 157 TOPS，跑一次自己的模型要几毫秒，还是得上板计时。</p>
 <hr>
 <h2 id="软件上的共同点">软件上的共同点<a class="heading-anchor" href="#软件上的共同点" aria-label="锚点">#</a></h2>
-<p>从 SDK 能查到的，主要是程序和机器人之间的接口。比如应用能订阅关节状态，并不能说明电机驱动器内部用什么总线，也不能据此还原厂商的全部后台实现。</p>
+<p>假设现在手上已经有一份走路的程序，每次算出 12 个动作，左腿 6 个在前，右腿 6 个在后。接进 T1 的仿真里，数组里的第一个数应该填到哪儿？</p>
+<p>打开加速进化的 <a href="https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.xml" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>T1_23dof.xml</a>，搜 <code>&lt;actuator&gt;</code>。只数这一段的执行器，从 0 开始，顺序是这样的。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>模型里的下标</th><th>部位</th><th>顺着文件往下找</th></tr></thead>
+<tbody>
+<tr><td>0～1</td><td>头部</td><td>第一项是 <code>aahead_yaw_joint</code></td></tr>
+<tr><td>2～9</td><td>左右手臂</td><td>左臂的 4 项在前，右臂的 4 项在后</td></tr>
+<tr><td>10</td><td>腰</td><td><code>waist_yaw_joint</code></td></tr>
+<tr><td>11～16</td><td>左腿</td><td>左髋俯仰、横滚、偏航，左膝，左踝俯仰、横滚</td></tr>
+<tr><td>17～22</td><td>右腿</td><td>从 <code>right_hip_pitch_joint</code> 到 <code>right_ankle_roll_joint</code></td></tr>
+</tbody></table></div>
+<p>如果第一个动作是左髋俯仰，按这份模型的顺序就对应下标 <strong>11</strong>。再往下数，左膝 <code>left_knee_pitch_joint</code> 在 <strong>14</strong>。把前 12 项顺手填满，头和两条胳膊倒是都填到了，右腿一个都没填着。</p>
+<p>这里数的是 MuJoCo 的执行器。关节位置数组、真机 SDK 里的电机编号、训练时动作的排列，各自都可能有自己的顺序。实际写转换程序时，我会用同一个关节名把这几张表对起来，再检查正方向、零位和单位。</p>
 <h3 id="sdk接口的共同点">SDK接口的共同点<a class="heading-anchor" href="#sdk接口的共同点" aria-label="锚点">#</a></h3>
-<p>原调研涉及 Ubuntu 20.04、22.04，ROS 2 Foxy、Humble，以及 Python 3.8 以上和 C++17 的开发环境。复现场景时，应把操作系统、SDK 版本、ROS 2 发行版和目标板架构写成一组记录，避免把不同平台的依赖混在一起。</p>
-<p>先读状态机图。选中「行走」，逆着进入箭头往回看。程序要从哪个模式发起？切换请求被接受后，哪一路状态能证明切换完成？</p>
+<p>当时接触到的开发环境有 Ubuntu 20.04、22.04，ROS 2 Foxy、Humble，Python 3.8 以上和 C++17。拿到开发包，先确认它对应的系统、ROS 2 版本以及编译目标是电脑还是机载板。</p>
+<p>知道往哪一路发指令，还差一步，机器人现在归谁控制？看下面第三张图。关节控制、手柄行走、上层程序给速度，分别画在不同的框里。假如当前是手柄在控制，程序开始发速度，哪根箭头能让它接过去？</p>
 <figure class="media-group"><div class="media-row" data-cols="2" style="--cols:2"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-08.webp" alt="从开机、待机到运动模式的切换路径" loading="lazy" decoding="async"></div><figcaption>从开机、待机到运动模式的切换路径</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-09.webp" alt="关节控制、行走和示教等模式之间的切换条件" loading="lazy" decoding="async"></div><figcaption>关节控制、行走和示教等模式之间的切换条件</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-10.webp" alt="从阻尼、准备到行走和其他模式的状态转换图" loading="lazy" decoding="async"></div><figcaption>从阻尼、准备到行走和其他模式的状态转换图</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/small-humanoid-consensus/fig-11.webp" alt="控制模式和控制权之间的切换流程" loading="lazy" decoding="async"></div><figcaption>控制模式和控制权之间的切换流程</figcaption></figure></div><figcaption>四款机器人的状态机与模式切换</figcaption></figure>
-<p>图中常见的模式有零力矩、阻尼、站立准备、行走或跑步，以及厂商定义的特殊模式。名字相同也不一定允许同样的跳转。调试日志应分开记录请求时刻、返回结果和实际状态变化。</p>
+<p>第三张图右下角特意标了 <code>Message Timeout</code>。排查一次「刚才能走，过一会儿又停了」，我会把切换请求、返回值、当前模式和最后一包速度指令按时间排在一起。这样能看清是压根没切进去，还是切进去后指令断了。零力矩、阻尼、站立、行走这些名字在几张图里很相似，箭头却不能照搬。</p>
 <h4 id="把接口和实现分开记">把接口和实现分开记<a class="heading-anchor" href="#把接口和实现分开记" aria-label="锚点">#</a></h4>
 <p>原始记录里有些列只查到了 ROS 2 接口，还有些列能查到具体的 DDS 实现。表中「支持」表示当时文档提到了相应功能，「未知」表示没有确认。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -379,11 +384,12 @@
 <tr><td>关节通讯频率</td><td>500 Hz</td><td>500 Hz</td><td>500 Hz</td><td>未知</td></tr>
 <tr><td>备注</td><td><img src="/assets/feishu/small-humanoid-consensus/fig-12.webp" alt="Unitree Explore App 与机载程序的通信关系" loading="lazy" decoding="async"></td><td>无</td><td><img src="/assets/feishu/small-humanoid-consensus/fig-13.webp" alt="客户端与底层服务之间的通信分层" loading="lazy" decoding="async"></td><td>无</td></tr>
 </tbody></table></div>
-<p>用 PM01 的话题表举例。读一个接口时，同时抄下话题名、类型、更新频率和行为说明。</p>
+<p>再看 PM01 这张截图。找一下 <code>/hardware/joint_state</code> 和最下面的 <code>/motion/body_vel_cmd</code>，一个往外报告关节状态，一个往里给机身速度。</p>
 <p><img src="/assets/feishu/small-humanoid-consensus/fig-14.webp" alt="PM01 消息话题的名称、类型、频率和用途" loading="lazy" decoding="async"></p>
-<p>原记录中，底层关节接口为 500 Hz，高层命令大约为 5～50 Hz。500 Hz 对应 2 ms 一包，50 Hz 对应 20 ms 一次更新。<strong>十个底层周期可能都在使用同一条高层参考。</strong> 要判断数据是不是过期，应分别记录高层生成时间、底层采样时间和实际读取时间。可以动手试试 <a href="/posts/humanoid-0-to-1-toolchain/#提前验证">不同采样频率的时间轴</a>。</p>
+<p>图上的关节状态标了 ≥500 Hz，机身速度指令标了 ≥5 Hz。假设按这两个数匀速收发，关节状态每 2 ms 来一包，速度指令每 200 ms 来一次。也就是说，两次速度指令之间，能收到 <strong>100 包</strong>关节状态。如果把上层改到 50 Hz，中间就只隔 10 包了。</p>
+<p>所以日志里连续读了十次相同的前进速度，程序就卡住了吗？先看指令是什么时候生成的、关节状态是哪一帧、底层又是什么时候读的。这个可以在 <a href="/posts/humanoid-0-to-1-toolchain/#提前验证">0→1 里的采样时间轴</a> 上改改频率试一下。</p>
 <h3 id="客户端的共同点">客户端的共同点<a class="heading-anchor" href="#客户端的共同点" aria-label="锚点">#</a></h3>
-<p>把通信链路分三段画，能避免把「有客户端」「支持 ROS 2」「内部用 DDS」混成同一件事。</p>
+<p>手机上按了一次「暂停」，请求先到哪儿，机载程序之间又怎么通知？我把自己用过的接口和可选做法放在下面。能在手机上看到图传，还看不出电机驱动器内部走的是什么总线。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>范围</th><th>本文能说明什么</th><th>还需核对什么</th></tr></thead>
 <tbody>
@@ -402,15 +408,15 @@
 <tr><td>加速进化 <a href="https://github.com/BoosterRobotics/booster_gym" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>booster_gym</a></td><td>从训练环境追到部署程序，核对每个动作索引对应的关节，以及输出经过了哪些缩放。</td></tr>
 <tr><td>智元 <a href="https://github.com/AgibotTech/agibot_x1_train" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>agibot_x1_train</a></td><td>这是 X1 的训练参考，不能直接当作 X2 的出厂策略。</td></tr>
 </tbody></table></div>
-<p>原调研中见过只控制下半身 12 个自由度的基础行走任务。若训练配置只输出 12 维，而一帧状态有 23 路关节反馈，先确认策略驱动的是哪 12 路，其他关节由谁控制。动作维数和硬件关节数可以不同。</p>
+<p>上面举的 12 维例子就来自只控制下半身的行走任务。看训练配置时顺手再搜一下默认关节角。策略没输出手臂动作，演示里的胳膊却能保持一个姿势，这几路目标角是谁给的？从部署程序往回找，往往比只看网络的输出维数更直接。</p>
 <h4 id="同一段演示可能对应不同训练目标">同一段演示，可能对应不同训练目标<a class="heading-anchor" href="#同一段演示可能对应不同训练目标" aria-label="锚点">#</a></h4>
 <ul><li><strong>速度跟踪与风格化行走。</strong> 给定线速度、角速度命令，先看速度跟踪误差，再看落脚和摆臂是否接近参考动作。可以参考 <a href="https://github.com/Alescontrela/AMP_for_hardware" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>AMP_for_hardware</a> 的思路。</li><li><strong>全身动作跟踪。</strong> 跳舞或遥操作可以把整段参考姿态作为输入，再检查躯干、手和脚的跟踪偏差。可对照 <a href="https://github.com/HybridRobotics/whole_body_tracking" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>BeyondMimic</a> 和 <a href="https://zhuanlan.zhihu.com/p/1973155848332280065" target="_blank" rel="noopener" class="site-link" data-site="zhuanlan.zhihu.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-zhihu"/></svg>机器人跳舞技术路线概述</a>。</li></ul>
 <p>这两条只是解释演示效果的候选路线。公开仓库能帮助复现某项任务，仅凭视频无法确认出厂策略的训练算法、训练数据和模型版本。</p>
 <h4 id="参考动作从哪里来">参考动作从哪里来<a class="heading-anchor" href="#参考动作从哪里来" aria-label="锚点">#</a></h4>
 <ol><li><strong>动作捕捉数据。</strong> <a href="https://amass.is.tue.mpg.de/" target="_blank" rel="noopener">AMASS</a> 汇集了多套人体动捕数据。<a href="https://lijiaman.github.io/projects/omomo/" target="_blank" rel="noopener">OMOMO</a> 关注人与物体的交互，<a href="https://github.com/ubisoft/ubisoft-laforge-animation-dataset" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LAFAN1</a> 可用于动作过渡研究。先核对许可、骨架、采样率和坐标定义。</li><li><strong>普通视频。</strong> 可以先用 <a href="https://github.com/zju3dv/GVHMR" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>GVHMR</a> 恢复人体运动，再用 <a href="https://github.com/YanjieZe/GMR" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>GMR</a> 把动作重定向到目标机器人。先挑一段站立和一次迈步回放，检查脚底是否滑动、左右方向有没有颠倒、膝踝是否超出模型范围。</li><li><strong>遥操作录制。</strong> 用 VR 手柄、外骨骼、力反馈机械臂等输入动作，分别记录操作指令、关节位置与速度、基座状态估计、末端轨迹以及可获得的力和力矩数据。保留每路时间戳，才能把「操作者想做什么」和「机器人最后做到了什么」对齐。</li></ol>
-<p>处理好这些差异后，才适合比较行为克隆、强化学习预训练或微调、扩散策略及多技能组合等方案。动作文件能被读取，只完成了最前面的一步。</p>
+<p>拿一段抬左脚的动作试一遍就很直观。把视频停在左脚刚离地的那一帧，右脚还贴着地吗？左膝在弯还是在往反方向伸？回到前面那份 T1 模型，看下标 14 对应的关节，再把参考角和仿真角画到一起。动作映射有问题时，换成行为克隆、强化学习微调或扩散策略，也还是会把这一帧教错。</p>
 <hr>
-<p>选定关节和传感器之后，下一步是把这些信息写进模型和接口。可以接着看 <a href="/posts/humanoid-0-to-1-toolchain/">小型人形机器人 0→1</a>，对照 URDF、通信 SDK 和仿真器中的同一组关节。</p>
+<p><a href="/posts/humanoid-0-to-1-toolchain/">小型人形机器人 0→1</a> 接着讲我们自己的小机器人，从导出 URDF、定义 SDK，一直到把仿真切到真机。</p>
 </div>
       <script type="application/json" id="study-data">{"examples":{},"symbols":{},"anchors":["市面上常见的人形机器人产品","结构上的共同点","硬件上的共同点","软件上的共同点"]}</script>
 
@@ -621,14 +627,7 @@
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1163,12 +1162,12 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/library.js?v=a43af008" defer></script>
-<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
-<script src="/assets/study.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/library.js?v=eaf2b3be" defer></script>
+<script src="/assets/annotation-sync.js?v=eaf2b3be" defer></script>
+<script src="/assets/study.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

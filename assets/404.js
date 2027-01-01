@@ -4,7 +4,6 @@
   if (!scene) return;
   var status = document.getElementById('lost-status');
   var count = document.getElementById('lost-count');
-  var signal = document.getElementById('lost-signal');
   var routes = [].slice.call(scene.querySelectorAll('#lost-routes a')).filter(function (a) {
     return a.origin === window.location.origin && a.pathname !== window.location.pathname;
   });
@@ -13,6 +12,7 @@
   var found = new Set();
   var departure = null;
   var destination = null;
+  var initialStatus = status.textContent;
   document.getElementById('lost-mission').hidden = false;
   document.getElementById('lost-search').hidden = false;
   beacons.forEach(function (button) {
@@ -24,17 +24,15 @@
       button.classList.add('is-found');
       button.setAttribute('aria-disabled', 'true');
       button.setAttribute('aria-label', button.getAttribute('aria-label').replace('点亮', '已点亮'));
-      button.querySelector('small').textContent = '已连接';
+      button.querySelector('small').textContent = '已点亮';
       scene.querySelector('[data-link="' + id + '"]').classList.add('is-linked');
       indicators[found.size - 1].classList.add('is-found');
       count.textContent = '0' + found.size + ' / 03';
-      signal.textContent = '已连接 ' + found.size + ' 个坐标';
-      status.textContent = '已点亮 ' + found.size + ' / 3 颗星，再点亮 ' + (3 - found.size) + ' 颗就出发。';
+      status.textContent = '再点亮 ' + (beacons.length - found.size) + ' 颗星就出发。';
       if (found.size === beacons.length) {
         scene.classList.add('is-rescued');
         destination = routes[Math.floor(Math.random() * routes.length)] || scene.querySelector('.lost-actions a');
-        status.textContent = '连接完成，正在前往「' + destination.textContent.trim() + '」…';
-        signal.textContent = '坐标已连接 · 即将出发';
+        status.textContent = '正在打开「' + destination.textContent.trim() + '」…';
         departure = window.setTimeout(function () { window.location.assign(destination.href); }, 700);
       }
     });
@@ -46,8 +44,7 @@
     scene.classList.remove('is-rescued');
     found.clear();
     count.textContent = '00 / 03';
-    signal.textContent = '等待坐标连接';
-    status.textContent = '点亮星图里的 3 颗星，自动前往一个随机页面。';
+    status.textContent = initialStatus;
     beacons.forEach(function (button, i) {
       button.classList.remove('is-found');
       button.removeAttribute('aria-disabled');

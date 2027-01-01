@@ -34,14 +34,14 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"DDS 队列从 1 条加到 8 条，消息怎么更旧了？","url":"https://luoyebai.github.io/posts/dds-qos-tuning/","inLanguage":"zh-CN","description":"一条消息在路上只花 40 毫秒，控制器拿到时却可能已经过去 400 毫秒。跟着前三条消息找原因，再选 ROS 2 的 QoS。","image":"https://luoyebai.github.io/assets/uploads/o5g367-o5g367-7c1a3f136a.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"DDS 队列从 1 条加到 8 条，消息怎么更旧了？","mainEntityOfPage":"https://luoyebai.github.io/posts/dds-qos-tuning/","keywords":["DDS","中间件","系统工程"],"timeRequired":"PT10M","datePublished":"2026-04-12","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/dds-qos-tuning/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=a43af008">
-<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+<link rel="stylesheet" href="/assets/library.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/study.css?v=eaf2b3be">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -107,18 +107,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -616,9 +606,9 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="13" data-featured="" data-reading-url="/posts/small-humanoid-consensus/">
+<article class="card post-card reveal" data-tiltable data-minutes="15" data-featured="" data-reading-url="/posts/small-humanoid-consensus/">
   
-  <a class="card-link" href="/posts/small-humanoid-consensus/"><span class="sr-only">小型人形机器人的结构、硬件与算法共识</span></a>
+  <a class="card-link" href="/posts/small-humanoid-consensus/"><span class="sr-only">小型人形机器人的关节和 SDK 有哪些区别？</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -638,17 +628,17 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
         <a class="pill" href="/tags/人形/">人形</a><a class="pill" href="/tags/强化学习/">强化学习</a><a class="pill" href="/tags/系统工程/">系统工程</a>
       </div>
       
-      <h3 class="card-title">小型人形机器人的结构、硬件与算法共识</h3>
-      <p class="card-summary">对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。</p>
+      <h3 class="card-title">小型人形机器人的关节和 SDK 有哪些区别？</h3>
+      <p class="card-summary">把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-02-20" title="2026 年 2 月 20 日">2026-02-20</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>13 分钟</span>
+        <span>15 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 小型人形机器人的结构、硬件与算法共识" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 小型人形机器人的关节和 SDK 有哪些区别？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -742,14 +732,7 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1288,14 +1271,14 @@ ros2 topic info <span class="tok-operator">/</span>joint_states <span class="tok
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/library.js?v=a43af008" defer></script>
-<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
-<script src="/assets/study.js?v=a43af008" defer></script>
-<script src="/assets/demo.js?v=a43af008" defer></script>
-<script src="/assets/math.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/library.js?v=eaf2b3be" defer></script>
+<script src="/assets/annotation-sync.js?v=eaf2b3be" defer></script>
+<script src="/assets/study.js?v=eaf2b3be" defer></script>
+<script src="/assets/demo.js?v=eaf2b3be" defer></script>
+<script src="/assets/math.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

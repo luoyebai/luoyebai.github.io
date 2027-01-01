@@ -66,7 +66,7 @@
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px;
   background: radial-gradient(ellipse at 50% 30%, var(--accent-softer), transparent 72%);
 }
-.load-cover .ankle-sketch { display: block; width: min(100%, 515px); max-height: 68%; min-height: 0; }
+.load-cover .ankle-preview { width: min(100%, 535px); height: 67%; min-height: 0; }
 .load-cover .btn { flex: none; }
 .load-cover p { margin: 0; font-size: .81rem; color: var(--text-2); overflow-wrap: anywhere; }
 .scene-label, .scene-hint {
@@ -206,5 +206,5 @@
   .viewport .scene-tools { right: 0; left: 0; justify-content: center; }
   .scene-tools .ui-action { padding-inline: 8px; }
   .control-column .input-field input { height: 36px; }
-  .load-cover .ankle-sketch { width: calc(100% + 24px); max-width: none; }
+  .load-cover .ankle-preview figcaption { font-size: .7rem; }
 }

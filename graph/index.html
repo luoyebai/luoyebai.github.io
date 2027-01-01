@@ -34,14 +34,14 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"知识图谱","url":"https://luoyebai.github.io/graph/","inLanguage":"zh-CN","description":"把全部文章与项目铺成一座三维书库，按标签连线看它们之间的关系。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/graph/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=a43af008">
-<link rel="stylesheet" href="/assets/graph.css?v=a43af008">
+<link rel="stylesheet" href="/assets/catalog.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/graph.css?v=eaf2b3be">
 
 
 
@@ -104,18 +104,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -263,7 +253,7 @@
     <div class="ui-panel graph-frame">
       <div class="graph-stage" id="graph-stage" role="region" aria-label="三维知识书库" aria-describedby="graph-hint" tabindex="0" data-cursor="drag" data-cursor-label="拖动探索">
         <canvas class="graph-canvas" id="graph-canvas" aria-hidden="true"></canvas>
-        <canvas class="graph-space" id="graph-space" aria-hidden="true" data-engine="/assets/tools/graph/space.js?v=a43af008"></canvas>
+        <canvas class="graph-space" id="graph-space" aria-hidden="true" data-engine="/assets/tools/graph/space.js?v=eaf2b3be"></canvas>
 
         
         <div class="boot" id="graph-boot" data-boot="graph" role="status" aria-live="polite">
@@ -421,7 +411,7 @@
                 <span class="gcard-date">2026 年 9 月 24 日</span>
               </span>
               <span class="gcard-title">可运行示例：让文章里的代码真的跑起来</span>
-              <span class="gcard-sum">从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。</span>
+              <span class="gcard-sum">同一条阻尼曲线，怎么从一串数字变成能拖动的实验？从三行 Markdown 写起，最后做个能暂停、能重新洗牌的翻牌游戏。</span>
               <span class="gcard-foot">
                 <span class="gcard-tag">本站</span><span class="gcard-tag">工具</span>
               </span>
@@ -463,16 +453,16 @@
                 <span class="gcard-date">2026 年 3 月 8 日</span>
               </span>
               <span class="gcard-title">四足运控：MPC 代价函数推导与腿部正逆运动学</span>
-              <span class="gcard-sum">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</span>
+              <span class="gcard-sum">抬脚高度设了 8 cm，为什么还是会绊住？从 Go2 的一条前腿看起，试算 MPC 的两种权重，再把接触力换成电机指令。</span>
               <span class="gcard-foot">
                 <span class="gcard-tag">四足</span><span class="gcard-tag">运动控制</span><span class="gcard-tag">MPC</span><span class="gcard-tag">运动学</span>
               </span>
             </span>
           </a>
           
-          <a class="gcard gcl-2" href="/posts/small-humanoid-consensus/"
-             data-idx="9" data-kind="post" data-year="2026" data-cloth="2"
-             data-date="2026-02-20" data-tags="人形|强化学习|系统工程" data-reading-url="/posts/small-humanoid-consensus/" aria-label="文章 · 小型人形机器人的结构、硬件与算法共识">
+          <a class="gcard gcl-3" href="/posts/small-humanoid-consensus/"
+             data-idx="9" data-kind="post" data-year="2026" data-cloth="3"
+             data-date="2026-02-20" data-tags="人形|强化学习|系统工程" data-reading-url="/posts/small-humanoid-consensus/" aria-label="文章 · 小型人形机器人的关节和 SDK 有哪些区别？">
             <span class="gcard-cover" aria-hidden="true"><img width="1920" height="1080" srcset="/assets/responsive/54f28b58ac55374eb4ee-480.webp 480w, /assets/responsive/54f28b58ac55374eb4ee-864.webp 864w, /assets/responsive/54f28b58ac55374eb4ee-1280.webp 1280w, /assets/uploads/gpzko7-gpzko7-996c03172c.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/gpzko7-gpzko7-996c03172c.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
             <span class="gcard-frame" aria-hidden="true"></span>
             <span class="gcard-head" aria-hidden="true"></span>
@@ -483,8 +473,8 @@
                 <span class="gcard-kind">文章</span>
                 <span class="gcard-date">2026 年 2 月 20 日</span>
               </span>
-              <span class="gcard-title">小型人形机器人的结构、硬件与算法共识</span>
-              <span class="gcard-sum">对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。</span>
+              <span class="gcard-title">小型人形机器人的关节和 SDK 有哪些区别？</span>
+              <span class="gcard-sum">把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？</span>
               <span class="gcard-foot">
                 <span class="gcard-tag">人形</span><span class="gcard-tag">强化学习</span><span class="gcard-tag">系统工程</span>
               </span>
@@ -533,9 +523,9 @@
             </span>
           </a>
           
-          <a class="gcard gcl-4" href="/posts/sam3-foundationpose-6d-pose/"
-             data-idx="12" data-kind="post" data-year="2025" data-cloth="4"
-             data-date="2025-12-26" data-tags="机器视觉|机械臂|ROS 2" data-reading-url="/posts/sam3-foundationpose-6d-pose/" aria-label="文章 · 用 SAM3 与 FoundationPose 做工件 6D 姿态估计">
+          <a class="gcard gcl-6" href="/posts/sam3-foundationpose-6d-pose/"
+             data-idx="12" data-kind="post" data-year="2025" data-cloth="6"
+             data-date="2025-12-26" data-tags="机器视觉|机械臂|ROS 2" data-reading-url="/posts/sam3-foundationpose-6d-pose/" aria-label="文章 · 用 SAM3 和 FoundationPose 算工件的 6D 位姿">
             <span class="gcard-cover" aria-hidden="true"><img width="2000" height="1125" srcset="/assets/responsive/c1f6bd4cf3f8a0371655-480.webp 480w, /assets/responsive/c1f6bd4cf3f8a0371655-864.webp 864w, /assets/responsive/c1f6bd4cf3f8a0371655-1280.webp 1280w, /assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp 2000w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp" alt="" decoding="async" loading="lazy" draggable="false"></span>
             <span class="gcard-frame" aria-hidden="true"></span>
             <span class="gcard-head" aria-hidden="true"></span>
@@ -546,8 +536,8 @@
                 <span class="gcard-kind">文章</span>
                 <span class="gcard-date">2025 年 12 月 26 日</span>
               </span>
-              <span class="gcard-title">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</span>
-              <span class="gcard-sum">用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。</span>
+              <span class="gcard-title">用 SAM3 和 FoundationPose 算工件的 6D 位姿</span>
+              <span class="gcard-sum">相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。</span>
               <span class="gcard-foot">
                 <span class="gcard-tag">机器视觉</span><span class="gcard-tag">机械臂</span><span class="gcard-tag">ROS 2</span>
               </span>
@@ -589,7 +579,7 @@
                 <span class="gcard-date">2025 年 10 月 12 日</span>
               </span>
               <span class="gcard-title">C++ / Python 代码规范</span>
-              <span class="gcard-sum">提交前先过十条自检，再按问题查 C++ 所有权与接口设计、Python 类型与异常，以及跨平台注意事项。</span>
+              <span class="gcard-sum">C++ 回调拿到的是哪一帧？NumPy 切片会不会改到原始数据？沿着一份关节日志查所有权、类型、异常和跨平台读写。</span>
               <span class="gcard-foot">
                 <span class="gcard-tag">C++</span><span class="gcard-tag">Python</span><span class="gcard-tag">系统工程</span>
               </span>
@@ -631,7 +621,7 @@
                 <span class="gcard-date">2025 年 7 月 20 日</span>
               </span>
               <span class="gcard-title">脚踝并联机构：正逆运动学与静力学解算</span>
-              <span class="gcard-sum">在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。</span>
+              <span class="gcard-sum">一台电机转 10°，另一台给 0° 和直接断电，脚底会差多少？在 MuJoCo 里试完，再从两根定长连杆算回电机角和力矩。</span>
               <span class="gcard-foot">
                 <span class="gcard-tag">运动控制</span><span class="gcard-tag">运动学</span><span class="gcard-tag">人形</span>
               </span>
@@ -652,7 +642,7 @@
                 <span class="gcard-date">2023 年 6 月 11 日</span>
               </span>
               <span class="gcard-title">早期四足步态调参笔记（已归档）</span>
-              <span class="gcard-sum">用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。</span>
+              <span class="gcard-sum">走同样一小步，支撑时间从 55% 改成 45%，哪两段会腾空？拿 400 ms 的小跑周期画四只脚，再看抬脚那一下速度为什么会跳。</span>
               <span class="gcard-foot">
                 <span class="gcard-tag">四足</span><span class="gcard-tag">步态</span><span class="gcard-tag">调参</span>
               </span>
@@ -1031,7 +1021,7 @@
           <div>
             <span class="graph-result-kind">文章</span>
             <h3>可运行示例：让文章里的代码真的跑起来</h3>
-            <p class="graph-result-summary">从控制周期预算到阻尼曲线和小游戏，七个例子演示怎样把 Markdown 代码块变成可交互的实验。</p>
+            <p class="graph-result-summary">同一条阻尼曲线，怎么从一串数字变成能拖动的实验？从三行 Markdown 写起，最后做个能暂停、能重新洗牌的翻牌游戏。</p>
             <span class="graph-result-tags"><span>本站</span><span>工具</span></span>
           </div>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
@@ -1057,7 +1047,7 @@
           <div>
             <span class="graph-result-kind">文章</span>
             <h3>四足运控：MPC 代价函数推导与腿部正逆运动学</h3>
-            <p class="graph-result-summary">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</p>
+            <p class="graph-result-summary">抬脚高度设了 8 cm，为什么还是会绊住？从 Go2 的一条前腿看起，试算 MPC 的两种权重，再把接触力换成电机指令。</p>
             <span class="graph-result-tags"><span>四足</span><span>运动控制</span><span>MPC</span><span>运动学</span></span>
           </div>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
@@ -1069,8 +1059,8 @@
         <a class="ui-panel catalog-entry graph-result-link" href="/posts/small-humanoid-consensus/" data-reading-url="/posts/small-humanoid-consensus/">
           <div>
             <span class="graph-result-kind">文章</span>
-            <h3>小型人形机器人的结构、硬件与算法共识</h3>
-            <p class="graph-result-summary">对照 G1、PM01、T1 和 X2 的关节、传感器与 SDK，看看四款人形机器人有哪些共同取舍。</p>
+            <h3>小型人形机器人的关节和 SDK 有哪些区别？</h3>
+            <p class="graph-result-summary">把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？</p>
             <span class="graph-result-tags"><span>人形</span><span>强化学习</span><span>系统工程</span></span>
           </div>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
@@ -1108,8 +1098,8 @@
         <a class="ui-panel catalog-entry graph-result-link" href="/posts/sam3-foundationpose-6d-pose/" data-reading-url="/posts/sam3-foundationpose-6d-pose/">
           <div>
             <span class="graph-result-kind">文章</span>
-            <h3>用 SAM3 与 FoundationPose 做工件 6D 姿态估计</h3>
-            <p class="graph-result-summary">用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。</p>
+            <h3>用 SAM3 和 FoundationPose 算工件的 6D 位姿</h3>
+            <p class="graph-result-summary">相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。</p>
             <span class="graph-result-tags"><span>机器视觉</span><span>机械臂</span><span>ROS 2</span></span>
           </div>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
@@ -1135,7 +1125,7 @@
           <div>
             <span class="graph-result-kind">文章</span>
             <h3>C++ / Python 代码规范</h3>
-            <p class="graph-result-summary">提交前先过十条自检，再按问题查 C++ 所有权与接口设计、Python 类型与异常，以及跨平台注意事项。</p>
+            <p class="graph-result-summary">C++ 回调拿到的是哪一帧？NumPy 切片会不会改到原始数据？沿着一份关节日志查所有权、类型、异常和跨平台读写。</p>
             <span class="graph-result-tags"><span>C++</span><span>Python</span><span>系统工程</span></span>
           </div>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
@@ -1161,7 +1151,7 @@
           <div>
             <span class="graph-result-kind">文章</span>
             <h3>脚踝并联机构：正逆运动学与静力学解算</h3>
-            <p class="graph-result-summary">在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。</p>
+            <p class="graph-result-summary">一台电机转 10°，另一台给 0° 和直接断电，脚底会差多少？在 MuJoCo 里试完，再从两根定长连杆算回电机角和力矩。</p>
             <span class="graph-result-tags"><span>运动控制</span><span>运动学</span><span>人形</span></span>
           </div>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
@@ -1174,7 +1164,7 @@
           <div>
             <span class="graph-result-kind">文章 · 归档</span>
             <h3>早期四足步态调参笔记（已归档）</h3>
-            <p class="graph-result-summary">用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。</p>
+            <p class="graph-result-summary">走同样一小步，支撑时间从 55% 改成 45%，哪两段会腾空？拿 400 ms 的小跑周期画四只脚，再看抬脚那一下速度为什么会跳。</p>
             <span class="graph-result-tags"><span>四足</span><span>步态</span><span>调参</span></span>
           </div>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
@@ -1262,14 +1252,7 @@
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1804,10 +1787,10 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/graph.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/graph.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

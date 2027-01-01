@@ -34,14 +34,14 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"用三条消息看懂 ROS 2 通信的频率和延迟","url":"https://luoyebai.github.io/posts/ros2-latency-benchmark/","inLanguage":"zh-CN","description":"把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。","image":"https://luoyebai.github.io/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"用三条消息看懂 ROS 2 通信的频率和延迟","mainEntityOfPage":"https://luoyebai.github.io/posts/ros2-latency-benchmark/","keywords":["ROS 2","DDS","中间件","实时性"],"timeRequired":"PT6M","datePublished":"2026-12-13","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/ros2-latency-benchmark/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=a43af008">
-<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+<link rel="stylesheet" href="/assets/library.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/study.css?v=eaf2b3be">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -107,18 +107,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -578,9 +568,9 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="7" data-featured="" data-reading-url="/posts/sam3-foundationpose-6d-pose/">
+<article class="card post-card reveal" data-tiltable data-minutes="9" data-featured="" data-reading-url="/posts/sam3-foundationpose-6d-pose/">
   
-  <a class="card-link" href="/posts/sam3-foundationpose-6d-pose/"><span class="sr-only">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</span></a>
+  <a class="card-link" href="/posts/sam3-foundationpose-6d-pose/"><span class="sr-only">用 SAM3 和 FoundationPose 算工件的 6D 位姿</span></a>
   <div class="card-tilt">
     
 <div class="card-cover media-shim">
@@ -600,17 +590,17 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
         <a class="pill" href="/tags/机器视觉/">机器视觉</a><a class="pill" href="/tags/机械臂/">机械臂</a><a class="pill" href="/tags/ros-2/">ROS 2</a>
       </div>
       
-      <h3 class="card-title">用 SAM3 与 FoundationPose 做工件 6D 姿态估计</h3>
-      <p class="card-summary">用 SAM3 分割工件，交给 FoundationPose 跟踪位姿。记录注册耗时、显存占用和 G2 相机上的精度问题。</p>
+      <h3 class="card-title">用 SAM3 和 FoundationPose 算工件的 6D 位姿</h3>
+      <p class="card-summary">相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2025-12-26" title="2025 年 12 月 26 日">2025-12-26</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>7 分钟</span>
+        <span>9 分钟</span>
         <span class="card-meta-end">
   
   
-  <button type="button" class="card-options" aria-label="更多操作 · 用 SAM3 与 FoundationPose 做工件 6D 姿态估计" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <button type="button" class="card-options" aria-label="更多操作 · 用 SAM3 和 FoundationPose 算工件的 6D 位姿" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -657,14 +647,7 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1203,14 +1186,14 @@ reset<span class="tok-punct">.</span><span class="tok-function">click</span><spa
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/library.js?v=a43af008" defer></script>
-<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
-<script src="/assets/study.js?v=a43af008" defer></script>
-<script src="/assets/demo.js?v=a43af008" defer></script>
-<script src="/assets/math.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/library.js?v=eaf2b3be" defer></script>
+<script src="/assets/annotation-sync.js?v=eaf2b3be" defer></script>
+<script src="/assets/study.js?v=eaf2b3be" defer></script>
+<script src="/assets/demo.js?v=eaf2b3be" defer></script>
+<script src="/assets/math.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

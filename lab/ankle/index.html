@@ -34,16 +34,16 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"并联踝 MuJoCo 实验","url":"https://luoyebai.github.io/lab/ankle/","inLanguage":"zh-CN","description":"两个电机、两条闭环支链与被动脚底关节的真实 MuJoCo 仿真。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/lab/ankle/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=a43af008">
-<link rel="stylesheet" href="/assets/ankle-sketch.css?v=a43af008">
-<link rel="stylesheet" href="/assets/tools/ankle/lab.css?v=a43af008">
-<link rel="stylesheet" href="/assets/ui/select.css?v=a43af008">
+<link rel="stylesheet" href="/assets/catalog.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/ankle-preview.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/tools/ankle/lab.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/ui/select.css?v=eaf2b3be">
 
 
 
@@ -106,18 +106,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -192,12 +182,12 @@
 </script>
 <script type="importmap">{"imports":{
   "three":"/assets/vendor/three/three.module.min.js",
-  "/assets/tools/ankle/ankle-model.js":"/assets/tools/ankle/ankle-model.js?v=a43af008",
-  "/assets/tools/ankle/ankle-math.js":"/assets/tools/ankle/ankle-math.js?v=a43af008",
-  "/assets/tools/ankle/simulation.js":"/assets/tools/ankle/simulation.js?v=a43af008",
-  "/assets/tools/ankle/comparison.js":"/assets/tools/ankle/comparison.js?v=a43af008",
-  "/assets/tools/ankle/mujoco-engine.js":"/assets/tools/ankle/mujoco-engine.js?v=a43af008",
-  "/assets/tools/ankle/renderer.js":"/assets/tools/ankle/renderer.js?v=a43af008"
+  "/assets/tools/ankle/ankle-model.js":"/assets/tools/ankle/ankle-model.js?v=eaf2b3be",
+  "/assets/tools/ankle/ankle-math.js":"/assets/tools/ankle/ankle-math.js?v=eaf2b3be",
+  "/assets/tools/ankle/simulation.js":"/assets/tools/ankle/simulation.js?v=eaf2b3be",
+  "/assets/tools/ankle/comparison.js":"/assets/tools/ankle/comparison.js?v=eaf2b3be",
+  "/assets/tools/ankle/mujoco-engine.js":"/assets/tools/ankle/mujoco-engine.js?v=eaf2b3be",
+  "/assets/tools/ankle/renderer.js":"/assets/tools/ankle/renderer.js?v=eaf2b3be"
 }}</script>
 
 <header class="list-head catalog-head">
@@ -239,85 +229,16 @@
           <div class="scene-label" id="scene-name">LimX HU-D04 · 左踝</div>
           <div id="load-cover" class="load-cover">
             
-<svg class="ankle-sketch" viewBox="0 0 480 254" xmlns="http://www.w3.org/2000/svg"
-     role="img" aria-label="并联踝结构示意。两台电机分别通过摇臂和连杆驱动同一块脚底。"
-     fill="none" stroke-linejoin="round" stroke-linecap="round">
-  <defs>
-    <linearGradient id="ankle-face" x2="0.9" y2="1">
-      <stop stop-color="var(--text-2)" stop-opacity=".45"/>
-      <stop offset="1" stop-color="var(--text-2)" stop-opacity=".12"/>
-    </linearGradient>
-    <linearGradient id="ankle-edge" x2="1" y2="0">
-      <stop stop-color="var(--text-2)" stop-opacity=".15"/>
-      <stop offset=".6" stop-color="var(--text-2)" stop-opacity=".45"/>
-      <stop offset="1" stop-color="var(--text-2)" stop-opacity=".23"/>
-    </linearGradient>
-    <g id="ankle-bearing">
-      <circle r="19" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
-      <circle r="16" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".4"/>
-      <circle r="10" stroke="currentColor" stroke-width="2"/>
-      <circle r="5" fill="currentColor"/>
-      <path d="M0-13h.2M-13 0h.2M0 13h.2M13 0h.2" stroke="currentColor" stroke-width="2.2"/>
-    </g>
-    <g id="ankle-pin">
-      <circle r="6.5" fill="var(--surface)" stroke="currentColor" stroke-width="2"/>
-      <circle r="2.5" fill="currentColor"/>
-    </g>
-  </defs>
+<div class="ankle-preview" data-ankle-preview="limx" role="img" aria-label="LimX HU-D04 左踝，从外壳到内部传动。橙色 A 与青色 B 两条支链连接同一块脚板。">
+  <figure><img decoding="async" loading="lazy" width="450" height="790" src="/assets/docs/lab/hu-d04.webp" alt=""><figcaption>小腿与脚板</figcaption></figure>
+  <figure><img decoding="async" loading="lazy" width="450" height="790" src="/assets/docs/lab/hu-d04-xray.webp" alt=""><figcaption>透视小腿</figcaption></figure>
+  <figure><img decoding="async" loading="lazy" width="450" height="790" src="/assets/docs/lab/hu-d04-linkage.webp" alt=""><figcaption><i class="dot-a"></i>A <i class="dot-b"></i>B 连杆</figcaption></figure>
+</div>
 
-  <g stroke="var(--border-2)">
-    <ellipse cx="241" cy="204" rx="174" ry="43" stroke-dasharray="4 6"/>
-    <ellipse cx="241" cy="204" rx="143" ry="34"/>
-    <path d="m109 174 260 64m-252-2 248-66M66 204h-7m365 0h-7"/>
-    <path d="M229 6v219" stroke-dasharray="3 5"/>
-  </g>
-  <g stroke="var(--text-2)" stroke-width="1.2">
-    <path d="M155 178q-8 5 0 12l133 41q12 4 25-2l38-19q7-4 6-12v-9l-202-16Z" fill="var(--surface)"/>
-    <path d="M152 177v7q0 6 8 8l128 39q12 4 25-2l38-19q7-4 6-12v-9l-59 33Z" fill="url(#ankle-edge)"/>
-    <path d="m159 169 51-15q10-3 24 1l116 28q16 5 0 13l-38 20q-12 6-25 3l-128-39q-16-5 0-11Z" fill="var(--surface)"/>
-    <path d="m159 169 51-15q10-3 24 1l116 28q16 5 0 13l-38 20q-12 6-25 3l-128-39q-16-5 0-11Z" fill="url(#ankle-face)"/>
-    <path d="m283 200 37-16m-24 20 36-16m-23 19 34-16" opacity=".65"/>
-    <path d="m213 177 12-5 25 6v11l-11 6-26-8Z" fill="var(--surface)"/>
-    <path d="m239 195 11-6v-11l-11 5Z" fill="var(--text-2)" opacity=".35"/>
-    <path d="M205 22 224 15l32 8v85l-15 67-7 5-13-4-16-72Z" fill="var(--surface)"/>
-    <path d="m205 22 33 8 18-7-32-8Z" fill="url(#ankle-face)"/>
-    <path d="m238 30 18-7v85l-15 67-7 5 4-66Z" fill="url(#ankle-edge)"/>
-    <path d="m205 22 33 8v84l-4 66-13-4-16-72Z" fill="url(#ankle-face)"/>
-    <path d="m216 116 15 4-1 39-6-1Z" opacity=".65"/>
-    <circle cx="228" cy="175" r="8" fill="var(--surface)"/>
-    <circle cx="228" cy="175" r="3.5" fill="var(--text-2)"/>
-  </g>
-
-  <g color="var(--ankle-a, var(--accent))" stroke="currentColor">
-    <path d="M174 57v118" stroke-width="5"/>
-    <path d="M176 63v106" stroke-width="1.4" stroke="var(--surface)" opacity=".4"/>
-    <path d="m174 57 46-11" stroke-width="10"/>
-    <path d="M168 63a49 49 0 0 1 6-43" stroke-dasharray="3 4"/>
-    <path d="m168 24 6-5 1 8" stroke-width="1.5"/>
-    <use href="#ankle-bearing" x="220" y="46"/>
-    <use href="#ankle-pin" x="174" y="57"/>
-    <use href="#ankle-pin" x="174" y="175"/>
-    <path d="M162 54 130 39H83" opacity=".6"/>
-  </g>
-  <g color="var(--ankle-b, var(--accent-2))" stroke="currentColor">
-    <path d="M272 108v83" stroke-width="5"/>
-    <path d="M274 114v71" stroke-width="1.4" stroke="var(--surface)" opacity=".4"/>
-    <path d="m220 96 52 12" stroke-width="10"/>
-    <path d="M268 65a56 56 0 0 1 9 45" stroke-dasharray="3 4"/>
-    <path d="m274 68-6-4-1 7" stroke-width="1.5"/>
-    <use href="#ankle-bearing" x="220" y="96"/>
-    <use href="#ankle-pin" x="272" y="108"/>
-    <use href="#ankle-pin" x="272" y="191"/>
-    <path d="m285 104 41-22h55" opacity=".6"/>
-  </g>
-  <g font-size="15" font-family="var(--font-sans)" font-weight="600">
-    <text x="82" y="30" fill="var(--ankle-a, var(--accent))">电机 A</text>
-    <text x="329" y="73" fill="var(--ankle-b, var(--accent-2))">电机 B</text>
-    <path d="m338 186 36-32h47" stroke="var(--text-2)" opacity=".6"/>
-    <text x="361" y="144" fill="var(--text-2)">被动脚底</text>
-  </g>
-</svg>
-
+            <div class="ankle-preview" data-ankle-preview="teaching" role="img" aria-label="双杆教学模型，从两个方向观察绕 Y 轴转动的电机和脚板" hidden>
+              <figure><img decoding="async" width="460" height="680" src="/assets/docs/lab/teaching.webp" alt="" loading="lazy"><figcaption>双杆教学模型</figcaption></figure>
+              <figure><img decoding="async" width="460" height="680" src="/assets/docs/lab/teaching-xray.webp" alt="" loading="lazy"><figcaption><i class="dot-a"></i>A <i class="dot-b"></i>B 连杆</figcaption></figure>
+            </div>
             <button id="load" class="btn primary" type="button">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16a1 1 0 0 0 1.5.9l13-8a1 1 0 0 0 0-1.8l-13-8A1 1 0 0 0 6 4Z"/></svg>
               <span>加载物理实验</span>
@@ -382,7 +303,7 @@
   <details class="model-sources"><summary>模型来源、约束与计算范围</summary><p>默认模型来自 <a href="https://github.com/limxdynamics/humanoid-description" target="_blank" rel="noopener">LimX 官方 humanoid-description</a>（Apache-2.0），保留两电机、球铰连杆、被动 Pitch/Roll 与两条 connect 约束。以固定小腿替代整机；几何与惯性来自原模型，PD 参数和观察范围为本实验设置。仿真结果不能代替真机参数标定。</p><p>教学模型使用明确标注的自定义尺寸，对应文章的双 Y 轴电机推导；它同样使用力矩驱动和真实闭环约束，并非 G1 硬件参数。MuJoCo 的等式约束是数值软约束，残差不应被解释为严格零。</p><p><a href="/assets/tools/ankle/limx/SOURCES.md" target="_blank">模型修改与固定版本</a> · <a href="/assets/tools/ankle/limx/limx-left-ankle.xml" download>下载 LimX MJCF</a> · <a href="/assets/vendor/mujoco/PROVENANCE.md" target="_blank">引擎来源</a> · <a href="/posts/parallel-ankle-kinematics/">文章与推导</a></p></details>
   <noscript><p>此实验需要 JavaScript、WebAssembly 与 WebGL。你仍可阅读文章推导或下载模型。</p></noscript>
 </div>
-<script type="module" src="/assets/tools/ankle/app.js?v=a43af008"></script>
+<script type="module" src="/assets/tools/ankle/app.js?v=eaf2b3be"></script>
 </main>
 
 <footer class="footer">
@@ -394,14 +315,7 @@
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -936,9 +850,9 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

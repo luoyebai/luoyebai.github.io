@@ -17,31 +17,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>早期四足步态调参笔记（已归档） · 洛叶白</title>
-<meta name="description" content="用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。">
+<meta name="description" content="走同样一小步，支撑时间从 55% 改成 45%，哪两段会腾空？拿 400 ms 的小跑周期画四只脚，再看抬脚那一下速度为什么会跳。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="早期四足步态调参笔记（已归档）">
-<meta property="og:description" content="用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。">
+<meta property="og:description" content="走同样一小步，支撑时间从 55% 改成 45%，哪两段会腾空？拿 400 ms 的小跑周期画四只脚，再看抬脚那一下速度为什么会跳。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/legacy-gait-tuning/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/uploads/42dyl6-42dyl6-10220f2d81.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="早期四足步态调参笔记（已归档）">
-<meta name="twitter:description" content="用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。">
+<meta name="twitter:description" content="走同样一小步，支撑时间从 55% 改成 45%，哪两段会腾空？拿 400 ms 的小跑周期画四只脚，再看抬脚那一下速度为什么会跳。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/42dyl6-42dyl6-10220f2d81.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"早期四足步态调参笔记（已归档）","url":"https://luoyebai.github.io/posts/legacy-gait-tuning/","inLanguage":"zh-CN","description":"用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。","image":"https://luoyebai.github.io/assets/uploads/42dyl6-42dyl6-10220f2d81.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"早期四足步态调参笔记（已归档）","mainEntityOfPage":"https://luoyebai.github.io/posts/legacy-gait-tuning/","keywords":["四足","步态","调参"],"timeRequired":"PT4M","datePublished":"2023-06-11","dateModified":"2026-09-24"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"早期四足步态调参笔记（已归档）","url":"https://luoyebai.github.io/posts/legacy-gait-tuning/","inLanguage":"zh-CN","description":"走同样一小步，支撑时间从 55% 改成 45%，哪两段会腾空？拿 400 ms 的小跑周期画四只脚，再看抬脚那一下速度为什么会跳。","image":"https://luoyebai.github.io/assets/uploads/42dyl6-42dyl6-10220f2d81.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"早期四足步态调参笔记（已归档）","mainEntityOfPage":"https://luoyebai.github.io/posts/legacy-gait-tuning/","keywords":["四足","步态","调参"],"timeRequired":"PT6M","datePublished":"2023-06-11","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/legacy-gait-tuning/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=a43af008">
-<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+<link rel="stylesheet" href="/assets/library.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/study.css?v=eaf2b3be">
 
 
 
@@ -104,18 +104,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -213,7 +203,7 @@
       
 
       <h1 class="phero-title">早期四足步态调参笔记（已归档）</h1>
-      <p class="phero-lede">用一张可拖动的相位图读懂 Trot 的支撑重叠与腾空，再用 Python 核对足端轨迹的三个关键点。保留早期调参记录。</p>
+      <p class="phero-lede">走同样一小步，支撑时间从 55% 改成 45%，哪两段会腾空？拿 400 ms 的小跑周期画四只脚，再看抬脚那一下速度为什么会跳。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -226,10 +216,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          4 分钟
+          6 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-09-24" title="2026 年 9 月 24 日">2026-09-24</time></span>
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -281,17 +271,17 @@
           <ol>
             <li><a href="#trot-的相位关系">
               <span class="study-num" aria-hidden="true">01</span>
-              <span class="study-topic">Trot 的相位关系</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">Trot 的相位关系</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">两组对角腿相差半个周期。每组支撑 55% 时，重叠总计 10%。</span>
             </a></li>
             <li><a href="#轨迹示例从相位生成足端位置">
               <span class="study-num" aria-hidden="true">02</span>
-              <span class="study-topic">轨迹示例：从相位生成足端位置</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">轨迹示例：从相位生成足端位置</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">把支撑和摆动分别归一化，再核对交接处的位置和速度。</span>
             </a></li>
             <li><a href="#比调参数更早的检查">
               <span class="study-num" aria-hidden="true">03</span>
-              <span class="study-topic">比调参数更早的检查</span><span class="study-time">不到 1 分钟</span>
+              <span class="study-topic">比调参数更早的检查</span><span class="study-time">约 1 分钟</span>
               <span class="study-abstract">先检查关节顺序、方向、坐标变换与接触时序。</span>
             </a></li>
             <li><a href="#一次只改一个因素">
@@ -309,9 +299,10 @@
       </section>
       
 
-      <div class="prose"><aside class="callout callout-note"><div class="callout-title">归档说明</div><div class="callout-body"><p>这篇保留早期从位置轨迹理解 Trot 的学习路径。当前内容修订了示例与表述，但仍归在历史笔记中。平台尺寸、驱动和接触条件不同，不能直接照搬参数。</p></div></aside>
+      <div class="prose"><p>这篇是早期做四足时记的笔记，留在归档里。那会儿先给每只脚画一条轨迹，让四条腿按顺序走起来。现在回头看，有两处光看脚尖画出来的弧线很容易漏掉。四只脚有没有一瞬间全离开地面？脚刚要抬起来，速度又变了多少？</p>
 <h2 id="trot-的相位关系">Trot 的相位关系<a class="heading-anchor" href="#trot-的相位关系" aria-label="锚点">#</a></h2>
-<p>对角腿成组交替，例如左前与右后同相，另一组相差半个周期。支撑相占空比决定一条腿在周期中被计划为支撑的时间比例，但计划接触与实际触地可能不一致。</p>
+<p>拿一个 400 ms 的小跑周期来算。左前腿和右后腿一起动，暂且叫第一组。右前腿和左后腿是第二组，晚半拍，也就是晚 200 ms。</p>
+<p>如果第一组在第 0 ms 落地，第 200 ms 抬脚，第二组正好接上。这时一条腿用一半时间支撑身体，另一半时间往前摆，支撑占空比就是 50%。把支撑时间加到 220 ms，另外一组还是在第 200 ms 落地，这 20 ms 里有几只脚在地上？</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>参数</th><th>改变什么</th><th>需要一起观察</th></tr></thead>
 <tbody>
@@ -322,8 +313,7 @@
 <tr><td>身体高度</td><td>腿部姿态与工作空间</td><td>力矩余量、奇异位置</td></tr>
 </tbody></table></div>
 <h3 id="占空比调到-55多出来的-5-在哪">占空比调到 55%，多出来的 5% 在哪？<a class="heading-anchor" href="#占空比调到-55多出来的-5-在哪" aria-label="锚点">#</a></h3>
-<p>把一个周期画成从 0 到 1 的横轴。第一组在 0 进入支撑，第二组在 0.5 进入支撑。两组各支撑 0.55 个周期，所以第二组会把上一周期的支撑延续到这轮的 0.05。另一次重叠出现在 0.50 到 0.55。两段合计占周期的 <strong>10%</strong>。</p>
-<p>点运行，分别试试 45%、50% 和 55%。彩条表示计划支撑，空白表示摆动。</p>
+<p>点「运行」，滑块先留在 55%。有颜色的地方表示这两条腿按计划应该踩在地上，空白的地方表示在摆腿。注意右前和左后那一行，开头怎么还有一小截？</p>
 <div class="demo" data-demo="js"><div class="demo-head"><span class="demo-badge">可运行示例</span><span class="demo-lang">JavaScript</span><div class="demo-actions"><button class="demo-toggle" type="button" data-demo-toggle aria-expanded="false"><span data-demo-toggle-label>查看代码</span><svg class="demo-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button><button class="demo-run" type="button" data-demo-run><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-demo-run-label>运行</span></button><button class="demo-reset" type="button" data-demo-reset hidden>重置</button></div></div><pre class="code-pre" data-demo-code hidden><code class="language-js"><span class="tok-keyword">const</span> root <span class="tok-operator">=</span> demo<span class="tok-punct">.</span>root<span class="tok-punct">;</span>
 root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span> <span class="tok-string">`
 &lt;style&gt;
@@ -368,11 +358,22 @@ root<span class="tok-punct">.</span>innerHTML <span class="tok-operator">=</span
 <span class="tok-punct">}</span>
 slider<span class="tok-punct">.</span><span class="tok-function">addEventListener</span><span class="tok-punct">(</span><span class="tok-string">&#x27;input&#x27;</span><span class="tok-punct">,</span>paint<span class="tok-punct">)</span><span class="tok-punct">;</span>
 <span class="tok-function">paint</span><span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">;</span></code></pre><div class="demo-stage" data-demo-stage hidden><div class="demo-frame-wrap" data-demo-mount></div><div class="demo-log" data-demo-log hidden></div><p class="demo-status" data-demo-status></p></div><noscript><p class="demo-noscript">这段示例需要 JavaScript 才能运行。</p></noscript><script type="application/json" data-demo-src>"const root = demo.root;\nroot.innerHTML = `\n\u003cstyle>\n  .gait {font:14px/1.6 system-ui}\n  .gait label {display:flex;align-items:center;gap:10px;margin-bottom:16px}\n  .gait input {flex:1;min-width:88px}\n  .gait .leg {display:grid;grid-template-columns:5.5em 1fr;align-items:center;margin:8px 0}\n  .gait .bar {height:24px;background:var(--surface-3);border-radius:6px;overflow:hidden;position:relative}\n  .gait .support {height:100%;background:var(--accent);position:absolute}\n  .gait .leg + .leg .support {background:var(--accent-2)}\n  .gait .axis {margin-left:5.5em;display:flex;justify-content:space-between;color:var(--text-2);font-size:12px}\n  .gait p {margin:12px 0 0}\n\u003c/style>\n\u003csection class=\"gait\" aria-label=\"两组对角腿的支撑相\">\n  \u003clabel>支撑占比 \u003cinput id=\"duty\" type=\"range\" min=\"35\" max=\"70\" value=\"55\">\u003coutput for=\"duty\">\u003c/output>\u003c/label>\n  \u003cdiv class=\"leg\">左前＋右后\u003cdiv class=\"bar\">\u003c/div>\u003c/div>\n  \u003cdiv class=\"leg\">右前＋左后\u003cdiv class=\"bar\">\u003c/div>\u003c/div>\n  \u003cdiv class=\"axis\">\u003cspan>0\u003c/span>\u003cspan>0.5\u003c/span>\u003cspan>1 周期\u003c/span>\u003c/div>\n  \u003cp role=\"status\">\u003c/p>\n\u003c/section>`;\nconst slider = root.querySelector('input');\nfunction paint() {\n  const duty = slider.valueAsNumber;\n  root.querySelector('output').value = duty + '%';\n  slider.setAttribute('aria-valuetext', duty + '%');\n  root.querySelectorAll('.bar').forEach((bar,i) => {\n    bar.replaceChildren();\n    for (const start of [i*50-100, i*50]) {\n      const left = Math.max(0,start), right = Math.min(100,start+duty);\n      if (right \u003c= left) continue;\n      const span = document.createElement('span');\n      span.className = 'support';\n      span.style.left = left + '%';\n      span.style.width = right-left + '%';\n      bar.append(span);\n    }\n  });\n  const overlap = duty*2-100;\n  root.querySelector('p').textContent = overlap === 0 ? '两组恰好交接。' :\n    (overlap > 0 ? '两组同时支撑' : '两组都处于摆动相') +\n    '的时间占整个周期的 ' + Math.abs(overlap) + '%。';\n}\nslider.addEventListener('input',paint);\npaint();"</script></div>
-<p>如果周期为 0.4 秒，55% 时有两段各 20 毫秒的四足支撑。改成 45% 后，同样的两段时间变成计划腾空。实测时把足端接触信号与彩条按时间对齐，才能看出提前触地或延迟离地。</p>
-<p>把刚才的占空比带到三维视图。切到俯视，慢慢拖动相位，找出四个落脚点围成的支撑面缩成一条线的时刻。</p>
+<p>这一小截是上一轮留下来的。第二组在上一轮的第 200 ms 落地，要支撑 220 ms，所以跨到这一轮还得再撑 20 ms。这一轮的第 200～220 ms，两组又同时踩在地上。<strong>两个 20 ms 加起来是 40 ms，占整个周期的 10%。</strong></p>
+<p>再把滑块往回拖，盯住交接的地方。下面写的都是计划触地时间。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>每条腿支撑占比</th><th>一次支撑多久</th><th>四条腿交接时会怎样</th></tr></thead>
+<tbody>
+<tr><td>55%</td><td>220 ms</td><td>0～20 ms、200～220 ms 四脚同时支撑</td></tr>
+<tr><td>50%</td><td>200 ms</td><td>第 0、200 ms 两组正好交接</td></tr>
+<tr><td>45%</td><td>180 ms</td><td>180～200 ms、380～400 ms 四脚都在摆动，计划腾空</td></tr>
+</tbody></table></div>
+<p>有意思的是，滑块从 55% 拖到 45%，两段空白出现在交接点的<strong>前面</strong>，刚才重叠的两段在交接点的<strong>后面</strong>。上真机回看日志时，就拿这几个时间和触地信号对一下。假如第二组到了第 210 ms 才踩实，第一组还是在第 220 ms 抬脚，两组一起撑着身体的时间就只剩下 10 ms。</p>
+<p>但日志里写着第 210 ms，脚就一定晚落地了 10 ms 吗？如果脚在第 200 ms 已经踩实，程序过了 10 ms 才读到信号，地上那段重叠时间一点也没少。这里要分清楚，记录的是传感器采样的时间，还是控制程序读数的时间。</p>
+<p>下面是三维视图。把支撑占比也调到 55%，切到俯视，慢慢拖动相位。刚才那 20 ms 里，四个支撑点能围出一块面积。再往后拖一点，剩下的两个点只能连成一条对角线。</p>
 <section class="mujoco-embed lab-embed" data-lab-tool="gait" aria-label="四足步态"><div class="mujoco-embed-intro"><span class="mujoco-tag">ROBOT LAB · 交互实验</span><h3>四足步态</h3><div class="mujoco-embed-actions"><button type="button" data-lab-load>加载实验</button><a href="/lab/kinematics/?scene=gait" data-lab-link="gait" target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">点击加载后即可在这里调节参数，观察变化。</p></div><div data-lab-mount hidden></div><button class="mujoco-unload" type="button" data-lab-unload hidden>关闭实验并释放资源</button></section>
 <h2 id="轨迹示例从相位生成足端位置">轨迹示例：从相位生成足端位置<a class="heading-anchor" href="#轨迹示例从相位生成足端位置" aria-label="锚点">#</a></h2>
-<p>以下 Python 3 示例仅生成二维几何轨迹，<strong>不是完整步态控制器</strong>。相位已经归一化到一个周期，周期时长由调用方用于计算相位。示例在摆动端点使用零斜率形状，仍需按实际运动需求处理支撑与摆动切换的速度连续性。</p>
+<p>再单独看左前脚。下面这段 Python 用跟着机身走的坐标来画脚尖，向前是水平正方向，向上是高度正方向。脚踩住地面，机身在往前走，从机身上看脚就一直在往后退。</p>
+<p>把当前经过的时间除以 400 ms 就是这里的 <code>phase</code>，走完一个周期从头算。<code>stride</code> 取 0.12 m，<code>height</code> 取 0.06 m。先猜一下，脚离地最高的时候在身体前面还是后面？</p>
 <div class="code-block" data-lang="python" data-lines="17"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> math
 
 <span class="tok-keyword">def</span> <span class="tok-function">trot_trajectory</span><span class="tok-punct">(</span>phase<span class="tok-punct">,</span> stride<span class="tok-operator">=</span><span class="tok-number">0.12</span><span class="tok-punct">,</span> height<span class="tok-operator">=</span><span class="tok-number">0.06</span><span class="tok-punct">,</span> duty<span class="tok-operator">=</span><span class="tok-number">0.55</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
@@ -390,18 +391,28 @@ slider<span class="tok-punct">.</span><span class="tok-function">addEventListene
 
 <span class="tok-keyword">for</span> phase <span class="tok-keyword">in</span> <span class="tok-punct">(</span><span class="tok-number">0.0</span><span class="tok-punct">,</span> <span class="tok-number">0.275</span><span class="tok-punct">,</span> <span class="tok-number">0.55</span><span class="tok-punct">,</span> <span class="tok-number">0.775</span><span class="tok-punct">,</span> <span class="tok-number">1.0</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
     <span class="tok-builtin">print</span><span class="tok-punct">(</span>phase<span class="tok-punct">,</span> <span class="tok-function">trot_trajectory</span><span class="tok-punct">(</span>phase<span class="tok-punct">)</span><span class="tok-punct">)</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>可以先手算三个采样点核对代码。默认步幅为 12 cm，支撑中点（相位 0.275）的水平位置是 0。相位 0.55 时足端退到 −6 cm，刚开始抬脚。到了摆动中点 0.775，水平位置又回到 0，高度升至 6 cm。</p>
-<p>支撑段水平速度恒定，摆动段两端的水平速度却为零，所以两段即使在同一个点接上，速度仍会跳变。足端坐标还需要经过坐标变换、逆运动学、限位和驱动接口才能执行。若要限制冲击，应进一步设计完整的速度、加速度轨迹，而不是只检查位置曲线是否平滑。</p>
+<p>程序打印的是米，换成厘米看方便一点。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>时刻</th><th>相位</th><th>水平位置</th><th>高度</th><th>左前脚的位置</th></tr></thead>
+<tbody>
+<tr><td>0 ms</td><td>0</td><td>+6 cm</td><td>0</td><td>刚落地</td></tr>
+<tr><td>110 ms</td><td>0.275</td><td>0</td><td>0</td><td>机身从脚上方经过</td></tr>
+<tr><td>220 ms</td><td>0.55</td><td>−6 cm</td><td>0</td><td>准备抬脚</td></tr>
+<tr><td>310 ms</td><td>0.775</td><td>0</td><td>6 cm</td><td>摆到最高点</td></tr>
+<tr><td>400 ms</td><td>1</td><td>+6 cm</td><td>0</td><td>下一次落地</td></tr>
+</tbody></table></div>
+<p>第 110 ms 和第 310 ms，脚在水平方向上都回到原点。前一次踩着地，后一次离地 6 cm。</p>
+<p>现在把代码停在第 220 ms。前面 0.22 秒退了 0.12 米，水平速度一直是 <strong>−0.545 m/s 左右</strong>。刚跨进下面那段 <code>smooth</code>，起点的斜率为 0，水平速度一下子成了 0。两截轨迹的位置对上了，速度却接不上。只把抬脚高度从 6 cm 降到 3 cm，改不到这个水平速度的跳变。</p>
+<p>要接到电机上，还要先把支撑和摆动交界处的速度、加速度接好，再做坐标变换、逆运动学和关节限位检查。上面这十几行只负责画一只脚的二维轨迹。</p>
 <h2 id="比调参数更早的检查">比调参数更早的检查<a class="heading-anchor" href="#比调参数更早的检查" aria-label="锚点">#</a></h2>
-<p><strong>零位与方向。</strong> 核对编码器方向、关节顺序、零位与连杆参数。零位标定应使用该硬件支持的方法；不要把撞机械限位当成通用标定手段。</p>
-<p><strong>接触判定。</strong> 电流、关节速度、足端力等信号受惯性、摩擦与滤波影响。单个固定阈值通常不足以覆盖全部动作，接触状态需要迟滞、时序与异常处理。</p>
-<p><strong>驱动余量。</strong> 电压变化会影响可达转速、功率与饱和行为。在电流闭环未饱和且力矩常数近似不变时，不能简单断言同一实际电流因电池电压下降就必然产生更小力矩。</p>
-<p><strong>机械误差。</strong> 回差、弹性变形与腿长差异应尽量通过测量和模型校正定位。仅调整身体高度可能掩盖不对称，而不是消除原因。</p>
+<p><strong>同一个姿势，四只脚能一起落地吗？</strong> 先在模型里把四条腿摆到同一高度，检查关节顺序、编码器方向、零位和连杆尺寸。若总有一只脚短一截，单改身体高度会让另外三条腿也跟着动。回差、受力变形和装配偏差要单独量。零位按对应硬件的标定方法来。</p>
+<p><strong>日志里的触地时刻从哪儿来？</strong> 足端力、电流、关节速度都能提供线索。摆腿猛地加速，电流也会升高。可以把原始信号、滤波后的信号和最后判定的触地时刻画在一起，看一下阈值附近有没有来回跳，滤波和连续多帧确认又晚了多少毫秒。</p>
+<p><strong>电量低了，哪条曲线先跟不上？</strong> 把目标速度、实际速度、目标电流和实际电流对齐。供电电压变化会影响能达到的转速和功率。如果力矩常数基本没变，实际电流也跟得上，单靠电池电压下降还解释不了同样电流下的力矩差。</p>
 <h2 id="一次只改一个因素">一次只改一个因素<a class="heading-anchor" href="#一次只改一个因素" aria-label="锚点">#</a></h2>
-<p>固定初始姿态、地面、负载和测试时长。每次记录参数版本、足端跟踪误差、关节饱和、机体姿态和失败时刻。用相同条件重复试验，才能区分参数作用与偶然接触差异。</p>
-<p>没有给出作用点和持续时间的“最大侧推力”，或没有表面材料的“通过坡度”，都不适合跨平台比较。因此这里保留分析方法，不把早期性能数字作为当前能力承诺。</p>
+<p>例如只试占空比，就把周期留在 400 ms，水平行程留在 12 cm。55% 时有 180 ms 把脚摆回来，45% 时有 220 ms。后者多了 40 ms 摆腿时间，也多了两段腾空。改完觉得某一步顺了，得分开看是关节速度跟上了，还是交接时的接触变了。</p>
+<p>同一组换几次脚，地面、负载、初始姿态和记录时长都保持一致。把哪一刻发生打滑、哪一条腿跟不上、机身偏了多少，连同参数一起留着。早期记的侧推力没写作用点和持续时间，爬坡也没记地面材料，这里就不拿那几个数做比较了。</p>
 <h2 id="后续学习方向">后续学习方向<a class="heading-anchor" href="#后续学习方向" aria-label="锚点">#</a></h2>
-<p>位置轨迹提供了直观的入门，但接触力、状态估计与驱动约束决定了更多动态行为。进一步可阅读 <a href="/posts/quadruped-mpc-kinematics/">四足 MPC 与腿部运动学</a>，并结合 <a href="/posts/realtime-control-loop/">实时回路测量</a>理解参考、反馈和执行之间的时间关系。</p>
+<p>两条对角腿撑着身体的时候，前脚和后脚各该出多大的力？这个问题接着看 <a href="/posts/quadruped-mpc-kinematics/">四足 MPC 与腿部运动学</a>。如果是图上的 20 ms 重叠在日志里找不到了，可以先看 <a href="/posts/realtime-control-loop/">实时回路测量</a>，把每条信号的采样时刻和读取时刻对齐。</p>
 </div>
       <script type="application/json" id="study-data">{"examples":{"1":{"steps":[{"start":1,"end":1,"text":"标准库提供有限值判断和正弦函数。"},{"start":3,"end":3,"text":"输入全周期相位，输出二维足端位置，默认步幅 12 厘米。"},{"start":4,"end":5,"text":"相位和三个轨迹参数都要是有限数。"},{"start":6,"end":7,"text":"支撑、摆动各占非零时长，抬脚高度不能为负。"},{"start":8,"end":8,"text":"取小数部分，让相位 1 回到下一周期的起点。"},{"start":9,"end":9,"text":"用占空比分开支撑段和摆动段。"},{"start":10,"end":10,"text":"把支撑段映射到 0 至 1。"},{"start":11,"end":11,"text":"足端在支撑时匀速后移，高度保持为零。"},{"start":12,"end":12,"text":"减掉支撑时长，再除以摆动时长。"},{"start":13,"end":13,"text":"三次多项式让摆动的水平速度在两端归零。"},{"start":14,"end":14,"text":"摆动中点抬到最高，两端高度回到零。"},{"start":16,"end":17,"text":"分别检查起点、支撑中点、交接点、摆动中点与周期末。"}],"variant":["duty=0.55","duty=0.50"]}},"symbols":{},"anchors":["trot-的相位关系","轨迹示例从相位生成足端位置","比调参数更早的检查","一次只改一个因素","后续学习方向"]}</script>
 
@@ -439,7 +450,7 @@ slider<span class="tok-punct">.</span><span class="tok-function">addEventListene
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="26" data-featured="true" data-reading-url="/posts/quadruped-mpc-kinematics/">
+      <article class="card post-card reveal" data-tiltable data-minutes="30" data-featured="true" data-reading-url="/posts/quadruped-mpc-kinematics/">
   
   <a class="card-link" href="/posts/quadruped-mpc-kinematics/"><span class="sr-only">四足运控：MPC 代价函数推导与腿部正逆运动学</span></a>
   <div class="card-tilt">
@@ -462,12 +473,12 @@ slider<span class="tok-punct">.</span><span class="tok-function">addEventListene
       </div>
       
       <h3 class="card-title">四足运控：MPC 代价函数推导与腿部正逆运动学</h3>
-      <p class="card-summary">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</p>
+      <p class="card-summary">抬脚高度设了 8 cm，为什么还是会绊住？从 Go2 的一条前腿看起，试算 MPC 的两种权重，再把接触力换成电机指令。</p>
       <span class="card-progress" data-card-progress hidden></span>
       <div class="card-meta">
         <time datetime="2026-03-08" title="2026 年 3 月 8 日">2026-03-08</time>
         <span class="sep" aria-hidden="true"></span>
-        <span>26 分钟</span>
+        <span>30 分钟</span>
         <span class="card-meta-end">
   
   <span class="pin" title="精选">精选</span>
@@ -513,14 +524,7 @@ slider<span class="tok-punct">.</span><span class="tok-function">addEventListene
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1055,14 +1059,14 @@ slider<span class="tok-punct">.</span><span class="tok-function">addEventListene
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/library.js?v=a43af008" defer></script>
-<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
-<script src="/assets/study.js?v=a43af008" defer></script>
-<script src="/assets/demo.js?v=a43af008" defer></script>
-<script src="/assets/lab-embed.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/library.js?v=eaf2b3be" defer></script>
+<script src="/assets/annotation-sync.js?v=eaf2b3be" defer></script>
+<script src="/assets/study.js?v=eaf2b3be" defer></script>
+<script src="/assets/demo.js?v=eaf2b3be" defer></script>
+<script src="/assets/lab-embed.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 

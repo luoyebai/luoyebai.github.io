@@ -17,31 +17,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>脚踝并联机构：正逆运动学与静力学解算 · 洛叶白</title>
-<meta name="description" content="在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。">
+<meta name="description" content="一台电机转 10°，另一台给 0° 和直接断电，脚底会差多少？在 MuJoCo 里试完，再从两根定长连杆算回电机角和力矩。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="脚踝并联机构：正逆运动学与静力学解算">
-<meta property="og:description" content="在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。">
+<meta property="og:description" content="一台电机转 10°，另一台给 0° 和直接断电，脚底会差多少？在 MuJoCo 里试完，再从两根定长连杆算回电机角和力矩。">
 <meta property="og:url" content="https://luoyebai.github.io/posts/parallel-ankle-kinematics/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="脚踝并联机构：正逆运动学与静力学解算">
-<meta name="twitter:description" content="在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。">
+<meta name="twitter:description" content="一台电机转 10°，另一台给 0° 和直接断电，脚底会差多少？在 MuJoCo 里试完，再从两根定长连杆算回电机角和力矩。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"脚踝并联机构：正逆运动学与静力学解算","url":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","inLanguage":"zh-CN","description":"在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。","image":"https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"脚踝并联机构：正逆运动学与静力学解算","mainEntityOfPage":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","keywords":["运动控制","运动学","人形"],"timeRequired":"PT16M","datePublished":"2025-07-20","dateModified":"2026-12-13"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"脚踝并联机构：正逆运动学与静力学解算","url":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","inLanguage":"zh-CN","description":"一台电机转 10°，另一台给 0° 和直接断电，脚底会差多少？在 MuJoCo 里试完，再从两根定长连杆算回电机角和力矩。","image":"https://luoyebai.github.io/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"脚踝并联机构：正逆运动学与静力学解算","mainEntityOfPage":"https://luoyebai.github.io/posts/parallel-ankle-kinematics/","keywords":["运动控制","运动学","人形"],"timeRequired":"PT19M","datePublished":"2025-07-20","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/parallel-ankle-kinematics/">
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=a43af008">
-<link rel="stylesheet" href="/assets/site.css?v=a43af008">
+<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=a43af008">
-<link rel="stylesheet" href="/assets/study.css?v=a43af008">
+<link rel="stylesheet" href="/assets/library.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/study.css?v=eaf2b3be">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -107,18 +107,8 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">
-        <!-- 站点标记：两连杆机械臂（造型见 partials/mark.html，页脚用的是同一份） -->
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
-
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+</span>
       <span class="brand-text">
         <b>洛叶白</b>
         <i>luoyebai</i>
@@ -216,7 +206,7 @@
       
 
       <h1 class="phero-title">脚踝并联机构：正逆运动学与静力学解算</h1>
-      <p class="phero-lede">在 MuJoCo 里试试两台电机同向和反向转动，再用连杆约束推导脚底姿态、雅可比和力矩映射。</p>
+      <p class="phero-lede">一台电机转 10°，另一台给 0° 和直接断电，脚底会差多少？在 MuJoCo 里试完，再从两根定长连杆算回电机角和力矩。</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -229,10 +219,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          16 分钟
+          19 分钟
         </span>
         
-        <span class="meta-item muted">更新于 <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time></span>
+        <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
@@ -284,7 +274,7 @@
           <ol>
             <li><a href="#脚踝并联解算需求">
               <span class="study-num" aria-hidden="true">01</span>
-              <span class="study-topic">脚踝并联解算需求</span><span class="study-time">约 1 分钟</span>
+              <span class="study-topic">脚踝并联解算需求</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">分清逆解的目标电机角、正解的当前姿态和由速度映射得到的角速度。</span>
             </a></li>
             <li><a href="#通过采集数据进行函数拟合">
@@ -294,7 +284,7 @@
             </a></li>
             <li><a href="#通过正逆运动学解算得到答案">
               <span class="study-num" aria-hidden="true">03</span>
-              <span class="study-topic">通过正逆运动学解算得到答案</span><span class="study-time">约 12 分钟</span>
+              <span class="study-topic">通过正逆运动学解算得到答案</span><span class="study-time">约 15 分钟</span>
               <span class="study-abstract">从两根连杆的定长约束推导正逆解、速度和力矩映射，检查装配分支与奇异位形。</span>
             </a></li>
           </ol>
@@ -302,16 +292,22 @@
       </section>
       
 
-      <div class="prose"><p>两台电机同向转，脚底会向哪边偏？先在下方实验里试试「只动 A」「同向输入」「反向输入」，点开始或单步推进仿真。输入曲线的虚线是目标角，实线是实际电机角。输出曲线显示脚底的 Roll 和 Pitch。</p>
-<p>想先看公式，可以从 <a href="#先统一坐标顺序和单位">坐标、顺序和单位</a> 读起。想核对数值，可以直接看 <a href="#怎样核对可视化确实来自并联机构">三组输入的对照表</a>。</p>
+      <div class="prose"><p>做小机器人的时候，控制程序给脚踝的是两个角度。一个让脚尖抬起来或压下去，叫 Pitch。一个让脚底向左、向右翻，叫 Roll。拆开小腿，里面也正好是两台电机。那是不是把 Pitch 发给 A，Roll 发给 B 就行了？</p>
+<p>先用下面的 <strong>LimX HU-D04 左踝</strong> 试一下。加载后点「只动 A」，再点「开始」。A 的目标是 10°，B 的目标是 0°。看第二张曲线，脚底到底动了几个方向？</p>
 <section class="mujoco-embed" data-mujoco-tool="ankle" aria-label="并联踝 MuJoCo 实验"><div class="mujoco-embed-intro"><span class="mujoco-tag">MUJOCO · 闭环机构</span><h3>转动电机，观察脚踝如何响应</h3><p>两个电机推动摇臂与连杆，脚底姿态由物理引擎求解。对比电机输入、实际角度、脚底姿态与闭环误差。</p><div class="mujoco-embed-actions"><button type="button" data-mujoco-load>加载并联踝实验</button><a href="/lab/ankle/" data-mujoco-link target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">按需加载约 11 MB 仿真引擎，模型另行加载；未运行时不占用仿真资源。</p></div><div data-mujoco-mount hidden></div><button class="mujoco-unload" type="button" data-mujoco-unload hidden>关闭实验并释放资源</button><noscript><p>交互实验需要 JavaScript；正文推导仍可阅读。</p></noscript></section>
-<p>再取消“电机 B 通电”：它的驱动力矩变为零，改变 B 的目标不再驱动机构，但 B 仍能被连杆和重力带动。<strong>B 目标为零且保持通电</strong>意味着 PD 控制器主动维持零位，与断电不同。重新通电后看恢复目标的过程，再到“控制器与外力”给脚底施加力矩，比较姿态偏差、电机力矩和闭环残差。暂停时修改通电状态会在下一物理步体现到响应中。</p>
-<p>也可以点击实验台下方的 <strong>“运行对照实验”</strong>：浏览器会另开一个独立的物理实例，从相同零位分别运行六组输入，列出 2 秒时的电机实际角、被动 Roll/Pitch 和闭环残差。特别比较“只给 A”与“B 断电”：两组目标相同，但 B 是否主动出力会改变传动结果。表格里的“观察”可以在三维视图中复现该组过程；这些数值每次由 MuJoCo 重算，2 秒时的状态不一定已经达到稳态。</p>
+<p>两个方向都动了。点「运行对照实验」，找到「只给 A」这一行，2 秒时 Roll 约 4.88°、Pitch 约 4.65°。输入图里的虚线是目标角，实线是电机实际转到的角度。</p>
+<p>再看最后一行「B 断电」。A、B 的目标值和刚才一模一样，B 却转到了 <strong>−8.99°</strong> 左右。怎么回事？</p>
+<ul><li>B 通电时，给 0° 就是让它守在零位。连杆来拉它，控制器会让电机出力抵住。</li><li>取消「电机 B 通电」，B 的驱动力矩变成 0，轴还能转。A 推动摇臂，力顺着连杆传到脚板，另一侧的连杆也就带着 B 动了。</li></ul>
+<p>点这两行各自的「观察」就能回放。手动改开关后如果还在暂停，点一次「单步」再看读数。想再试一次，给 B 通电，在「控制器与外力」里给脚底加一个力矩，看看电机为了守住原来的位置要多出多少力。</p>
+<p><a href="#怎样核对可视化确实来自并联机构">六组输入的完整读数</a> 放在文末。打算跟着 <a href="#先统一坐标顺序和单位">公式</a> 一起算的话，记得换模型。</p>
+<details class="article-derivation">
+<summary>为什么实验用 LimX，推公式又换成另一套模型？</summary>
 <p>默认的 <strong>LimX HU-D04 左踝</strong>截取自 <a href="https://github.com/limxdynamics/humanoid-description" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LimX 官方闭环模型</a>，保留电机、球铰连杆及被动脚底关节，小腿固定在实验台上。切到 <strong>双杆教学模型</strong>，可以对照本文的双 Y 轴电机推导，输入期望姿态并用 IK 生成电机目标；脚底依然由 MuJoCo 通过电机力矩和闭环约束求解。两套模型的轴向、零位和尺寸不同，教学参数不代表 LimX 或 Unitree G1 真机。</p>
-<p>为什么默认选 LimX？它的公开模型明确驱动 A/B 电机，Pitch/Roll 是被动关节，两根连杆通过 <code>connect</code> 闭合，适合观察传动因果关系。<a href="https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/src/assets/robots/unitree_g1/g1_23dof_constants.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Unitree 的 G1 mjlab 配置</a>则注明连杆准确几何未知，采用名义 1:1 传动比近似，并直接控制 Pitch/Roll；这份配置不能单独说明两台实体电机如何经连杆带动脚底。<a href="https://github.com/feidedao/Parallel_Ankle_Joint" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>社区 G1 并联踝示例</a>有闭链运动学实现，但作者注明动力学参数不准确，因此本站没有把它当作 G1 力矩响应的依据。</p>
+<p>LimX 的模型把驱动器装在 A、B 上，两根杆子通过 <code>connect</code> 接到脚底，正好可以试前面这个断电实验。<a href="https://github.com/unitreerobotics/unitree_rl_mjlab/blob/main/src/assets/robots/unitree_g1/g1_23dof_constants.py" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Unitree 的 G1 mjlab 配置</a>则注明连杆准确几何未知，采用名义 1:1 传动比近似，并直接控制 Pitch/Roll；这份配置不能单独说明两台实体电机如何经连杆带动脚底。<a href="https://github.com/feidedao/Parallel_Ankle_Joint" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>社区 G1 并联踝示例</a>有闭链运动学实现，但作者注明动力学参数不准确，因此本站没有把它当作 G1 力矩响应的依据。</p>
+</details>
 <h2 id="脚踝并联解算需求">脚踝并联解算需求<a class="heading-anchor" href="#脚踝并联解算需求" aria-label="锚点">#</a></h2>
-<blockquote><p>标准 URDF 的关节拓扑是一棵树，不能直接表达闭环约束。控制侧需要处理并联踝电机坐标与脚底姿态的映射；MuJoCo 则可以在运动学树之外追加等式约束，模拟闭环机构。</p></blockquote>
-<p>下面的函数把三个问题放在同一个接口里。</p>
+<p>在 <a href="/posts/humanoid-0-to-1-toolchain/#小机器人导出urdf展示">导出 URDF</a> 那一步，沿着小腿、摇臂、连杆一直往下找，会发现两条路最后都要接到同一块脚板上。标准 URDF 里的父子关节能画出一棵树，走到这里还差最后的闭环。MuJoCo 可以用额外的等式约束把它接上。换到自己写的控制程序里，这两个角度该怎么换算？</p>
+<p>下面是当时留的一个 C++ 接口。把输出的三个量对着输入看，很容易看出哪一行用的是目标，哪一行用的是反馈。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>已知量</th><th>要算的量</th><th>对应推导</th></tr></thead>
 <tbody>
@@ -326,8 +322,8 @@
 
     <span class="tok-keyword">return</span> <span class="tok-type">ParallelCal</span><span class="tok-operator">::</span><span class="tok-type">CalOutData</span><span class="tok-punct">{</span>q_c<span class="tok-punct">,</span> e_c<span class="tok-punct">,</span> gyro<span class="tok-punct">}</span><span class="tok-punct">;</span>
 <span class="tok-punct">}</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div>
-<p>这里对比两种实现方式。</p>
-<ol><li>通过采集数据进行插值打表或函数拟合</li><li>建立几何模型做正逆运动学解算，并用标定与实验核对参数和误差。几何推导可解释，但精度仍取决于模型、尺寸和实际机构。</li></ol>
+<p>第二行 <code>iKCal(euler)</code> 拿到的是希望脚底转到的角度，算出来的 <code>q_c</code> 要发给电机。下一行 <code>fKCal(q)</code> 读的是编码器反馈，哪怕脚底还在半路，也要用这一刻的 <code>q</code> 算出真实姿态的估计值 <code>e_c</code>。所以最后算角速度时传入的也是 <code>e_c</code>。</p>
+<p>这几个函数怎么写？手头有采样表，可以先查表、插值或者拟合。手头有尺寸图，就能抓住两根杆子长度不变这一点来算。下面把两种做法都留着。</p>
 <h2 id="通过采集数据进行函数拟合">通过采集数据进行函数拟合<a class="heading-anchor" href="#通过采集数据进行函数拟合" aria-label="锚点">#</a></h2>
 <h3 id="从-solidworks-导出采样点">从 SOLIDWORKS 导出采样点<a class="heading-anchor" href="#从-solidworks-导出采样点" aria-label="锚点">#</a></h3>
 <p>每个采样点记录两台电机的角度和对应的脚底 Pitch、Roll。拟合前先核对这四列的顺序和取值范围。</p>
@@ -361,19 +357,18 @@ config <span class="tok-operator">=</span> <span class="tok-punct">{</span><span
 <p><img src="/assets/feishu/parallel-ankle-kinematics/fig-02.webp" alt="原始采样点在不同坐标组合下的三维投影" loading="lazy" decoding="async"></p>
 <p>符号回归会给出一组候选函数。选取时同时比较表达式复杂度和留出数据上的误差。</p>
 <p><img src="/assets/feishu/parallel-ankle-kinematics/fig-03.webp" alt="终端列出的候选函数和拟合指标" loading="lazy" decoding="async"></p>
-<p>两幅图分别保留和打乱了误差的时序信息。直方图能看出大部分样本落在哪里，按序号画出的误差则能提示哪些姿态可能存在系统性偏差。</p>
+<p>假设有 20 个点都偏了 1°。看右边的直方图，知道有多少点落在这里。再看按采样序号画的曲线，假如这 20 个点挨在一起，就可以拿着序号回到 CSV，看看当时脚板是不是正好翻到一侧。</p>
 <p><img src="/assets/feishu/parallel-ankle-kinematics/fig-04.webp" alt="样本误差随序号的变化及对应直方图" loading="lazy" decoding="async"></p>
 <p>最后把拟合曲面与采样范围叠在一起看。边缘处的陡升可能来自外推或表达式的分母趋近零。要判断机构是否真的接近奇异位形，还要回到几何约束和雅可比。</p>
 <p><img src="/assets/feishu/parallel-ankle-kinematics/fig-05.webp" alt="拟合曲面在采样边界附近出现陡升" loading="lazy" decoding="async"></p>
 <p><img src="/assets/feishu/parallel-ankle-kinematics/fig-06.webp" alt="第二组拟合曲面和原始采样分布" loading="lazy" decoding="async"></p>
 <hr>
 <h2 id="通过正逆运动学解算得到答案">通过正逆运动学解算得到答案<a class="heading-anchor" href="#通过正逆运动学解算得到答案" aria-label="锚点">#</a></h2>
-<p>参考以下文章</p>
-<a class="link-card" href="https://zhuanlan.zhihu.com/p/702587845" target="_blank" rel="noopener" title="https://zhuanlan.zhihu.com/p/702587845" data-site="zhuanlan.zhihu.com"><span class="link-card-icon"><svg class="site-mark is-lg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-zhihu"/></svg></span><span class="link-card-text"><span class="link-card-title">zhuanlan.zhihu.com</span><span class="link-card-host">/p/702587845</span></span><svg class="link-card-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<p>存在两种常见结构：电机轴沿固定坐标系的 <span class="math-wrap"><span class="math-inline" data-tex="y">y</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 方向，或沿 <span class="math-wrap"><span class="math-inline" data-tex="x">x</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 方向。轴向不同，摇臂端点的表达式也不同，不能直接互换电机角度的符号。</p>
+<p>画图时参考了 <a href="https://zhuanlan.zhihu.com/p/702587845" target="_blank" rel="noopener" class="site-link" data-site="zhuanlan.zhihu.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-zhihu"/></svg>这篇并联踝解算文章</a>。把下面两张图放在一起，先找电机轴朝哪儿。有的沿固定系的 <span class="math-wrap"><span class="math-inline" data-tex="y">y</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 轴，有的沿 <span class="math-wrap"><span class="math-inline" data-tex="x">x</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 轴。轴向一换，摇臂端点画出来的圆也就换了一个平面。</p>
 <div class="media-row" data-cols="2" style="--cols:2"><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/parallel-ankle-kinematics/fig-07.webp" alt="两类并联踝结构示意" loading="lazy" decoding="async"></div><figcaption>两类并联踝结构示意</figcaption></figure><figure class="media-cell"><div class="media-shot"><img src="/assets/feishu/parallel-ankle-kinematics/fig-08.webp" alt="并联踝实物与坐标示意" loading="lazy" decoding="async"></div><figcaption>并联踝实物与坐标示意</figcaption></figure></div>
 <h3 id="先统一坐标顺序和单位">先统一坐标、顺序和单位<a class="heading-anchor" href="#先统一坐标顺序和单位" aria-label="锚点">#</a></h3>
-<p>以下推导对应<strong>两电机轴都沿 <span class="math-wrap"><span class="math-inline" data-tex="+y">+y</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的教学机构</strong>。上方工具里的 LimX 实机模型采用它自己的电机轴、零位和连杆尺寸；这组教学参数不能直接套到 LimX 或 Unitree G1 上。</p>
+<p>换到实验台的 <strong>双杆教学模型</strong>，展开「文章公式对照」，Roll 留在 0°，Pitch 调到 5°，点「用 IK 生成电机目标」。这次两台电机的目标都是 <strong>−6.56°</strong> 左右。刚才 LimX 模型要让脚底只动 Pitch，两台电机却得反向转。差别就出在轴向和装配方式上。</p>
+<p>下面只算两根电机轴都沿 <span class="math-wrap"><span class="math-inline" data-tex="+y">+y</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的教学机构。推的时候先在一根杆上找三个点，电机中心 A、摇臂末端 B、脚板上的安装点 C。这里的 A、B、C 是几何点，下标 <span class="math-wrap"><span class="math-inline" data-tex="i">i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 才用来区分两台电机。</p>
 <ul><li>固定坐标系 <span class="math-wrap"><span class="math-inline" data-tex="O">O</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>：<span class="math-wrap"><span class="math-inline" data-tex="x">x</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 向前、<span class="math-wrap"><span class="math-inline" data-tex="y">y</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 向左、<span class="math-wrap"><span class="math-inline" data-tex="z">z</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 向上，使用右手系。</li><li>脚底姿态写作 <span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\theta=[\psi,\phi]^T">\boldsymbol\theta=[\psi,\phi]^T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>：先列 roll，再列 pitch；旋转矩阵为 <span class="math-wrap"><span class="math-inline" data-tex="R=R_y(\phi)R_x(\psi)">R=R_y(\phi)R_x(\psi)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</li><li><span class="math-wrap"><span class="math-inline" data-tex="O_w">O_w</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是脚底两转轴的交点，在固定系中的位置 <span class="math-wrap"><span class="math-inline" data-tex="\mathbf p_0">\mathbf p_0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 不随姿态改变。选它作为 <span class="math-wrap"><span class="math-inline" data-tex="O">O</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 的原点时，<span class="math-wrap"><span class="math-inline" data-tex="\mathbf p_0=0">\mathbf p_0=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>；若固定系另设在电机附近，必须保留其有符号平移量。</li><li><span class="math-wrap"><span class="math-inline" data-tex="\mathbf q=[q_1,q_2]^T">\mathbf q=[q_1,q_2]^T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是电机角；计算统一使用米、弧度、牛米，界面才转换为角度。</li></ul>
 <p>对于脚底局部安装点 <span class="math-wrap"><span class="math-inline" data-tex="\mathbf c_i">\mathbf c_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，固定系中的点为</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\mathbf C_i(\boldsymbol\theta)=\mathbf p_0+R_y(\phi)R_x(\psi)\mathbf c_i">$$\mathbf C_i(\boldsymbol\theta)=\mathbf p_0+R_y(\phi)R_x(\psi)\mathbf c_i$$</div></div>
@@ -396,7 +391,7 @@ config <span class="tok-operator">=</span> <span class="tok-punct">{</span><span
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="F_i(\boldsymbol\theta,\mathbf q)=\frac12\left(\|\mathbf C_i-\mathbf B_i\|^2-\ell_i^2\right)=0,
 \quad i=1,2">$$F_i(\boldsymbol\theta,\mathbf q)=\frac12\left(\|\mathbf C_i-\mathbf B_i\|^2-\ell_i^2\right)=0,
 \quad i=1,2$$</div></div>
-<p>工具中“教学双杆”的尺寸公开如下。这些是便于理解的示例参数，不是任何厂商的标定数据。</p>
+<p>把教学模型的尺寸抄下来，先验算一下装配时两点能不能接上。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>参数</th><th>左支链</th><th>右支链</th></tr></thead>
 <tbody>
@@ -405,9 +400,9 @@ config <span class="tok-operator">=</span> <span class="tok-punct">{</span><span
 <tr><td>摇臂 <span class="math-wrap"><span class="math-inline" data-tex="a_i">a_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，m</td><td><span class="math-wrap"><span class="math-inline" data-tex="0.04">0.04</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span></td><td><span class="math-wrap"><span class="math-inline" data-tex="0.04">0.04</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span></td></tr>
 <tr><td>连杆 <span class="math-wrap"><span class="math-inline" data-tex="\ell_i">\ell_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，m</td><td><span class="math-wrap"><span class="math-inline" data-tex="\sqrt{0.10^2+0.295^2}\approx0.31149">\sqrt{0.10^2+0.295^2}\approx0.31149</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span></td><td>同左</td></tr>
 </tbody></table></div>
-<p>此时 <span class="math-wrap"><span class="math-inline" data-tex="\mathbf p_0=0">\mathbf p_0=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\theta=0,\mathbf q=0">\boldsymbol\theta=0,\mathbf q=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是闭合的初始装配姿态。</p>
+<p>拿左边这根杆算。零位时摇臂朝后伸了 40 mm，脚板上的安装点在前面 60 mm，前后相差 100 mm。上下相差 280 + 15 = 295 mm，左右坐标相同。拿勾股定理一算，杆长约 311.49 mm，和表里对上了。这就是 <span class="math-wrap"><span class="math-inline" data-tex="\mathbf p_0=0">\mathbf p_0=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，<span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\theta=0,\mathbf q=0">\boldsymbol\theta=0,\mathbf q=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 时的装配姿态。</p>
 <h3 id="逆运动学姿态到两台电机">逆运动学：姿态到两台电机<a class="heading-anchor" href="#逆运动学姿态到两台电机" aria-label="锚点">#</a></h3>
-<p>已知 <span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\theta">\boldsymbol\theta</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 后，<span class="math-wrap"><span class="math-inline" data-tex="\mathbf C_i">\mathbf C_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 已知。记</p>
+<p>脚板先摆到想要的位置，安装点 <span class="math-wrap"><span class="math-inline" data-tex="\mathbf C_i">\mathbf C_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 也就定下来了。想象从 C 点拿着一根定长杆，另一头要碰到摇臂末端 B 画出来的圆。碰得上的位置，就是要求的电机角。先把 C 相对于电机中心 A 的位置写出来。</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\mathbf d_i=\mathbf C_i-\mathbf A_i,
 \qquad
 k_i=\frac{\|\mathbf d_i\|^2+a_i^2-\ell_i^2}{2a_i}">$$\mathbf d_i=\mathbf C_i-\mathbf A_i,
@@ -427,10 +422,10 @@ k_i=\frac{\|\mathbf d_i\|^2+a_i^2-\ell_i^2}{2a_i}$$</div></div>
 \qquad s_i\in\{-1,+1\}">$$q_i=\beta_i+s_i\arccos\left(\frac{k_i}{\rho_i}\right)+2n\pi,
 \qquad s_i\in\{-1,+1\}$$</div></div>
 <p><img src="/assets/feishu/parallel-ankle-kinematics/fig-09.webp" alt="摇臂、连杆与脚底安装点的几何关系" loading="lazy" decoding="async"></p>
-<p>这一步必须同时处理三个问题：</p>
+<p>拿刚才的 Pitch = 5° 代入，两边算出来都是 −6.559°。公式里明明有个正负号，程序怎么知道该选哪个？看杆端和圆有几个交点，再看机构装在了哪一边。</p>
 <ol><li><strong>可达性</strong>：<span class="math-wrap"><span class="math-inline" data-tex="|k_i|&gt;\rho_i">|k_i|&gt;\rho_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 时没有实数解，应返回不可达，不能把超界值强行截断成一个“看起来能运行”的角度。</li><li><strong>装配分支</strong>：两组 <span class="math-wrap"><span class="math-inline" data-tex="s_i">s_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 代表不同装配方式。教学例子从零姿态选择 <span class="math-wrap"><span class="math-inline" data-tex="s_1=s_2=+1">s_1=s_2=+1</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，沿轨迹固定这个分支，再用上一帧角度做 <span class="math-wrap"><span class="math-inline" data-tex="2\pi">2\pi</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 解缠，避免突然跳到另一组解。</li><li><strong>奇异与限位</strong>：<span class="math-wrap"><span class="math-inline" data-tex="\rho_i\approx0">\rho_i\approx0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="|k_i|\approx\rho_i">|k_i|\approx\rho_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、电机超限或脚底超限都要显式报告。单轴合法并不意味着两个轴同时到极限仍可达。</li></ol>
 <h3 id="雅可比始终使用同一个方向">雅可比：始终使用同一个方向<a class="heading-anchor" href="#雅可比始终使用同一个方向" aria-label="锚点">#</a></h3>
-<p>本文统一定义</p>
+<p>如果让脚底在零位附近慢慢转，Roll 每增加一点，A 和 B 各转多少？把 Roll、Pitch 分别试一次，把两台电机的变化率按列排起来，就得到下面的雅可比矩阵。</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\boldsymbol J=\frac{\partial\mathbf q}{\partial\boldsymbol\theta},
 \qquad
 \dot{\mathbf q}=\boldsymbol J\dot{\boldsymbol\theta}">$$\boldsymbol J=\frac{\partial\mathbf q}{\partial\boldsymbol\theta},
@@ -480,8 +475,19 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 \qquad
 \boxed{\boldsymbol J=\operatorname{diag}(D_1,D_2)^{-1}\boldsymbol A}$$</div></div>
 <p>当 <span class="math-wrap"><span class="math-inline" data-tex="D_i">D_i</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 接近零时，姿态微小变化可能需要很大的电机角变化；当 <span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol A">\boldsymbol A</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 秩亏时，电机角也不足以局部唯一确定脚底姿态。实现要检查这些退化条件及矩阵条件数，不能只测试 <span class="math-wrap"><span class="math-inline" data-tex="\det J">\det J</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是否恰好等于零。</p>
+<p>把教学模型零位的尺寸代入，得到</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\boldsymbol J(0)\approx
+\begin{bmatrix}
+1.250&amp;-1.373\\
+-1.250&amp;-1.373
+\end{bmatrix}.">$$\boldsymbol J(0)\approx
+\begin{bmatrix}
+1.250&amp;-1.373\\
+-1.250&amp;-1.373
+\end{bmatrix}.$$</div></div>
+<p>先看第一列，脚底只动 Roll，两个数一正一负。再看第二列，只动 Pitch，两个数都是负的。拿第二列乘 5°，估计每台电机要转 −6.87°。怎么和刚才的 −6.56° 差了一点？这里用的是<strong>零位附近的变化率</strong>。脚板每转一点，连杆的角度跟着变，这张矩阵也得跟着更新。</p>
 <h3 id="正运动学电机到姿态">正运动学：电机到姿态<a class="heading-anchor" href="#正运动学电机到姿态" aria-label="锚点">#</a></h3>
-<p>给定目标电机角 <span class="math-wrap"><span class="math-inline" data-tex="\mathbf q^*">\mathbf q^*</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，正解是在当前装配分支上求两个闭环方程 <span class="math-wrap"><span class="math-inline" data-tex="F_i(\boldsymbol\theta,\mathbf q^*)=0">F_i(\boldsymbol\theta,\mathbf q^*)=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，不是直接把电机角当作 roll、pitch。</p>
+<p>现在反过来，两只编码器都读到 −6.559°，要算脚板停在哪儿。把电机读数记成 <span class="math-wrap"><span class="math-inline" data-tex="\mathbf q^*">\mathbf q^*</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，两个摇臂末端 B 的位置就知道了。试着给脚板一个角度，算出两根杆各自还差多长，再把角度改一点，直到两个 <span class="math-wrap"><span class="math-inline" data-tex="F_i(\boldsymbol\theta,\mathbf q^*)">F_i(\boldsymbol\theta,\mathbf q^*)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 都接近 0。用上面的几何参数，从零位出发会回到 Roll = 0°、Pitch ≈ 5°。</p>
 <p>如果使用逆解函数迭代，可以在第 <span class="math-wrap"><span class="math-inline" data-tex="k">k</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 步求出 <span class="math-wrap"><span class="math-inline" data-tex="\mathbf q_k=\operatorname{IK}(\boldsymbol\theta_k)">\mathbf q_k=\operatorname{IK}(\boldsymbol\theta_k)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，再解线性方程</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\boldsymbol J_k\,\Delta\boldsymbol\theta=\mathbf q^*-\mathbf q_k,
 \qquad
@@ -504,6 +510,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 \begin{bmatrix}\dot\psi\\\dot\phi\end{bmatrix}$$</div></div>
 <p>因此 <code>dqToGyro</code> 若要输出陀螺仪对应的三维角速度，应先算 <span class="math-wrap"><span class="math-inline" data-tex="\dot{\boldsymbol\theta}=J^{-1}\dot{\mathbf q}">\dot{\boldsymbol\theta}=J^{-1}\dot{\mathbf q}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，再变换到所需坐标系，不能直接把两个欧拉角导数当成三维 gyro。</p>
 <h3 id="静力学力矩映射与外力符号">静力学：力矩映射与外力符号<a class="heading-anchor" href="#静力学力矩映射与外力符号" aria-label="锚点">#</a></h3>
+<p>再回到实验台，脚板被外面按住了，电机要出多少力矩才能顶住？可以沿用上面那张速度关系表。理想传动里，电机和脚板两边算出来的瞬时功率应该相同。</p>
 <p>令 <span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\tau_q=[\tau_1,\tau_2]^T">\boldsymbol\tau_q=[\tau_1,\tau_2]^T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为电机输出力矩，<span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\tau_\theta=[\tau_\psi,\tau_\phi]^T">\boldsymbol\tau_\theta=[\tau_\psi,\tau_\phi]^T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 为与姿态坐标共轭的广义力矩。由虚功</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\delta W=\boldsymbol\tau_q^T\delta\mathbf q
 =\boldsymbol\tau_\theta^T\delta\boldsymbol\theta,
@@ -528,10 +535,24 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 \left(\boldsymbol\tau_\theta^{\mathrm{ext}}+\boldsymbol\tau_\theta^{g}\right)">$$\boldsymbol\tau_q=-\boldsymbol J^{-T}
 \left(\boldsymbol\tau_\theta^{\mathrm{ext}}+\boldsymbol\tau_\theta^{g}\right)$$</div></div>
 <p>“外界施加的力矩”和“控制器要求抵消它的力矩”符号相反，必须先说明定义。空间三维力矩也不能直接截成两个分量：若 <span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\omega=E\dot{\boldsymbol\theta}">\boldsymbol\omega=E\dot{\boldsymbol\theta}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，则与欧拉角共轭的力矩是 <span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\tau_\theta=E^T\mathbf m">\boldsymbol\tau_\theta=E^T\mathbf m</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
-<p>这只是刚性机构的理想静态映射。运动中的惯性、摩擦、执行器限幅和约束误差还需要动力学与反馈控制；使用雅可比并不意味着必须弃用位置伺服。工具中的 PD 控制先产生电机力矩，再由 MuJoCo 的动力学与闭环约束求出被动脚底关节的运动。</p>
+<p>举个数值例子，先忽略重力。教学模型在零位，假设希望执行器在 Pitch 方向给出 +2 N·m，Roll 方向给 0。看零位矩阵的第一列，两台电机出一样大的力矩，Roll 方向正好抵消。第二列是两个 −1.373，所以每台约需 <span class="math-wrap"><span class="math-inline" data-tex="2/(-1.373-1.373)\approx-0.728">2/(-1.373-1.373)\approx-0.728</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> N·m。若要抵消的是外界施加的 +2 N·m，就要把上面两个电机力矩都反过来。</p>
+<p>真正在仿真里点「开始」，还有重力、惯性、摩擦、限幅和控制器在起作用。这里算的是刚性机构的静态力矩关系，实验里是 PD 控制器先给电机力矩，MuJoCo 再算脚板怎么动。</p>
 <h3 id="怎样核对可视化确实来自并联机构">怎样核对可视化确实来自并联机构<a class="heading-anchor" href="#怎样核对可视化确实来自并联机构" aria-label="锚点">#</a></h3>
-<p>可视化中的传动链应当是“电机力矩 → 摇臂 → 连杆约束 → 被动脚底”，脚底 roll、pitch 不应被界面每帧直接赋值。教学 MJCF 为每根杆配置球铰，并用 <code>connect</code> 等式约束闭合到脚底安装点；只有两个电机有执行器。</p>
-<p>下面是本站 LimX 模型的可复现对照：每次先复位，保持两电机通电，设置 <code>Kp=180</code>、<code>Kd=6</code>、外加力矩为零，保留重力；从零位推进 2 秒（2000 个 1 ms 物理步）。表中角度均为度，输出读取 MuJoCo 状态。</p>
+<p>前面算了半天教学机构，现在切回 <strong>LimX HU-D04 左踝</strong>。点击「运行对照实验」，浏览器会另开一个独立的仿真实例，把六种输入各跑一遍。每组从静止零位开始，<code>Kp=180</code>、<code>Kd=6</code>，保留重力，外力矩为零。每步 1 ms，走 2000 步后读一次数。下面是本站模型跑出的结果，角度单位都是度。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>输入</th><th>目标 A / B</th><th>实际 A / B</th><th>脚底 Roll / Pitch</th><th>2 秒时闭环残差</th></tr></thead>
+<tbody>
+<tr><td>零目标</td><td>0 / 0</td><td>0.001 / −0.004</td><td>−0.003 / 0.009</td><td>0.0045 mm</td></tr>
+<tr><td>只给 A</td><td>10 / 0</td><td>9.992 / −0.005</td><td>4.884 / 4.653</td><td>0.0047 mm</td></tr>
+<tr><td>只给 B</td><td>0 / 10</td><td>0.000 / 9.987</td><td>5.001 / −4.640</td><td>0.0072 mm</td></tr>
+<tr><td>同向</td><td>10 / 10</td><td>9.992 / 9.986</td><td>9.889 / 0.007</td><td>0.0074 mm</td></tr>
+<tr><td>反向</td><td>10 / −10</td><td>9.993 / −9.996</td><td>−0.005 / 9.332</td><td>0.0019 mm</td></tr>
+<tr><td>B 断电</td><td>10 / 0</td><td>9.993 / −8.995</td><td>0.480 / 8.865</td><td>0.0022 mm</td></tr>
+</tbody></table></div>
+<p>把「只给 A」和「只给 B」两行并排看。Roll 都是正的，Pitch 一正一负。所以同向输入时，Pitch 基本抵消，剩下的主要是 Roll。把 B 反过来，主要动的就成了 Pitch。再看最后一行，B 已经被带着转了接近 −9°，难怪脚板姿态反倒更像「反向」那一组。</p>
+<details class="article-derivation">
+<summary>手动把目标改成 8°，对照原来的三组读数</summary>
+<p>每次先复位，两台电机都通电，其余条件同上。这里也是取第 2 秒的数据。</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
 <thead><tr><th>电机目标 A / B</th><th>实际电机 A / B</th><th>被动 Roll / Pitch</th><th>2 秒时闭环残差</th></tr></thead>
 <tbody>
@@ -539,9 +560,9 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 <tr><td>8 / 8</td><td>7.994 / 7.988</td><td>7.911 / 0.008</td><td>0.0069 mm</td></tr>
 <tr><td>8 / −8</td><td>7.994 / −7.998</td><td>−0.004 / 7.468</td><td>0.0024 mm</td></tr>
 </tbody></table></div>
-<p>在这套轴向与装配零位下，同向电机输入主要形成 Roll，反向输入主要形成 Pitch；只改变 A 会同时影响两个姿态角。因此不能把 A、B 分别当成两个互不耦合的姿态轴。表中的残差是 <code>connect</code> 约束分量的最大绝对值，不是实机误差；这些数值也不能直接套到另一套教学机构上。</p>
-<p>物理回归还做了两个对照：禁用一条 <code>connect</code> 后，相同输入会导致杆端分离、最终脚底姿态改变；关闭一台电机后，改变它的目标不能改变相同初态下的动力学轨迹。断电仅令该电机驱动力矩为零，不锁定关节，也不重设位置、速度。这些对照直接检查传动因果关系。</p>
-<p>解析解用于设定目标与交叉核对，实际曲线读取 MuJoCo 积分后的电机角和被动脚底角。MuJoCo 使用软约束，运动中可能有小的闭合残差；真实动态姿态、解析刚性正解与控制目标也不必完全重合。要同时观察残差、目标误差和电机力矩，才能区分几何不可达、增益不合适、力矩饱和与正常动态滞后。</p>
+</details>
+<p>读最后一列时注意，它量的是两根杆的连接点在仿真里还差多少，取 <code>connect</code> 约束各分量绝对值的最大值。MuJoCo 用的是软约束，运动中可以有小的残差。这一列看不出真机脚尖的位置能准到多少毫米。表格也只截了第 2 秒这一刻，尤其在断电那一行，脚板可能还在摆。</p>
+<p>怎么确认网页没有直接给脚板写入一个角度？模型里只有两台电机带执行器。测试时去掉一条 <code>connect</code>，再给同样的输入，杆端就会和脚板分开，最后的姿态也变了。再把 B 断电，从同一初态分别给 B 两个不同的目标，算出来的运动轨迹会重合。能影响脚板的是电机实际施加的力矩。</p>
 <p>本站对教学解算器做三类独立核对：在可达网格上执行 IK→FK 往返；用中心差分核对解析雅可比；用随机方向的速度与力矩检查 <span class="math-wrap"><span class="math-inline" data-tex="\boldsymbol\tau_q^T\dot{\mathbf q}=\boldsymbol\tau_\theta^T\dot{\boldsymbol\theta}">\boldsymbol\tau_q^T\dot{\mathbf q}=\boldsymbol\tau_\theta^T\dot{\boldsymbol\theta}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这些检查验证实现的一致性，不等同于真实硬件参数标定。</p>
 <hr>
 <p>参考论文：</p>
@@ -759,14 +780,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.6 20.6h5.6" stroke-width="2.2"/>
-  <path d="M7.9 15.9 11.6 6.6" stroke-width="2.8"/>
-  <path d="M13.4 7.2 19.2 11.4" stroke-width="2.8"/>
-  <circle cx="5.6" cy="17.6" r="2.9" fill="currentColor" stroke="none"/>
-  <circle cx="12.2" cy="6.4" r="2.3" fill="currentColor" stroke="none"/>
-  <circle cx="20.4" cy="12.2" r="1.8" fill="currentColor" stroke="none"/>
-</svg>
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1305,14 +1319,14 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=a43af008" defer></script>
-<script src="/assets/library.js?v=a43af008" defer></script>
-<script src="/assets/annotation-sync.js?v=a43af008" defer></script>
-<script src="/assets/study.js?v=a43af008" defer></script>
-<script src="/assets/mujoco-embed.js?v=a43af008" defer></script>
-<script src="/assets/math.js?v=a43af008" defer></script>
+<script src="/assets/site.js?v=eaf2b3be" defer></script>
+<script src="/assets/library.js?v=eaf2b3be" defer></script>
+<script src="/assets/annotation-sync.js?v=eaf2b3be" defer></script>
+<script src="/assets/study.js?v=eaf2b3be" defer></script>
+<script src="/assets/mujoco-embed.js?v=eaf2b3be" defer></script>
+<script src="/assets/math.js?v=eaf2b3be" defer></script>
 
-<script src="/assets/reading.js?v=a43af008" defer></script>
+<script src="/assets/reading.js?v=eaf2b3be" defer></script>
 </body>
 </html>
 
