@@ -16,10 +16,13 @@ META=json.loads((ROOT/"model/robot.json").read_text(encoding="utf8"))
 CASES=json.loads((ROOT/"cases.json").read_text(encoding="utf8"))
 DT=META["h"]
 MODES=("arms","upper","mobile")
+DEFAULTS=(3.,.08,.22,2.)
+METHODS=("mpc","qp")
 
 def controller(dll):
     lib=ct.CDLL(str(Path(dll).resolve()))
     lib.g2_buffer.restype=ct.POINTER(ct.c_double)
+    lib.g2_configure.argtypes=[ct.c_int]+[ct.c_double]*4
     lib.g2_init.argtypes=[ct.c_int]+[ct.c_double]*6+[ct.c_int]
     lib.g2_target.argtypes=lib.g2_control.argtypes=[ct.c_int]
     lib.g2_iteration_limit.argtypes=[ct.c_int]
@@ -41,7 +44,7 @@ def angle(a,b):
     cos=(np.sum(a*b,axis=(1,2))-1.)*.5
     return np.rad2deg(np.arccos(np.clip(cos,-1.,1.)))
 
-def simulate(lib,buf,mode,case,look=12,cost=1.,plant_lag=1.0,budget=400):
+def simulate(lib,buf,mode,case,look=12,cost=1.,plant_lag=1.0,budget=400,method="mpc",weights=DEFAULTS):
     m=mj.MjModel.from_xml_path(str(ROOT/f'model/{mode}.xml'))
     d=mj.MjData(m)
     off=META["offset"][mode]
@@ -56,8 +59,11 @@ def simulate(lib,buf,mode,case,look=12,cost=1.,plant_lag=1.0,budget=400):
     mj.mj_resetDataKeyframe(m,d,0)
     mj.mj_forward(m,d)
     t=time.perf_counter()
+    if len(weights)!=4 or lib.g2_configure(METHODS.index(method),*weights):
+        raise ValueError("invalid servo weights")
     n=init(lib,buf,mode,case,look,cost)
-    if lib.g2_iteration_limit(budget):raise ValueError('iteration budget must be 400 or 4000')
+    actual=buf[124:128].copy()
+    if method=="mpc" and lib.g2_iteration_limit(budget):raise ValueError('iteration budget must be 400 or 4000')
     plan_ms=1000*(time.perf_counter()-t)
     nhold=round(1/DT)
     sites=[d.site('tcp_'+s) for s in 'lr']
@@ -112,7 +118,7 @@ def simulate(lib,buf,mode,case,look=12,cost=1.,plant_lag=1.0,budget=400):
         timings.append((time.perf_counter()-t)*1e6)
         if failed:raise RuntimeError(f'{mode}/{case["key"]}: solve failed at k={k}, flags {buf[112:121]}')
         if not np.isfinite(buf[44:66]).all():raise RuntimeError('nonfinite command')
-        flags.append(buf[112:121].copy())
+        flags.append(buf[112:124].copy())
         d.ctrl[:]=buf[44+off:66]
         clog.append(buf[44:66].copy())
         mj.mj_step(m,d,nstep=sub)
@@ -127,7 +133,7 @@ def simulate(lib,buf,mode,case,look=12,cost=1.,plant_lag=1.0,budget=400):
                 np.min(np.array(META['limits'])[None,3:,1]-q[:,3:]))
     assert mindist>0 and np.isfinite(q).all()
     assert F[:,4].max()<=.100001 and F[:,5].max()<=1.00001
-    summary=dict(case=case['key'],mode=mode,preview=look,travel_cost=cost,lag=plant_lag,
+    summary=dict(case=case['key'],mode=mode,preview=look if method=='mpc' else 1,travel_cost=cost,lag=plant_lag,
         motion_rms_mm=err(move),ik_motion_rms_mm=rms([[r['ik_left_mm'],r['ik_right_mm']] for r in move]),
         peak_hand_mm=max(max(r['left_mm'],r['right_mm']) for r in rows),
         at_goal_mm=radial(rows[n]),settled_mm=radial(rows[-1]),
@@ -142,7 +148,8 @@ def simulate(lib,buf,mode,case,look=12,cost=1.,plant_lag=1.0,budget=400):
         projected_axis_samples=int(F[:,3].sum()),total_axis_samples=len(F)*(22-off),
         failed_axis_samples=int(F[:,0].sum()),single_iteration=int(F[:,8].sum()),
         max_iterations=int(F[:,1].max()),max_primal=F[:,6].max(),max_dual=F[:,7].max(),
-        max_fk_difference=fk_gap)
+        max_fk_difference=fk_gap,method=method,q_pos=actual[0],q_aux=actual[1],
+        q_vel=actual[2],r_slew=actual[3],slew_rms_pct=100*rms(F[:,10]),max_qp_kkt=F[:,11].max())
     return summary,rows,q,c,(plan_ms,np.percentile(timings,[50,99,100]))
 
 def write_csv(path,rows):
@@ -156,20 +163,27 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('library')
     parser.add_argument('--output',default='check',type=Path)
+    parser.add_argument('--method',choices=METHODS,default='mpc')
+    parser.add_argument('--weights',type=float,nargs=4,metavar=('Q_POS','Q_AUX','Q_VEL','R_SLEW'))
     args=parser.parse_args()
+    if args.method=='qp' and args.weights:
+        parser.error('the QP baseline has fixed weights')
     args.output.mkdir(parents=True,exist_ok=True)
     lib,buf=controller(args.library)
     allrows=[]
     print("MuJoCo",mj.__version__,"h",DT)
     for case in CASES:
-        runs=[(mode,12,1.,1.) for mode in MODES]
+        runs=[(mode,12 if args.method=='mpc' else 1,1.,1.) for mode in MODES]
         if case['key']=='far':
-            runs.extend([('mobile',0,1.,1.),('mobile',12,1.,2.),('mobile',12,4.,1.)])
+            if args.method=='mpc':runs.append(('mobile',0,1.,1.))
+            h=runs[0][1]
+            runs.extend([('mobile',h,1.,2.),('mobile',h,4.,1.)])
         for mode,look,cost,lag in runs:
-            r,rows,q,c,ts=simulate(lib,buf,mode,case,look,cost,lag)
+            r,rows,q,c,ts=simulate(lib,buf,mode,case,look,cost,lag,method=args.method,
+                                   weights=args.weights or DEFAULTS)
             print(f'{case["key"]:5} {mode:7} H{look:2} cost={cost:.1f} lag={lag:.1f} RMS {r["motion_rms_mm"]:7.2f} end {r["settled_mm"]:7.3f} IK {r["settled_ik_mm"]:6.3f} span {r["span_peak_mm"]:6.2f} base {r["base_path_mm"]:6.2f} limit {r["limited_axis_samples"]}  plan {ts[0]:.1f} ms, loop p50/p99/peak us {ts[1].round(1)}')
             allrows.append(r)
-            if look==12 and cost==lag==1:
+            if look>0 and cost==lag==1:
                 write_csv(args.output/(case['key']+'-'+mode+'.csv'),rows)
     write_csv(args.output/'summary.csv',allrows)
 if __name__=='__main__':main()

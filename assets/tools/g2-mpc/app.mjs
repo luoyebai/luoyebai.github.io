@@ -1,32 +1,44 @@
-import {bindScrubber, plotBounds, plotLayer} from '../../ui/plot.js';
-import {readInputs, writeInputs, shareLink, followControls, fillRange, fitChoice, watchPalette, arrowNavigation} from '../../ui/lab.js';
+import {bindScrubber} from '../../ui/plot.js';
+import {readInputs, writeInputs, shareLink, followControls, fillRange, fitChoice, watchPalette,
+  arrowNavigation, node, text} from '../../ui/lab.js';
 import {buildView,schematic} from './view.mjs';
+import {methods,modes,labels,fmt,compareText,drawChart,traceCsv,reading,speedUnit,chartWindow} from './report.mjs';
+
 const $=id=>document.getElementById('g2-'+id);
 const all=s=>Array.from(document.querySelectorAll(s));
 const form=$('settings'), timeline=$('time'), canvas=$('trace'), status=$('status');
 const wait=$('wait'), runButton=$('run'), fault=$('fault');
 const params=new URLSearchParams(location.search),embedded=params.get('embed')==='1';
-const modes=['arms','upper','mobile'];
-const sharedFields=()=>[...form.querySelectorAll('input'),$('metric'),$('tolerance')];
+const weightInputs=all('.g2-weight input[type=range]');
+const tuning={normal:weightInputs.map(x=>Number(x.defaultValue)),track:[9,.08,.22,.5],smooth:[1,.2,1,8]};
+const sharedFields=()=>[...form.querySelectorAll('input[name]'),$('metric'),$('tolerance')];
 const {clearLink}=shareLink($('lab'),()=>{
   playing(false);
-  const url = new URL(location.pathname,location.origin);
-  const p = url.searchParams;
-  p.set('group',selected);
-  p.set('frame',index);
+  const url=new URL(location.pathname,location.origin),p=url.searchParams;
+  p.set('group',selected);p.set('frame',index);p.set('controller',method);
+  if(metric!=='err')p.set('trace',metric);
+  if(metric==='speed')p.set('axis',axis);
+  if(zoom){p.set('zoom','1');p.set('from',range.start);}
+  const panel=form.querySelector('[role=tabpanel]:not([inert])');
+  if(panel)p.set('panel',panel.id.slice(3));
   writeInputs(p,sharedFields());
   return url.href;
-},'已复制当前帧、运动方案和参数');
-const labels={arms:'仅双臂',upper:'上半身',mobile:'上半身 + 底盘'};
+},'已复制当前帧、控制器和实验参数');
 const names=['底盘 X','底盘 Y','偏航','腰腿 1','腰腿 2','腰腿 3','腰部侧倾','腰部旋转',
   ...['左臂','右臂'].flatMap(side=>Array.from({length:7},(_,i)=>side+' '+(i+1)))];
 let selected=modes.includes(params.get('group'))?params.get('group'):'mobile';
-let results={}, errors=[], index=0, animating=false, active=true, pending=false, changed=false;
-let view,meta,cases,settings,worker,request=0,lastStamp,raf=0;
-const fmt=x=>x>=100?x.toFixed(1):x.toFixed(2);
+let method=params.get('controller')==='qp'?'qp':'mpc';
+let metric=['slew','speed'].includes(params.get('trace'))?params.get('trace'):'err';
+let axis=/^\d{1,2}$/.test(params.get('axis'))&&Number(params.get('axis'))<22?Number(params.get('axis')):4;
+let zoom=params.get('zoom')==='1',range;
+let batch={mpc:{},qp:{},baseline:{}},index=0, animating=false, active=true, pending=false, changed=false;
+let view,meta,cases,settings,worker,request=0,lastStamp,raf=0,resumeFrame=null,firstResult=true;
 const seconds=n=>n.toFixed(2);
-const byMode=()=>results[selected];
-const at=(r,i)=>r.frames[Math.min(i,r.frames.length-1)];
+const byMode=()=>batch[method][selected];
+const available=(key,mode=selected)=>batch[key][mode];
+const weightValues=()=>weightInputs.map(x=>x.valueAsNumber);
+const defaultHint='选择预设会自动计算。手动调整后点「计算并对比」。';
+
 function asset(name){
   const url=new URL(name,import.meta.url);
   url.search=new URL(import.meta.url).search;
@@ -55,7 +67,8 @@ function fail(e) {
   controls(true);
   runButton.disabled=false;
   runButton.textContent=view?'重试计算':'重新加载实验';
-  all('[data-preset],#g2-reset').forEach(b=>b.disabled=!view);
+  all('[data-preset],[data-tune],#g2-reset').forEach(b=>b.disabled=!view);
+  compare();
   wait.hidden=true;
   status.textContent=view?'计算中断，可以重试':'模型加载中断，可以重试';
   $('decision').textContent='本轮未完成，重试后再对比误差。';
@@ -63,78 +76,124 @@ function fail(e) {
   errorMessage((e.message||String(e))+' 请检查网络后重试。');
 }
 
-function fields(){
+function panel(name){
+  if(!['path','weights','advanced'].includes(name))return;
+  for(const el of all('.g2-tabs button')){
+    const on=el.id==='g2-tab-'+name;
+    el.setAttribute('aria-selected',String(on));el.tabIndex=on?0:-1;
+    const group=document.getElementById(el.getAttribute('aria-controls'));
+    group.inert=!on;group.hidden=false;
+  }
+  clearLink();
+}
+function weightControls(){
+  for(const range of weightInputs){
+    const item=range.parentElement;
+    const edit=document.createElement('input');
+    edit.type='number';edit.inputMode='decimal';edit.required=true;
+    edit.setAttribute('aria-label',item.querySelector('label').textContent+' 数值');
+    edit.setAttribute('aria-describedby','g2-weight-help');
+    for(const key of ['min','max','step','defaultValue'])edit[key]=range[key];
+    edit.addEventListener('invalid',()=>panel('weights'));
+    edit.addEventListener('input',()=>{if(edit.validity.valid)range.value=edit.value;});
+    range.before(edit);
+  }
+}
+function fields(source){
   for(const range of form.querySelectorAll('input[type=range]')){
-    const output=range.parentElement.querySelector('output');
-    output.value=range.value+(range.dataset.unit==='°'?'':' ')+range.dataset.unit;
-    fillRange(range,output.value);
+    const unit=range.dataset.unit;
+    if(unit){
+      const output=range.parentElement.querySelector('output');
+      const n=range.name==='preview'?20*range.valueAsNumber:range.value;
+      output.value=n+(unit==='°'?'':' ')+unit;
+      fillRange(range,output.value);
+    } else {
+      const edit=range.previousElementSibling;
+      // Do not reformat an in-progress decimal or silently accept an invalid value.
+      if(!source||source===range)edit.value=range.value;
+      fillRange(range,range.value);
+    }
+  }
+  for(const b of all('[data-tune]')){
+    const values=tuning[b.dataset.tune];
+    b.setAttribute('aria-pressed',String(weightValues().every((v,i)=>v===values[i])));
+  }
+  if(source?.closest('#g2-weights')){
+    const help={
+      qpos:'Q₁ 越大，越看重实际位置贴近逆解目标。',
+      qaux:'Q₂ 管关节指令位置和底盘实测速度。调大后，偏离参考的代价更高。',
+      qvel:'Q₃ 越大，越看重指令速度跟上参考速度。',
+      rslew:'R 越大，越不愿突然加减速。试试从 2 调到 10，再看「指令变化」。'
+    };
+    const name=source.parentElement.querySelector('[type=range]')?.name;
+    if(help[name])$('weight-help').textContent=help[name];
   }
 }
 function current(){
-  const v=k=>Number(form.elements[k].value);
+  const v=k=>form.elements[k].valueAsNumber;
   return {dx:v('dx')/100,dy:v('dy')/100,dz:v('dz')/100,yaw:v('yaw'),seconds:v('seconds'),
-     cost:v('cost'),look:form.elements.preview.checked?12:0,lag:form.elements.lag.checked?2:1,budget:form.elements.extend.checked?4000:400};
+    cost:v('cost'),look:v('preview'),lag:form.elements.lag.checked?2:1,
+    budget:form.elements.extend.checked?4000:400,weights:weightValues()};
 }
 function preset(key) {
   const item=cases.find(x=>x.key===key)||cases[2];
   for(const k of ['dx','dy','dz','yaw','seconds'])form.elements[k].value=item[k]*(k[0]==='d'?100:1);
-  all('[data-preset]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.preset===item.key)));
-  fields();
+  presetLabel();fields();
+}
+function presetLabel(){
+  const task=current();
+  all('[data-preset]').forEach(el=>{
+    const c=cases.find(x=>x.key===el.dataset.preset);
+    el.setAttribute('aria-pressed',String(['dx','dy','dz','yaw','seconds'].every(k=>task[k]===c[k])));
+  });
 }
 function controls(disabled){
-  for(const key of ['play','prev','time','next','share','download'])$(key).disabled=disabled;
+  for(const key of ['play','prev','time','next','chart-prev','chart-next','zoom','share','download'])$(key).disabled=disabled;
+  $('share').disabled=$('download').disabled=disabled||changed;
+  for(const b of all('[data-method]'))b.disabled=disabled||!available(b.dataset.method);
+  for(const b of all('[data-mode-id]'))b.disabled=disabled||!available(method,b.dataset.modeId);
+  for(const b of all('#g2-rows button,#g2-methods button'))b.disabled=disabled||b.hasAttribute('data-failed');
 }
-function drawPlot() {
+function drawPlot(){
   if(!byMode())return;
-  const {frames,n}=byMode(),last=frames.length-1,w=canvas.clientWidth,h=canvas.clientHeight;
-  if(!w||!h)return;
-  const scale=Math.min(2,devicePixelRatio||1);
-  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
-    canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
-  }
-  const g=canvas.getContext('2d');
-  g.setTransform(scale,0,0,scale,0,0);g.clearRect(0,0,w,h);
-  const top=12,bottom=h-26,{left,right}=plotBounds(w);
-  const style=getComputedStyle($('lab'));
-  const ink=style.getPropertyValue('--text-2').trim()||'#748495';
-  const blue=style.getPropertyValue('--gt').trim(),orange=style.getPropertyValue('--ga').trim();
-  const {X,Y}=plotLayer(g,frames,[w,h,scale,ink,blue,orange],pen=>{
-    const maximum=Math.max(.01,...frames.map(f=>Math.max(f.err,f.ikErr)));
-    const unit=10**Math.floor(Math.log10(maximum));
-    const ymax=Math.ceil(maximum/unit*2)*unit*.5;
-    const X=i=>left+(right-left)*i/last,Y=y=>bottom-(bottom-top)*y/ymax;
-    pen.fillStyle=blue;pen.globalAlpha=.078;pen.fillRect(X(n),top,right-X(n),bottom-top);pen.globalAlpha=1;
-    pen.fillStyle=ink;pen.font='11px system-ui';pen.textBaseline='middle';
-    for(let i=0;i<=3;i++){
-      const val=i*ymax/3;
-      pen.textAlign='right';
-      pen.fillText(val.toFixed(ymax<1?2:ymax<10?1:0),left-6,Y(val));
-      pen.beginPath();pen.strokeStyle=ink;pen.globalAlpha=.19;pen.lineWidth=1;
-      pen.moveTo(left,Y(val));pen.lineTo(right,Y(val));pen.stroke();pen.globalAlpha=1;
-    }
-    pen.textAlign='center';
-    for(let i=0;i<=4;i++){
-      const t=i*frames[last].t/4;
-      pen.fillText((+t.toFixed(2))+'s',X(i*last/4),h-10);
-    }
-    for(const name of ['err','ikErr']){
-      pen.beginPath();pen.setLineDash(name==='err'?[]:[5,4]);pen.lineWidth=name==='err'?2.5:1.5;
-      pen.strokeStyle=name==='err'?blue:orange;
-      frames.forEach((f,i)=>i?pen.lineTo(X(i),Y(f[name])):pen.moveTo(X(i),Y(f[name])));
-      pen.stroke();
-    }
-    return {X,Y};
-  });
-  g.setLineDash([]);g.strokeStyle=blue;g.lineWidth=1;
-  g.beginPath();g.moveTo(X(index),top);g.lineTo(X(index),bottom);g.stroke();
-  g.fillStyle=blue;g.beginPath();g.arc(X(index),Y(frames[index].err),4,0,Math.PI*2);g.fill();
+  range=chartWindow(byMode(),index,zoom,range);
+  drawChart(canvas,$('lab'),available('mpc'),available('qp'),metric,index,axis,range);
 }
+function compare(){
+  const position=metric==='err',speed=metric==='speed';
+  for(const b of all('[data-trace]'))b.setAttribute('aria-pressed',String(metric===b.dataset.trace));
+  $('unit').textContent=position?'RMS · mm':speed?speedUnit(axis):'RMS · %';
+  $('axis-box').hidden=!speed;
+  $('ik-key').hidden=!position&&!speed;
+  $('ref-title').textContent=speed?'参考速度':'逆解残差';
+  canvas.setAttribute('aria-label',(position?'双手位置误差，单位毫米。':speed?names[axis]+' 的指令与参考速度。':'指令速度的每拍变化，占速度上限的百分比。')+
+    '沿曲线拖动，或用时间轴选择对应帧。');
+  $('gap').hidden=true;
+  if(pending||changed||!byMode()){
+    $('delta').textContent=pending?'正在计算两种控制器的轨迹':changed?'参数已变，下面仍为上次结果。':'本次没有可用的轨迹。';
+    return;
+  }
+  const {text:summary,frame}=compareText(available('mpc'),available('qp'),metric,axis);
+  $('delta').textContent=summary;
+  if(frame!=null){
+    $('gap').hidden=false;
+    $('gap').textContent='定位最大差距 · '+seconds(byMode().frames[frame].t)+' s';
+    $('gap').onclick=()=>{
+      if(pending||changed)return;
+      range=null;seek(frame);
+      if(canvas.getBoundingClientRect().top<72)$('comparison').scrollIntoView({block:'start',behavior:'instant'});
+    };
+  }
+}
+
 function joints(){
   if(!byMode()||!document.querySelector('.g2-more').open)return;
   const f=byMode().frames[index],s=byMode().summary;
   $('extra').textContent='当前逆解残差 '+fmt(f.ikErr)+' mm，双手间距误差 '+fmt(f.spacing)+' mm。运动段姿态 RMS '+
     s.angle_rms_deg.toFixed(3)+'°，最小支撑余量 '+fmt(s.com_margin_mm)+' mm，两臂包围球最小净距 '+fmt(s.arm_pair_gap_mm)+
-    ' mm。共 '+s.total_axis_samples.toLocaleString('zh-CN')+' 个单轴子问题，最大迭代数 '+s.max_iterations+'，触限 '+s.limited_axis_samples+' 轴次。';
+    ' mm。'+(method==='mpc'?'共 '+s.total_axis_samples.toLocaleString('zh-CN')+' 个单轴子问题，单轴最多迭代 '+s.max_iterations+' 轮。':
+      '每拍解 '+({arms:2,upper:3,mobile:4})[selected]+' 组 QP，每组最多迭代 '+s.max_iterations+' 轮。')+
+    '触及指令速度或加速度限制 '+s.limited_axis_samples+' 轴次。';
   const count=22-meta.offset[selected];
   if($('joints').rows.length!==count){
     $('joints').replaceChildren();
@@ -153,34 +212,61 @@ function joints(){
 function show(i){
   const r=byMode();if(!r||!view)return;
   clearLink();
-  const last=r.frames.length-1; index=Math.min(last,Math.max(0,Math.round(i)));
+  const last=r.frames.length-1;index=Math.min(last,Math.max(0,Math.round(i)));
   const f=r.frames[index];
   timeline.max=last;timeline.value=index;
   fillRange(timeline,seconds(f.t)+' 秒');
   $('clock').value=seconds(f.t)+' / '+seconds(r.frames[last].t)+' s';
-  $('left').textContent=fmt(f.errors[0]);$('right').textContent=fmt(f.errors[1]);
-  $('err').textContent=fmt(f.err);$('ik').textContent=fmt(f.ikErr);
-  $('com').textContent=fmt(f.margin);$('base').textContent=fmt(f.path);
-  $('mark').textContent='G2 · '+(index>r.n?'保持目标':'轨迹跟踪')+(view.type==='3D'?'':' · 投影');
-  view.draw(r.frames,index);drawPlot();joints();
+  text($('sample'),seconds(f.t)+' s · 第 '+index+' 拍');
+  $('chart-prev').disabled=pending||index===0;
+  $('chart-next').disabled=pending||index===last;
+  $('zoom').setAttribute('aria-pressed',String(zoom));
+  text($('zoom'),zoom?'查看整段':'放大 1 秒');
+  text($('left'),fmt(f.errors[0]));text($('right'),fmt(f.errors[1]));
+  text($('err'),fmt(reading(available('mpc'),index,metric,axis)));
+  text($('qp-err'),fmt(reading(available('qp'),index,metric,axis)));
+  text($('ik'),fmt(reading(r,index,metric,axis,true)));
+  text($('com'),fmt(f.margin));text($('base'),fmt(f.path));
+  text($('mark'),labels[method]+' · '+(index>r.n?'保持目标':'轨迹跟踪')+(view.type==='3D'?'':' · 投影'));
+  view.draw(r.frames,index);$('viz').classList.add('g2-ready');drawPlot();joints();
 }
-function choose(mode){
-  if(pending||!results[mode])return;
-  selected=mode;
-  all('[data-mode-id]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.modeId===mode)));
-  all('#g2-rows [data-result]').forEach(row=>{
-    const active=row.dataset.result===mode;
+function statusLine(){
+  if(!settings||pending)return;
+  status.textContent=changed?'参数已改，请重算':(method==='qp'?'只看下一拍 20 ms':'预瞄 '+settings.look*20+' ms')+
+    ' · '+(settings.lag===1?'标称响应':'慢响应')+(method==='mpc'&&settings.budget>400?' · 4,000 轮上限':'');
+}
+function choose(mode,key=method){
+  if(pending||!available(key,mode))return;
+  const switchMethod=key!==method;
+  selected=mode;method=key;
+  const off=meta.offset[selected],menu=$('axis');
+  if(axis<off)axis=off===8?11:4;
+  if(menu.options.length!==22-off){
+    menu.options.length=0;
+    names.slice(off).forEach((label,i)=>menu.add(new Option(label,i+off)));
+  }
+  menu.value=String(axis);
+  if(switchMethod||!$('rows').children.length)rows();
+  methodRows();
+  for(const el of all('[data-mode-id]'))el.setAttribute('aria-pressed',String(el.dataset.modeId===mode));
+  for(const el of all('[data-method]'))el.setAttribute('aria-pressed',String(el.dataset.method===method));
+  for(const row of all('#g2-rows [data-result],#g2-methods [data-key]')){
+    const active=row.dataset.result===mode||row.dataset.key===method;
     row.classList.toggle('selected',active);
-    row.querySelector('button').setAttribute('aria-pressed',String(active));
-  });
-  show(index);
+    row.querySelector('button')?.setAttribute('aria-pressed',String(active));
+  }
+  $('engine').textContent='MuJoCo 3.14 · '+(method==='qp'?'单步分部 QP':'TinyMPC');
+  $('part').textContent=labels[selected];
+  $('active').textContent=labels[method];
+  controls(false);screenModes();compare();statusLine();seek(index);
 }
+
 function screenModes(){
   clearLink();
-  const metric=$('metric').value,limit=$('tolerance').valueAsNumber;
+  const results=batch[method],metric=$('metric').value,limit=$('tolerance').valueAsNumber;
   const label=$('decision'),btn=$('locate');
   btn.hidden=true;
-  if(pending||changed){label.textContent=pending?'正在重算候选轨迹':'目标参数已变，请重新计算三种方案。';return;}
+  if(pending||changed){label.textContent=pending?'正在重算候选轨迹':'设置已变，请重新计算。';return;}
   if(!(limit>0&&Number.isFinite(limit))){label.textContent='请填写大于零的误差上限。';return;}
   const valid=modes.filter(m=>results[m]);
   if(!valid.length){label.textContent='暂无有效轨迹。';return;}
@@ -202,19 +288,62 @@ function screenModes(){
     $('viz').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   };
 }
-function rows(){
-  const body=$('rows');body.replaceChildren();
-  for(const mode of modes){
-    const r=results[mode],row=body.insertRow();
-    const name=document.createElement('button');name.type='button';name.textContent=labels[mode];name.disabled=!r;
-    row.insertCell().appendChild(name);
-    row.dataset.result=mode;
-    if(!r){const cell=row.insertCell();cell.colSpan=5;cell.textContent='未通过求解检查';continue;}
-    for(const key of ['motion_rms_mm','settled_mm','peak_hand_mm','span_peak_mm','base_path_mm'])row.insertCell().textContent=fmt(r.summary[key]);
-    row.addEventListener('click',()=>choose(mode));
-  }
-  all('[data-mode-id]').forEach(el=>{el.disabled=!results[el.dataset.modeId];});
+function resultRow(body,id,key,chooseRow){
+  const row=body.insertRow();
+  const name=node('button','',labels[key]);name.type='button';row.insertCell().append(name);
+  row.dataset[id]=key;
+  row.addEventListener('click',()=>{if(!name.disabled)chooseRow();});
+  for(let i=0;i<5;i++)row.insertCell();
+  return row;
 }
+function fillResult(row,values){
+  const name=row.querySelector('button');
+  if(name){
+    name.toggleAttribute('data-failed',!values);
+    name.disabled=!values;
+  }
+  if(!values){
+    row.cells[1].colSpan=5;
+    row.cells[1].textContent='未通过求解检查';
+    while(row.cells.length>2)row.deleteCell(-1);
+    return;
+  }
+  row.cells[1].removeAttribute('colspan');
+  values.forEach((v,i)=>text(row.cells[i+1]||row.insertCell(),v));
+}
+function rows(){
+  for(const mode of modes){
+    const row=$('rows').querySelector('[data-result="'+mode+'"]')||
+      resultRow($('rows'),'result',mode,()=>choose(mode));
+    const s=available(method,mode)?.summary;
+    fillResult(row,s&&[s.motion_rms_mm,s.settled_mm,s.peak_hand_mm,s.span_peak_mm,s.base_path_mm].map(fmt));
+  }
+}
+function methodRows(){
+  const body=$('methods');
+  const baseline=available('baseline');
+  for(const key of methods){
+    if(!body.querySelector('[data-key="'+key+'"]'))resultRow(body,'key',key,()=>choose(selected,key));
+  }
+  const original=body.querySelector('.g2-baseline');
+  if(!baseline)original?.remove();
+  else if(!original){
+    const row=body.insertRow();row.className='g2-baseline';
+    const title=row.insertCell();
+    title.append(node('span','','MPC'),' ',node('span','','原权重'));
+    for(let i=0;i<5;i++)row.insertCell();
+  }
+  body.closest('.g2-pair').classList.toggle('has-baseline',!!baseline);
+  for(const row of body.rows){
+    const s=row.dataset.key?available(row.dataset.key)?.summary:baseline;
+    const time=s?.mean_control_us;
+    fillResult(row,s&&[fmt(s.motion_rms_mm),fmt(s.settled_mm),fmt(s.peak_hand_mm),
+      s.slew_rms_pct.toFixed(3),time==null?'—':'≈'+Number(time.toPrecision(2))]);
+  }
+  $('caption').textContent=(baseline?'「MPC 原权重」只还原 Q、R，其余设置相同。':'')+
+    '点控制器名称切换同一帧的回放。沿图拖动可以暂停，末尾的阴影是保持目标的 1 秒。';
+}
+
 function tick(stamp){
   raf=0;
   if(!animating||!active||document.hidden||!byMode())return;
@@ -231,49 +360,57 @@ function playing(on){
   if(on && active && !document.hidden)raf=requestAnimationFrame(tick);
 }
 function seek(i){show(i);playing(false);}
-function finished({out,errors:bad}){
-  results=out;errors=bad;
-  pending=false;runButton.disabled=false;all('[data-preset],#g2-reset').forEach(b=>b.disabled=false);wait.hidden=true;
-  rows();screenModes();
-  errorMessage(errors.map(e=>labels[e.mode]+' · '+e.message).join(' '));
-  const mode=results[selected]?selected:modes.find(m=>results[m]);
-  if(!mode){controls(true);status.textContent='无有效回放';return;}
-  index=0;controls(false);$('download').disabled=$('share').disabled=changed;choose(mode);
-  status.textContent=changed?'参数已改，请重算':('预瞄 '+(settings.look*20)+' ms · '+(settings.lag===1?'标称响应':'慢响应')+(settings.budget>400?' · 4,000 轮上限':''));
-  // Article links point to a measured sample. A subsequent run uses normal playback.
+function finished({out,errors}){
+  batch=out;
+  pending=false;runButton.disabled=false;wait.hidden=true;
+  for(const b of all('[data-preset],[data-tune],#g2-reset'))b.disabled=false;
+  rows();
+  errorMessage(errors.map(e=>[labels[e.method],labels[e.mode],e.message].filter(Boolean).join(' · ')).join('\n'));
+  // Prefer the requested body. A failed controller never supplies a partial
+  // score or inherits a stale frame from a previous trial.
+  const mode=[selected,...modes].find(m=>methods.some(key=>available(key,m)));
+  if(!mode){
+    controls(true);$('viz').classList.remove('g2-ready');status.textContent='无有效回放';compare();screenModes();
+    $('methods').replaceChildren();$('joints').replaceChildren();$('extra').textContent='';
+    for(const id of ['left','right','err','qp-err','ik','base','com'])text($(id),'—');
+    canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+    return;
+  }
+  index=0;
+  choose(mode,available(method,mode)?method:methods.find(key=>available(key,mode)));
   const frame=params.get('frame');
-  if(request===1 && /^\d{1,3}$/.test(frame) && Number(frame)<byMode().frames.length)seek(Number(frame));
+  range=null;
+  if(firstResult&&zoom&&/^\d{1,3}$/.test(params.get('from'))){
+    const start=Number(params.get('from'));
+    range={start,end:start+Math.round(1/byMode().frames[1].t)};
+  }
+  if(firstResult && /^\d{1,3}$/.test(frame) && Number(frame)<byMode().frames.length)seek(Number(frame));
+  else if(resumeFrame!=null)seek(resumeFrame);
   else if(matchMedia('(prefers-reduced-motion: reduce)').matches)seek(byMode().n);
-  else playing(true);
+  else if(!changed)playing(true);
+  firstResult=false;
 }
-function dispatch(){
-  if(!view||pending)return;
-  runButton.textContent='计算三种方案';
-  pending=true;changed=false;settings=current();screenModes();
-  all('[data-preset],#g2-reset').forEach(b=>b.disabled=true);
+function dispatch(keepFrame=false){
+  if(!view||pending||!form.reportValidity())return;
+  resumeFrame=keepFrame&&byMode()&&!animating?index:null;
+  pending=true;changed=false;settings=current();screenModes();compare();
+  runButton.textContent='计算并对比';
+  $('hint').textContent=defaultHint;
+  for(const b of all('[data-preset],[data-tune],#g2-reset'))b.disabled=true;
   playing(false);controls(true);runButton.disabled=true;
-  errorMessage('');progress('重算三种运动方案',0);status.textContent='TinyMPC 求解中';
+  errorMessage('');progress('生成三种分工的参考轨迹',0);status.textContent='两种控制器求解中';
   try {
     if(!worker)connectWorker();
     worker.postMessage({request:++request,settings});
   } catch (e) { fail(e); }
 }
 function saveCsv(){
-  const header=['mode','time_s','dx_m','dy_m','dz_m','yaw_deg','duration_s','preview_ms','base_cost','lag_factor','iteration_limit',
-    'left_mm','right_mm','rms_mm','ik_mm','span_mm','path_mm','com_margin_mm','arm_pair_gap_mm','left_angle_deg','right_angle_deg',
-    ...['goal','tcp'].flatMap(p=>['lx','ly','lz','rx','ry','rz'].map(c=>p+'_'+c+'_m')),
-    ...['measured','ref','command'].flatMap(k=>meta.names.map(n=>k+'_'+n))];
-  const rows=[header.join(',')];
-  const s=settings;
-  for(const m of modes)for(const f of results[m]?.frames||[]){
-    const data=[m,f.t,s.dx,s.dy,s.dz,s.yaw,s.seconds,s.look*20,s.cost,s.lag,s.budget,...f.errors,f.err,f.ikErr,
-      f.spacing,f.path,f.margin,f.gap,...f.orientation,...f.goal,...f.tcp,...f.q,...f.ref,...f.c];
-    rows.push(data.map(x=>typeof x==='number'?Number(x.toPrecision(10)):x).join(','));
-  }
-  const blob=new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g2-mpc-'+s.seconds+'s.csv';a.click();
+  if(pending||changed||!byMode())return;
+  const blob=new Blob([traceCsv(batch,settings,meta.names)],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='g2-mpc-qp-'+settings.seconds+'s.csv';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+
 function connectWorker(){
   const current=worker=new Worker(asset('./worker.mjs'),{type:'module'});
   current.onerror=e=>{
@@ -285,28 +422,46 @@ function connectWorker(){
     if(worker!==current||data.request!==request)return;
     if(data.fatal)fail(Error(data.fatal));
     else if(data.out)finished(data);
-    else progress('正在计算 · '+labels[data.mode],(['mobile','upper','arms'].indexOf(data.mode)+data.part)/3);
+    else progress(labels[data.method]+' · '+labels[data.mode],(['mobile','upper','arms'].indexOf(data.mode)+data.part)/3);
   };
 }
 function init(){
-  fields();
+  weightControls();panel('path');fields();
   followControls($('lab'));
-  fitChoice($('metric'));
-  for (const group of all('.g2-modes,.g2-cam')) arrowNavigation(group);
-  arrowNavigation($('presets'));
+  fitChoice($('metric'));fitChoice($('axis'));
+  $('axis').onchange=()=>{axis=Number($('axis').value);compare();show(index);};
+  for(const group of all('.g2-modes,.g2-cam,.g2-switch,.g2-tuning,#g2-presets'))arrowNavigation(group);
+  for(const el of all('.g2-tabs button'))el.onclick=()=>panel(el.id.slice(7));
+  for(const el of all('[data-method]'))el.onclick=()=>choose(selected,el.dataset.method);
+  for(const el of all('[data-trace]'))el.onclick=()=>{
+    metric=el.dataset.trace;compare();show(index);
+  };
+  for(const el of all('[data-tune]'))el.onclick=()=>{
+    if(!view||pending)return;
+    weightInputs.forEach((field,i)=>field.value=tuning[el.dataset.tune][i]);
+    fields();dispatch(true);
+  };
   form.addEventListener('input',e=>{
-    fields();changed=true;screenModes();
+    fields(e.target);changed=true;
+    if(e.target.closest('#g2-path'))presetLabel();
+    playing(false);screenModes();compare();
     $('download').disabled=$('share').disabled=true;
+    $('hint').textContent='参数已改，回放仍为上次结果。请点「计算并对比」。';
     status.textContent='参数已改，请重算';
-    if(!e.target.closest('details'))all('[data-preset]').forEach(el=>el.setAttribute('aria-pressed','false'));
   });
   $('tolerance').oninput=screenModes;$('metric').onchange=screenModes;
-  $('reset').onclick=()=>{if(pending||!view)return;form.reset();$('tolerance').value=1;$('metric').selectedIndex=0;preset('far');selected='mobile';dispatch();};
+  $('reset').onclick=()=>{
+    if(pending||!view)return;
+    form.reset();$('tolerance').value=1;$('metric').selectedIndex=0;
+    method='mpc';selected='mobile';metric='err';axis=4;zoom=false;range=null;
+    panel('path');preset('far');dispatch();
+  };
   form.onsubmit=e=>{
     e.preventDefault();
-    if(view)dispatch();
+    if(view)dispatch(true);
     else prepare().catch(fail);
   };
+
   all('[data-mode-id]').forEach(el=>el.onclick=()=>choose(el.dataset.modeId));
   all('[data-cam]').forEach(el=>el.onclick=()=>{
     if(!view)return;
@@ -314,12 +469,14 @@ function init(){
     all('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));
   });
   $('play').onclick=()=>{if(!animating&&index>=byMode().frames.length-1)show(0);playing(!animating);};
-  $('prev').onclick=()=>seek(index-1);$('next').onclick=()=>seek(index+1);
+  $('chart-prev').onclick=$('prev').onclick=()=>seek(index-1);
+  $('chart-next').onclick=$('next').onclick=()=>seek(index+1);
+  $('zoom').onclick=()=>{zoom=!zoom;range=null;seek(index);};
   timeline.oninput=()=>seek(Number(timeline.value));
   $('download').onclick=saveCsv;
   document.querySelector('.g2-more').addEventListener('toggle',joints);
   bindScrubber(canvas,()=>!pending&&!!byMode(),ratio=>{
-    const i=Math.round(ratio*(byMode().frames.length-1));
+    const i=Math.round(range.start+ratio*(range.end-range.start));
     if(i!==index||animating)seek(i);
   });
   new ResizeObserver(drawPlot).observe(canvas);
@@ -329,6 +486,7 @@ async function prepare(){
   pending=true;
   runButton.disabled=true;
   $('reset').disabled=true;
+  all('[data-tune]').forEach(b=>b.disabled=true);
   errorMessage('');
   status.textContent='正在加载物理引擎';
   progress('准备 MuJoCo、TinyMPC 与 G2 模型');
@@ -344,13 +502,14 @@ async function prepare(){
     $('presets').appendChild(el);
   }
   preset(params.get('case')||'far');
-  const restored=readInputs(params,sharedFields());
-  if(restored.some(id=>['g2-x','g2-y','g2-z','g2-yaw','g2-duration'].includes(id))){
-    all('[data-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));
-  }
-  $('advanced').open=!form.elements.preview.checked || form.elements.lag.checked ||
-    form.elements.extend.checked || form.elements.cost.value!=='1';
-  fields();
+  // Legacy shared links used a boolean preview switch (0 or 1).
+  if(params.get('preview')==='0')form.elements.preview.value=0;
+  readInputs(params,sharedFields());
+  const spec=current();
+  const tab=spec.weights.some((v,i)=>v!==tuning.normal[i])?'weights':
+    spec.look!==12||spec.cost!==1||spec.lag!==1||spec.budget!==400?'advanced':'path';
+  panel(params.get('panel')||tab);
+  fields();presetLabel();
 
   pending=false;
   dispatch();

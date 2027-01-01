@@ -36,17 +36,17 @@
 <link rel="canonical" href="https://luoyebai.github.io/lab/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=f174d77c">
-<link rel="stylesheet" href="/assets/site.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/themes.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/site.css?v=f7c18efa">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=f174d77c">
-<link rel="stylesheet" href="/assets/lab-ui.css?v=f174d77c">
-<link rel="stylesheet" href="/assets/go2-play.css?v=f174d77c">
-<link rel="stylesheet" href="/assets/ankle-preview.css?v=f174d77c">
-<link rel="stylesheet" href="/assets/step-chart.css?v=f174d77c">
-<link rel="stylesheet" href="/assets/lab.css?v=f174d77c">
-<link rel="stylesheet" href="/assets/notebook.css?v=f174d77c">
+<link rel="stylesheet" href="/assets/catalog.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/lab-ui.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/go2-play.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/ankle-preview.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/step-chart.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/lab.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/notebook.css?v=f7c18efa">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -223,7 +223,7 @@
     <a href="#scene-directory">三维运动学</a>
     <a href="/lab/workbench/">控制与规划 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 </a>
-    <a href="/lab/g2-mpc/">G2 全身 MPC <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+    <a href="/lab/g2-mpc/">G2 全身控制 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 </a>
     <a href="#lab-directory">实验目录</a>
     <a href="#把控制环调稳">调参挑战</a>
@@ -250,7 +250,7 @@
       <noscript><p>启用 JavaScript 后即可开始仿真。</p></noscript>
     </div>
     <button type="button" class="go2-poster" data-play="poster" aria-label="开始 Go2 挑战">
-      <img src="/assets/tools/go2/rings.webp?v=f174d77c" width="1440" height="800" loading="lazy" decoding="async" alt="Unitree Go2 在仿真赛道上奔跑">
+      <img src="/assets/tools/go2/rings.webp?v=f7c18efa" width="1440" height="800" loading="lazy" decoding="async" alt="Unitree Go2 在仿真赛道上奔跑">
     </button>
   </div>
   <div class="go2-machine" hidden>
@@ -316,14 +316,14 @@
   </div>
 </section>
 <script type="importmap">{"imports":{
-  "/assets/ui/lab.js":"/assets/ui/lab.js?v=f174d77c",
+  "/assets/ui/lab.js":"/assets/ui/lab.js?v=f7c18efa",
 
   "three":"/assets/vendor/three/three.module.min.js",
-  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=f174d77c",
-  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=f174d77c",
-  "/assets/tools/go2/course.mjs":"/assets/tools/go2/course.mjs?v=f174d77c"
+  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=f7c18efa",
+  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=f7c18efa",
+  "/assets/tools/go2/course.mjs":"/assets/tools/go2/course.mjs?v=f7c18efa"
 }}</script>
-<script type="module" src="/assets/tools/go2/play.mjs?v=f174d77c"></script>
+<script type="module" src="/assets/tools/go2/play.mjs?v=f7c18efa"></script>
 
   <div class="grid grid-2 lab-features">
     <article class="ui-panel lab-feature" id="mujoco-并联踝实验">
@@ -621,7 +621,7 @@
       
       <a class="ui-panel catalog-entry" href="/lab/g2-mpc/" data-group="专题实验">
         <span class="catalog-index" aria-hidden="true">16</span>
-        <div><h3>精灵 G2 全身 MPC <span class="lab-direct">独立实验</span></h3><p>把横杆往前送 60 厘米，看看底盘开动后，双手能跟得多准。</p></div>
+        <div><h3>精灵 G2 全身控制 <span class="lab-direct">独立实验</span></h3><p>把横杆往前送 60 厘米，比较分部 QP 和 MPC 的双手误差，再调权重看变化。</p></div>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
@@ -1583,14 +1583,14 @@ controlK<span class="tok-punct">.</span>oninput <span class="tok-operator">=</sp
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=f174d77c" defer></script>
-<script src="/assets/library.js?v=f174d77c" defer></script>
-<script src="/assets/response.js?v=f174d77c" defer></script>
-<script src="/assets/demo.js?v=f174d77c" defer></script>
-<script src="/assets/math.js?v=f174d77c" defer></script>
-<script src="/assets/notebook.js?v=f174d77c" defer></script>
+<script src="/assets/site.js?v=f7c18efa" defer></script>
+<script src="/assets/library.js?v=f7c18efa" defer></script>
+<script src="/assets/response.js?v=f7c18efa" defer></script>
+<script src="/assets/demo.js?v=f7c18efa" defer></script>
+<script src="/assets/math.js?v=f7c18efa" defer></script>
+<script src="/assets/notebook.js?v=f7c18efa" defer></script>
 
-<script src="/assets/reading.js?v=f174d77c" defer></script>
+<script src="/assets/reading.js?v=f7c18efa" defer></script>
 </body>
 </html>
 

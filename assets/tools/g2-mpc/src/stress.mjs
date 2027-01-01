@@ -27,7 +27,7 @@ function check(trajectory,task){
   assert.ok(r.min_joint_margin_rad>0);
   if(task===tests[0])assert.ok(r.peak_hand_mm<1e-5);
 }
-let count=0,stopped=0,extra=0,peak=0;
+let count=0,stopped=0,extra=0,peak=0,qpRuns=0;
 for(const [i,c] of tests.entries()){
   for(const mode of ['arms','upper','mobile']){
     let first;
@@ -41,6 +41,12 @@ for(const [i,c] of tests.entries()){
     if(first)check(first,c);
     const longer=sim.run(mode,{...c,budget:4000});
     check(longer,c);
+    const qp=sim.run(mode,{...c,method:'qp'});
+    check(qp,c);
+    assert.deepEqual(qp.frames.map(f=>f.ref),longer.frames.map(f=>f.ref));
+    assert.equal(qp.summary.projected_axis_samples,0);
+    assert.ok(qp.summary.max_qp_kkt<1e-8);
+    ++qpRuns;
     if(first){
       assert.ok(Math.abs(first.summary.motion_rms_mm-longer.summary.motion_rms_mm)<1e-6);
     }else{
@@ -52,5 +58,7 @@ for(const [i,c] of tests.entries()){
   }
 }
 assert.equal(count,72);
+assert.equal(qpRuns,72);
+console.log("QP completions",qpRuns);
 assert.equal(stopped,extra);
 console.log('Default completions',count-stopped,'/',count,'extended',count,'/',count,'peak iterations',peak);

@@ -349,9 +349,9 @@
     toTop.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' });
     });
-    if (window.IntersectionObserver && document.body.classList.contains('page-home')) {
+    if (window.IntersectionObserver && (document.body.classList.contains('page-home') || document.querySelector('[data-yield-corner]'))) {
       var controls = includingAlternates(
-        'main .card-options, main .more, main .card-tags a, [data-recent-toggle], [data-reading-recent-list], .reading-feedback, .lab-invitation :is(input,button,a)',
+        '[data-yield-corner], main .card-options, main .more, main .card-tags a, [data-recent-toggle], [data-reading-recent-list], .reading-feedback, .lab-invitation :is(input,button,a)',
         '.card-options, .card-tags a');
       var corner;
       function watchCorner() {

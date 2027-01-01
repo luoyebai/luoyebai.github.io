@@ -31,3 +31,8 @@ else:
         *flags,*sources,'-o',str(ROOT/'tinympc.mjs')]
 with tempfile.TemporaryDirectory() as d:
     subprocess.run(cmd,cwd=d,check=True)
+
+if not args.native:
+    # Keep the generated module identical across OS line endings and release archives.
+    mjs = ROOT / 'tinympc.mjs'
+    mjs.write_bytes(mjs.read_bytes().replace(b'\r\n', b'\n'))
