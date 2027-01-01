@@ -17,34 +17,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>机器人实验室 · 洛叶白</title>
-<meta name="description" content="让执行器停在 1 米处，再给它加上负载、延迟和测量噪声。用两条曲线分清真实运动与传感器读数。">
+<meta name="description" content="开 Go2 穿光环、跨沟，给机械臂规划一条路径，或者亲手搭一棵 TF 树。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="机器人实验室">
-<meta property="og:description" content="让执行器停在 1 米处，再给它加上负载、延迟和测量噪声。用两条曲线分清真实运动与传感器读数。">
+<meta property="og:description" content="开 Go2 穿光环、跨沟，给机械臂规划一条路径，或者亲手搭一棵 TF 树。">
 <meta property="og:url" content="https://luoyebai.github.io/lab/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/uploads/7286p3-7286p3-d0aaa302ed.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="机器人实验室">
-<meta name="twitter:description" content="让执行器停在 1 米处，再给它加上负载、延迟和测量噪声。用两条曲线分清真实运动与传感器读数。">
+<meta name="twitter:description" content="开 Go2 穿光环、跨沟，给机械臂规划一条路径，或者亲手搭一棵 TF 树。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/7286p3-7286p3-d0aaa302ed.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"机器人实验室","url":"https://luoyebai.github.io/lab/","inLanguage":"zh-CN","description":"让执行器停在 1 米处，再给它加上负载、延迟和测量噪声。用两条曲线分清真实运动与传感器读数。","image":"https://luoyebai.github.io/assets/uploads/7286p3-7286p3-d0aaa302ed.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"机器人实验室","url":"https://luoyebai.github.io/lab/","inLanguage":"zh-CN","description":"开 Go2 穿光环、跨沟，给机械臂规划一条路径，或者亲手搭一棵 TF 树。","image":"https://luoyebai.github.io/assets/uploads/7286p3-7286p3-d0aaa302ed.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/lab/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=263cf984">
-<link rel="stylesheet" href="/assets/site.css?v=263cf984">
+<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=263cf984">
-<link rel="stylesheet" href="/assets/ankle-preview.css?v=263cf984">
-<link rel="stylesheet" href="/assets/step-chart.css?v=263cf984">
-<link rel="stylesheet" href="/assets/lab.css?v=263cf984">
-<link rel="stylesheet" href="/assets/notebook.css?v=263cf984">
+<link rel="stylesheet" href="/assets/catalog.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/go2-play.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/ankle-preview.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/step-chart.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/lab.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/notebook.css?v=d6899f96">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -110,7 +111,7 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/uploads/下载.gif" width="40" height="40" alt="" loading="eager" decoding="async">
 </span>
       <span class="brand-text">
         <b>洛叶白</b>
@@ -180,7 +181,7 @@
   <div>
     
     <h1>机器人实验室</h1>
-    <p>让执行器停在 1 米处，再给它加上负载、延迟和测量噪声。用两条曲线分清真实运动与传感器读数。</p>
+    <p>开 Go2 穿光环、跨沟，给机械臂规划一条路径，或者亲手搭一棵 TF 树。</p>
   </div>
   
   <nav class="catalog-links" aria-label="相关入口">
@@ -201,6 +202,101 @@
 
 
 <section class="section lab-page" aria-label="动手实验">
+  <section class="ui-panel lab-invitation go2-play" id="experiment" aria-label="Go2 驾驶挑战" tabindex="-1">
+  <div class="go2-intro">
+    <div class="go2-copy">
+      <span class="go2-kicker">Unitree Go2 <i></i> 交互实验</span>
+      <h2 data-field="title">开着 Go2 穿过光环</h2>
+      <p data-field="brief">方向键或摇杆控制 Go2。按顺序穿过 5 个光环，挑战最短用时。</p>
+      <div class="go2-tracks" role="group" aria-label="选择关卡">
+        <button type="button" data-course="walk" aria-pressed="true">穿光环</button>
+        <button type="button" data-course="narrow" aria-pressed="false">窄沟 12 cm</button>
+        <button type="button" data-course="wide" aria-pressed="false">宽沟 30 cm</button>
+      </div>
+      <div class="go2-links">
+        <button type="button" class="btn primary small" data-play="start">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8Z" fill="currentColor"/></svg>开始挑战
+        </button>
+        <button type="button" class="ui-action" data-play="demo">看演示</button>
+        <a class="more" data-go2-page href="/lab/go2/">单独打开 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+</a>
+      </div>
+      <noscript><p>启用 JavaScript 后即可开始仿真。</p></noscript>
+    </div>
+    <button type="button" class="go2-poster" data-play="poster" aria-label="开始 Go2 挑战">
+      <img src="/assets/tools/go2/rings.webp?v=d6899f96" width="1440" height="800" loading="lazy" decoding="async" alt="Unitree Go2 在仿真赛道上奔跑">
+    </button>
+  </div>
+  <div class="go2-machine" hidden>
+    <div class="go2-toolbar">
+      <div class="go2-tracks" role="group" aria-label="切换关卡">
+        <button type="button" data-course="walk" aria-pressed="true">穿光环</button>
+        <button type="button" data-course="narrow" aria-pressed="false">窄沟 12 cm</button>
+        <button type="button" data-course="wide" aria-pressed="false">宽沟 30 cm</button>
+      </div>
+      <div class="go2-tools">
+        <button type="button" data-play="pause" aria-label="暂停" title="暂停">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="go2-pause-icon" d="M8 5v14m8-14v14" stroke-width="3.5"/>
+            <path class="go2-resume-icon" d="M7 4l12 8-12 8Z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button type="button" data-play="retry" aria-label="重来" title="重来">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .6 6"/></svg>
+        </button>
+        <button type="button" data-play="view" aria-label="切换俯视" title="切换俯视" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </button>
+        <button type="button" data-play="expand" aria-label="全屏" title="全屏">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+        </button>
+        <button type="button" data-play="exit" aria-label="退出挑战" title="退出挑战">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="go2-screen" tabindex="0" role="group" aria-label="Go2 仿真赛道" aria-describedby="go2-help">
+      <div class="go2-world"></div>
+      <div class="go2-hud">
+        <div class="go2-stats"><b data-field="score"></b><span data-field="time"></span><span data-field="speed"></span></div>
+        <span class="go2-actor" data-field="actor"></span>
+      </div>
+      <div class="go2-nav">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 19-9-4-9 4Z" fill="currentColor"/></svg>
+        <b data-field="next"></b>
+      </div>
+      <div class="go2-gap" hidden>
+        <div class="go2-gauge"><i></i><b></b></div>
+        <span data-field="cue"></span>
+      </div>
+      <div class="go2-stick" aria-hidden="true"><span></span></div>
+      <button type="button" class="go2-jump" data-play="jump" hidden>起跳</button>
+      <button type="button" class="go2-take" data-play="take" hidden>我来试试</button>
+      <div class="go2-overlay" hidden>
+        <div class="go2-dialog">
+          <h3 data-field="status" role="status"></h3>
+          <p data-field="details"></p>
+          <div class="go2-options">
+            <button type="button" class="btn primary small" data-play="confirm"></button>
+            <button type="button" class="ui-action" data-play="other"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="go2-hints">
+      <span id="go2-help" data-field="help"></span>
+      <span data-field="best"></span>
+    </div>
+  </div>
+</section>
+<script type="importmap">{"imports":{
+  "three":"/assets/vendor/three/three.module.min.js",
+  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=d6899f96",
+  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=d6899f96",
+  "/assets/tools/go2/course.mjs":"/assets/tools/go2/course.mjs?v=d6899f96"
+}}</script>
+<script type="module" src="/assets/tools/go2/play.mjs?v=d6899f96"></script>
+
   <div class="grid grid-2 lab-features">
     <article class="ui-panel lab-feature" id="mujoco-并联踝实验">
       <div class="lab-feature-heading">
@@ -223,7 +319,7 @@
       </div>
     </article>
 
-    <article class="ui-panel lab-feature">
+    <article class="ui-panel lab-feature" id="damping-trial">
       <div class="lab-feature-heading">
         <div>
           <h2>阻尼与振荡</h2>
@@ -233,7 +329,11 @@
       </div>
       <div class="lab-figure">
           <div class="step-lab" data-step-lab hidden>
-    
+    <div class="ui-segment step-presets" role="group" aria-label="选择阻尼预设">
+      <button type="button" data-step-preset="0.35">欠阻尼</button>
+      <button type="button" data-step-preset="1">临界阻尼</button>
+      <button type="button" data-step-preset="1.4">过阻尼</button>
+    </div>
     <div class="step-controls" data-step-controls>
   <div class="step-readout">
     <label for="damping">阻尼比 ζ</label>
@@ -242,9 +342,22 @@
   <input type="range" id="damping" min="0.1" max="1.5" step="0.05" value="0.35">
 </div>
 
-    
+    <div class="step-monitor">
+      <dl>
+        <div><dt>时间</dt><dd data-step-clock>3.00 s</dd></div>
+        <div><dt>位移</dt><dd data-step-position></dd></div>
+        <div><dt>超调量</dt><dd data-step-overshoot></dd></div>
+      </dl>
+      <button type="button" class="ui-action step-play" data-step-play aria-controls="step-time">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="play-symbol" d="M6 5Q6 3 8 4L20 11Q21.5 12 20 13L8 20Q6 21 6 19Z"/>
+          <path class="pause-symbol" d="M8 5v14M16 5v14" stroke-width="3.5"/>
+        </svg>
+        <span>重播</span>
+      </button>
+    </div>
     <div class="step-plot">
-    <svg role="img" viewBox="-7 -18 407 156" aria-labelledby="step-title" aria-describedby="step-value">
+    <svg role="img" viewBox="-17 -24 423 172" aria-labelledby="step-title" aria-describedby="step-value">
       <title id="step-title">二阶系统阶跃响应，固有角频率 6 弧度每秒</title>
       <defs>
         <linearGradient id="step-shade" x1="0" y1="0" x2="0" y2="1">
@@ -266,11 +379,16 @@
         <circle r="3.5" stroke="var(--surface)" stroke-width="1.5"/>
         <text x="9" y="-7"></text>
       </g>
-      
+      <g class="step-probe" aria-hidden="true">
+        <path d="M0 1V113" stroke-dasharray="2 3"/>
+        <circle r="8" opacity=".2"/>
+        <circle r="4" stroke="var(--surface)" stroke-width="1.7"/>
+      </g>
     </svg>
-    
+      <input id="step-time" type="range" data-step-time min="0" max="3" value="3" step="0.01"
+             aria-label="取样时间（秒）" aria-describedby="step-help">
     </div>
-    
+    <p id="step-help">在图上拖动，查看对应时刻的位移</p>
   </div>
 
         <noscript>启用 JavaScript 后可在这里拖动滑块，比较响应曲线。</noscript>
@@ -288,31 +406,31 @@
       <p>拖动旋转视角，滚轮或双指缩放。</p>
     </div>
     <div class="lab-scenes">
-      
-      <a class="ui-panel lab-scene scene-arm" href="/lab/kinematics/?scene=arm">
-        <img srcset="/assets/responsive/6e772fec20a57823f019-480.webp 480w, /assets/docs/lab/arm.webp 760w" sizes="(max-width: 900px) 94vw, 860px" class="lab-model" src="/assets/docs/lab/arm.webp" width="760" height="460" alt="" loading="lazy" decoding="async">
-        <h3>UR5e 机械臂逆解 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-</h3><p>拖动目标，比较肘上、肘下两种姿态的末端位置。</p>
-      </a>
-      
-      <a class="ui-panel lab-scene scene-trajectory" href="/lab/kinematics/?scene=trajectory">
-        <img srcset="/assets/responsive/723bef9d96812cb134b8-480.webp 480w, /assets/docs/lab/trajectory.webp 760w" sizes="(max-width: 900px) 94vw, 860px" class="lab-model" src="/assets/docs/lab/trajectory.webp" width="760" height="460" alt="" loading="lazy" decoding="async">
-        <h3>UR5e 轨迹规划 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-</h3><p>设置三个路点，看法兰怎样在转弯处减速、停稳。</p>
-      </a>
-      
-      <a class="ui-panel lab-scene scene-gait" href="/lab/kinematics/?scene=gait">
-        <img srcset="/assets/responsive/c0915e9ae5293da75365-480.webp 480w, /assets/docs/lab/gait.webp 760w" sizes="(max-width: 900px) 94vw, 860px" class="lab-model" src="/assets/docs/lab/gait.webp" width="760" height="460" alt="" loading="lazy" decoding="async">
-        <h3>Unitree Go2 四足步态 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-</h3><p>调节支撑时间，观察四只脚何时同时离地。</p>
-      </a>
-      
+
       <a class="ui-panel lab-scene scene-frames" href="/lab/kinematics/?scene=frames">
         <img class="lab-model" src="/assets/docs/lab/frames.webp" width="760" height="460" alt="" loading="lazy" decoding="async">
         <h3>坐标系变换 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-</h3><p>平移和旋转坐标轴，看同一个点在不同参考系中的位置。</p>
+</h3><p>转动坐标轴，看看同一个点的读数怎么变。</p>
       </a>
-      
+
+      <a class="ui-panel lab-scene scene-arm" href="/lab/kinematics/?scene=arm">
+        <img srcset="/assets/responsive/6e772fec20a57823f019-480.webp 480w, /assets/docs/lab/arm.webp 760w" sizes="(max-width: 900px) 94vw, 860px" class="lab-model" src="/assets/docs/lab/arm.webp" width="760" height="460" alt="" loading="lazy" decoding="async">
+        <h3>UR5e 机械臂逆解 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+</h3><p>靶心不动，手肘为什么能换个方向弯？</p>
+      </a>
+
+      <a class="ui-panel lab-scene scene-trajectory" href="/lab/kinematics/?scene=trajectory">
+        <img srcset="/assets/responsive/723bef9d96812cb134b8-480.webp 480w, /assets/docs/lab/trajectory.webp 760w" sizes="(max-width: 900px) 94vw, 860px" class="lab-model" src="/assets/docs/lab/trajectory.webp" width="760" height="460" alt="" loading="lazy" decoding="async">
+        <h3>UR5e 轨迹规划 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+</h3><p>让 TinyMPC 提前看 0.3 秒，拐弯能跟得更准吗？</p>
+      </a>
+
+      <a class="ui-panel lab-scene scene-gait" href="/lab/kinematics/?scene=gait">
+        <img srcset="/assets/responsive/c0915e9ae5293da75365-480.webp 480w, /assets/docs/lab/gait.webp 760w" sizes="(max-width: 900px) 94vw, 860px" class="lab-model" src="/assets/docs/lab/gait.webp" width="760" height="460" alt="" loading="lazy" decoding="async">
+        <h3>Unitree Go2 四足步态 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+</h3><p>拖动相位，看两组对角腿如何交接。</p>
+      </a>
+
     </div>
   </section>
 
@@ -885,7 +1003,7 @@ controlK<span class="tok-punct">.</span>oninput <span class="tok-operator">=</sp
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/uploads/下载.gif" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -1424,14 +1542,14 @@ controlK<span class="tok-punct">.</span>oninput <span class="tok-operator">=</sp
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=263cf984" defer></script>
-<script src="/assets/library.js?v=263cf984" defer></script>
-<script src="/assets/response.js?v=263cf984" defer></script>
-<script src="/assets/demo.js?v=263cf984" defer></script>
-<script src="/assets/math.js?v=263cf984" defer></script>
-<script src="/assets/notebook.js?v=263cf984" defer></script>
+<script src="/assets/site.js?v=d6899f96" defer></script>
+<script src="/assets/library.js?v=d6899f96" defer></script>
+<script src="/assets/response.js?v=d6899f96" defer></script>
+<script src="/assets/demo.js?v=d6899f96" defer></script>
+<script src="/assets/math.js?v=d6899f96" defer></script>
+<script src="/assets/notebook.js?v=d6899f96" defer></script>
 
-<script src="/assets/reading.js?v=263cf984" defer></script>
+<script src="/assets/reading.js?v=d6899f96" defer></script>
 </body>
 </html>
 

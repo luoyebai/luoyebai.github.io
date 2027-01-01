@@ -21,10 +21,9 @@ function bounds(scene, s) {
     return [-36,36].flatMap(x => [-17,17].flatMap(y => [[x,y,0], [x,y,45]]));
   }
   return [
-    origin, s.t, s.world, [s.t[0],s.t[1],0],
-    ...AXES.flatMap((_, i) => [point(i,28), transform(s.R, s.t, point(i,24))]),
-    transform(s.R, s.t, [s.local[0],0,0]),
-    transform(s.R, s.t, [s.local[0],s.local[1],0]),
+    s.world, ...s.nodes.flatMap(n=>[n.t,...AXES.map((_,i)=>transform(n.R,n.t,point(i,n.id==='A'?28:24)))]),
+    transform(s.source.R,s.source.t,[s.local[0],0,0]),
+    transform(s.source.R,s.source.t,[s.local[0],s.local[1],0]),
   ];
 }
 
@@ -63,6 +62,7 @@ function drawWire(ctx, name, s, project, w, h, travel, values) {
       if (i) line(s.points[i-1],p,'#f7a657',2);
       dot(p,4,'#f7a657');
     });
+    s.trail?.forEach((p,i) => { if (i) line(s.trail[i-1],p,'#31d2c7',2); });
     let previous = origin;
     for (const point of s.chain) {
       line(previous,point,'#7393c2',weight*1.2);
@@ -72,6 +72,10 @@ function drawWire(ctx, name, s, project, w, h, travel, values) {
     line(s.target,s.tip,'#ef675f',2,true);
     line(s.target,[s.target[0],s.target[1],0],'#eba546',1,true);
     for (const joint of [s.base,s.middle,s.tip]) dot(joint,weight,'#609bff');
+    if (s.trail) {
+      dot(s.tip,6,'#31d2c7');
+      dot(s.target,4,'#f7a657');
+    }
   } else if (name === 'gait') {
     const vertices = s.support.map(project);
     if (vertices.length && vertices.every(Boolean)) {
@@ -102,13 +106,15 @@ function drawWire(ctx, name, s, project, w, h, travel, values) {
       dot(l.foot,weight*.72,l.contact ? color : '#7992a8');
     }
   } else {
-    line(origin,s.t,'#7d96ac',2,true);
-    line(s.t,s.world,'#eba449',2);
-    line(origin,s.world,'#eba449',1,true);
-    AXES.forEach((_,i) => {
-      line(origin,point(i,26),tones[i],2);
-      line(s.t,transform(s.R,s.t,point(i,21)),tones[i],4);
+    line(s.source.t,s.world,'#eba449',2);
+    line(s.target.t,s.world,'#eba449',1,true);
+    s.nodes.forEach(n=>{
+      if (n.parent) line(s.nodes.find(p=>p.id===n.parent).t,n.t,'#7d96ac',2,true);
+      const active = n.id===s.edit.id;
+      const len = n.id==='A' ? 26 : active ? 21 : 14;
+      AXES.forEach((_,i)=>line(n.t,transform(n.R,n.t,point(i,len)),tones[i],active?4:2));
     });
+
     dot(s.world,weight,'#eba449');
   }
 }
@@ -128,7 +134,7 @@ export class View {
     this.labels = true;
     this.manualView = false;
     this.dirty = false;
-    this.camera = new T.PerspectiveCamera(37, 1, .5, 1500);
+    this.camera = new T.PerspectiveCamera(37, 1, .5, 5000);
     this.camera.up.set(0,0,1);
     this.camera.position.set(65,-145,94);
     this.world = new T.Scene();
@@ -238,6 +244,8 @@ export class View {
 
   update(name, values, state, travel, retry = false) {
     const changed = this.name !== name;
+    const structure = name==='frames' && state.nodes.map(n=>n.id).join('')+state.edit.id;
+    if (!changed && this.structure!==structure) this.manualView = false;
     Object.assign(this, {name, values, state, travel});
     if (changed) {
       this.drag = null;
@@ -248,6 +256,8 @@ export class View {
       this.fit('home');
     } else if (name !== 'gait' && !this.manualView && !this.drag &&
                (name !== 'trajectory' || this.route !== state.points.join())) this.fit();
+    if (!changed && this.structure!==structure) this.makeLabels();
+    this.structure = structure;
     this.route = state.points?.join();
     const ready = this.stage?.(name,values,state,travel,retry);
     if (changed || retry) {
@@ -299,11 +309,15 @@ export class View {
     const names = this.name === 'arm' ? ['目标', '肘关节', '肩关节', '可达边界'] :
       this.name === 'trajectory' ? ['A','B','C'] :
       this.name === 'gait' ? this.state.legs.map(l => l.label) :
-      ['A', 'B', 'P', 'X', 'Y', 'Z', 'X′', 'Y′', 'Z′'];
+      [...this.state.nodes.map(n=>n.id),'P','X','Y','Z','X′','Y′','Z′'];
     this.tags = names.map((name, i) => {
       const el = document.createElement('span');
       el.textContent = name;
-      if (this.name === 'frames' && i >= 3) el.dataset.axis = (i-3)%3;
+      if (this.name === 'frames') {
+        const offset=this.state.nodes.length+1;
+        if (i>=offset) el.dataset.axis=(i-offset)%3;
+        if (name===this.state.edit.id) el.dataset.group='a';
+      }
       if (this.name === 'gait') el.dataset.group = this.state.legs[i].offset ? 'b' : 'a';
       if (name === '目标' || name === 'P') el.dataset.group = 'b';
       this.layer.append(el);
@@ -331,8 +345,8 @@ export class View {
     const tags = this.name === 'arm' ? [s.target,s.middle,s.base,s.reachable ? null : s.tip] :
       this.name === 'trajectory' ? s.points :
       this.name === 'gait' ? s.legs.map(l => l.foot) :
-      [origin,s.t,s.world,...AXES.map((_, i) => point(i,28)),
-       ...AXES.map((_, i) => transform(s.R,s.t,point(i,23)))];
+      [...s.nodes.map(n=>n.t),s.world,...AXES.map((_, i) => point(i,28)),
+       ...AXES.map((_, i) => transform(s.edit.R,s.edit.t,point(i,23)))];
     tags.forEach((xyz, i) => {
       const el = this.tags[i];
       const p = xyz && this.project(xyz);

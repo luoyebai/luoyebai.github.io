@@ -1,21 +1,78 @@
-import { arm, gait, frames, trajectory, inverseTransform, RAD } from './model.js';
+import { arm, gait, RAD } from './model.js';
+import { IDS, prepareTree, editFrame, addFrame, removable, removeFrame, parents,
+  cleanName, frameName, allNodes, frameTree } from './tf.js';
+import { keyFor, trackedState } from './tracking.mjs';
 import { SCENES, readState, sceneUrl, sanitize } from './state.js';
 
 const $ = id => document.getElementById('kv-' + id);
 const lab = document.getElementById('kinematics');
-const compute = { arm, gait, frames, trajectory };
+const compute = { arm, gait, frames:frameTree, trajectory: v => trackedState(v,tracks?.[v.preview]) };
 const selections = lab.querySelectorAll('[data-scene]');
 const cameraTools = lab.querySelectorAll('[data-camera], #kv-labels');
 const memory = {};
 const fields = {};
 let scene, values, view, playing = false, frame = 0, last = 0, travel = 0;
 let notifyTimer;
+let worker, requested, solveTimer, tracks, solveError;
+
+function formula(el, tex, fallback) {
+  if (el.dataset.tex === tex && (tex || el.textContent === fallback)) return;
+  delete el.dataset.rendered;
+  el.dataset.tex = tex;
+  el.textContent = fallback;
+  window.__renderMath?.();
+}
+
+function comparison() {
+  const largest = tracks ? Math.max(.001,...tracks.map(t=>t.rms)) : 1;
+  [...$('comparison').children].forEach((row,i) => {
+    row.classList.toggle('is-current',values.preview===i);
+    text(row.querySelector('b'),tracks ? number(tracks[i].rms,2)+' cm' : '—');
+    row.style.setProperty('--rms',(tracks ? tracks[i].rms*100/largest : 0)+'%');
+  });
+  text($('solver'), solveError ? '求解失败，暂时只显示目标路径。请重置或刷新重试。' :
+    !tracks ? 'TinyMPC 正在计算两条轨迹…' :
+    '当前方案最大误差为 '+number(tracks[values.preview].peak,2)+' cm。');
+}
+
+function requestTracks() {
+  const key = keyFor(values);
+  if (requested === key) return;
+  requested = key;
+  tracks = solveError = null;
+  clearTimeout(solveTimer);
+  const input = {...values};
+  solveTimer = setTimeout(() => {
+    const receive = data => {
+      if (data.key !== requested) return;
+      tracks = data.tracks;
+      solveError = data.error;
+      if (scene === 'trajectory') redraw([]);
+    };
+    try {
+      if (!worker) {
+        const url = new URL('track-worker.mjs',import.meta.url);
+        url.search = new URL(import.meta.url).search;
+        worker = new Worker(url,{type:'module'});
+        worker.onmessage = event => receive(event.data);
+        worker.onerror = () => {
+          worker.terminate();
+          worker = null;
+          receive({key:requested,error:true});
+        };
+      }
+      worker.postMessage({key,values:input});
+    } catch {
+      receive({key,error:true});
+    }
+  },45);
+}
 
 function number(value, decimals = 1) {
   return (Math.abs(value) < .5 * 10**(-decimals) ? 0 : value).toFixed(decimals);
 }
 function format(def, n) {
-  const digits = def.step === 1 ? 0 : def.step === .1 ? 1 : 2;
+  const digits = Number.isInteger(def.step) ? 0 : def.step === .1 ? 1 : 2;
   return number(n,digits) + (def.unit === '°' || def.unit === '%' ? '' : ' ') + def.unit;
 }
 function text(element, value) {
@@ -110,16 +167,103 @@ function makePlayer() {
   });
   controls.append(chart);
 }
+function makeTreeEditor() {
+  const tree = prepareTree(values);
+  const el = node('div','kv-tree');
+  const pair = node('div','kv-tf-row kv-tf-pair');
+  const branch = node('div','kv-tf-row kv-edge');
+  const tools = node('div','kv-tf-row kv-edit');
+  const pick = (row,id,label,select)=>{
+    const field = node('label','',label);
+    const menu = node('select');
+    menu.id = 'kv-tf-'+id;
+    menu.addEventListener('change',()=>{select(menu.value);refresh();});
+    field.append(menu);
+    row.append(field);
+    return (nodes,key)=>{
+      menu.replaceChildren(...nodes.map(n=>{
+        const desc=id==='edit' ? n.parent+' → '+frameName(n) : frameName(n);
+        const opt=node('option','',desc);
+        opt.value=n.id;
+        return opt;
+      }));
+      menu.value=key;
+    };
+  };
+  const active = ()=>tree.nodes.find(n=>n.id===tree.edit);
+  const edit = pick(tools,'edit','编辑变换',id=>editFrame(values,id));
+  const plus = button(tools,'ui-action','＋ 新增 TF',()=>{
+    if (!addFrame(values)) return;
+    refresh();
+    notify('已添加 '+tree.edit+'，点 P 跟随新坐标系');
+  });
+  plus.id = 'kv-tf-add';
+  const remove = button(tools,'ui-action','删除',()=>{
+    if (!removeFrame(values)) return;
+    refresh();
+    $('tf-edit').focus({preventScroll:true});
+  });
+  remove.id = 'kv-tf-remove';
+  const parent = pick(branch,'parent','父坐标系',id=>{active().parent=id;});
+  const label = node('label','','名称');
+  const name = node('input');
+  name.id = 'kv-tf-name';
+  name.type = 'text';
+  name.maxLength = 16;
+  name.autocomplete = 'off';
+  name.addEventListener('change',()=>{
+    active().name=cleanName(name.value);
+    refresh();
+  });
+  name.addEventListener('keydown',e=>{
+    if (e.key==='Enter' && !e.isComposing) { e.preventDefault(); name.blur(); }
+  });
+  label.append(name);
+  branch.append(label);
+  const source = pick(pair,'source','点 P 所在系',id=>{tree.source=id;});
+  pair.append(node('span','','→'));
+  const target = pick(pair,'target','读数坐标系',id=>{tree.target=id;});
+  el.append(tools,branch);
+  $('controls').append(el);
+  function sync() {
+    const nodes=allNodes(tree);
+    edit(tree.nodes,tree.edit);
+    parent(parents(tree),active().parent);
+    name.value=active().name;
+    name.placeholder=tree.edit==='B' ? '例如 底座' : '例如 相机';
+    source(nodes,tree.source);
+    target(nodes,tree.target);
+    plus.disabled=tree.nodes.length>=IDS.length;
+    plus.title=plus.disabled ? '已达 '+IDS.length+' 个变换' : '在 '+tree.edit+' 下新建子坐标系';
+    remove.disabled=!removable(tree);
+    remove.title=tree.edit==='B'?'保留基础坐标系 B':remove.disabled?'先移走或删除子坐标系':'删除坐标系 '+tree.edit;
+  }
+  function refresh() {
+    sync();
+    lab.querySelector('.kv-share-field').hidden = true;
+    if (view) view.manualView=false;
+    redraw();
+    writeUrl();
+  }
+  sync();
+  return pair;
+}
+
 function controls() {
   $('controls').replaceChildren();
   $('presets').replaceChildren();
   const spec = SCENES[scene];
   text($('prompt'),spec.prompt);
   if (scene === 'gait' || scene === 'trajectory') makePlayer();
+  const pair = scene==='frames' && makeTreeEditor();
   const details = node('details','kv-point');
   details.append(node('summary','','局部点 P 的位置'));
   const groups = {};
   for (const [key, def] of Object.entries(spec.controls)) {
+    if (scene==='frames' && key==='reference') {
+      fields.reference=()=>{};
+      continue;
+    }
     let target = ['px','py','pz'].includes(key) ? details : $('controls');
     if (scene === 'trajectory' && key.length === 2) {
       const id = key[0];
@@ -134,7 +278,7 @@ function controls() {
     }
     addField(target,key,def);
   }
-  if (scene === 'frames') $('controls').append(details);
+  if (scene === 'frames') $('controls').append(pair,details);
   spec.presets.forEach(([label,patch]) => {
     button($('presets'),'ui-action',label,() => {
       stop(false);
@@ -164,10 +308,17 @@ function showArm(s) {
     s.singular ? '到达几何边界' : '目标可达');
   const [yaw,shoulder,elbow,...wrist] = s.angles.map(v => number(v / RAD) + '°');
   showReadings([['底座 J1',yaw],['肩 J2',shoulder],['肘 J3',elbow],['末端误差', number(s.residual,2) + ' cm']]);
-  text($('cosine'),s.inside ? '目标离底座轴线不足 13.4 cm，无法满足腕部的横向偏移。' :
-    'd = ' + number(s.distance,2) + ' cm，' + (warning ?
-      '把目标代入公式得到 ' + number(s.cosine,4) + '，超出了余弦值的范围 [−1, 1]。' :
-      'cos J3 = ' + number(s.cosine,4) + '。'));
+  if (s.inside) {
+    formula($('cosine'),'','目标离底座轴线不足 13.4 cm，手腕放不下。');
+  } else if (warning) {
+    const comparison = s.distance<3.3 ? '<3.3' : '>81.7';
+    formula($('cosine'),String.raw`d=${number(s.distance,3)}${comparison}\,\mathrm{cm}`,'肩到腕的距离超出范围');
+  } else {
+    const d = number(s.distance,2), c = number(s.cosine,4);
+    formula($('cosine'),String.raw`d=${d}\,\mathrm{cm}\quad\cos q_3=${c}`,
+      'd = '+d+' cm，cos q₃ = '+c);
+  }
+
   text($('wrist'),'腕部 J4、J5、J6 分别为 ' + wrist.join('、') + '。');
   text($('note'),warning ? '橙色是目标，青色是法兰中心。' +
     (s.inside ? '把目标移离底座轴线再试。' :
@@ -187,45 +338,46 @@ function showGait(s) {
   tracks.setAttribute('aria-label','支撑时序，当前' + status);
   showReadings([['支撑脚',s.contacts+' 只'],['前进速度',number(s.speed)+' cm/s'],
     ['四足重叠',s.overlap+'%'],['同时腾空',s.flight+'%']]);
-  text($('speed'),stride+' cm ÷ ('+number(duty/100,2)+' × '+number(period,2)+' s) ≈ '+number(s.speed,2)+' cm/s。');
+  formula($('speed'),String.raw`\frac{${stride}}{${number(duty/100,2)}\times ${number(period,2)}}\approx ${number(s.speed,2)}\,\mathrm{cm/s}`,number(s.speed,2)+' cm/s');
   text($('note'),'弧线描出足端轨迹。' + (s.contacts === 4 ? '四个落脚点围出支撑面。' :
     s.contacts === 2 ? '支撑区域收缩成一条对角线。' : '四脚离地，当前没有支撑区域。'));
 }
 
 function showTrajectory(s) {
-  $('status').classList.toggle('kv-warning',!s.reachable);
-  text($('status'),(s.segment ? 'B → C' : 'A → B') + (s.reachable ? ' · 可达' : ' · 超出工作空间'));
+  $('status').classList.toggle('kv-warning',!s.reachable || !!solveError);
+  const plan = !tracks ? (solveError ? '仅显示目标' : '计算中') : values.preview ? '预瞄 0.3 秒' : '只看当前';
+  text($('status'),(s.segment ? 'B → C' : 'A → B') + ' · ' + (s.reachable ? plan : '目标越界'));
   showReadings([['用时',number(values.phase * values.period / 100,2)+' s'],
     ['目标速度',number(s.speed)+' cm/s'],['目标高度',number(s.target[2])+' cm'],
-    ['末端误差',number(s.residual,2)+' cm']]);
-  text($('note'),s.reachable ? '展开各点设置空间坐标。每段用时相同，机械臂在 B 点停稳后再出发。' :
-    '红色虚线连接目标与实际末端。把途经点调近或降低，再次播放比较。');
+    ['末端误差',tracks ? number(s.residual,2)+' cm' : '—']]);
+  text($('note'),solveError ? 'TinyMPC 未完成求解，暂时只回放目标。' :
+    !s.reachable ? '目标伸得太远了，试试降低途经点 B。' :
+    '黄点是目标，青点是末端。拖到 50%，切换预瞄看差距。');
 }
 
 function showFrames(s) {
-  const reverse = values.reference === 1;
-  const p = reverse ? s.back : s.world;
-  const side = reverse ? 'B' : 'A';
-  text($('status'),'当前读数 · '+ (reverse ? '局部 B' : '世界 A'));
-  showReadings([['参考系', side], ...p.map((val,i) => ['P 的 ' + 'XYZ'[i],number(val,2)+' cm'])]);
-  const rotation = reverse ? s.R.map((_,i) => s.R.map(row => row[i])) : s.R;
-  const translation = reverse ? inverseTransform(s.R,s.t,[0,0,0]) : s.t;
-  const matrix = $('matrix');
-  const rows = rotation.map((r,i) => [...r,translation[i]]).concat([[0,0,0,1]]);
-  matrix.replaceChildren(...rows.map((row,i) => {
-    const tr = node('tr');
-    row.forEach((v,j) => tr.append(node('td','',number(v, i === 3 ? 0 : j < 3 ? 2 : 3))));
-    return tr;
-  }));
-  text($('direction'),(reverse ? 'A 到 B' : 'B 到 A')+' 的齐次变换');
+  const {source,target,reading:p,edit} = s;
+  text($('status'),'编辑 '+edit.parent+' → '+edit.id+'  ·  读数 '+target.id);
+  showReadings([['参考系', target.id], ...p.map((val,i) => ['P 的 ' + 'XYZ'[i],number(val,2)+' cm'])]);
+  const rows = s.R.map((r,i) => [...r,s.t[i]]).concat([[0,0,0,1]]);
+  const cells = rows.map((row,i) => row.map((v,j) => number(v,i===3 ? 0 : j<3 ? 2 : 1)));
+  formula($('matrix'),'\\begin{bmatrix}'+cells.map(row=>row.join('&')).join('\\\\')+'\\end{bmatrix}',
+    cells.map(row=>row.join(' ')).join('\n'));
+  text($('direction'),source.id+' 到 '+target.id+' 的齐次变换');
   const triple = p => '(' + p.map(v => number(v,1)).join(', ') + ') cm';
-  text($('back'),reverse ? '世界坐标减去平移量，再左乘 Rᵀ，得到局部点 ' + triple(s.back) + '。' :
-    '局部点 ' + triple(s.local) + ' 变为世界点 ' + triple(s.world) + '。');
-  text($('note'),'红、绿、蓝分别表示 X、Y、Z 轴。带撇号的轴跟随 B，金色虚线连接世界原点和 P。');
+  text($('back'),frameName(target)+' 中的 P '+triple(p));
+  text($('chain'),source.id===target.id ? '两个坐标系相同，变换矩阵就是单位矩阵。' :
+    '换算路径  '+s.route.join(' → ')+'。右侧一列是平移量，单位为厘米。');
+  text($('note'),s.nodes.length===2 ? '红、绿、蓝分别是 X、Y、Z 轴。点「新增 TF」把新坐标系接到 B 上。' :
+    '灰线连接父子坐标系。移动父系，所有子系会跟着动。');
 }
 
 function redraw(keys = Object.keys(SCENES[scene].controls)) {
   for (const key of keys) fields[key]();
+  if (scene === 'trajectory') {
+    requestTracks();
+    if (keys.length !== 1 || keys[0] !== 'phase') comparison();
+  }
   const s = compute[scene](values);
   if (scene === 'arm') showArm(s);
   if (scene === 'trajectory') showTrajectory(s);
@@ -310,7 +462,12 @@ window.addEventListener('pagehide', () => stop(false));
 $('reset').addEventListener('click', () => {
   stop(false);
   if (view) view.manualView = false;
-  change(readState(new URLSearchParams({scene})).values);
+  if (solveError) requested = null;
+  const defaults=readState(new URLSearchParams({scene})).values;
+  if (scene==='frames') {
+    openScene(scene,defaults);
+    writeUrl();
+  } else change(defaults);
   view?.fit('home');
   notify('已恢复初始参数和视角');
 });

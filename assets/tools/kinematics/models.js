@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { ARM, QUAD, FEET, footPath } from './model.js';
+import { ARM, QUAD, FEET, footPath, transform } from './model.js';
 
 const X = new T.Vector3(1,0,0), Y = new T.Vector3(0,1,0), Z = new T.Vector3(0,0,1);
 const ivory = 0xe5edf5, steel = 0x7a90a9;
@@ -156,7 +156,9 @@ function armModel(parent, kit) {
   }
   const perimeter = ring(parent, Math.hypot(ARM.upper + ARM.lower + ARM.wristLength, ARM.liftY + ARM.elbowY + ARM.wristY), .07, 0x6585b6);
   const route = group(parent);
-  const path = line(route, 3, amber);
+  const path = line(route, 3, amber, true);
+  const tracking = group(route);
+  const trail = line(tracking, 101, aqua);
   const markers = [aqua,amber,aqua].map(color => ball(route,1.25,color,true));
   perimeter.position.z = .1;
   perimeter.material = perimeter.material.clone();
@@ -166,9 +168,11 @@ function armModel(parent, kit) {
   return (values, state) => {
     perimeter.visible = !state.points;
     end.position.fromArray(state.tip);
-    end.visible = !state.reachable;
+    end.visible = !state.reachable || !!state.trail;
     target.position.fromArray(state.target);
-    target.visible = !state.reachable || !state.points;
+    target.visible = !state.reachable || !state.points || !!state.trail;
+    tracking.visible = !!state.trail;
+    if (state.trail) trail(state.trail);
     route.visible = !!state.points;
     if (state.points) {
       path(state.points);
@@ -234,7 +238,7 @@ function quadModel(parent, kit) {
 
 function frameModel(parent, kit) {
   const { ball, disk, line, ring } = kit;
-  const fixed = group(parent), mobile = group(parent);
+  const fixed = group(parent), pool = new Map();
   function axes(node, length, radius, origin) {
     ball(node, 1.75, origin);
     const plate = disk(node,[0,0,0],length*.58,.09,origin,length*.58,true,.12);
@@ -248,24 +252,33 @@ function frameModel(parent, kit) {
     });
   }
   axes(fixed, 26, .43, steel);
-  axes(mobile, 21, .62, ivory);
-  const point = ball(mobile,1.9,amber,true);
-  const translation = line(parent,2,0x8b9fbe,true);
-  const local = line(parent,2,amber);
-  const world = line(parent,2,amber,true,.8);
-  const split = line(mobile,4,0x9eabcc,true,.9);
+  const point = ball(parent,1.9,amber,true);
+  const segment = line(parent,2,amber);
+  const reading = line(parent,2,amber,true,.8);
+  const split = line(parent,4,0x9eabcc,true,.9);
+  const matrix = new T.Matrix4();
   return (_, state) => {
-    const { R, t, local: p } = state;
-    mobile.position.fromArray(t);
-    const matrix = new T.Matrix4().set(
-      ...R[0],0, ...R[1],0, ...R[2],0, 0,0,0,1
-    );
-    mobile.quaternion.setFromRotationMatrix(matrix);
-    point.position.fromArray(p);
-    translation([[0,0,0],t]);
-    local([t,state.world]);
-    world([[0,0,0],state.world]);
-    split([[0,0,0],[p[0],0,0],[p[0],p[1],0],p]);
+    const {source,target,edit,nodes,local:p,world} = state;
+    for (const entry of pool.values()) entry.wrapper.visible=false;
+    nodes.slice(1).forEach(({id,parent:key,t,R})=>{
+      if (!pool.has(id)) {
+        const wrapper=group(parent),body=group(wrapper);
+        body.name='frame-'+id;
+        axes(body,21,.62,ivory);
+        pool.set(id,{wrapper,body,edge:line(wrapper,2,0x9ab4ce,true)});
+      }
+      const {wrapper,body,edge}=pool.get(id);
+      wrapper.visible=true;
+      body.position.fromArray(t);
+      body.scale.setScalar(edit.id===id ? 1 : .68);
+      body.quaternion.setFromRotationMatrix(matrix.set(...R[0],0,...R[1],0,...R[2],0,0,0,0,1));
+      edge([nodes.find(n=>n.id===key).t,t]);
+    });
+    point.position.fromArray(world);
+    segment([source.t,world]);
+    reading([target.t,world]);
+    const step = (x,y,z)=>transform(source.R,source.t,[x,y,z]);
+    split([source.t,step(p[0],0,0),step(p[0],p[1],0),world]);
   };
 }
 

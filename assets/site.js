@@ -374,7 +374,7 @@
   }
   var revealables = includingAlternates('.reveal');
   var entries = includingAlternates('.home-journal .latest-entry, .featured-notes .post-card, ' +
-    '.home-flow .direction-card, .home-flow .project-card, .home-flow .lab-invitation, .home-flow .step-lab',
+    '.home-flow .direction-card, .home-flow .project-card, .home-flow .lab-invitation',
     '.latest-entry, .post-card');
   entries.forEach(function (el) {
     el.classList.add('home-entry');
@@ -468,7 +468,6 @@
         return el.classList.contains('reveal');
       }) : [];
       item.top = docTop(item.el);
-      if (item.entry && item.el.classList.contains('step-lab')) item.top += item.el.offsetHeight * .48;
       item.lag = item.home
         ? (window.innerWidth <= 700 ? 0 : clamp(siblings.indexOf(item.el), 0, 2) * .085)
         : clamp(siblings.indexOf(item.el), 0, 5) * .07;

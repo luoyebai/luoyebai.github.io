@@ -17,31 +17,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>三维运动学实验室 · 洛叶白</title>
-<meta name="description" content="拖动末端目标、调整四足支撑相、切换参考坐标系。">
+<meta name="description" content="从坐标系变换到 UR5e 逆解、TinyMPC 轨迹跟踪和 Go2 四足步态。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="三维运动学实验室">
-<meta property="og:description" content="拖动末端目标、调整四足支撑相、切换参考坐标系。">
+<meta property="og:description" content="从坐标系变换到 UR5e 逆解、TinyMPC 轨迹跟踪和 Go2 四足步态。">
 <meta property="og:url" content="https://luoyebai.github.io/lab/kinematics/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="三维运动学实验室">
-<meta name="twitter:description" content="拖动末端目标、调整四足支撑相、切换参考坐标系。">
+<meta name="twitter:description" content="从坐标系变换到 UR5e 逆解、TinyMPC 轨迹跟踪和 Go2 四足步态。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"三维运动学实验室","url":"https://luoyebai.github.io/lab/kinematics/","inLanguage":"zh-CN","description":"拖动末端目标、调整四足支撑相、切换参考坐标系。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"三维运动学实验室","url":"https://luoyebai.github.io/lab/kinematics/","inLanguage":"zh-CN","description":"从坐标系变换到 UR5e 逆解、TinyMPC 轨迹跟踪和 Go2 四足步态。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/lab/kinematics/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=263cf984">
-<link rel="stylesheet" href="/assets/site.css?v=263cf984">
+<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=263cf984">
-<link rel="stylesheet" href="/assets/tools/kinematics/lab.css?v=263cf984">
+<link rel="stylesheet" href="/assets/catalog.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/tools/kinematics/lab.css?v=d6899f96">
+
+
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
 
 
 
@@ -104,7 +107,7 @@
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+      <span class="brand-mark" aria-hidden="true"><img src="/assets/uploads/下载.gif" width="40" height="40" alt="" loading="eager" decoding="async">
 </span>
       <span class="brand-text">
         <b>洛叶白</b>
@@ -178,18 +181,20 @@
 </script>
 <script type="importmap">{"imports":{
   "three":"/assets/vendor/three/three.module.min.js",
-  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=263cf984",
-  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=263cf984",
-  "/assets/tools/kinematics/model.js":"/assets/tools/kinematics/model.js?v=263cf984",
-  "/assets/tools/kinematics/state.js":"/assets/tools/kinematics/state.js?v=263cf984",
-  "/assets/tools/kinematics/view.js":"/assets/tools/kinematics/view.js?v=263cf984",
-  "/assets/tools/kinematics/models.js":"/assets/tools/kinematics/models.js?v=263cf984"
+  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=d6899f96",
+  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=d6899f96",
+  "/assets/tools/kinematics/model.js":"/assets/tools/kinematics/model.js?v=d6899f96",
+  "/assets/tools/kinematics/tf.js":"/assets/tools/kinematics/tf.js?v=d6899f96",
+  "/assets/tools/kinematics/tracking.mjs":"/assets/tools/kinematics/tracking.mjs?v=d6899f96",
+  "/assets/tools/kinematics/state.js":"/assets/tools/kinematics/state.js?v=d6899f96",
+  "/assets/tools/kinematics/view.js":"/assets/tools/kinematics/view.js?v=d6899f96",
+  "/assets/tools/kinematics/models.js":"/assets/tools/kinematics/models.js?v=d6899f96"
 }}</script>
 <header class="list-head catalog-head">
   <div>
     <a class="back" href="/lab/">← 返回实验室</a>
     <h1>三维运动学实验室</h1>
-    <p>移动目标、改变步态或旋转坐标轴，观察机器人如何响应。</p>
+    <p>先转一转坐标轴，再试试控制机械臂和四足机器人。</p>
   </div>
   
 </header>
@@ -198,10 +203,10 @@
   <noscript>开启 JavaScript 即可操作三维模型。也可先读下方的计算说明。</noscript>
   <div class="kv-toolbar">
     <div class="ui-tabs" role="group" aria-label="选择实验">
+      <button type="button" data-scene="frames">坐标系变换</button>
       <button type="button" data-scene="arm">机械臂逆解</button>
       <button type="button" data-scene="trajectory">轨迹规划</button>
       <button type="button" data-scene="gait">四足步态</button>
-      <button type="button" data-scene="frames">坐标系变换</button>
     </div>
     <div class="kv-actions">
       <button type="button" class="ui-action" id="kv-reset">
@@ -244,66 +249,73 @@
       <p id="kv-note"></p>
     </section>
   </div>
-  <section class="kv-guide" data-guide="arm">
-    <div>
-      <h2>同一个位置，UR5e 的肘为什么能朝两边弯？</h2>
-      <p>先别动靶心，来回点「肘上」和「肘下」。法兰是机械臂最末端用来装夹具的圆盘。它的中心没挪，朝向还是竖直向下，肘却换了一边。把肩、肘和手腕投影到同一侧面，就能看见两个互为镜像的三角形。</p>
-      <p>再选「靠近底座」。这次目标只离底座轴线 5 cm。法兰朝下时，手腕在侧面有 13.4 cm 的偏移。就算把肘折起来，法兰中心还是差 8.4 cm。切到「俯视」看得更清楚。</p>
-      <p>这里用的是 <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e">UR5e 的公开模型</a>。固定法兰朝向，只取底座朝前的一支解，未检查碰撞、负载或电机限位。</p>
-
-      <a class="more" href="/posts/quadruped-mpc-kinematics/#逆运动学">从两连杆到四足腿部逆解 →</a>
+  <section class="kv-guide ui-panel" data-guide="frames">
+    <div class="kv-explain">
+      <h2>点跟着坐标轴转，哪个读数会变？</h2>
+      <p>把 B 绕 Z 轴转 90°。点 P 跟着 B 转，在 B 里读数没变，在 A 里却变了。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\mathbf p_A = R\,\mathbf p_B + \mathbf t">$$\mathbf p_A = R\,\mathbf p_B + \mathbf t$$</div></div>
+<p>点「新增 TF」把相机 C 装在底座 B 上。再转动 B，看看相机里的点在世界 A 里怎么走。</p>
+      <a class="more" href="/docs/camera-handeye-calibration/">相机看到的点，机械臂怎么找到 →</a>
     </div>
-    <div class="kv-math ui-panel">
-      <h3>余弦定理</h3>
-      <p>选「刚好伸直」，两段臂长加起来是 42.5 + 39.2 = 81.7 cm。折到极限时，两者相减还剩 3.3 cm。</p>
-      <p>算距离 d 时先扣掉手腕。设 r 为目标到底座轴的水平距离，侧向偏移为 13.4 cm。朝前的长度是 √(r² − 13.4²) − 10，高度差是 Z + 10 − 16.3。两者的平方和再开根号，就是 d。</p>
-      <p>cos J3 = (d² − 42.5² − 39.2²) / (2 × 42.5 × 39.2)</p>
-      <p id="kv-cosine"></p>
-      <p id="kv-wrist"></p>
-
-    </div>
-  </section>
-  <section class="kv-guide" data-guide="trajectory">
-    <div><h2>如何让 UR5e 在拐角处停稳？</h2>
-      <p>和逆解实验用的是同一台 UR5e，法兰朝下。设置起点 A、途经点 B 和终点 C，再播放轨迹。选择「抬升」，把进度拖到 50%，观察末端目标速度降到零。把全程用时减半，在相同进度下比较目标速度。</p>
-      <p>切换「越界」查看目标与实际末端的距离。这里按每一帧的目标求几何逆解，未模拟关节限位、碰撞和电机扭矩。</p>
-    </div>
-    <div class="ui-panel kv-math"><h3>分段五次插值</h3>
-      <p>每段各用一半时间。令 u 表示该段已用时间的比例，走过的距离占整段的比例为 10u³ − 15u⁴ + 6u⁵。</p>
-      <p>在 u 为 0 和 1 时，目标速度和加速度都为零。两段方向不同时，机械臂也能先停稳再转向。</p>
-    </div>
-  </section>
-  <section class="kv-guide" data-guide="gait">
-    <div>
-      <h2>Go2 的四条腿如何交接？</h2>
-      <p>左前和右后同相，另外两条腿错开半个周期。选「腾空」或「重叠」后拖动当前相位，对照脚下的接触圈和两条支撑色带。试着把支撑占比调到 50%，再逐步增加。</p>
-      <p>看 <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2">Unitree Go2 的公开模型</a>，每条腿有三个转轴。这里把髋关节侧摆固定在零位，机身中心高度设为 34 cm。给出脚在前后和上下两个方向的位置，再算大腿和小腿各要转多少。</p>
-      <p>镜头跟着机身走，网格代表地面。脚下的圈表示计划触地的时段。这里只算关节和足端的位置，没模拟腾空时的自由落体、落地冲击或机身平衡。</p>
-      <a class="more" href="/posts/legacy-gait-tuning/#trot-的相位关系">阅读对角小跑步态笔记 →</a>
-    </div>
-    <div class="kv-math ui-panel">
-      <h3>支撑行程与速度</h3>
-      <p>支撑阶段足端相对机身后移 L，持续 βT 秒。若支撑脚对地静止，机身前进速度 v = L / (βT)。</p>
-      <p id="kv-speed"></p>
-      <p>摆动段在地面坐标中平滑插值，再减去机身位移，衔接点处的水平速度连续。</p>
-    </div>
-  </section>
-  <section class="kv-guide" data-guide="frames">
-    <div>
-      <h2>把局部读数换到世界坐标</h2>
-      <p>A 固定，B 能平移和旋转。金色点 P 固连在 B 上。选「只平移」，再选「绕 Z 转 90°」，检查 P 的局部 X、Y 如何交换并改变符号。</p>
-      <p>采用右手系与列向量。R = Rz(偏航) Ry(俯仰) Rx(横滚)，右侧矩阵先作用。t 是 B 原点在 A 中的位置。点坐标用 p<sub>A</sub> = Rp<sub>B</sub> + t，方向向量只乘 R。</p>
-      <a class="more" href="/docs/camera-handeye-calibration/">在手眼标定里应用变换 →</a>
-    </div>
-    <div class="kv-math ui-panel">
+    <div class="kv-math">
       <h3 id="kv-direction">B 到 A 的齐次变换</h3>
-      <table aria-label="齐次变换矩阵，右列为平移量，单位厘米"><tbody id="kv-matrix"></tbody></table>
+      <div class="math-block" id="kv-matrix" aria-label="齐次变换矩阵，右列为平移量，单位厘米"></div>
       <p id="kv-back"></p>
+      <small id="kv-chain"></small>
+    </div>
+  </section>
+  <section class="kv-guide ui-panel" data-guide="arm" hidden>
+    <div class="kv-explain">
+      <h2>同一个目标，UR5e 的肘为什么能朝两边弯？</h2>
+      <p>保持靶心不动，切换「肘上」和「肘下」。手腕还能对准同一点，肘却弯向另一边。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="\cos q_3 = \frac{d^2 - L_1^2 - L_2^2}{2L_1L_2}">$$\cos q_3 = \frac{d^2 - L_1^2 - L_2^2}{2L_1L_2}$$</div></div>
+<p><span class="math-wrap"><span class="math-inline" data-tex="L_1">L_1</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和 <span class="math-wrap"><span class="math-inline" data-tex="L_2">L_2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 是两段臂长。扣掉手腕的偏移，肩到腕的距离就是 <span class="math-wrap"><span class="math-inline" data-tex="d">d</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+      <a class="more" href="/posts/quadruped-mpc-kinematics/#逆运动学">换成机器狗的一条腿怎么算 →</a>
+    </div>
+    <div class="kv-math">
+      <h3>手臂能伸多远？</h3>
+      <p>两段臂长分别为 42.5 和 39.2 cm。伸直有 81.7 cm，折到头还剩 3.3 cm。</p>
+      <div id="kv-cosine" class="math-block"></div>
+      <p id="kv-wrist"></p>
+      <small>法兰朝下，只算几何位置，未检查关节限位和碰撞。</small>
+    </div>
+  </section>
+  <section class="kv-guide ui-panel" data-guide="trajectory" hidden>
+    <div class="kv-explain">
+      <h2>提前看一眼，能少走多少弯路？</h2>
+      <p>把全程缩到 2 秒，分别播放两遍。只看当前目标时，手臂追着黄点跑。提前看 0.3 秒，它能在转弯前就减速。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="e_k = \lVert \mathbf p_k - \mathbf p_k^{\ast} \rVert_2">$$e_k = \lVert \mathbf p_k - \mathbf p_k^{\ast} \rVert_2$$</div></div>
+<p>青点是法兰中心，黄点是目标。两点之间的距离就是这一刻的误差。</p>
+      <a class="more" href="https://github.com/luoyebai/TinyMPC-portable">查看我的 TinyMPC 源码 →</a>
+    </div>
+    <div class="kv-math">
+      <h3>全程跟踪误差 · 均方根</h3>
+      <div id="kv-comparison">
+        <div><span>只看当前</span><b>—</b><i></i></div>
+        <div><span>预瞄 0.3 秒</span><b>—</b><i></i></div>
+      </div>
+      <p id="kv-solver" role="status"></p>
+      <small>TinyMPC 每 20 ms 算一次末端加速度，再由逆解摆出姿势。模型把末端当作质点，未模拟负载和碰撞。</small>
+    </div>
+  </section>
+  <section class="kv-guide ui-panel" data-guide="gait" hidden>
+    <div class="kv-explain">
+      <h2>Go2 什么时候四脚都离地？</h2>
+      <p>把支撑占比调到 50%，两组对角腿正好交接。往上调，四只脚会一起着地。往下调，会有一小段腾空。</p>
+<div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="v = \frac{L}{\beta T}">$$v = \frac{L}{\beta T}$$</div></div>
+<p>脚不打滑时，机身在支撑时间 <span class="math-wrap"><span class="math-inline" data-tex="\beta T">\beta T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 内前进的距离就是 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
+      <a class="more" href="/lab/go2/">自己开 Go2 试试跨沟 →</a>
+    </div>
+    <div class="kv-math">
+      <h3>按现在的步幅，能走多快？</h3>
+      <div id="kv-speed" class="math-block"></div>
+      <p>脚下亮圈表示这只脚该落地了。拖动相位，看两组对角腿怎么换班。</p>
+      <small>这里只回放步态，跨沟挑战里才会模拟重力和落地冲击。</small>
     </div>
   </section>
 </section>
-<script defer src="/assets/tools/embed.js?v=263cf984"></script>
-<script type="module" src="/assets/tools/kinematics/app.js?v=263cf984"></script>
+<script defer src="/assets/tools/embed.js?v=d6899f96"></script>
+<script type="module" src="/assets/tools/kinematics/app.js?v=d6899f96"></script>
 </main>
 
 <footer class="footer">
@@ -315,7 +327,7 @@
   <div class="footer-inner">
     <div class="footer-col footer-brand">
       <a class="footer-identity" aria-label="洛叶白首页" href="/">
-        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/images/blog-icon.png" width="40" height="40" alt="" loading="eager" decoding="async">
+        <div class="brand-mark lg" aria-hidden="true"><img src="/assets/uploads/下载.gif" width="40" height="40" alt="" loading="eager" decoding="async">
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
@@ -850,9 +862,14 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=263cf984" defer></script>
 
-<script src="/assets/reading.js?v=263cf984" defer></script>
+<script defer src="/assets/vendor/katex/katex.min.js"></script>
+
+
+<script src="/assets/site.js?v=d6899f96" defer></script>
+<script src="/assets/math.js?v=d6899f96" defer></script>
+
+<script src="/assets/reading.js?v=d6899f96" defer></script>
 </body>
 </html>
 
