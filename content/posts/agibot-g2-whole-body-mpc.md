@@ -192,6 +192,8 @@ $$
 
 由此得到时间常数 $\tau=-h/\log a$、稳态增益 $\beta/(1-a)$ 和静态偏置 $\eta/(1-a)$。当 $\beta=1-a$、$\eta=0$、$L=0$ 时，就回到了前面的位置环模型。留一段没参与拟合的轨迹，按 MPC 的 12 步窗口连续预测，再和实测比较。单步误差小，连续预测仍可能越走越偏。
 
+我把这一步做成了 [ServoID](/projects/servoid/)。它保留命令和反馈各自的时间戳，支持不足一个控制周期的延迟，还能用同一条多轴运动检验逐轴模型的误差。[位置环辨识实操](/posts/servoid-position-loop-identification/)给出了激励设计、C++ 采集接口、MuJoCo 对照实验和接入 MPC 的系数。也可以先看[两连杆的交互报告](/assets/tools/servoid/multi/index.html)。
+
 ### 把速度和加速度限制变成盒约束
 
 设单步最大位移 $b=h\,v_{\max}$。用时域末端参考 $o$ 作本轮的局部原点，记 $\bar q=(q-o)/b$、$\bar c=(c-o)/b$。把指令增量归一化为 $d_k=(c_k-c_{k-1})/b$，MPC 决策变量取 $u_k=d_k-d_{k-1}$。
