@@ -36,15 +36,15 @@
 <link rel="canonical" href="https://luoyebai.github.io/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
-<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/themes.css?v=263cf984">
+<link rel="stylesheet" href="/assets/site.css?v=263cf984">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=eaf2b3be">
-<link rel="stylesheet" href="/assets/discovery.css?v=eaf2b3be">
-<link rel="stylesheet" href="/assets/step-chart.css?v=eaf2b3be">
-<link rel="stylesheet" href="/assets/orbit-hero.css?v=eaf2b3be">
-<link rel="stylesheet" href="/assets/home-flow.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/catalog.css?v=263cf984">
+<link rel="stylesheet" href="/assets/discovery.css?v=263cf984">
+<link rel="stylesheet" href="/assets/step-chart.css?v=263cf984">
+<link rel="stylesheet" href="/assets/orbit-hero.css?v=263cf984">
+<link rel="stylesheet" href="/assets/home-flow.css?v=263cf984">
 
 
 
@@ -197,7 +197,6 @@
     
     <figcaption class="orbit-controls" data-orbit-controls hidden>
       <div class="orbit-toolbar">
-        <a class="orbit-overview" href="#explore">学习路线 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
         <div class="ui-segment orbit-modes" role="group" aria-label="切换轨迹与学习路线">
           <button type="button" data-orbit-mode="signal" aria-controls="hero-orbit hero-story" aria-pressed="false">
             <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>信号
@@ -209,6 +208,7 @@
             <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.5 12h1A3.5 3.5 0 0 0 12 8.5 3.5 3.5 0 0 1 15.5 5M8.5 12a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 0 3.5 3.5"/></svg>策略
           </button>
         </div>
+        <a class="ui-action orbit-overview" href="#explore">学习路线 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6"/></svg></a>
         <button class="ui-action orbit-pause" type="button" data-orbit-pause aria-label="暂停演示" aria-pressed="false">
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14" stroke-width="3"/><path class="play-icon" d="M6 4 19 12 6 20Z" fill="currentColor"/></svg>
           <span>暂停</span>
@@ -233,8 +233,8 @@
           
         </h1>
 
-        <p class="hero-sub">我是洛叶白，机器人软件与运动控制工程师。
-跟着一条指令，看看通信、控制和仿真如何影响真实的动作。</p>
+        <p class="hero-sub"><span>我是洛叶白，机器人软件与运动控制工程师。
+跟着一条指令，看看通信、控制和仿真如何影响真实的动作。</span></p>
 
         <div class="hero-cta">
           <a class="btn primary" href="/posts/">
@@ -267,8 +267,9 @@
           
         </h1>
 
-        <p class="hero-sub">追踪一条 ROS 2 消息，找出延迟。
-加长 DDS 队列，消息更新鲜吗？</p>
+        <p class="hero-sub" data-intro="我是洛叶白，机器人软件与运动控制工程师。
+跟着一条指令，看看通信、控制和仿真如何影响真实的动作。"><span>追踪一条 ROS 2 消息，找出延迟。
+加长 DDS 队列，消息更新鲜吗？</span></p>
 
         <div class="hero-cta">
           <a class="btn primary" href="/learning/#middleware">
@@ -301,8 +302,9 @@
           
         </h1>
 
-        <p class="hero-sub">从关节角推算足端的运动轨迹。
-让电机反向转，看看脚底往哪偏。</p>
+        <p class="hero-sub" data-intro="我是洛叶白，机器人软件与运动控制工程师。
+跟着一条指令，看看通信、控制和仿真如何影响真实的动作。"><span>从关节角推算足端的运动轨迹。
+让电机反向转，看看脚底往哪偏。</span></p>
 
         <div class="hero-cta">
           <a class="btn primary" href="/learning/#motion">
@@ -335,8 +337,9 @@
           
         </h1>
 
-        <p class="hero-sub">交换左右膝的角度，看看哪里出错。
-回放同一帧，找出第一处偏差。</p>
+        <p class="hero-sub" data-intro="我是洛叶白，机器人软件与运动控制工程师。
+跟着一条指令，看看通信、控制和仿真如何影响真实的动作。"><span>交换左右膝的角度，看看哪里出错。
+回放同一帧，找出第一处偏差。</span></p>
 
         <div class="hero-cta">
           <a class="btn primary" href="/learning/#rl">
@@ -400,7 +403,151 @@
 </div>
 
 <div class="section home-journal">
-  
+
+  <section class="recent-notes" aria-labelledby="latest-title">
+    <header class="section-head">
+      <h2 id="latest-title">最近更新</h2>
+      <a class="more" href="/posts/">全部文章 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+</a>
+    </header>
+    <div class="ui-panel latest-list">
+      <article class="latest-entry card" data-reading-url="/posts/agibot-g2-whole-body-mpc/" data-minutes="36">
+  <a class="card-link latest-link" href="/posts/agibot-g2-whole-body-mpc/" aria-label="精灵 G2 把横杆往前送 60 厘米，底盘要动吗？">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/9a46fec78b6135520e43-480.webp 480w, /assets/responsive/9a46fec78b6135520e43-864.webp 864w, /assets/responsive/9a46fec78b6135520e43-1280.webp 1280w, /assets/uploads/dp99xm-dp99xm-119b493c79.webp 1920w" src="/assets/uploads/dp99xm-dp99xm-119b493c79.webp" alt="" loading="lazy" decoding="async"
+           width="1920" height="1080"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 50% 50%">
+    </span>
+
+    <strong class="card-title">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</strong>
+    <span class="latest-meta">
+      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+      <span class="latest-duration">36 分钟</span>
+      <span class="card-progress" data-card-progress hidden></span>
+    </span>
+    <span class="latest-summary card-summary" hidden>只伸胳膊还差 30 多厘米，腰腿一动就够到了。在 MuJoCo 里回放 G2 的全身 MPC 实验，比较停车和移动时的手部误差。</span>
+  </a>
+  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 把横杆往前送 60 厘米，底盘要动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+</article>
+<article class="latest-entry card" data-reading-url="/posts/servoid-position-loop-identification/" data-minutes="18">
+  <a class="card-link latest-link" href="/posts/servoid-position-loop-identification/" aria-label="ServoID 测到的 15.52 毫秒，都是延迟吗？">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/c9f2db91c7e6673fdc67-480.webp 480w, /assets/responsive/c9f2db91c7e6673fdc67-864.webp 864w, /assets/responsive/c9f2db91c7e6673fdc67-1280.webp 1280w, /assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp 1920w" src="/assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp" alt="" loading="lazy" decoding="async"
+           width="1920" height="1080"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 62% 44%">
+    </span>
+
+    <strong class="card-title">ServoID 测到的 15.52 毫秒，都是延迟吗？</strong>
+    <span class="latest-meta">
+      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+      <span class="latest-duration">18 分钟</span>
+      <span class="card-progress" data-card-progress hidden></span>
+    </span>
+    <span class="latest-summary card-summary" hidden>仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。</span>
+  </a>
+  <button type="button" class="card-options" aria-label="更多操作 · ServoID 测到的 15.52 毫秒，都是延迟吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+</article>
+<article class="latest-entry card" data-reading-url="/posts/mpc-qp-workshop/" data-minutes="6">
+  <a class="card-link latest-link" href="/posts/mpc-qp-workshop/" aria-label="MPC 只走第一步，为什么要算第二步？">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/7c9068c59a6400b7b272-480.webp 480w, /assets/responsive/7c9068c59a6400b7b272-864.webp 864w, /assets/responsive/7c9068c59a6400b7b272-1280.webp 1280w, /assets/bg/sakura.webp 1920w" src="/assets/bg/sakura.webp" alt="" loading="lazy" decoding="async"
+           width="1920" height="1080"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 26% 50%">
+    </span>
+
+    <strong class="card-title">MPC 只走第一步，为什么要算第二步？</strong>
+    <span class="latest-meta">
+      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+      <span class="latest-duration">6 分钟</span>
+      <span class="card-progress" data-card-progress hidden></span>
+    </span>
+    <span class="latest-summary card-summary" hidden>滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</span>
+  </a>
+  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+</article>
+<article class="latest-entry card" data-reading-url="/posts/mujoco-dynamics-viewer/" data-minutes="5">
+  <a class="card-link latest-link" href="/posts/mujoco-dynamics-viewer/" aria-label="在 MuJoCo 里看滑块怎样减速、掉头">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/a3743a0d95b86a5e671c-480.webp 480w, /assets/responsive/a3743a0d95b86a5e671c-864.webp 864w, /assets/responsive/a3743a0d95b86a5e671c-1280.webp 1280w, /assets/bg/lantern.webp 1920w" src="/assets/bg/lantern.webp" alt="" loading="lazy" decoding="async"
+           width="1920" height="1080"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 72% 50%">
+    </span>
+
+    <strong class="card-title">在 MuJoCo 里看滑块怎样减速、掉头</strong>
+    <span class="latest-meta">
+      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+      <span class="latest-duration">5 分钟</span>
+      <span class="card-progress" data-card-progress hidden></span>
+    </span>
+    <span class="latest-summary card-summary" hidden>电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。</span>
+  </a>
+  <button type="button" class="card-options" aria-label="更多操作 · 在 MuJoCo 里看滑块怎样减速、掉头" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+</article>
+<article class="latest-entry card" data-reading-url="/posts/ros2-latency-benchmark/" data-minutes="6">
+  <a class="card-link latest-link" href="/posts/ros2-latency-benchmark/" aria-label="用三条消息看懂 ROS 2 通信的频率和延迟">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/787448a0c7e22e15a30e-480.webp 480w, /assets/responsive/787448a0c7e22e15a30e-864.webp 864w, /assets/responsive/787448a0c7e22e15a30e-1280.webp 1280w, /assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp 1920w" src="/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp" alt="" loading="lazy" decoding="async"
+           width="1920" height="1080"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 0% 50%">
+    </span>
+
+    <strong class="card-title">用三条消息看懂 ROS 2 通信的频率和延迟</strong>
+    <span class="latest-meta">
+      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+      <span class="latest-duration">6 分钟</span>
+      <span class="card-progress" data-card-progress hidden></span>
+    </span>
+    <span class="latest-summary card-summary" hidden>把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。</span>
+  </a>
+  <button type="button" class="card-options" aria-label="更多操作 · 用三条消息看懂 ROS 2 通信的频率和延迟" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+</article>
+<article class="latest-entry card" data-reading-url="/posts/sim2real-policy-checklist/" data-minutes="7">
+  <a class="card-link latest-link" href="/posts/sim2real-policy-checklist/" aria-label="从仿真到实机，先查左右膝有没有接反">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/a286efabeabcbbb2be0f-480.webp 480w, /assets/responsive/a286efabeabcbbb2be0f-864.webp 864w, /assets/responsive/a286efabeabcbbb2be0f-1280.webp 1280w, /assets/bg/neon.webp 1920w" src="/assets/bg/neon.webp" alt="" loading="lazy" decoding="async"
+           width="1920" height="1080"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 4% 50%">
+    </span>
+
+    <strong class="card-title">从仿真到实机，先查左右膝有没有接反</strong>
+    <span class="latest-meta">
+      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+      <span class="latest-duration">7 分钟</span>
+      <span class="card-progress" data-card-progress hidden></span>
+    </span>
+    <span class="latest-summary card-summary" hidden>给左右膝各填 0.4，交换两列也能通过测试。把左边改成 0.7，跟着这一帧走完采样、推理和下发，找到第一处差异。</span>
+  </a>
+  <button type="button" class="card-options" aria-label="更多操作 · 从仿真到实机，先查左右膝有没有接反" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+</article>
+
+    </div>
+  </section>
+
+
   <section class="featured-notes" aria-labelledby="featured-title">
     <header class="section-head">
       <h2 id="featured-title">精选文章</h2>
@@ -551,121 +698,7 @@
 
     </div>
   </section>
-  
-  
-  <section class="recent-notes" aria-labelledby="latest-title">
-    <header class="section-head">
-      <h2 id="latest-title">最近更新</h2>
-      <a class="more" href="/posts/">全部文章 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-</a>
-    </header>
-    <div class="ui-panel latest-list">
-      
-      <article class="latest-entry card" data-reading-url="/posts/agibot-g2-whole-body-mpc/" data-minutes="36">
-  <a class="card-link latest-link" href="/posts/agibot-g2-whole-body-mpc/" aria-label="精灵 G2 把横杆往前送 60 厘米，底盘要动吗？">
-    <strong class="card-title">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</strong>
-    <span class="latest-meta">
-      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
-      <span class="latest-duration">36 分钟</span>
-      <span class="card-progress" data-card-progress hidden></span>
-    </span>
-    <span class="latest-summary card-summary">只伸胳膊还差 30 多厘米，腰腿一动就够到了。在 MuJoCo 里回放 G2 的全身 MPC 实验，比较停车和移动时的手部误差。</span>
-  </a>
-  <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 把横杆往前送 60 厘米，底盘要动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
 
-</article>
-
-      
-      <article class="latest-entry card" data-reading-url="/posts/servoid-position-loop-identification/" data-minutes="18">
-  <a class="card-link latest-link" href="/posts/servoid-position-loop-identification/" aria-label="ServoID 测到的 15.52 毫秒，都是延迟吗？">
-    <strong class="card-title">ServoID 测到的 15.52 毫秒，都是延迟吗？</strong>
-    <span class="latest-meta">
-      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
-      <span class="latest-duration">18 分钟</span>
-      <span class="card-progress" data-card-progress hidden></span>
-    </span>
-    <span class="latest-summary card-summary">仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。</span>
-  </a>
-  <button type="button" class="card-options" aria-label="更多操作 · ServoID 测到的 15.52 毫秒，都是延迟吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-</article>
-
-      
-      <article class="latest-entry card" data-reading-url="/posts/mpc-qp-workshop/" data-minutes="6">
-  <a class="card-link latest-link" href="/posts/mpc-qp-workshop/" aria-label="MPC 只走第一步，为什么要算第二步？">
-    <strong class="card-title">MPC 只走第一步，为什么要算第二步？</strong>
-    <span class="latest-meta">
-      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
-      <span class="latest-duration">6 分钟</span>
-      <span class="card-progress" data-card-progress hidden></span>
-    </span>
-    <span class="latest-summary card-summary">滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</span>
-  </a>
-  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-</article>
-
-      
-      <article class="latest-entry card" data-reading-url="/posts/mujoco-dynamics-viewer/" data-minutes="5">
-  <a class="card-link latest-link" href="/posts/mujoco-dynamics-viewer/" aria-label="在 MuJoCo 里看滑块怎样减速、掉头">
-    <strong class="card-title">在 MuJoCo 里看滑块怎样减速、掉头</strong>
-    <span class="latest-meta">
-      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
-      <span class="latest-duration">5 分钟</span>
-      <span class="card-progress" data-card-progress hidden></span>
-    </span>
-    <span class="latest-summary card-summary">电机一直向右推 4 N，滑块却掉了头。把回放停在第 1 秒和 1.62 秒，算算是哪股力把它拉了回来。</span>
-  </a>
-  <button type="button" class="card-options" aria-label="更多操作 · 在 MuJoCo 里看滑块怎样减速、掉头" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-</article>
-
-      
-      <article class="latest-entry card" data-reading-url="/posts/ros2-latency-benchmark/" data-minutes="6">
-  <a class="card-link latest-link" href="/posts/ros2-latency-benchmark/" aria-label="用三条消息看懂 ROS 2 通信的频率和延迟">
-    <strong class="card-title">用三条消息看懂 ROS 2 通信的频率和延迟</strong>
-    <span class="latest-meta">
-      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
-      <span class="latest-duration">6 分钟</span>
-      <span class="card-progress" data-card-progress hidden></span>
-    </span>
-    <span class="latest-summary card-summary">把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。</span>
-  </a>
-  <button type="button" class="card-options" aria-label="更多操作 · 用三条消息看懂 ROS 2 通信的频率和延迟" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-</article>
-
-      
-      <article class="latest-entry card" data-reading-url="/posts/sim2real-policy-checklist/" data-minutes="7">
-  <a class="card-link latest-link" href="/posts/sim2real-policy-checklist/" aria-label="从仿真到实机，先查左右膝有没有接反">
-    <strong class="card-title">从仿真到实机，先查左右膝有没有接反</strong>
-    <span class="latest-meta">
-      <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
-      <span class="latest-duration">7 分钟</span>
-      <span class="card-progress" data-card-progress hidden></span>
-    </span>
-    <span class="latest-summary card-summary">给左右膝各填 0.4，交换两列也能通过测试。把左边改成 0.7，跟着这一帧走完采样、推理和下发，找到第一处差异。</span>
-  </a>
-  <button type="button" class="card-options" aria-label="更多操作 · 从仿真到实机，先查左右膝有没有接反" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-</article>
-
-      
-    </div>
-  </section>
-  
 </div>
 
 
@@ -673,13 +706,20 @@
   
     <article class="latest-entry card" data-reading-url="/posts/small-humanoid-consensus/" data-minutes="15">
   <a class="card-link latest-link" href="/posts/small-humanoid-consensus/" aria-label="小型人形机器人的关节和 SDK 有哪些区别？">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/54f28b58ac55374eb4ee-480.webp 480w, /assets/responsive/54f28b58ac55374eb4ee-864.webp 864w, /assets/responsive/54f28b58ac55374eb4ee-1280.webp 1280w, /assets/uploads/gpzko7-gpzko7-996c03172c.webp 1920w" src="/assets/uploads/gpzko7-gpzko7-996c03172c.webp" alt="" loading="lazy" decoding="async"
+           width="1920" height="1080"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 50% 50%">
+    </span>
+
     <strong class="card-title">小型人形机器人的关节和 SDK 有哪些区别？</strong>
     <span class="latest-meta">
       <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
       <span class="latest-duration">15 分钟</span>
       <span class="card-progress" data-card-progress hidden></span>
     </span>
-    <span class="latest-summary card-summary">把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？</span>
+    <span class="latest-summary card-summary" hidden>把 G1、PM01、T1 和 X2 放在一起看。两条腿只用 12 个电机，步态程序算出的 12 个数，该往 23 个关节里的哪几个发？</span>
   </a>
   <button type="button" class="card-options" aria-label="更多操作 · 小型人形机器人的关节和 SDK 有哪些区别？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
@@ -738,13 +778,20 @@
   
     <article class="latest-entry card" data-reading-url="/posts/arm-impedance-control/" data-minutes="9">
   <a class="card-link latest-link" href="/posts/arm-impedance-control/" aria-label="机械臂擦桌子，桌面比预想的高了 2 毫米">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/e9b8c2be0c22a4ca9db9-480.webp 480w, /assets/responsive/e9b8c2be0c22a4ca9db9-864.webp 864w, /assets/responsive/e9b8c2be0c22a4ca9db9-1280.webp 1280w, /assets/bg/cyber.jpg 2560w" src="/assets/bg/cyber.jpg" alt="" loading="lazy" decoding="async"
+           width="2560" height="1440"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 100% 50%">
+    </span>
+
     <strong class="card-title">机械臂擦桌子，桌面比预想的高了 2 毫米</strong>
     <span class="latest-meta">
       <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
       <span class="latest-duration">9 分钟</span>
       <span class="card-progress" data-card-progress hidden></span>
     </span>
-    <span class="latest-summary card-summary">海绵在压缩，机械臂也可能跟着抬起。沿着擦桌子的动作，看阻抗、导纳和力位混合控制各管哪件事。</span>
+    <span class="latest-summary card-summary" hidden>海绵在压缩，机械臂也可能跟着抬起。沿着擦桌子的动作，看阻抗、导纳和力位混合控制各管哪件事。</span>
   </a>
   <button type="button" class="card-options" aria-label="更多操作 · 机械臂擦桌子，桌面比预想的高了 2 毫米" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
@@ -803,13 +850,20 @@
   
     <article class="latest-entry card" data-reading-url="/posts/sam3-foundationpose-6d-pose/" data-minutes="9">
   <a class="card-link latest-link" href="/posts/sam3-foundationpose-6d-pose/" aria-label="用 SAM3 和 FoundationPose 算工件的 6D 位姿">
+
+    <span class="latest-cover">
+      <img srcset="/assets/responsive/c1f6bd4cf3f8a0371655-480.webp 480w, /assets/responsive/c1f6bd4cf3f8a0371655-864.webp 864w, /assets/responsive/c1f6bd4cf3f8a0371655-1280.webp 1280w, /assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp 2000w" src="/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp" alt="" loading="lazy" decoding="async"
+           width="2000" height="1125"
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: 50% 50%">
+    </span>
+
     <strong class="card-title">用 SAM3 和 FoundationPose 算工件的 6D 位姿</strong>
     <span class="latest-meta">
       <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
       <span class="latest-duration">9 分钟</span>
       <span class="card-progress" data-card-progress hidden></span>
     </span>
-    <span class="latest-summary card-summary">相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。</span>
+    <span class="latest-summary card-summary" hidden>相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。</span>
   </a>
   <button type="button" class="card-options" aria-label="更多操作 · 用 SAM3 和 FoundationPose 算工件的 6D 位姿" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
@@ -1819,11 +1873,11 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=eaf2b3be" defer></script>
-<script src="/assets/orbit-field.js?v=eaf2b3be" defer></script>
-<script src="/assets/response.js?v=eaf2b3be" defer></script>
+<script src="/assets/site.js?v=263cf984" defer></script>
+<script src="/assets/orbit-field.js?v=263cf984" defer></script>
+<script src="/assets/response.js?v=263cf984" defer></script>
 
-<script src="/assets/reading.js?v=eaf2b3be" defer></script>
+<script src="/assets/reading.js?v=263cf984" defer></script>
 </body>
 </html>
 

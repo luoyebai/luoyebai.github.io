@@ -101,16 +101,20 @@
       } catch (_) { returning = false; }
       rememberList('homeReturning', returning);
     }
+    function orderJournal() {
+      if (!notes || !featured) return;
+      var first = compact.matches && !returning ? featured.closest('.featured-notes') : notes;
+      if (journal.firstElementChild !== first) journal.prepend(first);
+    }
+    compact.addEventListener('change', orderJournal);
     function replace(container, children) {
       if (container.children.length !== children.length || children.some((el,i) => container.children[i] !== el)) {
         container.replaceChildren(...children);
       }
     }
     return function (recent, hasHistory) {
-      if (notes && (returning || hasHistory) && !journal.classList.contains('is-returning')) {
-        journal.classList.add('is-returning');
-        journal.prepend(notes);
-      }
+      if (hasHistory) returning = true;
+      orderJournal();
       var used = new Set(recent);
       function choose(group) {
         var result = [];

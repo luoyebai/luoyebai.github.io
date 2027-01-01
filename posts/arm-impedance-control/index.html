@@ -36,12 +36,12 @@
 <link rel="canonical" href="https://luoyebai.github.io/posts/arm-impedance-control/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=eaf2b3be">
-<link rel="stylesheet" href="/assets/site.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/themes.css?v=263cf984">
+<link rel="stylesheet" href="/assets/site.css?v=263cf984">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=eaf2b3be">
-<link rel="stylesheet" href="/assets/study.css?v=eaf2b3be">
+<link rel="stylesheet" href="/assets/library.css?v=263cf984">
+<link rel="stylesheet" href="/assets/study.css?v=263cf984">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -451,7 +451,7 @@ F_{ext}-F_d&amp;=M_d\ddot x_r+D_d\dot x_r\\
 <p>海绵擦过桌面还有摩擦力。把测得的合力箭头直接当作桌面法向，方向就可能偏掉。需要另行核对桌面几何、标定和传感器零偏。</p>
 <h2 id="参数调试的顺序">参数调试的顺序<a class="heading-anchor" href="#参数调试的顺序" aria-label="锚点">#</a></h2>
 <p>假如日志里显示「越往前擦，力越大」，可以先把力的曲线暂时关掉，只看运动。点下面的「越界」，看看途经点 B。调低 B 点，找出末端刚好能跟上目标的高度。</p>
-<section class="mujoco-embed lab-embed" data-lab-tool="trajectory" aria-label="机械臂轨迹规划"><div class="mujoco-embed-intro"><span class="mujoco-tag">ROBOT LAB · 交互实验</span><h3>机械臂轨迹规划</h3><div class="mujoco-embed-actions"><button type="button" data-lab-load>加载实验</button><a href="/lab/kinematics/?scene=trajectory" data-lab-link="trajectory" target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">点击加载后即可在这里调节参数，观察变化。</p></div><div data-lab-mount hidden></div><button class="mujoco-unload" type="button" data-lab-unload hidden>关闭实验并释放资源</button></section>
+<section class="mujoco-embed lab-embed" data-lab-tool="trajectory" aria-label="UR5e 轨迹规划"><div class="mujoco-embed-intro"><span class="mujoco-tag">ROBOT LAB · 交互实验</span><h3>UR5e 轨迹规划</h3><div class="mujoco-embed-actions"><button type="button" data-lab-load>加载实验</button><a href="/lab/kinematics/?scene=trajectory" data-lab-link="trajectory" target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">点击加载后即可在这里调节参数，观察变化。</p></div><div data-lab-mount hidden></div><button class="mujoco-unload" type="button" data-lab-unload hidden>关闭实验并释放资源</button></section>
 <p>这次实验连桌子都没有，末端也可能跟不上。遇到同样的现象，先检查目标是否可达。再把原始目标、修正目标和手腕实测位置画在一起，就能分清是哪两条曲线先分开。</p>
 <p>回到接触实验，按顺序核对坐标方向、传感器零点、工具质量和重心补偿。比较单个方向的响应时，保留实际周期、接触力、速度和驱动饱和记录。再按允许的偏移和力的范围估算刚度，一次只改一个参数。</p>
 <p>某个方向的刚度设成零，手腕在这个方向就少了把它拉回原位的力。拖动时这可能正合需要，同时要考虑漂移、速度和工作空间限制。能否求出雅可比的伪逆是另一个问题。</p>
@@ -1209,15 +1209,15 @@ F_{ext}-F_d&amp;=M_d\ddot x_r+D_d\dot x_r\\
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=eaf2b3be" defer></script>
-<script src="/assets/library.js?v=eaf2b3be" defer></script>
-<script src="/assets/annotation-sync.js?v=eaf2b3be" defer></script>
-<script src="/assets/study.js?v=eaf2b3be" defer></script>
-<script src="/assets/demo.js?v=eaf2b3be" defer></script>
-<script src="/assets/lab-embed.js?v=eaf2b3be" defer></script>
-<script src="/assets/math.js?v=eaf2b3be" defer></script>
+<script src="/assets/site.js?v=263cf984" defer></script>
+<script src="/assets/library.js?v=263cf984" defer></script>
+<script src="/assets/annotation-sync.js?v=263cf984" defer></script>
+<script src="/assets/study.js?v=263cf984" defer></script>
+<script src="/assets/demo.js?v=263cf984" defer></script>
+<script src="/assets/lab-embed.js?v=263cf984" defer></script>
+<script src="/assets/math.js?v=263cf984" defer></script>
 
-<script src="/assets/reading.js?v=eaf2b3be" defer></script>
+<script src="/assets/reading.js?v=263cf984" defer></script>
 </body>
 </html>
 

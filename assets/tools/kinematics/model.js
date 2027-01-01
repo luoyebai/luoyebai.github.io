@@ -1,13 +1,22 @@
 // All geometry in centimetres, angles in radians, time in seconds.
 // World and body axes are +X forward, +Y left, +Z up.
 export const RAD = Math.PI / 180;
-export const ARM = { shoulder: 38, upper: 32, lower: 26 };
-export const QUAD = { upper: 22, lower: 23, sole: 2.5, hip: 36 };
+// Link frames in the published ur5e.xml and go2.xml, converted from m to cm.
+// Each experiment uses one solution family, not the entire configuration space.
+export const ARM = {
+  shoulder: 16.3, upper: 42.5, lower: 39.2, liftY: 13.8, elbowY: -13.1, wristY: 12.7,
+  wristLength: 10, flange: 10,
+};
+const side = ARM.liftY + ARM.elbowY + ARM.wristY;
+const toe = .2; // The centre of the contact sphere sits 2 mm behind the calf axis.
+const calf = 21.3;
+export const QUAD = { upper: 21.3, lower: Math.hypot(calf,toe), sole: 2.2, hip: 34, hipX: 19.34, hipY: 4.65 };
+const stance = QUAD.hipY + 9.55;
 export const FEET = [
-  { key: 'LF', label: '左前', x: 22, y: 13, offset: 0 },
-  { key: 'RF', label: '右前', x: 22, y: -13, offset: .5 },
-  { key: 'LH', label: '左后', x: -22, y: 13, offset: .5 },
-  { key: 'RH', label: '右后', x: -22, y: -13, offset: 0 },
+  { key: 'FL', label: '左前', x: QUAD.hipX, y: stance, offset: 0 },
+  { key: 'FR', label: '右前', x: QUAD.hipX, y: -stance, offset: .5 },
+  { key: 'RL', label: '左后', x: -QUAD.hipX, y: stance, offset: .5 },
+  { key: 'RR', label: '右后', x: -QUAD.hipX, y: -stance, offset: 0 },
 ];
 
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
@@ -28,19 +37,35 @@ export function planarIK(x, z, a, b, sign) {
   };
 }
 
+// Solve the UR5e in the forward radial branch with the flange facing down
+// at a fixed world orientation. Remove all three wrist offsets *before* IK.
 export function arm({ x, y, z, elbow }) {
+  const { shoulder, upper, lower, liftY, elbowY, wristLength, flange } = ARM;
   const radius = Math.hypot(x, y);
-  const yaw = radius < EPS ? 0 : Math.atan2(y, x);
-  const { shoulder, upper, lower } = ARM;
-  const ik = planarIK(radius, z - shoulder, upper, lower, elbow);
-  const inWorld = ([r, h]) => [r * Math.cos(yaw), r * Math.sin(yaw), h + shoulder];
-  const tip = inWorld(ik.tip);
+  const radial = Math.sqrt(Math.max(0, radius*radius - side*side));
+  const yaw = Math.atan2(y,x) - Math.atan2(side,radial);
+  const co = Math.cos(yaw), si = Math.sin(yaw);
+  const point = (u,v,h) => [u*co - v*si, u*si + v*co, h];
+  const dx = radial - wristLength, dz = z + flange - shoulder;
+  const ik = planarIK(dx,dz,upper,lower,elbow);
+  const [r,h] = ik.tip;
+  const tip = point(r + wristLength,side,shoulder + h - flange);
+  const base = point(0,liftY,shoulder);
+  const middle = point(ik.elbow[0],liftY + elbowY,shoulder + ik.elbow[1]);
+  const wrist = point(r,liftY + elbowY,shoulder + h);
+  const bend = point(r,side,shoulder + h);
+  const end = point(r + wristLength,side,shoulder + h);
+  const inside = radius < side - EPS;
+  // The MJCF base is rotated by pi and the shoulder/first wrist each include
+  // a fixed +pi/2 rotation. J4 compensates shoulder + elbow, J6 cancels yaw.
+  const q1 = yaw < -Math.PI ? yaw + Math.PI : yaw - Math.PI;
+  const q2 = -ik.angle, q3 = -ik.joint;
+  const angles = [q1,q2,q3,-Math.PI/2 - q2 - q3,-Math.PI/2,yaw - Math.PI/2];
   return {
-    target: [x, y, z], base: [0, 0, shoulder], middle: inWorld(ik.elbow), tip,
-    azimuthFree: radius < EPS, angles: [yaw, ik.angle, ik.joint], yaw,
-    reachable: ik.reachable, singular: ik.singular, cosine: ik.D,
-    distance: Math.hypot(radius, z - shoulder),
-    residual: Math.hypot(tip[0] - x, tip[1] - y, tip[2] - z),
+    target: [x,y,z], base, middle, tip, angles, yaw,
+    chain: [[0,0,shoulder],base,middle,wrist,bend,end,tip],
+    inside, reachable: !inside && ik.reachable, singular: ik.singular || radial < EPS, cosine: ik.D,
+    distance: Math.hypot(dx,dz), residual: Math.hypot(tip[0]-x, tip[1]-y, tip[2]-z),
   };
 }
 
@@ -76,6 +101,8 @@ export function gait({ phase, duty, stride, height, period }) {
     const ik = planarIK(dx, dz + QUAD.sole - QUAD.hip, QUAD.upper, QUAD.lower, 1);
     return {
       key, label, offset, contact, hip: [x, y, QUAD.hip],
+      // Abduction is held at zero. Positive joint rotations follow local +Y.
+      angles: [0, -Math.PI/2 - ik.angle, -ik.joint - Math.atan2(toe,calf)],
       knee: [x + ik.elbow[0], y, QUAD.hip + ik.elbow[1]],
       foot: [x + ik.tip[0], y, QUAD.hip + ik.tip[1]],
       reachable: ik.reachable,

@@ -66,6 +66,10 @@ html[data-mode="light"] .kv-visual {
   background:color-mix(in srgb, var(--surface) 84%, transparent);
   border:1px solid var(--border); border-radius:9px;
 }
+.kv-retry {
+  pointer-events:auto; color:var(--accent); cursor:pointer; min-height:32px;
+  text-decoration:underline; text-underline-offset:3px;
+}
 #kv-status::before {
   content:''; width:7px; height:7px; border-radius:50%;
   background:var(--kv-a); box-shadow:0 0 8px #38d6b955;
@@ -166,6 +170,7 @@ html[data-mode="light"] .kv-visual {
   display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,.78fr);
   align-items:start; gap:clamp(24px,4vw,56px); padding:34px 0 8px;
 }
+.kv-guide p a { color: var(--kv-ink); text-decoration: underline; text-underline-offset: .2em; }
 .kv-guide h3 { font-size:1rem; line-height:1.65; }
 .kv-guide p { color:var(--text-2); line-height:1.94; margin-top:10px; font-size:.92rem; }
 .kv-guide .more { margin-top:14px; font-size:.88rem; }

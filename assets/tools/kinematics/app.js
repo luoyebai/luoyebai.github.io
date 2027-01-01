@@ -161,15 +161,19 @@ function showArm(s) {
   const warning = !s.reachable;
   $('status').classList.toggle('kv-warning',warning);
   text($('status'),warning ? '目标超出工作空间' :
-    s.singular ? '到达伸缩极限' : s.azimuthFree ? '底座角不唯一' : '目标可达');
-  const [yaw,shoulder,elbow] = s.angles.map(v => number(v / RAD) + '°');
-  showReadings([['底座角',yaw],['肩角',shoulder],['肘角',elbow],['末端误差', number(s.residual,2) + ' cm']]);
-  text($('cosine'),'d = ' + number(s.distance,2) + ' cm，右侧算得 ' + number(s.cosine,4) +
-    (warning ? '，超出 [−1, 1]，目标没有精确解。' : '。'));
-  text($('note'),warning ? '靶心超出可达范围，蓝绿色端点是最近的可达点。' +
-    (s.distance < 6 ? '把目标移离肩关节，使距离至少达到 6 cm。' : '把目标移近肩关节，使距离不超过 58 cm。') :
-    s.azimuthFree ? '目标落在底座转轴上，底座角可任取。这里约定为 0°。' :
-    '拖动橙色靶心改变目标位置。切换肘部姿态，观察肩角和肘角怎样配合。');
+    s.singular ? '到达几何边界' : '目标可达');
+  const [yaw,shoulder,elbow,...wrist] = s.angles.map(v => number(v / RAD) + '°');
+  showReadings([['底座 J1',yaw],['肩 J2',shoulder],['肘 J3',elbow],['末端误差', number(s.residual,2) + ' cm']]);
+  text($('cosine'),s.inside ? '目标离底座轴线不足 13.4 cm，无法满足腕部的横向偏移。' :
+    'd = ' + number(s.distance,2) + ' cm，' + (warning ?
+      '把目标代入公式得到 ' + number(s.cosine,4) + '，超出了余弦值的范围 [−1, 1]。' :
+      'cos J3 = ' + number(s.cosine,4) + '。'));
+  text($('wrist'),'腕部 J4、J5、J6 分别为 ' + wrist.join('、') + '。');
+  text($('note'),warning ? '橙色是目标，青色是法兰中心。' +
+    (s.inside ? '把目标移离底座轴线再试。' :
+     s.distance < 3.3 ? '腕部离肩太近，试着向外挪一点。' : '手臂已经伸直，试着把目标拉回来。') :
+    s.singular ? '到了几何边界。稍微移动目标，观察关节角的变化。' :
+    '拖动靶心，试试「肘上」和「肘下」。法兰始终朝下，注意看手腕怎么跟着转。');
 }
 
 function showGait(s) {
@@ -348,7 +352,6 @@ async function loadRenderer() {
     const { View } = await import('./view.js');
     view = new View(viewport,change);
     redraw();
-    notice.hidden = true;
     cameraTools.forEach(button => button.disabled = false);
   } catch (err) {
     console.error(err);

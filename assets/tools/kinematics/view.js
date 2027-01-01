@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from '../../vendor/three/OrbitControls.js';
 import { createStage } from './models.js';
-import { transform, footPath } from './model.js';
+import { transform, footPath, QUAD } from './model.js';
 
 const V = coords => new T.Vector3(...coords);
 const AXES = [[1,0,0], [0,1,0], [0,0,1]];
@@ -11,11 +11,11 @@ const origin = [0,0,0];
 
 function bounds(scene, s) {
   if (scene === 'trajectory') return [
-    [-15,-15,0],[15,15,0],[-15,15,0],[15,-15,0],[0,0,75], ...s.points,
+    [-15,-15,0],[15,15,0],[-15,15,0],[15,-15,0],[0,0,70], ...s.points,
   ];
   if (scene === 'arm') return [
     [-13,-13,0], [13,13,0], [13,-13,0], [-13,13,0],
-    s.base, s.middle, s.tip, s.target,
+    ...s.chain, s.target,
   ];
   if (scene === 'gait') {
     return [-36,36].flatMap(x => [-17,17].flatMap(y => [[x,y,0], [x,y,45]]));
@@ -63,9 +63,12 @@ function drawWire(ctx, name, s, project, w, h, travel, values) {
       if (i) line(s.points[i-1],p,'#f7a657',2);
       dot(p,4,'#f7a657');
     });
-    line(origin,s.base,'#8998ae',weight*2.3);
-    line(s.base,s.middle,'#7393c2',weight*1.6);
-    line(s.middle,s.tip,'#7ba2d4',weight*1.2);
+    let previous = origin;
+    for (const point of s.chain) {
+      line(previous,point,'#7393c2',weight*1.2);
+      previous = point;
+    }
+
     line(s.target,s.tip,'#ef675f',2,true);
     line(s.target,[s.target[0],s.target[1],0],'#eba546',1,true);
     for (const joint of [s.base,s.middle,s.tip]) dot(joint,weight,'#609bff');
@@ -82,7 +85,7 @@ function drawWire(ctx, name, s, project, w, h, travel, values) {
       ctx.stroke();
     }
     const legs = s.legs.slice().sort((a,b) => (project(b.hip)?.z || 0) - (project(a.hip)?.z || 0));
-    line([-22,0,36],[22,0,36],'#6d86ae',weight*3.5);
+    line([-QUAD.hipX,0,QUAD.hip],[QUAD.hipX,0,QUAD.hip],'#6d86ae',weight*3.5);
     for (const l of legs) {
       const color = l.offset ? '#eb9941' : '#27bdb6';
       let prev;
@@ -92,7 +95,7 @@ function drawWire(ctx, name, s, project, w, h, travel, values) {
         if (prev) line(prev,next,color);
         prev = next;
       }
-      line(l.hip,[l.hip[0],0,36],'#6d86ae',weight*1.5);
+      line(l.hip,[l.hip[0],0,QUAD.hip],'#6d86ae',weight*1.5);
       line(l.hip,l.knee,'#7796b3',weight);
       line(l.knee,l.foot,'#7396b7',weight*.7);
       for (const joint of [l.hip,l.knee]) dot(joint,weight*.82,color);
@@ -115,6 +118,11 @@ export class View {
     this.viewport = viewport;
     this.layer = viewport.querySelector('.kv-labels');
     this.target = viewport.querySelector('.kv-target');
+    this.retry = viewport.querySelector('.kv-retry');
+    this.retry.addEventListener('click', () => {
+      this.update(this.name,this.values,this.state,this.travel,true);
+      this.canvas.focus({preventScroll:true});
+    });
     this.moveTarget = moveTarget;
     this.drag = null;
     this.labels = true;
@@ -197,7 +205,8 @@ export class View {
     const middle = new T.Box3().setFromPoints(points).getCenter(new T.Vector3());
     const directions = {
       home: this.name === 'frames' ? [1.1,-1.65,1.2] :
-            this.name === 'gait' ? [1.35,-2.1,.94] : [.92,-1.85,.92],
+            this.name === 'gait' ? [.62,-2,.88] :
+            this.name === 'trajectory' ? [.02,-1.6,1.55] : [.92,-1.85,.92],
       top: [0,-.02,1], front: [0,-1,.03],
     };
     if (view) this.manualView = view !== 'home';
@@ -215,7 +224,7 @@ export class View {
     for (const point of points) {
       point.sub(middle);
       const depth = point.dot(look);
-      const pad = this.name === 'arm' ? 6 : 3;
+      const pad = this.name === 'arm' || this.name === 'trajectory' ? 7 : 3;
       const x = (Math.abs(point.dot(right))+pad) / (slopeX*.88);
       const y = (Math.abs(point.dot(up))+pad) / (slopeY*.77);
       distance = Math.max(distance, x+depth, y+depth);
@@ -227,7 +236,7 @@ export class View {
     this.invalidate();
   }
 
-  update(name, values, state, travel) {
+  update(name, values, state, travel, retry = false) {
     const changed = this.name !== name;
     Object.assign(this, {name, values, state, travel});
     if (changed) {
@@ -240,7 +249,26 @@ export class View {
     } else if (name !== 'gait' && !this.manualView && !this.drag &&
                (name !== 'trajectory' || this.route !== state.points.join())) this.fit();
     this.route = state.points?.join();
-    this.stage?.(name, values, state, travel);
+    const ready = this.stage?.(name,values,state,travel,retry);
+    if (changed || retry) {
+      const notice = this.viewport.querySelector('.kv-loading');
+      const wire = this.viewport.querySelector('.kv-wire');
+      notice.hidden = !ready;
+      wire.hidden = !!this.renderer;
+      this.retry.hidden = true;
+      if (ready) {
+        notice.textContent = name === 'gait' ? '正在载入 Unitree Go2…' : '正在载入 UR5e…';
+        ready.then(loaded => {
+          if (name !== this.name) return;
+          // Playback or a drag can change the pose during the download.
+          this.stage(name,this.values,this.state,this.travel);
+          notice.hidden = true;
+          wire.hidden = loaded;
+          this.retry.hidden = loaded;
+          this.invalidate();
+        });
+      }
+    }
     this.invalidate();
   }
 
@@ -294,6 +322,12 @@ export class View {
     if (!this.labels) return;
 
     const placed = [];
+    // 目标和实际法兰中心靠得很近时，文字不要盖在靶心或误差线上。
+    if (anchor) {
+      placed.push({...anchor,width:30});
+      const tip = !s.reachable && this.project(s.tip);
+      if (tip) placed.push({...tip,width:15});
+    }
     const tags = this.name === 'arm' ? [s.target,s.middle,s.base,s.reachable ? null : s.tip] :
       this.name === 'trajectory' ? s.points :
       this.name === 'gait' ? s.legs.map(l => l.foot) :
