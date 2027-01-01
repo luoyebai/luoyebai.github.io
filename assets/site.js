@@ -33,6 +33,7 @@
   var _video = null;
   var _reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var _vidState = '';
+  var _wantedSrc = '';
   function videoState(v) {
     if (v === _vidState) return;
     _vidState = v;
@@ -53,33 +54,38 @@
       && !_reduced.matches && !document.hidden && !!meta.video &&
       !(navigator.connection && navigator.connection.saveData);
     if (!want) {
+      _wantedSrc = '';
       if (!_video.paused) _video.pause();
       videoState('');
       return;
     }
     var src = root + '/' + meta.video;
-    if (_video.getAttribute('data-src') !== src) {
+    _wantedSrc = src;
+    if (_video.getAttribute('data-src') !== src || _video.error) {
       _video.setAttribute('data-src', src);
       if (meta.bg) _video.setAttribute('poster', root + '/' + meta.bg);
       videoState('loading');
       _video.src = src;
       _video.load();
-    } else if (_video.readyState < 3) {
+    } else if (_video.paused || _video.readyState < 3) {
       videoState('loading');
     } else {
       videoState('ready');
     }
     var p = _video.play();
-    if (p && p.catch) p.catch(function () {  });
+    if (p && p.catch) p.catch(function () {
+      if (_wantedSrc === src && _video.paused) videoState('');
+    });
   }
   if (!_video && document.querySelector) {
     _video = document.querySelector('.bg-video');
   }
   if (_video) {
-    _video.addEventListener('canplay', function () { videoState('ready'); });
-    _video.addEventListener('playing', function () { videoState('ready'); });
+    _video.addEventListener('playing', function () {
+      if (_wantedSrc && !_video.paused && _video.readyState >= 2) videoState('ready');
+    });
     _video.addEventListener('waiting', function () {
-      if (Theme.state.bgmode === 'video') videoState('loading');
+      if (_wantedSrc && !_video.paused) videoState('loading');
     });
     _video.addEventListener('error', function () { videoState(''); });
   }
@@ -203,8 +209,19 @@
       if (preview) {
         var current = window.__THEMES__[s.theme] || {};
         preview.textContent = current.name || s.theme;
-        preview.parentElement.hidden = !current.bg;
+        var link = preview.parentElement;
+        link.hidden = !current.bg;
+        if (current.bg) {
+          var video = s.bgmode === 'video' && current.video;
+          link.href = (HTML.getAttribute('data-root') || '') + '/' + (video || current.bg);
+          link.querySelector('[data-wallpaper-preview]').textContent = video ? '预览动态 ↗' : '查看原图 ↗';
+        } else {
+          link.removeAttribute('href');
+        }
       }
+      document.querySelectorAll('[data-wallpaper-credit]').forEach(function (el) {
+        el.hidden = el.getAttribute('data-wallpaper-credit') !== s.theme;
+      });
       document.querySelectorAll('[data-theme-pick]').forEach(function (el) {
         var active = el.getAttribute('data-theme-pick') === s.theme;
         el.classList.toggle('is-active', active);
