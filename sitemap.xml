@@ -53,6 +53,10 @@
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
+    <loc>https://luoyebai.github.io/posts/servoid-position-loop-identification/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
     <loc>https://luoyebai.github.io/posts/mpc-qp-workshop/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
@@ -114,6 +118,10 @@
   </url>
   <url>
     <loc>https://luoyebai.github.io/posts/legacy-gait-tuning/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://luoyebai.github.io/projects/servoid/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
@@ -241,11 +249,15 @@
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://luoyebai.github.io/tags/系统工程/</loc>
+    <loc>https://luoyebai.github.io/tags/c/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://luoyebai.github.io/tags/c/</loc>
+    <loc>https://luoyebai.github.io/tags/mpc/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://luoyebai.github.io/tags/系统工程/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
@@ -253,11 +265,11 @@
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://luoyebai.github.io/tags/python/</loc>
+    <loc>https://luoyebai.github.io/tags/mujoco/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://luoyebai.github.io/tags/mpc/</loc>
+    <loc>https://luoyebai.github.io/tags/python/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
@@ -285,10 +297,6 @@
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://luoyebai.github.io/tags/mujoco/</loc>
-    <lastmod>2027-01-01</lastmod>
-  </url>
-  <url>
     <loc>https://luoyebai.github.io/tags/力控/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
@@ -298,6 +306,10 @@
   </url>
   <url>
     <loc>https://luoyebai.github.io/tags/强化学习/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://luoyebai.github.io/tags/系统辨识/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>

@@ -1,0 +1,2 @@
+dt_s,step_s,horizon,taps,ridge,smooth_s,state_size,contraction_power
+0.0050000000000000001,0.02,12,5,1e-08,0,12,32

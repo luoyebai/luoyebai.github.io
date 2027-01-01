@@ -31,7 +31,7 @@
 <meta name="twitter:title" content="精灵 G2 的双手再往前 60 厘米，底盘该动吗？">
 <meta name="twitter:description" content="从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/uploads/dp99xm-dp99xm-119b493c79.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"精灵 G2 的双手再往前 60 厘米，底盘该动吗？","url":"https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/","inLanguage":"zh-CN","description":"从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。","image":"https://luoyebai.github.io/assets/uploads/dp99xm-dp99xm-119b493c79.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"精灵 G2 的双手再往前 60 厘米，底盘该动吗？","mainEntityOfPage":"https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/","keywords":["MPC","全身控制","运动控制","MuJoCo","C++"],"timeRequired":"PT28M","datePublished":"2027-01-01"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"精灵 G2 的双手再往前 60 厘米，底盘该动吗？","url":"https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/","inLanguage":"zh-CN","description":"从物体位姿算到下一拍关节位置，用 TinyMPC 和 MuJoCo 比较只动双臂、加入腰腿、再开放全向底盘的差别。附可调参数的 G2 仿真。","image":"https://luoyebai.github.io/assets/uploads/dp99xm-dp99xm-119b493c79.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"精灵 G2 的双手再往前 60 厘米，底盘该动吗？","mainEntityOfPage":"https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/","keywords":["MPC","全身控制","运动控制","MuJoCo","C++"],"timeRequired":"PT29M","datePublished":"2027-01-01"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/">
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
@@ -233,7 +233,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          28 分钟
+          29 分钟
         </span>
         
       </div>
@@ -312,7 +312,7 @@
             
             <li><a href="#下层怎样从参考角算出位置指令">
               <span class="study-num" aria-hidden="true">05</span>
-              <span class="study-topic">下层怎样从参考角算出位置指令</span><span class="study-time">约 6 分钟</span>
+              <span class="study-topic">下层怎样从参考角算出位置指令</span><span class="study-time">约 7 分钟</span>
               <span class="study-abstract">取某个转动关节。q_k 是测得的角度，q_k^\star 是上层给的几何参考，c_k 是本拍实际发出的位置指令。假设内层位置伺服可近似为 \tau\dot q+q=c ，一个周…</span>
             </a></li>
             
@@ -472,6 +472,7 @@ J_i=\begin{bmatrix}J_{v,i}\\\ell J_{\omega,i}\end{bmatrix}.$$</div></div>
 <p>实际拟合时，选取包含多次加减速的记录，先把指令和反馈按时间戳对齐。对几个候选的整数延迟 <span class="math-wrap"><span class="math-inline" data-tex="L">L</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，分别用最小二乘拟合</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="q_{k+1}=a q_k+\beta c_{k-L}+\eta,\qquad 0&lt;a&lt;1.">$$q_{k+1}=a q_k+\beta c_{k-L}+\eta,\qquad 0&lt;a&lt;1.$$</div></div>
 <p>由此得到时间常数 <span class="math-wrap"><span class="math-inline" data-tex="\tau=-h/\log a">\tau=-h/\log a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、稳态增益 <span class="math-wrap"><span class="math-inline" data-tex="\beta/(1-a)">\beta/(1-a)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 和静态偏置 <span class="math-wrap"><span class="math-inline" data-tex="\eta/(1-a)">\eta/(1-a)</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。当 <span class="math-wrap"><span class="math-inline" data-tex="\beta=1-a">\beta=1-a</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="\eta=0">\eta=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="L=0">L=0</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 时，就回到了前面的位置环模型。留一段没参与拟合的轨迹，按 MPC 的 12 步窗口连续预测，再和实测比较。单步误差小，连续预测仍可能越走越偏。</p>
+<p>我把这一步做成了 <a href="/projects/servoid/">ServoID</a>。它保留命令和反馈各自的时间戳，支持不足一个控制周期的延迟，还能用同一条多轴运动检验逐轴模型的误差。<a href="/posts/servoid-position-loop-identification/">位置环辨识实操</a>给出了激励设计、C++ 采集接口、MuJoCo 对照实验和接入 MPC 的系数。也可以先看<a href="/assets/tools/servoid/multi/index.html">两连杆的交互报告</a>。</p>
 <h3 id="把速度和加速度限制变成盒约束">把速度和加速度限制变成盒约束<a class="heading-anchor" href="#把速度和加速度限制变成盒约束" aria-label="锚点">#</a></h3>
 <p>设单步最大位移 <span class="math-wrap"><span class="math-inline" data-tex="b=h\,v_{\max}">b=h\,v_{\max}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。用时域末端参考 <span class="math-wrap"><span class="math-inline" data-tex="o">o</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 作本轮的局部原点，记 <span class="math-wrap"><span class="math-inline" data-tex="\bar q=(q-o)/b">\bar q=(q-o)/b</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>、<span class="math-wrap"><span class="math-inline" data-tex="\bar c=(c-o)/b">\bar c=(c-o)/b</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。把指令增量归一化为 <span class="math-wrap"><span class="math-inline" data-tex="d_k=(c_k-c_{k-1})/b">d_k=(c_k-c_{k-1})/b</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>，MPC 决策变量取 <span class="math-wrap"><span class="math-inline" data-tex="u_k=d_k-d_{k-1}">u_k=d_k-d_{k-1}</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。</p>
 <div class="math-figure"><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button><div class="math-block" data-tex="x_k=[\bar q_k,\bar c_{k-1},d_{k-1}]^\top,\qquad x_{k+1}=Ax_k+Bu_k .">$$x_k=[\bar q_k,\bar c_{k-1},d_{k-1}]^\top,\qquad x_{k+1}=Ax_k+Bu_k .$$</div></div>
@@ -629,12 +630,12 @@ x0 <span class="tok-operator">&lt;&lt;</span> <span class="tok-punct">(</span>q_
             <span>课件</span><strong>编程语言的使用</strong><span aria-hidden="true">→</span>
           </a></li>
           
-          <li><a href="/posts/mpc-qp-workshop/">
-            <span>文章</span><strong>MPC 从公式到求解器，两步走多远</strong><span aria-hidden="true">→</span>
+          <li><a href="/posts/servoid-position-loop-identification/">
+            <span>文章</span><strong>用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</strong><span aria-hidden="true">→</span>
           </a></li>
           
-          <li><a href="/projects/cordis-cpp/">
-            <span>项目</span><strong>cordis-cpp</strong><span aria-hidden="true">→</span>
+          <li><a href="/projects/servoid/">
+            <span>项目</span><strong>ServoID</strong><span aria-hidden="true">→</span>
           </a></li>
           
           <li><a href="/lab/">
@@ -651,7 +652,54 @@ x0 <span class="tok-operator">&lt;&lt;</span> <span class="tok-punct">(</span>q_
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
+      <article class="card post-card reveal" data-tiltable data-minutes="14" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
+  
+  <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span></a>
+  <div class="card-tilt">
+    
+<div class="card-cover media-shim">
+  
+  <img srcset="/assets/responsive/c9f2db91c7e6673fdc67-480.webp 480w, /assets/responsive/c9f2db91c7e6673fdc67-864.webp 864w, /assets/responsive/c9f2db91c7e6673fdc67-1280.webp 1280w, /assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp"
+       alt=""
+       width="1920" height="1080"
+       style="object-position: 62% 44%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+      
+      <div class="card-tags">
+        <a class="pill" href="/tags/系统辨识/">系统辨识</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
+      </div>
+      
+      <h3 class="card-title">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</h3>
+      <p class="card-summary">用 ServoID 给两连杆做位置环辨识。设计小幅激励、对齐两条时间线、区分响应速度与延迟，再用 240 ms 的独立预测比较逐轴和耦合模型。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2027-01-01" title="2027 年 1 月 1 日">2027-01-01</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>14 分钟</span>
+        <span class="card-meta-end">
+  
+  
+  <button type="button" class="card-options" aria-label="更多操作 · 用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="4" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
   
   <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 从公式到求解器，两步走多远</span></a>
   <div class="card-tilt">
@@ -745,53 +793,6 @@ x0 <span class="tok-operator">&lt;&lt;</span> <span class="tok-punct">(</span>q_
     </div>
   </div>
 </article>
-<article class="card post-card reveal" data-tiltable data-minutes="26" data-featured="true" data-reading-url="/posts/quadruped-mpc-kinematics/">
-  
-  <a class="card-link" href="/posts/quadruped-mpc-kinematics/"><span class="sr-only">四足运控：MPC 代价函数推导与腿部正逆运动学</span></a>
-  <div class="card-tilt">
-    
-<div class="card-cover media-shim">
-  
-  <img srcset="/assets/responsive/631773194f7261375c92-480.webp 480w, /assets/responsive/631773194f7261375c92-864.webp 864w, /assets/responsive/631773194f7261375c92-1280.webp 1280w, /assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp"
-       alt=""
-       width="1920" height="1080"
-       style="object-position: 50% 34%"
-       loading="lazy" decoding="async">
-  <span class="card-cover-veil"></span>
-</div>
-
-
-    <div class="card-body">
-      
-      <div class="card-tags">
-        <a class="pill" href="/tags/四足/">四足</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动学/">运动学</a>
-      </div>
-      
-      <h3 class="card-title">四足运控：MPC 代价函数推导与腿部正逆运动学</h3>
-      <p class="card-summary">拖动 MPC 权重，观察稳态误差。再从单腿运动学推到全身控制，复盘三种仿真地形上的表现。</p>
-      <span class="card-progress" data-card-progress hidden></span>
-      <div class="card-meta">
-        <time datetime="2026-03-08" title="2026 年 3 月 8 日">2026-03-08</time>
-        <span class="sep" aria-hidden="true"></span>
-        <span>26 分钟</span>
-        <span class="card-meta-end">
-  
-  <span class="pin" title="精选">精选</span>
-  <button type="button" class="card-options" aria-label="更多操作 · 四足运控：MPC 代价函数推导与腿部正逆运动学" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-  <span class="card-arrow" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-    </svg>
-  </span>
-</span>
-
-      </div>
-    </div>
-  </div>
-</article>
 
     </div>
   </section>
@@ -800,9 +801,9 @@ x0 <span class="tok-operator">&lt;&lt;</span> <span class="tok-punct">(</span>q_
   <nav class="post-nav" aria-label="上下篇">
     <span class="post-nav-item empty"></span>
     
-    <a class="post-nav-item next" href="/posts/mpc-qp-workshop/">
+    <a class="post-nav-item next" href="/posts/servoid-position-loop-identification/">
       <span class="dir">下一篇 →</span>
-      <span class="t">MPC 从公式到求解器，两步走多远</span>
+      <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
     </a>
     
   </nav>
@@ -843,9 +844,9 @@ x0 <span class="tok-operator">&lt;&lt;</span> <span class="tok-punct">(</span>q_
       </div>
 
       <dl class="footer-stats">
-        <div><dt>16</dt><dd>篇文章</dd></div>
+        <div><dt>17</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
-        <div><dt>4</dt><dd>个项目</dd></div>
+        <div><dt>5</dt><dd>个项目</dd></div>
       </dl>
     </div>
 
@@ -858,14 +859,14 @@ x0 <span class="tok-operator">&lt;&lt;</span> <span class="tok-punct">(</span>q_
 
       </a>
       
-      <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 从公式到求解器，两步走多远</span>
+      <a class="footer-link" href="/posts/servoid-position-loop-identification/">
+        <span class="t">用 ServoID 辨识位置环，13 ms 怎么成了 15.52 ms？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
       
-      <a class="footer-link" href="/posts/mujoco-dynamics-viewer/">
-        <span class="t">MuJoCo 动力学可视化，逐帧核对滑块受力</span>
+      <a class="footer-link" href="/posts/mpc-qp-workshop/">
+        <span class="t">MPC 从公式到求解器，两步走多远</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
