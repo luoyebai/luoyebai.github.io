@@ -4,6 +4,7 @@ const base = new URL(self.registration.scope);
 const cacheName = 'blog-reading-v1:' + base.pathname;
 const absolute = path => new URL(path,base).href;
 const pages = new Set(["", "docs/", "docs/attributes-and-reasons/", "docs/be-a-detective/", "docs/build-and-maintain/", "docs/c-to-cpp/", "docs/camera-handeye-calibration/", "docs/cpp-build-packages/", "docs/cpp/", "docs/face-recognition/", "docs/learning/", "docs/linux-c/", "docs/linux-intro/", "docs/mini-linux/", "docs/mini-sh/", "docs/pointers/", "docs/python-first/", "docs/ros-intro/", "docs/ros-sim/", "docs/ros-tools/", "docs/shell-and-languages/", "docs/slam-intro/", "docs/vision/", "docs/what-is-programming/", "docs/windows-to-linux/", "learning/", "posts/", "posts/agibot-g2-whole-body-mpc/", "posts/arm-impedance-control/", "posts/cpp-python-code-style/", "posts/cpp-toolchain/", "posts/dds-qos-tuning/", "posts/humanoid-0-to-1-toolchain/", "posts/legacy-gait-tuning/", "posts/mpc-qp-workshop/", "posts/mujoco-dynamics-viewer/", "posts/page/2/", "posts/parallel-ankle-kinematics/", "posts/quadruped-mpc-kinematics/", "posts/realtime-control-loop/", "posts/ros2-latency-benchmark/", "posts/runnable-demos/", "posts/sam3-foundationpose-6d-pose/", "posts/servoid-position-loop-identification/", "posts/sim2real-policy-checklist/", "posts/small-humanoid-consensus/", "projects/", "projects/arm-impedance-ctrl/", "projects/cordis-cpp/", "projects/git-vis/", "projects/joysonrobot_comm/", "projects/servoid/"].map(absolute));
+const livePages = new Set(["about/", "archive/", "graph/", "lab/", "lab/ankle/", "lab/g2-mpc/", "lab/go2/", "lab/kinematics/", "lab/workbench/", "links/", "tags/", "tags/c/", "tags/dds/", "tags/git/", "tags/mpc/", "tags/mujoco/", "tags/python/", "tags/ros-2/", "tags/ros2/", "tags/sim2real/", "tags/\u4e2d\u95f4\u4ef6/", "tags/\u4eba\u5f62/", "tags/\u4eff\u771f/", "tags/\u4f18\u5316/", "tags/\u5168\u8eab\u63a7\u5236/", "tags/\u529b\u63a7/", "tags/\u53ef\u89c6\u5316/", "tags/\u56db\u8db3/", "tags/\u5b9e\u65f6\u6027/", "tags/\u5b9e\u65f6\u7cfb\u7edf/", "tags/\u5de5\u5177/", "tags/\u5de5\u5177\u94fe/", "tags/\u5f3a\u5316\u5b66\u4e60/", "tags/\u672c\u7ad9/", "tags/\u673a\u5668\u89c6\u89c9/", "tags/\u673a\u68b0\u81c2/", "tags/\u67b6\u6784/", "tags/\u6b65\u6001/", "tags/\u7cfb\u7edf\u5de5\u7a0b/", "tags/\u7cfb\u7edf\u8fa8\u8bc6/", "tags/\u8c03\u53c2/", "tags/\u8fd0\u52a8\u5b66/", "tags/\u8fd0\u52a8\u63a7\u5236/", "tags/\u8fd0\u63a7/", "tags/\u8fd0\u884c\u65f6/"].map(absolute));
 const offline = absolute('offline.html');
 const indexes = new Set(Object.keys({"search-index.json": "40e25b7e39d27a97", "posts/library.html": "f5c1546ed7c54fa9"}).map(absolute));
 const searchIndex = absolute('search-index.json');
@@ -63,13 +64,22 @@ self.addEventListener('fetch', event => {
   const r = event.request, url = new URL(r.url);
   if (r.method !== 'GET' || url.origin !== base.origin || r.headers.has('range')) return;
   const clean = url.origin + url.pathname;
-  const page = r.mode === 'navigate' && pages.has(clean);
-  // Never intercept synchronization, admin requests, sandbox frames, private
-  // URLs or arbitrary query values. Theme overrides affect only client DOM.
-  const index = indexes.has(url.href) && r.mode !== 'navigate';
-  if (!page && !asset(url) && !index) return;
+  const navigation = r.mode === 'navigate';
+  const page = navigation && pages.has(clean);
+  const live = navigation && livePages.has(clean);
+  const index = indexes.has(url.href) && !navigation;
+  if (!page && !live && !asset(url) && !index) return;
+  // Revalidate the HTML entry point even when its HTTP max-age has not
+  // elapsed. Servers can answer 304. Leave versioned bundles in the fast path
+  // and respect a reader's explicit hard reload or no-store request.
+  const validate = (page || live || index) && !['reload','no-store'].includes(r.cache);
+  const fetched = validate ? fetch(r,{cache:'no-cache'}) : fetch(r);
+  if (live) {
+    // Keep experiment state in the URL, never in the offline reading cache.
+    event.respondWith(fetched.catch(async () => await caches.match(offline) || Response.error()));
+    return;
+  }
   const key = page ? clean : url.href;
-  const fetched = index ? fetch(r,{cache:'no-cache'}) : fetch(r);
   event.waitUntil(fetched.then(res => store(key,res.clone())).catch(() => {}));
   event.respondWith(fetched.catch(async () => {
     const cache = await caches.open(cacheName);
