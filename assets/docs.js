@@ -355,7 +355,10 @@
     return /^#\d+$/.test(location.hash) ? clampNo(Number(location.hash.slice(1)) - 1) : null;
   }
   var firstLink = linkedPage();
-  if (firstLink !== null) cur = firstLink;
+  if (firstLink !== null) {
+    cur = firstLink;
+    if (saved === 'steps') steps[cur] = fragments[cur].length;
+  }
   setMode(saved, true);
   function positionInitialLink() {
     requestAnimationFrame(function () {
@@ -373,7 +376,10 @@
   }
   window.addEventListener('hashchange', function () {
     var page = linkedPage();
-    if (page !== null) go(page, false, true);
+    if (page !== null) {
+      if (stepped) steps[page] = fragments[page].length;
+      go(page, false, true);
+    }
   });
   window.__deck = {
     count: slides.length,

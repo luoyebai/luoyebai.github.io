@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/face-recognition/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
 
 
 
@@ -60,6 +60,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -99,6 +111,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -261,7 +277,7 @@
         
         <li>
           <button type="button" data-deck-goto="4">
-            <span class="ol-no">4</span>灰度化并非所有模型的第一步
+            <span class="ol-no">4</span>一个红色像素，为什么算出了两种灰度？
           </button>
         </li>
         
@@ -319,7 +335,7 @@
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       
-      <section class="slide slide--section" data-slide="0"
+      <section class="slide slide--section" data-slide="0" id="1"
                data-title="从人脸框到相似度分数" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>从人脸框到相似度分数</h2>
 <div class="deck-fragment"><p>一张照片上画出了两个人脸框。只看这两个框，能知道照片里的人是谁吗？</p>
@@ -328,7 +344,7 @@
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img width="2623" height="2436" loading="lazy" srcset="/assets/responsive/7e80628182e22ddc3260-480.webp 480w, /assets/responsive/7e80628182e22ddc3260-864.webp 864w, /assets/responsive/7e80628182e22ddc3260-1280.webp 1280w, /assets/docs/brand/opencv.png 2623w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/brand/opencv.png" alt="OpenCV 标志" decoding="async"><figcaption>确认画面里有两张脸，接下来还缺什么信息？</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="1"
+      <section class="slide" data-slide="1" id="2"
                data-title="图像的形状与类型">
         <div class="slide-inner"><h2>图像的形状与类型</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="image-pixels">
@@ -371,7 +387,7 @@
 <div class="deck-fragment"><p>OpenCV 的 <code>imread</code> 默认按 BGR 读彩色图。<strong>留意宽高顺序</strong>，取像素用 <code>img[y, x]</code>，调用 <code>resize</code> 则传 <code>(宽, 高)</code>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="2"
+      <section class="slide" data-slide="2" id="3"
                data-title="安装一个 OpenCV 包">
         <div class="slide-inner"><h2>安装一个 OpenCV 包</h2>
 <div class="deck-fragment"><p>在新的虚拟环境中安装 OpenCV 4.x，确保后面的 <code>cv2.CascadeClassifier</code> 示例使用同一套接口。</p></div>
@@ -381,7 +397,7 @@ python <span class="tok-operator">-</span>c <span class="tok-string">&quot;impor
 <p>本课使用的版本已在主模块中提供 SIFT。需要额外的 contrib 模块时，再换用对应的包。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="3"
+      <section class="slide" data-slide="3" id="4"
                data-title="读入与处理时检查失败">
         <div class="slide-inner"><h2>读入与处理时检查失败</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="9"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> cv2
@@ -397,16 +413,21 @@ edges <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span><sp
 <p>打开 <code>edges.png</code> 看看。灰度变化明显的地方会出现亮线，背景轮廓也可能很亮。<strong>单凭边缘无法确定人脸位置</strong>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
-               data-title="灰度化并非所有模型的第一步">
-        <div class="slide-inner"><h2>灰度化并非所有模型的第一步</h2>
-<div class="deck-fragment"><p>灰度转换常用的近似公式为 <code>Y = 0.299R + 0.587G + 0.114B</code>。</p>
-<p>灰度化会丢失色彩，适合只用亮度的算法。深度模型应沿用训练时的通道顺序、归一化方式和尺寸。</p></div>
-<div class="deck-fragment"><p>如果模型训练时接收的是 RGB 图像，推理时也要<strong>保留三个颜色通道</strong>，别为了提速改成灰度输入。</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="illustration"><img width="1600" height="900" loading="lazy" srcset="/assets/responsive/3cdd3876bc3321bf2a3b-480.webp 480w, /assets/responsive/3cdd3876bc3321bf2a3b-864.webp 864w, /assets/responsive/3cdd3876bc3321bf2a3b-1280.webp 1280w, /assets/uploads/o5g367-o5g367-7c1a3f136a.webp 1600w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/o5g367-o5g367-7c1a3f136a.webp" alt="紫发女孩的眼睛特写" decoding="async"><figcaption>训练时用 RGB，推理时读到的三个通道按什么顺序排？</figcaption></figure></div></div>
+      <section class="slide" data-slide="4" id="5"
+               data-title="一个红色像素，为什么算出了两种灰度？">
+        <div class="slide-inner"><h2>一个红色像素，为什么算出了两种灰度？</h2>
+<div class="deck-fragment"><p>OpenCV 默认按 BGR 读入彩色图。一个纯红像素的三个数依次是 <code>(0, 0, 255)</code>。</p></div>
+<div class="deck-fragment"><p>代入近似公式 <code>Y = 0.299R + 0.587G + 0.114B</code>，四舍五入后会得到什么？</p></div>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>怎么解释这三个数</th><th>哪一项起作用</th><th>灰度值</th></tr></thead>
+<tbody>
+<tr><td>按 BGR 读</td><td><code>0.299 × 255</code></td><td><strong>76</strong></td></tr>
+<tr><td>错当成 RGB</td><td><code>0.114 × 255</code></td><td><strong>29</strong></td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p>模型训练时用的是 RGB，就把 BGR 换成 RGB，保留三个通道。尺寸和归一化也要和训练时一致。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="5" id="6"
                data-title="图像处理不只有卷积">
         <div class="slide-inner"><h2>图像处理不只有卷积</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="conv-kernel">
@@ -495,7 +516,7 @@ response <span class="tok-operator">=</span> cv2<span class="tok-punct">.</span>
 <div class="deck-fragment"><p>这里的 <code>gray</code> 沿用前面读图示例生成的灰度图。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="6" id="7"
                data-title="完整的人脸检测实验">
         <div class="slide-inner"><h2>完整的人脸检测实验</h2>
 <div class="deck-fragment"><p>准备 <code>input.jpg</code>，把这段代码保存为 <code>detect_faces.py</code>。</p></div>
@@ -518,7 +539,7 @@ faces <span class="tok-operator">=</span> cascade<span class="tok-punct">.</span
 <div class="deck-fragment"><ol start="3"><li>只把下限改为 <code>(24, 24)</code>，其他参数保持不变。</li><li>分别统计新增框里有多少张人脸、多少处背景。<strong>框变多，检测未必变准</strong>。</li></ol></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
+      <section class="slide" data-slide="7" id="8"
                data-title="从检测走到识别">
         <div class="slide-inner"><h2>从检测走到识别</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="face-pipeline">
@@ -560,7 +581,7 @@ faces <span class="tok-operator">=</span> cascade<span class="tok-punct">.</span
 <p>这也是我们还不能凭框认人的原因。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="8" id="9"
                data-title="使用模型时保持预处理一致">
         <div class="slide-inner"><h2>使用模型时保持预处理一致</h2>
 <div class="deck-fragment"><p>OpenCV 的 DNN 教程使用两种模型，都需要单独下载。</p>
@@ -570,7 +591,7 @@ faces <span class="tok-operator">=</span> cascade<span class="tok-punct">.</span
 <div class="deck-fragment"><p><strong>预处理要与模型配套</strong>。其他模型用的 112×112 输入尺寸或判定阈值，未必适用于这里。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="9" id="10"
                data-title="分数不等于概率">
         <div class="slide-inner"><h2>分数不等于概率</h2>
 <div class="deck-fragment"><p>把两个非零向量分别除以各自的长度，再求点积，就得到余弦相似度。</p></div>
@@ -587,7 +608,7 @@ demo<span class="tok-punct">.</span><span class="tok-function">log</span><span c
 <p>即使分数为 1，也不能据此说两张照片属于同一人的概率是 100%。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="10"
+      <section class="slide" data-slide="10" id="11"
                data-title="阈值需要独立验证">
         <div class="slide-inner"><h2>阈值需要独立验证</h2>
 <div class="deck-fragment"><p>每次只比一对照片。两张照片都成功提取特征后，再根据分数判断是否匹配。</p>
@@ -599,7 +620,7 @@ demo<span class="tok-punct">.</span><span class="tok-function">log</span><span c
 <p>在验证集上选好阈值，<strong>固定下来</strong>，再用独立的测试集评估。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="11"
+      <section class="slide" data-slide="11" id="12"
                data-title="阈值调高，两类错误如何变化？">
         <div class="slide-inner"><h2>阈值调高，两类错误如何变化？</h2>
 <div class="deck-fragment"><p>每个点代表一对照片的模拟分数。越靠右，分数越高。落在竖线上或右侧的点都判为匹配。</p>
@@ -645,7 +666,7 @@ input<span class="tok-punct">.</span><span class="tok-function">addEventListener
 <p>同人最低分 <code>0.52</code> 比异人最高分 <code>0.65</code> 还低。两组分数有重叠，竖线放在哪里都会判错。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="12"
+      <section class="slide" data-slide="12" id="13"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
 <div class="deck-fragment"><p>在 1000 个异人测试对中，有 3 对被接受。在 200 个同人测试对中，有 8 对被拒绝。</p>
@@ -1238,11 +1259,11 @@ input<span class="tok-punct">.</span><span class="tok-function">addEventListener
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/docs.js?v=d6899f96" defer></script>
-<script src="/assets/demo.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/demo.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

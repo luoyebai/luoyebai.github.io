@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/be-a-detective/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
 
 
 
@@ -60,6 +60,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -99,6 +111,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -295,14 +311,17 @@
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       
-      <section class="slide slide--section" data-slide="0"
+      <section class="slide slide--section" data-slide="0" id="1"
                data-title="像侦探一样排查问题" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>像侦探一样排查问题</h2>
-<div class="deck-fragment"><p>仪表盘偶尔在算平均值时崩溃。采样器明明收到了两条数据，日志里却报了<strong>除零错误</strong>，怎么回事？</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="illustration"><img width="1920" height="1080" loading="lazy" srcset="/assets/responsive/dfd2eda1cb607ebfc280-480.webp 480w, /assets/responsive/dfd2eda1cb607ebfc280-864.webp 864w, /assets/responsive/dfd2eda1cb607ebfc280-1280.webp 1280w, /assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp" alt="红发女孩回头看向身后" decoding="async"><figcaption>打个断点，看看做除法时列表里还剩几项。</figcaption></figure></div></div>
+<div class="deck-fragment"><p>采样器明明收到了两条读数，仪表盘算平均值时却崩了。看同一批数据留下的两条记录。</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="2"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">batch=17  raw=[-2, -1]
+batch=17  average  ZeroDivisionError: division by zero</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>在 <code>sum(values) / len(values)</code> 这一行打个断点。</p>
+<p><strong>刚收到两条，做除法时还剩几条？</strong></p></div></div>
       </section>
       
-      <section class="slide" data-slide="1"
+      <section class="slide" data-slide="1" id="2"
                data-title="第一步：保留现场">
         <div class="slide-inner"><h2>第一步：保留现场</h2>
 <div class="deck-fragment"><ul><li>保存原始输入和完整报错，记下时间与版本。</li></ul></div>
@@ -313,7 +332,7 @@
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img width="269" height="326" loading="lazy" src="/assets/docs/brand/python.png" alt="Python 标志" decoding="async"><figcaption>只留 −2 和 −1 两个数，还能复现这次报错吗？</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="2"
+      <section class="slide" data-slide="2" id="3"
                data-title="第二步：缩小复现">
         <div class="slide-inner"><h2>第二步：缩小复现</h2>
 <div class="deck-fragment"><p>在报错处停下来，发现 <code>values</code> 竟然是 <code>[]</code>。把这个空列表单独传给平均函数试试。</p></div>
@@ -325,7 +344,7 @@
 <div class="deck-fragment"><p>空列表长度为零，除零就说得通了。沿着调用链往回看，<strong>列表是在哪一步变空的</strong>？</p></div></div>
       </section>
       
-      <section class="slide" data-slide="3"
+      <section class="slide" data-slide="3" id="4"
                data-title="第三步：先列假设，再动手">
         <div class="slide-inner"><h2>第三步：先列假设，再动手</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -338,7 +357,7 @@
 <div class="deck-fragment"><p>从采集到计算，都用<strong>同一个批次号</strong>跟踪样本。把两批日志混在一起看，很容易误以为数据丢了。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
+      <section class="slide" data-slide="4" id="5"
                data-title="第四步：沿边界找错误">
         <div class="slide-inner"><h2>第四步：沿边界找错误</h2>
 <div class="deck-fragment"><p>拿第 17 批样本试试。每次交接都数一遍，看看数量从哪里开始变化。</p>
@@ -352,7 +371,7 @@
 <p>过滤做对了，但程序没考虑到<strong>过滤后一个样本也不剩</strong>时该怎么办。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="5" id="6"
                data-title="第五步：按契约修复">
         <div class="slide-inner"><h2>第五步：按契约修复</h2>
 <div class="deck-fragment"><p>把函数和测试写在同一份 Python 3 脚本里。平均函数只接受非空数值列表，传入空列表就抛出 <code>ValueError</code>。</p></div>
@@ -372,7 +391,7 @@
 <div class="deck-fragment"><p>为什么不直接返回 <code>0</code>？那样一来，界面就分不清“尚无数据”和“测到零米”了。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="6" id="7"
                data-title="接上调用方，复测原始输入">
         <div class="slide-inner"><h2>接上调用方，复测原始输入</h2>
 <p>在文件末尾加上展示函数。过滤后还有读数才调用 <code>average</code>，否则直接显示“暂无数据”。</p>
@@ -389,7 +408,7 @@
 <div class="deck-fragment"><p>试把 <code>x &gt;= 0</code> 改成 <code>x &gt; 0</code>。全负数的测试照样通过，第三条却会提醒你，<strong>零米也是有效读数</strong>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
+      <section class="slide" data-slide="7" id="8"
                data-title="第六步：防止问题回来">
         <div class="slide-inner"><h2>第六步：防止问题回来</h2>
 <div class="deck-fragment"><p>把出过错的输入留作回归测试，再试试空列表、单个零和正负混合的情况。</p></div>
@@ -400,7 +419,7 @@
 验证：空、单个、正负混合样本，以及过滤后的调用链。</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="8" id="9"
                data-title="练习与答案">
         <div class="slide-inner"><h2>练习与答案</h2>
 <div class="deck-fragment"><p>重启一次，故障消失了。能据此认定程序有内存泄漏吗？</p></div>
@@ -986,10 +1005,10 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/docs.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/docs.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

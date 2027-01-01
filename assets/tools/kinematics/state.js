@@ -7,15 +7,15 @@ const range = (label, value, min, max, unit, step = 1) =>
 export const SCENES = {
   frames: {
     name: '坐标系变换',
-    prompt: '坐标系与变换',
+    prompt: 'TF 树',
     controls: {
       reference: { label: '读数坐标系', value: 0, choices: [[0, '世界 A'], [1, '局部 B']] },
-      x: range('平移 X', 28, -35, 35, 'cm'),
-      y: range('平移 Y', 12, -35, 35, 'cm'),
-      z: range('平移 Z', 23, -28, 35, 'cm'),
-      yaw: range('偏航 Z', 35, -180, 180, '°'),
-      pitch: range('俯仰 Y', -18, -90, 90, '°'),
-      roll: range('横滚 X', 12, -180, 180, '°'),
+      x: range('平移 X', 28, -100, 100, 'cm', .1),
+      y: range('平移 Y', 12, -100, 100, 'cm', .1),
+      z: range('平移 Z', 23, -100, 100, 'cm', .1),
+      yaw: range('偏航 Z', 35, -180, 180, '°', .1),
+      pitch: range('俯仰 Y', -18, -90, 90, '°', .1),
+      roll: range('横滚 X', 12, -180, 180, '°', .1),
       px: range('局部 X', 14, -22, 22, 'cm'),
       py: range('局部 Y', 8, -22, 22, 'cm'),
       pz: range('局部 Z', 11, -22, 22, 'cm'),

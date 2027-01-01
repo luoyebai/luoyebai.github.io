@@ -129,15 +129,20 @@ export function inverseTransform(R, t, p) {
   return R.map((_, i) => R[0][i]*v[0] + R[1][i]*v[1] + R[2][i]*v[2]);
 }
 
-export function frames({ x, y, z, roll, pitch, yaw, px, py, pz }) {
+export function rotation({ roll, pitch, yaw }) {
   // Column vectors. Rotation maps local vectors to world coordinates.
   const [cr, cp, cy] = [roll, pitch, yaw].map(a => Math.cos(a * RAD));
   const [sr, sp, sy] = [roll, pitch, yaw].map(a => Math.sin(a * RAD));
-  const R = [
+  return [
     [cy*cp, cy*sp*sr - sy*cr, cy*sp*cr + sy*sr],
     [sy*cp, sy*sp*sr + cy*cr, sy*sp*cr - cy*sr],
     [-sp, cp*sr, cp*cr],
   ];
+}
+
+export function frames(values) {
+  const { x, y, z, px, py, pz } = values;
+  const R = rotation(values);
   const local = [px, py, pz], t = [x, y, z];
   const world = transform(R, t, local);
   const back = inverseTransform(R, t, world);

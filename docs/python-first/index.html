@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/python-first/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
 
 
 
@@ -60,6 +60,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -99,6 +111,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -279,7 +295,7 @@
         
         <li>
           <button type="button" data-deck-goto="7">
-            <span class="ol-no">7</span>默认参数只在定义时求值
+            <span class="ol-no">7</span>第二次调用，为什么还记得上一次的 1？
           </button>
         </li>
         
@@ -319,7 +335,7 @@
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       
-      <section class="slide slide--section" data-slide="0"
+      <section class="slide slide--section" data-slide="0" id="1"
                data-title="用 Python 写一个温度换算器" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>用 Python 写一个温度换算器</h2>
 <div class="deck-fragment"><p>温度计上写着 25 °C，换成华氏度是多少？我们用 Python 3 写个能自测的换算器。</p></div>
@@ -328,7 +344,7 @@
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img width="269" height="326" loading="lazy" src="/assets/docs/brand/python.png" alt="Python 标志" decoding="async"><figcaption>把 77 °F 换算成摄氏度，再反过来算一次。</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="1"
+      <section class="slide" data-slide="1" id="2"
                data-title="建立独立环境">
         <div class="slide-inner"><h2>建立独立环境</h2>
 <div class="deck-fragment"><p>在 Linux 或 macOS 上，进入项目目录，创建并激活虚拟环境。</p></div>
@@ -342,7 +358,7 @@ python <span class="tok-operator">--</span>version</code></pre><button class="co
 <p>不确定用的是哪个解释器？运行 <code>python -c "import sys; print(sys.executable)"</code>，看看路径是否指向项目的 <code>.venv</code>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="2"
+      <section class="slide" data-slide="2" id="3"
                data-title="第一个可验证的脚本">
         <div class="slide-inner"><h2>第一个可验证的脚本</h2>
 <div class="deck-fragment"><p>把换算函数和两条测试一起存为 <code>temperature.py</code>。</p></div>
@@ -358,7 +374,7 @@ python <span class="tok-operator">--</span>version</code></pre><button class="co
 <p>把公式改回来再继续。练习时别加 <code>-O</code>，否则解释器会跳过 <code>assert</code>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="3"
+      <section class="slide" data-slide="3" id="4"
                data-title="类型属于对象">
         <div class="slide-inner"><h2>类型属于对象</h2>
 <div class="deck-fragment"><p>常用的 CPython 先把源码编译成字节码，再执行字节码。</p>
@@ -369,7 +385,7 @@ value <span class="tok-operator">=</span> <span class="tok-string">&#x27;three&#
 <div class="deck-fragment"><p>类型注解能告诉读者这里期望什么类型，解释器默认不会拿它检查传入的值。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
+      <section class="slide" data-slide="4" id="5"
                data-title="名字、别名与复制">
         <div class="slide-inner"><h2>名字、别名与复制</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="py-object">
@@ -403,7 +419,7 @@ b <span class="tok-operator">=</span> <span class="tok-punct">[</span><span clas
 <p>执行 <code>b = [9]</code> 后，只有 <code>b</code> 指向了新列表，<code>a</code> 仍指向原来的列表。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="5" id="6"
                data-title="复制了一层，为什么原数据还会变？">
         <div class="slide-inner"><h2>复制了一层，为什么原数据还会变？</h2>
 <div class="deck-fragment"><p>先猜猜，原列表和副本里各有几组读数？哪一组会多出 20？</p></div>
@@ -418,7 +434,7 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 <div class="deck-fragment"><p>这里每组装的都是数字，想单独修改，就把每组也复制一份。换成 <code>copy = [group.copy() for group in readings]</code> 再试试。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="6" id="7"
                data-title="条件、循环与函数">
         <div class="slide-inner"><h2>条件、循环与函数</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="9"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">positive_values</span><span class="tok-punct">(</span>values<span class="tok-punct">)</span><span class="tok-punct">:</span>
@@ -434,23 +450,25 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 <p>如果输入为空，循环一次也不执行，结果就是空列表。你能用列表推导式写出相同的行为吗？</p></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
-               data-title="默认参数只在定义时求值">
-        <div class="slide-inner"><h2>默认参数只在定义时求值</h2>
-<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="8"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">append_value</span><span class="tok-punct">(</span>value<span class="tok-punct">,</span> items<span class="tok-operator">=</span><span class="tok-keyword">None</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+      <section class="slide" data-slide="7" id="8"
+               data-title="第二次调用，为什么还记得上一次的 1？">
+        <div class="slide-inner"><h2>第二次调用，为什么还记得上一次的 1？</h2>
+<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="5"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-function">append_value</span><span class="tok-punct">(</span>value<span class="tok-punct">,</span> items<span class="tok-operator">=</span><span class="tok-keyword">None</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
     <span class="tok-keyword">if</span> items <span class="tok-keyword">is</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
         items <span class="tok-operator">=</span> <span class="tok-punct">[</span><span class="tok-punct">]</span>
     items<span class="tok-punct">.</span><span class="tok-function">append</span><span class="tok-punct">(</span>value<span class="tok-punct">)</span>
-    <span class="tok-keyword">return</span> items
-
-<span class="tok-keyword">assert</span> <span class="tok-function">append_value</span><span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">]</span>
-<span class="tok-keyword">assert</span> <span class="tok-function">append_value</span><span class="tok-punct">(</span><span class="tok-number">2</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-punct">[</span><span class="tok-number">2</span><span class="tok-punct">]</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
-<div class="deck-fragment"><p>为什么用 <code>None</code> 占位？如果写成 <code>items=[]</code>，每次省略这个参数，拿到的都会是<strong>同一个列表</strong>。</p>
-<p>现在省略参数时才会新建列表。若传入现成列表，函数会直接修改它，这点要写进接口说明。</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="illustration"><img width="1920" height="1080" loading="lazy" srcset="/assets/responsive/a4446f0f2bbe1e78a73e-480.webp 480w, /assets/responsive/a4446f0f2bbe1e78a73e-864.webp 864w, /assets/responsive/a4446f0f2bbe1e78a73e-1280.webp 1280w, /assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/3l17mv-3l17mv-e9cda3a5fa.webp" alt="蓝发女孩眨着眼，双手比出剪刀手" decoding="async"><figcaption>连续调用两次，第二个列表里有几个数？</figcaption></figure></div></div>
+    <span class="tok-keyword">return</span> items</code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>默认参数</th><th>第一次打印 <code>append_value(1)</code></th><th>再打印 <code>append_value(2)</code></th></tr></thead>
+<tbody>
+<tr><td><code>items=[]</code></td><td><code>[1]</code></td><td><code>[1, 2]</code></td></tr>
+<tr><td><code>items=None</code>，在函数里新建</td><td><code>[1]</code></td><td><code>[2]</code></td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p>默认值在<strong>定义函数时</strong>求值。写成 <code>items=[]</code>，两次省略参数就会用同一个列表。</p></div>
+<div class="deck-fragment"><p>如果主动传入一个现成列表，上面的函数会直接修改它。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="8" id="9"
                data-title="从异常追到输入">
         <div class="slide-inner"><h2>从异常追到输入</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -464,7 +482,7 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 <div class="deck-fragment"><p>从报错末行往上读，找到自己的那次调用。若结果意外变成 <code>None</code>，看看哪个分支漏写了 <code>return</code>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="9" id="10"
                data-title="模块与入口">
         <div class="slide-inner"><h2>模块与入口</h2>
 <div class="deck-fragment"><p>在 <code>temperature.py</code> 旁新建 <code>report.py</code>，写入下面两行，再运行 <code>python report.py</code>。</p></div>
@@ -474,7 +492,7 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 <p>导入 <code>temperature.py</code> 时，<code>__name__</code> 的值是 <code>temperature</code>。函数仍然可用，但<strong>入口里的演示代码</strong>被跳过了。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="10"
+      <section class="slide" data-slide="10" id="11"
                data-title="处理一行输入中的错误">
         <div class="slide-inner"><h2>处理一行输入中的错误</h2>
 <div class="deck-fragment"><p>在 <code>report.py</code> 里保留导入语句，把原来的打印语句换成下面的循环。</p></div>
@@ -489,7 +507,7 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 <p>这里只捕获文本转数字时的错误。换算函数本身出了问题，仍能看到原来的报错。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="11"
+      <section class="slide" data-slide="11" id="12"
                data-title="数值比较要表达容差">
         <div class="slide-inner"><h2>数值比较要表达容差</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="4"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">import</span> math
@@ -499,7 +517,7 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 <div class="deck-fragment"><ul><li>比较浮点数时，容差要看单位和量级。接近零时尤其要考虑<strong>绝对容差</strong>。</li><li>Decimal 适合十进制运算，也要留意精度设置。</li><li>比较两个值是否相等用 <code>==</code>，判断空值用 <code>is None</code>。</li></ul></div></div>
       </section>
       
-      <section class="slide" data-slide="12"
+      <section class="slide" data-slide="12" id="13"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
 <div class="deck-fragment"><p>试着给 <code>temperature.py</code> 加个批量换算函数。把函数定义放在入口判断前，测试写在判断内。</p>
@@ -1097,10 +1115,10 @@ copy<span class="tok-punct">.</span><span class="tok-function">append</span><spa
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/docs.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/docs.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

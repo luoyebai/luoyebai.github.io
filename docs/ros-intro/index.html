@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/ros-intro/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
 
 
 
@@ -60,6 +60,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -99,6 +111,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -285,7 +301,7 @@
         
         <li>
           <button type="button" data-deck-goto="8">
-            <span class="ol-no">8</span>发现与 QoS 是不同的检查层
+            <span class="ol-no">8</span>话题名对了，为什么还收不到消息？
           </button>
         </li>
         
@@ -307,7 +323,7 @@
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       
-      <section class="slide slide--section" data-slide="0"
+      <section class="slide slide--section" data-slide="0" id="1"
                data-title="两个终端，第一条 ROS 2 消息" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>两个终端，第一条 ROS 2 消息</h2>
 <div class="deck-fragment"><p>C++ 发出一句问候，另一个终端里的 Python 程序就能收到。它们如何找到彼此，又怎样读懂同一条消息？</p></div>
@@ -316,7 +332,7 @@
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img src="/assets/docs/brand/ros.svg" alt="ROS 标志" decoding="async"><figcaption>停掉发布端，再查一次 /chatter 的端点数量。</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="1"
+      <section class="slide" data-slide="1" id="2"
                data-title="一台机器人由哪些部分协作">
         <div class="slide-inner"><h2>一台机器人由哪些部分协作</h2>
 <div class="deck-fragment"><figure class="docfig-wrap" data-fig="ros-graph">
@@ -349,7 +365,7 @@
 <div class="deck-fragment"><p>接口统一后，各模块可以独立开发。替换驱动或算法包时，仍要验证硬件兼容性、控制性能和可靠性。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="2"
+      <section class="slide" data-slide="2" id="3"
                data-title="节点不等于进程">
         <div class="slide-inner"><h2>节点不等于进程</h2>
 <div class="deck-fragment"><ul><li><strong>节点</strong>有自己的名称、参数和通信接口。</li></ul></div>
@@ -360,7 +376,7 @@
 <p>如果更看重故障隔离，可以让节点分进程运行。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="3"
+      <section class="slide" data-slide="3" id="4"
                data-title="先运行官方示例">
         <div class="slide-inner"><h2>先运行官方示例</h2>
 <div class="deck-fragment"><p><a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.ros.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-ros"/></svg>Jazzy Desktop</a> 已含这两个示例。先在终端一启动发布者，再在终端二启动订阅者。</p></div>
@@ -372,7 +388,7 @@ ros2 run demo_nodes_py listener</code></pre><button class="code-more" type="butt
 <p>只装了 ROS Base 时，先确认已补装 <code>demo_nodes_cpp</code> 和 <code>demo_nodes_py</code>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
+      <section class="slide" data-slide="4" id="5"
                data-title="让通信可观察">
         <div class="slide-inner"><h2>让通信可观察</h2>
 <div class="deck-fragment"><p>打开第三个终端，依次查看节点、话题、通信端点和消息内容。</p></div>
@@ -387,7 +403,7 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 <p>这时仍能看到话题名，但<strong>发布端计数已降为 0</strong>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="5" id="6"
                data-title="时间戳不是所有消息都有">
         <div class="slide-inner"><h2>时间戳不是所有消息都有</h2>
 <div class="deck-fragment"><p><code>std_msgs/msg/String</code> 只含字符串。图像和点云通常还带有 Header，记录采样时间和坐标系。</p></div>
@@ -395,7 +411,7 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 <p>多台主机要对时，仿真节点也要共用 <code>/clock</code>。否则即使收到数据，也可能查不到采样时刻的 TF。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="6" id="7"
                data-title="一个完整的 Python 发布节点">
         <div class="slide-inner"><h2>一个完整的 Python 发布节点</h2>
 <div class="deck-fragment"><p>保存为 <code>talker.py</code>。终端一运行 <code>python3 talker.py</code>，终端二保留 listener。</p></div>
@@ -427,7 +443,7 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 <p>在终端三运行 <code>ros2 topic hz /chatter</code> 几秒，频率应接近 <strong>2 Hz</strong>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
+      <section class="slide" data-slide="7" id="8"
                data-title="ROS 1 与 ROS 2 的区别">
         <div class="slide-inner"><h2>ROS 1 与 ROS 2 的区别</h2>
 <div class="deck-fragment"><p>ROS 1 Noetic 已于 2025 年 5 月 31 日结束官方支持。新项目宜选驱动兼容、依赖齐全且仍受支持的 ROS 2 版本。</p></div>
@@ -436,19 +452,22 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 <div class="deck-fragment"><ul><li>ROS 1 的 master 故障会影响注册与发现，已有连接仍可能继续通信。</li><li>ROS 1 也能用 nodelet 在同一进程中组合多个组件。</li></ul></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
-               data-title="发现与 QoS 是不同的检查层">
-        <div class="slide-inner"><h2>发现与 QoS 是不同的检查层</h2>
-<div class="deck-fragment"><ol><li><strong>能发现对方吗？</strong> 先核对网络、域和发现配置。</li></ol></div>
-<div class="deck-fragment"><ol start="2"><li>双方的话题名和消息类型是否一致？</li></ol></div>
-<div class="deck-fragment"><ol start="3"><li>发布端的 QoS 能满足订阅端的要求吗？</li></ol></div>
-<div class="deck-fragment"><ol start="4"><li>Executor 何时调度回调，业务代码何时处理消息？</li></ol></div>
-<div class="deck-fragment"><p>只看可靠性，<code>reliable</code> 发布者能匹配 <code>best_effort</code> 订阅者。<strong>调换双方的策略，匹配就会失败。</strong></p>
-<p>要发现这种不匹配，可以监听 QoS 不兼容事件。部分实现也会打印警告。</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="illustration"><img width="1920" height="1080" loading="lazy" srcset="/assets/responsive/258c1bf6348dc6ac292e-480.webp 480w, /assets/responsive/258c1bf6348dc6ac292e-864.webp 864w, /assets/responsive/258c1bf6348dc6ac292e-1280.webp 1280w, /assets/uploads/w5opq7-w5opq7-d521b09390.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/w5opq7-w5opq7-d521b09390.webp" alt="舞台上一起演奏的乐队" decoding="async"><figcaption>把发布端和订阅端的可靠性设置对调，消息还到吗？</figcaption></figure></div></div>
+      <section class="slide" data-slide="8" id="9"
+               data-title="话题名对了，为什么还收不到消息？">
+        <div class="slide-inner"><h2>话题名对了，为什么还收不到消息？</h2>
+<div class="deck-fragment"><ol><li>先看双方能不能发现彼此，核对网络、域和发现配置。</li></ol></div>
+<div class="deck-fragment"><ol start="2"><li>再比对话题名和消息类型。</li></ol></div>
+<div class="deck-fragment"><ol start="3"><li>接下来只改 QoS 里的可靠性，其余设置都保持兼容。</li></ol></div>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>发布端提供</th><th>订阅端要求</th><th>能匹配吗</th></tr></thead>
+<tbody>
+<tr><td><code>reliable</code></td><td><code>best_effort</code></td><td>能，发布端满足要求</td></tr>
+<tr><td><code>best_effort</code></td><td><code>reliable</code></td><td>不能，订阅端要求更高</td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p>可以监听 QoS 不兼容事件。已经匹配却迟迟没处理，再检查 Executor 何时调度回调、业务代码何时读消息。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="9" id="10"
                data-title="浏览器实验：取消一个订阅">
         <div class="slide-inner"><h2>浏览器实验：取消一个订阅</h2>
 <div class="deck-fragment"><p>这个实验只演示同步发布和订阅，省略了 DDS 网络、队列和 QoS。</p></div>
@@ -467,7 +486,7 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 <div class="deck-fragment"><p>第 2 帧发出后，检测器退订，只收到前两帧。发布循环没有变，录制器仍能收到全部 4 帧。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="10"
+      <section class="slide" data-slide="10" id="11"
                data-title="练习与参考">
         <div class="slide-inner"><h2>练习与参考</h2>
 <div class="deck-fragment"><p>把 <code>talker.py</code> 里的 <code>chatter</code> 改成 <code>status</code>，重启发布者。原 listener 还能收到 <code>hello</code> 吗？怎样才能不改源码就恢复通信？</p></div>
@@ -1055,11 +1074,11 @@ ros2 topic echo <span class="tok-operator">/</span>chatter <span class="tok-oper
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/docs.js?v=d6899f96" defer></script>
-<script src="/assets/demo.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/demo.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

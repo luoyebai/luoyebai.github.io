@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/attributes-and-reasons/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
 
 
 
@@ -60,6 +60,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -99,6 +111,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -273,7 +289,7 @@
         
         <li>
           <button type="button" data-deck-goto="6">
-            <span class="ol-no">6</span>反例帮助界定结论
+            <span class="ol-no">6</span>换一组请求，还能省时间吗？
           </button>
         </li>
         
@@ -295,15 +311,21 @@
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       
-      <section class="slide slide--section" data-slide="0"
+      <section class="slide slide--section" data-slide="0" id="1"
                data-title="程序变快了，真是缓存的功劳吗？" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>程序变快了，真是缓存的功劳吗？</h2>
-<div class="deck-fragment"><p>一开缓存，平均耗时就从 20 ms 降到 8 ms。省下的 <strong>12 ms</strong>，全是缓存的功劳吗？</p></div>
-<div class="deck-fragment"><p>我们用一组示例数据，先说清楚怎么量，再看看哪些解释经得起检验。</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="illustration"><img width="1920" height="1080" loading="lazy" srcset="/assets/responsive/631773194f7261375c92-480.webp 480w, /assets/responsive/631773194f7261375c92-864.webp 864w, /assets/responsive/631773194f7261375c92-1280.webp 1280w, /assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/5gk7m5-5gk7m5-e4275914b4.webp" alt="低头看手机的粉发女孩" decoding="async"><figcaption>关掉下载任务再测一次，还能省下 12 ms 吗？</figcaption></figure></div></div>
+<div class="deck-fragment"><p>假设我们连续测了两轮，记下这张表。</p></div>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>轮次</th><th>应用缓存</th><th>后台下载</th><th>平均耗时</th></tr></thead>
+<tbody>
+<tr><td>第一轮</td><td>关</td><td>正在下载</td><td>20 ms</td></tr>
+<tr><td>第二轮</td><td>开</td><td>已结束</td><td>8 ms</td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p>平均少等了 <strong>12 ms</strong>。恰好下载任务也结束了，怎么知道缓存帮了多大忙？</p></div>
+<div class="deck-fragment"><p>如果还能再测一轮，你会把哪两个开关放在哪个位置？</p></div></div>
       </section>
       
-      <section class="slide" data-slide="1"
+      <section class="slide" data-slide="1" id="2"
                data-title="先定义你要讨论的属性">
         <div class="slide-inner"><h2>先定义你要讨论的属性</h2>
 <div class="deck-fragment"><p>你说程序快，是指每次等得短，还是每秒处理得多？前者看<strong>延迟</strong>，后者看吞吐量。</p></div>
@@ -314,7 +336,7 @@
 <div class="deck-fragment"><p>想看慢请求等了多久，就把 1 000 次耗时从短到长排好。按向上取整法，第 990 项是样本 <strong>P99</strong>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="2"
+      <section class="slide" data-slide="2" id="3"
                data-title="相关不等于因果">
         <div class="slide-inner"><h2>相关不等于因果</h2>
 <div class="deck-fragment"><p>两轮都读同一个文件，第一轮关缓存，第二轮开缓存。</p></div>
@@ -326,7 +348,7 @@
 <div class="deck-fragment"><p>试着先开再关。若<strong>总是第二轮更快</strong>，就该查查第一轮留下的预热效果。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="3"
+      <section class="slide" data-slide="3" id="4"
                data-title="设计一个能区分解释的实验">
         <div class="slide-inner"><h2>设计一个能区分解释的实验</h2>
 <div class="deck-fragment"><p>用同一台机器，固定输入顺序、构建模式和线程数，让两组只差一个应用缓存开关。</p></div>
@@ -337,7 +359,7 @@
 <div class="deck-fragment"><p>测冷启动前先清空应用缓存。测稳态时，两组都用同一段输入预热，<strong>预热时间单独记</strong>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
+      <section class="slide" data-slide="4" id="5"
                data-title="算一算缓存的代价">
         <div class="slide-inner"><h2>算一算缓存的代价</h2>
 <p>假设计算一次要 20 ms，查表只要 2 ms，命中就省掉计算。先忽略写入和淘汰成本。</p>
@@ -352,7 +374,7 @@
 <p>命中七次确实能算出 8 ms。要解释实测结果，还得核对命中次数和查表耗时。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="5" id="6"
                data-title="机制证据与结果证据">
         <div class="slide-inner"><h2>机制证据与结果证据</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -366,17 +388,21 @@
 <div class="deck-fragment"><p>把命中次数和实际计算次数放在一起看，就知道延迟下降时到底少算了多少次。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
-               data-title="反例帮助界定结论">
-        <div class="slide-inner"><h2>反例帮助界定结论</h2>
-<div class="deck-fragment"><p>反复查同一条记录，缓存能省掉重复计算。要是次次都查新记录，查表还要花时间、占内存。</p></div>
-<div class="deck-fragment"><p>假如计算次数和耗时都降了，你会怎样描述这次实验？</p></div>
-<div class="deck-fragment"><blockquote><p>在这组重复查询中，缓存减少了计算次数，平均延迟也随之下降。</p></blockquote></div>
-<div class="deck-fragment"><p>代码性质可以从前提推导，性能结论则得说清<strong>测过哪些条件</strong>。首次查询和低重复率输入还得另测。</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="illustration"><img width="1920" height="1080" loading="lazy" srcset="/assets/responsive/787448a0c7e22e15a30e-480.webp 480w, /assets/responsive/787448a0c7e22e15a30e-864.webp 864w, /assets/responsive/787448a0c7e22e15a30e-1280.webp 1280w, /assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp" alt="长发女孩侧身回望" decoding="async"><figcaption>把重复查询换成全新的输入，再测一次命中率。</figcaption></figure></div></div>
+      <section class="slide" data-slide="6" id="7"
+               data-title="换一组请求，还能省时间吗？">
+        <div class="slide-inner"><h2>换一组请求，还能省时间吗？</h2>
+<div class="deck-fragment"><p>还是查表 2 ms，计算 20 ms。每一轮开始前都清空缓存，查过的记录会留下来。</p></div>
+<div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>四次查询</th><th>命中次数</th><th>平均耗时</th></tr></thead>
+<tbody>
+<tr><td><code>A A A A</code></td><td>3 次</td><td>(4 × 2 + 20) ÷ 4 = <strong>7 ms</strong></td></tr>
+<tr><td><code>A B C D</code></td><td>0 次</td><td>(4 × 2 + 4 × 20) ÷ 4 = <strong>22 ms</strong></td></tr>
+</tbody></table></div></div>
+<div class="deck-fragment"><p>关掉缓存，每次都花 20 ms。第一组平均省了 13 ms，第二组反而多花了 2 ms。</p></div>
+<div class="deck-fragment"><p>现在再写实验结论，记得把<strong>请求有没有重复、缓存一开始有没有数据</strong>也写进去。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
+      <section class="slide" data-slide="7" id="8"
                data-title="把结论写成可复查的记录">
         <div class="slide-inner"><h2>把结论写成可复查的记录</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="7"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">问题：重复计算是否造成延迟？
@@ -389,7 +415,7 @@
 <div class="deck-fragment"><p>命中率很高却没提速？下一轮分开测查表、复制和等锁的时间，留下原始记录供人复查。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="8" id="9"
                data-title="练习：平均数掩盖了什么">
         <div class="slide-inner"><h2>练习：平均数掩盖了什么</h2>
 <div class="deck-fragment"><p>旧版五次各用 10 ms，新版前四次各用 1 ms，超过 20 ms 就算超时。</p>
@@ -1006,11 +1032,11 @@ slider<span class="tok-punct">.</span>oninput <span class="tok-operator">=</span
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/docs.js?v=d6899f96" defer></script>
-<script src="/assets/demo.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/demo.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

@@ -9,6 +9,8 @@ const lab = document.getElementById('kinematics');
 const compute = { arm, gait, frames:frameTree, trajectory: v => trackedState(v,tracks?.[v.preview]) };
 const selections = lab.querySelectorAll('[data-scene]');
 const cameraTools = lab.querySelectorAll('[data-camera], #kv-labels');
+const frameTools = lab.querySelectorAll('[data-tf-mode]');
+let frameMode = 'translate', selectFrame;
 const memory = {};
 const fields = {};
 let scene, values, view, playing = false, frame = 0, last = 0, travel = 0;
@@ -167,12 +169,95 @@ function makePlayer() {
   });
   controls.append(chart);
 }
+function makeHierarchy(tree, choose) {
+  const panel=node('div','kv-hierarchy');
+  panel.id='kv-tf-tree';
+  panel.setAttribute('aria-labelledby','kv-prompt');
+  const rows=new Map();
+  let layout;
+  function branch(frame,nodes) {
+    const li=node('li');
+    const id=frame.id;
+    const row=id==='A' ? node('div','kv-tf-node') :
+      button(li,'kv-tf-node','',()=>choose(id));
+    if (id==='A') li.append(row);
+    row.dataset.frame=id;
+    const label=node('span','kv-tf-label');
+    const point=node('small','kv-tf-point','P');
+    const reference=node('small','kv-tf-reference','读数');
+    row.append(node('b','',id),label);
+    if (id==='A') row.append(node('small','kv-tf-fixed','固定'));
+    row.append(point,reference);
+    rows.set(id,{row,label,point,reference});
+    const children=nodes.filter(n=>n.parent===id);
+    if (children.length) {
+      const list=node('ul');
+      list.append(...children.map(child=>branch(child,nodes)));
+      li.append(list);
+    }
+    return li;
+  }
+  panel.addEventListener('keydown',event=>{
+    const id=event.target.dataset.frame;
+    if (!id) return;
+    const siblings=[...panel.querySelectorAll('button')];
+    const index=siblings.indexOf(event.target);
+    const up=tree.nodes.find(n=>n.id===id).parent;
+    const down=tree.nodes.find(n=>n.parent===id);
+    const next={
+      ArrowUp:siblings[index-1], ArrowDown:siblings[index+1],
+      ArrowLeft:up!=='A' && rows.get(up).row, ArrowRight:down && rows.get(down.id).row,
+      Home:siblings[0], End:siblings.at(-1),
+    }[event.key];
+    if (next?.focus) { event.preventDefault(); next.focus(); }
+  });
+  function sync(nodes) {
+    const key=nodes.map(n=>n.id+n.parent).join();
+    if (key!==layout) {
+      layout=key;
+      rows.clear();
+      const list=node('ul');
+      list.append(branch(nodes[0],nodes));
+      panel.replaceChildren(list);
+    }
+    for (const n of nodes) {
+      const {row,label,point,reference}=rows.get(n.id);
+      const source=tree.source===n.id, target=tree.target===n.id;
+      text(label,n.name);
+      point.hidden=!source;
+      reference.hidden=!target;
+      const description=[frameName(n),n.parent?'父坐标系 '+n.parent:'固定坐标系',
+        source?'点 P 所在系':'',target?'读数坐标系':''].filter(Boolean).join('，');
+      row.title=description;
+      if (n.parent) {
+        row.setAttribute('aria-label',description);
+        row.setAttribute('aria-pressed',String(n.id===tree.edit));
+      }
+    }
+    const {row}=rows.get(tree.edit);
+    // Reveal the selected row without moving the page or the sticky viewport.
+    const box=panel.getBoundingClientRect();
+    const item=row.getBoundingClientRect();
+    if (item.top<box.top+4) panel.scrollTop+=item.top-box.top-4;
+    if (item.bottom>box.bottom-4) panel.scrollTop+=item.bottom-box.bottom+4;
+  }
+  return {panel,sync};
+}
+
 function makeTreeEditor() {
   const tree = prepareTree(values);
   const el = node('div','kv-tree');
   const pair = node('div','kv-tf-row kv-tf-pair');
   const branch = node('div','kv-tf-row kv-edge');
-  const tools = node('div','kv-tf-row kv-edit');
+  const tools = $('tf-tools');
+  tools.replaceChildren();
+  $('tf-pick').replaceChildren();
+  selectFrame = id=>{
+    if (id===tree.edit) return;
+    editFrame(values,id);
+    refresh();
+  };
+  const hierarchy=makeHierarchy(tree,selectFrame);
   const pick = (row,id,label,select)=>{
     const field = node('label','',label);
     const menu = node('select');
@@ -191,17 +276,16 @@ function makeTreeEditor() {
     };
   };
   const active = ()=>tree.nodes.find(n=>n.id===tree.edit);
-  const edit = pick(tools,'edit','编辑变换',id=>editFrame(values,id));
+  const edit = pick($('tf-pick'),'edit','编辑',id=>editFrame(values,id));
   const plus = button(tools,'ui-action','＋ 新增 TF',()=>{
     if (!addFrame(values)) return;
     refresh();
-    notify('已添加 '+tree.edit+'，点 P 跟随新坐标系');
   });
   plus.id = 'kv-tf-add';
   const remove = button(tools,'ui-action','删除',()=>{
     if (!removeFrame(values)) return;
     refresh();
-    $('tf-edit').focus({preventScroll:true});
+    hierarchy.panel.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
   });
   remove.id = 'kv-tf-remove';
   const parent = pick(branch,'parent','父坐标系',id=>{active().parent=id;});
@@ -223,10 +307,11 @@ function makeTreeEditor() {
   const source = pick(pair,'source','点 P 所在系',id=>{tree.source=id;});
   pair.append(node('span','','→'));
   const target = pick(pair,'target','读数坐标系',id=>{tree.target=id;});
-  el.append(tools,branch);
+  el.append(hierarchy.panel,branch);
   $('controls').append(el);
   function sync() {
     const nodes=allNodes(tree);
+    hierarchy.sync(nodes);
     edit(tree.nodes,tree.edit);
     parent(parents(tree),active().parent);
     name.value=active().name;
@@ -234,6 +319,7 @@ function makeTreeEditor() {
     source(nodes,tree.source);
     target(nodes,tree.target);
     plus.disabled=tree.nodes.length>=IDS.length;
+    plus.setAttribute('aria-label','新增 TF，当前父坐标系 '+tree.edit);
     plus.title=plus.disabled ? '已达 '+IDS.length+' 个变换' : '在 '+tree.edit+' 下新建子坐标系';
     remove.disabled=!removable(tree);
     remove.title=tree.edit==='B'?'保留基础坐标系 B':remove.disabled?'先移走或删除子坐标系':'删除坐标系 '+tree.edit;
@@ -241,8 +327,9 @@ function makeTreeEditor() {
   function refresh() {
     sync();
     lab.querySelector('.kv-share-field').hidden = true;
-    if (view) view.manualView=false;
     redraw();
+    // Keep the chosen zoom when renaming a frame or switching tree nodes.
+    if (view?.manualView) view.keepFrameVisible();
     writeUrl();
   }
   sync();
@@ -255,6 +342,8 @@ function controls() {
   const spec = SCENES[scene];
   text($('prompt'),spec.prompt);
   if (scene === 'gait' || scene === 'trajectory') makePlayer();
+  $('tf-bar').hidden=$('tf-tools').hidden=scene!=='frames';
+  selectFrame=null;
   const pair = scene==='frames' && makeTreeEditor();
   const details = node('details','kv-point');
   details.append(node('summary','','局部点 P 的位置'));
@@ -357,7 +446,8 @@ function showTrajectory(s) {
 
 function showFrames(s) {
   const {source,target,reading:p,edit} = s;
-  text($('status'),'编辑 '+edit.parent+' → '+edit.id+'  ·  读数 '+target.id);
+  text($('status'),view?.handles.feedback ||
+    '拖动 '+edit.id+(frameMode==='rotate' ? ' 的圆环旋转' : ' 的箭头平移'));
   showReadings([['参考系', target.id], ...p.map((val,i) => ['P 的 ' + 'XYZ'[i],number(val,2)+' cm'])]);
   const rows = s.R.map((r,i) => [...r,s.t[i]]).concat([[0,0,0,1]]);
   const cells = rows.map((row,i) => row.map((v,j) => number(v,i===3 ? 0 : j<3 ? 2 : 1)));
@@ -368,8 +458,9 @@ function showFrames(s) {
   text($('back'),frameName(target)+' 中的 P '+triple(p));
   text($('chain'),source.id===target.id ? '两个坐标系相同，变换矩阵就是单位矩阵。' :
     '换算路径  '+s.route.join(' → ')+'。右侧一列是平移量，单位为厘米。');
-  text($('note'),s.nodes.length===2 ? '红、绿、蓝分别是 X、Y、Z 轴。点「新增 TF」把新坐标系接到 B 上。' :
-    '灰线连接父子坐标系。移动父系，所有子系会跟着动。');
+  text($('note'),frameMode==='rotate' ?
+    '红、绿、蓝三条环分别绕 '+edit.id+' 的 X、Y、Z 轴转动。试试拖蓝环，看子坐标系怎么跟着转。' :
+    '红、绿、蓝分别对应 X、Y、Z。沿 '+edit.id+' 的轴移动时，上面的平移量按父坐标系 '+edit.parent+' 计算。');
 }
 
 function redraw(keys = Object.keys(SCENES[scene].controls)) {
@@ -396,6 +487,7 @@ function change(patch, commit = true) {
 }
 
 function openScene(next, params) {
+  view?.handles.cancel();
   stop(false);
   scene = next;
   values = params || memory[next] || readState(new URLSearchParams({scene})).values;
@@ -457,7 +549,10 @@ selections.forEach(button => button.addEventListener('click', () => {
 }));
 window.addEventListener('popstate', restore);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-window.addEventListener('pagehide', () => stop(false));
+window.addEventListener('pagehide', () => {
+  view?.handles.cancel();
+  stop(false);
+});
 
 $('reset').addEventListener('click', () => {
   stop(false);
@@ -465,6 +560,7 @@ $('reset').addEventListener('click', () => {
   if (solveError) requested = null;
   const defaults=readState(new URLSearchParams({scene})).values;
   if (scene==='frames') {
+    setFrameMode('translate');
     openScene(scene,defaults);
     writeUrl();
   } else change(defaults);
@@ -488,6 +584,18 @@ $('share').addEventListener('click', async () => {
   }
 });
 
+function setFrameMode(mode) {
+  view?.handles.cancel();
+  frameMode=mode;
+  frameTools.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tfMode===mode)));
+  if (view) view.handles.setMode(mode);
+  if (scene==='frames') {
+    redraw([]);
+    if (view?.manualView) view.keepFrameVisible();
+  }
+}
+frameTools.forEach(el=>el.addEventListener('click',()=>setFrameMode(el.dataset.tfMode)));
+
 cameraTools.forEach(button => {
   button.disabled = true;
   button.addEventListener('click',() => {
@@ -507,7 +615,8 @@ async function loadRenderer() {
   const notice = viewport.querySelector('.kv-loading');
   try {
     const { View } = await import('./view.js');
-    view = new View(viewport,change);
+    view = new View(viewport,change,id=>selectFrame?.(id));
+    view.handles.setMode(frameMode);
     redraw();
     cameraTools.forEach(button => button.disabled = false);
   } catch (err) {

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { OrbitControls } from '../../vendor/three/OrbitControls.js';
 import { createStage } from './models.js';
+import { FrameHandles } from './handles.js';
 import { transform, footPath, QUAD } from './model.js';
 
 const V = coords => new T.Vector3(...coords);
@@ -120,7 +121,7 @@ function drawWire(ctx, name, s, project, w, h, travel, values) {
 }
 
 export class View {
-  constructor(viewport, moveTarget) {
+  constructor(viewport, moveTarget, selectFrame) {
     this.viewport = viewport;
     this.layer = viewport.querySelector('.kv-labels');
     this.target = viewport.querySelector('.kv-target');
@@ -162,7 +163,7 @@ export class View {
     }
     this.canvas = canvas;
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', '三维视图。拖动或方向键旋转，滚轮、双指或加减键缩放，Home 键复位。');
+    canvas.setAttribute('aria-label', '三维视图。拖动空白处或按方向键转动视角，滚轮、双指或加减键缩放，Home 键复位。也可以用参数区的滑块调整姿态。');
     viewport.prepend(canvas);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enablePan = false;
@@ -173,6 +174,11 @@ export class View {
     this.controls.dampingFactor = .16;
     this.controls.addEventListener('start', () => { this.manualView = true; });
     this.controls.addEventListener('change', () => this.invalidate());
+    this.handles = new FrameHandles(this);
+    this.layer.addEventListener('click',event=>{
+      const id=event.target.dataset.frame;
+      if (id && this.name==='frames') selectFrame(id);
+    });
     this.handleKeyboard();
     this.handleDrag();
     new ResizeObserver(() => this.resize()).observe(viewport);
@@ -189,6 +195,7 @@ export class View {
   resize() {
     const w = this.viewport.clientWidth, h = this.viewport.clientHeight;
     if (!w || !h || w === this.w && h === this.h) return;
+    this.handles.cancel();
     this.w = w;
     this.h = h;
     const dpr = Math.min(devicePixelRatio || 1, w < 700 ? 2 : 1.6);
@@ -205,12 +212,24 @@ export class View {
     if (this.name) this.fit();
   }
 
+  keepFrameVisible() {
+    const {edit}=this.state;
+    const points=[edit.t,...AXES.map((_,i)=>transform(edit.R,edit.t,point(i,21)))];
+    const center=this.project(edit.t);
+    const r=this.handles.mode==='rotate' ? this.handles.radiusPx()+6 : 0;
+    const outside=!center || center.x<r || center.y<r || center.x>this.w-r || center.y>this.h-r || points.some(xyz=>{
+      const p=this.project(xyz);
+      return !p || p.x<15 || p.y<20 || p.x>this.w-15 || p.y>this.h-15;
+    });
+    if (outside) this.fit();
+  }
+
   fit(view) {
     const c = this.camera, ctl = this.controls;
     const points = bounds(this.name, this.state).map(V);
     const middle = new T.Box3().setFromPoints(points).getCenter(new T.Vector3());
     const directions = {
-      home: this.name === 'frames' ? [1.1,-1.65,1.2] :
+      home: this.name === 'frames' ? [.9,-.4,.31] :
             this.name === 'gait' ? [.62,-2,.88] :
             this.name === 'trajectory' ? [.02,-1.6,1.55] : [.92,-1.85,.92],
       top: [0,-.02,1], front: [0,-1,.03],
@@ -245,7 +264,6 @@ export class View {
   update(name, values, state, travel, retry = false) {
     const changed = this.name !== name;
     const structure = name==='frames' && state.nodes.map(n=>n.id).join('')+state.edit.id;
-    if (!changed && this.structure!==structure) this.manualView = false;
     Object.assign(this, {name, values, state, travel});
     if (changed) {
       this.drag = null;
@@ -290,10 +308,11 @@ export class View {
       const motion = document.documentElement.dataset.motion !== 'off' &&
                      !matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.controls.enableDamping = motion;
-      this.controls.update();
+      if (!this.handles.drag) this.controls.update();
       this.camera.updateMatrixWorld();
       if (this.renderer) this.renderer.render(this.world, this.camera);
       else drawWire(this.ctx, this.name, this.state, a => this.project(a), this.w, this.h, this.travel, this.values);
+      this.handles.draw();
       this.placeLabels();
     });
   }
@@ -317,6 +336,10 @@ export class View {
         const offset=this.state.nodes.length+1;
         if (i>=offset) el.dataset.axis=(i-offset)%3;
         if (name===this.state.edit.id) el.dataset.group='a';
+        if (i>0 && i<offset-1) {
+          el.dataset.frame=name;
+          if (name!==this.state.edit.id) el.title='编辑坐标系 '+name;
+        }
       }
       if (this.name === 'gait') el.dataset.group = this.state.legs[i].offset ? 'b' : 'a';
       if (name === '目标' || name === 'P') el.dataset.group = 'b';
@@ -352,15 +375,33 @@ export class View {
       const p = xyz && this.project(xyz);
       el.hidden = true;
       if (!p || p.x < 0 || p.x > this.w || p.y < 0 || p.y > this.h) return;
-      const width = el.textContent.length > 2 ? 68 : this.name === 'frames' ? 25 : 45;
+      const width = el.textContent.length > 2 ? 68 : this.name === 'frames' ? 26 : 45;
       const d = this.name === 'gait' ? 20 : -26;
-      const offsets = this.name === 'frames' ? [[0,-12],[15,2],[-15,2],[0,16]] :
-        [[0,d],[width/2+17,0],[-width/2-17,0],[0,-d]];
+      let offsets = [[0,d],[width/2+17,0],[-width/2-17,0],[0,-d]];
+      if (this.name === 'frames') {
+        offsets = [[0,24],[-23,9],[23,9],[0,-24],[-22,-18],[22,-18]];
+        if (i===s.nodes.length) offsets=[[0,-28],[26,0],[-26,0],[0,25]];
+        if (el.dataset.axis) {
+          const root=this.project(i<s.nodes.length+4 ? origin : s.edit.t);
+          // Extend the projected axis, so a label doesn't cover its arrowhead.
+          const angle=root ? Math.atan2(p.y-root.y,p.x-root.x) : 0;
+          offsets=[0,-.9,.9,-1.6,1.6].map(a=>[14*Math.cos(angle+a),14*Math.sin(angle+a)]);
+        }
+      }
+      // Prefer labels clear of the selected arrows and rotation rings.
+      if (this.name==='frames') {
+        const clear=offsets.filter(([dx,dy])=>!this.handles.pick({x:p.x+dx,y:p.y+dy},true));
+        if (clear.length) offsets=[...clear,...offsets];
+      }
       for (const [dx,dy] of offsets) {
         const x = Math.round(p.x+dx), y = Math.round(p.y+dy);
         if (x < width/2 || x > this.w-width/2 || y < 20 || y > this.h-15) continue;
         if (placed.some(b => Math.abs(x-b.x) < (width+b.width)/2 && Math.abs(y-b.y) < 23)) continue;
         el.hidden = false;
+        if (el.dataset.frame) {
+          const covered=el.dataset.frame===s.edit.id || this.handles.pick({x,y},true);
+          el.style.pointerEvents=covered?'none':'';
+        }
         el.style.transform = 'translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
         placed.push({x,y,width});
         break;
@@ -370,6 +411,7 @@ export class View {
 
   handleKeyboard() {
     this.canvas.addEventListener('keydown', event => {
+      if (this.handles.drag) return;
       const ctl = this.controls;
       const v = this.camera.position.clone().sub(ctl.target);
       switch (event.key) {

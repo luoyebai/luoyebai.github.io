@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/what-is-programming/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
 
 
 
@@ -60,6 +60,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -99,6 +111,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -279,7 +295,7 @@
         
         <li>
           <button type="button" data-deck-goto="7">
-            <span class="ol-no">7</span>为什么“跑起来了”还不够
+            <span class="ol-no">7</span>没有读数，和读到了零一样吗？
           </button>
         </li>
         
@@ -295,7 +311,7 @@
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       
-      <section class="slide slide--section" data-slide="0"
+      <section class="slide slide--section" data-slide="0" id="1"
                data-title="什么是编程" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>什么是编程</h2>
 <div class="deck-fragment"><p>三次测到的气温分别是 −8、−2、−5 ℃。程序报出的最高温却是 <strong>0 ℃</strong>，这个零从哪儿来？</p></div>
@@ -303,7 +319,7 @@
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img width="269" height="326" loading="lazy" src="/assets/docs/brand/python.png" alt="Python 标志" decoding="async"><figcaption>三个温度都低于零，初始值应该取哪一个？</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="1"
+      <section class="slide" data-slide="1" id="2"
                data-title="先把问题说清楚">
         <div class="slide-inner"><h2>先把问题说清楚</h2>
 <div class="deck-fragment"><p>如果只测了一次，那次的读数就是最高温。可要是传感器还没传回数据呢？</p></div>
@@ -318,7 +334,7 @@
 <div class="deck-fragment"><p>用 <code>None</code> 表示还没采到数据，界面就不会把它和真正的 <strong>0 ℃</strong> 混在一起。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="2"
+      <section class="slide" data-slide="2" id="3"
                data-title="程序由什么组成">
         <div class="slide-inner"><h2>程序由什么组成</h2>
 <div class="deck-fragment"><ul><li>数据包括温度、传感器名称和采样时间。</li></ul></div>
@@ -328,7 +344,7 @@
 <div class="deck-fragment"><p>下一条读数到了，程序只要把它和<strong>目前最高温</strong>比一次，就知道该不该更新了。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="3"
+      <section class="slide" data-slide="3" id="4"
                data-title="图灵机在讨论什么">
         <div class="slide-inner"><h2>图灵机在讨论什么</h2>
 <div class="deck-fragment"><p>想象一条分格的纸带。读写头每次读一个符号，结合当前状态决定写什么、往哪移、进入哪个状态。</p></div>
@@ -340,7 +356,7 @@
 <div class="deck-fragment"><p>那么，找最高温能不能省点时间，跳过几条读数？</p></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
+      <section class="slide" data-slide="4" id="5"
                data-title="每读一个数，只做一次判断">
         <div class="slide-inner"><h2>每读一个数，只做一次判断</h2>
 <div class="deck-fragment"><p>漏掉的那条偏偏可能最高。只要有读数，就从第一条开始往下比。</p></div>
@@ -352,7 +368,7 @@
 <div class="deck-fragment"><p>n 项只需比较 n − 1 次，时间复杂度为 O(n)。额外变量数量固定，空间开销为 O(1)。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="5" id="6"
                data-title="逐步看清初值的影响">
         <div class="slide-inner"><h2>逐步看清初值的影响</h2>
 <p>两种算法读到的温度完全相同，只有初值不同。先猜猜结果，再按“读下一个”核对。</p>
@@ -384,7 +400,7 @@ reset<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span>
 <p>从第一条读数起步，最高温依次是 −8、−2、−2 ℃。这回的答案确实来自读数。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="6" id="7"
                data-title="一个完整实现">
         <div class="slide-inner"><h2>一个完整实现</h2>
 <div class="deck-fragment"><p>把下面的 Python 3 程序存为 <code>maximum.py</code>。注意看第一条读数是怎么取出来的。</p>
@@ -407,19 +423,18 @@ reset<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span>
 <div class="deck-fragment"><p>运行 <code>python3 maximum.py</code>，应看到 <code>4 cases passed</code>。实际使用时，<code>max(values, default=None)</code> 也遵守同样的空输入约定。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
-               data-title="为什么“跑起来了”还不够">
-        <div class="slide-inner"><h2>为什么“跑起来了”还不够</h2>
-<div class="deck-fragment"><ul><li>先查语法，解释器能读懂这段代码吗？</li></ul></div>
-<div class="deck-fragment"><ul><li>再查结果，输出符合约定的数值和单位吗？</li></ul></div>
-<div class="deck-fragment"><ul><li>换成空列表、全负数或重复值，还能答对吗？</li></ul></div>
-<div class="deck-fragment"><ul><li>交给同伴，变量名、接口和报错容易懂吗？</li></ul></div>
-<div class="deck-fragment"><p>把初值改成 <code>best = next(it, 0)</code>，哪条测试会失败？</p>
-<p>这次全负数照样通过，只有<strong>输入为空</strong>才会用到默认值 0。两种错误要靠不同的测试才能发现。</p></div>
-<div class="deck-fragment"><figure class="deck-figure" data-art="illustration"><img width="1920" height="1080" loading="lazy" srcset="/assets/responsive/dfd2eda1cb607ebfc280-480.webp 480w, /assets/responsive/dfd2eda1cb607ebfc280-864.webp 864w, /assets/responsive/dfd2eda1cb607ebfc280-1280.webp 1280w, /assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp 1920w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/uploads/yxj5ox-yxj5ox-3b300a8448.webp" alt="红发女孩回头看向身后" decoding="async"><figcaption>如果一条读数都没有，程序该返回什么？</figcaption></figure></div></div>
+      <section class="slide" data-slide="7" id="8"
+               data-title="没有读数，和读到了零一样吗？">
+        <div class="slide-inner"><h2>没有读数，和读到了零一样吗？</h2>
+<div class="deck-fragment"><p>把上一页的初值换成 <code>best = next(it, 0)</code>。原来的四条测试里，哪一条会失败？</p></div>
+<div class="deck-fragment"><div class="code-block" data-lang="python" data-lines="2"><div class="code-head"><span class="code-lang">python</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-python"><span class="tok-keyword">assert</span> <span class="tok-function">maximum</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-keyword">is</span> <span class="tok-keyword">None</span>
+<span class="tok-keyword">assert</span> <span class="tok-function">maximum</span><span class="tok-punct">(</span><span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-operator">==</span> <span class="tok-number">0</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
+<div class="deck-fragment"><p>第一行没有数据，约定返回 <code>None</code>。第二行有一条数据，最大值就是 <strong>0</strong>。改过的程序却把两种情况都算成了 0。</p></div>
+<div class="deck-fragment"><p>全负数的例子为什么还能通过？因为只要有第一条读数，<code>next</code> 就用它，根本用不上那个默认值。</p></div>
+<div class="deck-fragment"><p>把默认值改回 <code>None</code>，再跑这两条测试。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="8" id="9"
                data-title="练习与参考答案">
         <div class="slide-inner"><h2>练习与参考答案</h2>
 <div class="deck-fragment"><p>试着返回 <code>(位置, 最大值)</code>，位置从 0 开始。并列时取最早的位置，空输入仍返回 <code>None</code>。</p></div>
@@ -1015,11 +1030,11 @@ reset<span class="tok-punct">.</span>onclick <span class="tok-operator">=</span>
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/docs.js?v=d6899f96" defer></script>
-<script src="/assets/demo.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/demo.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

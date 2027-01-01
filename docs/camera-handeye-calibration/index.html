@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/camera-handeye-calibration/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
 
 
 
@@ -60,6 +60,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -99,6 +111,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -337,7 +353,7 @@
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       
-      <section class="slide slide--section" data-slide="0"
+      <section class="slide slide--section" data-slide="0" id="1"
                data-title="相机跟着手走，标定板在基座中还静止吗？" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>相机跟着手走，标定板在基座中还静止吗？</h2>
 <div class="deck-fragment"><p>桌上的标定板没动。机械臂换个姿态，图像里的角点移动了，换算到基座坐标系后却应回到原处。</p></div>
@@ -346,7 +362,7 @@
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img width="2623" height="2436" loading="lazy" srcset="/assets/responsive/7e80628182e22ddc3260-480.webp 480w, /assets/responsive/7e80628182e22ddc3260-864.webp 864w, /assets/responsive/7e80628182e22ddc3260-1280.webp 1280w, /assets/docs/brand/opencv.png 2623w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/brand/opencv.png" alt="OpenCV 标志" decoding="async"><figcaption>换个角度再拍，标定板在基座坐标系里的位置变了吗？</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="1"
+      <section class="slide" data-slide="1" id="2"
                data-title="两次标定之间还差一个位姿">
         <div class="slide-inner"><h2>两次标定之间还差一个位姿</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -359,7 +375,7 @@
 <div class="deck-fragment"><ul><li>重新对焦、改变分辨率或裁剪图像后，复核内参。</li><li>相机支架移动过，就要复核手眼外参。</li></ul></div></div>
       </section>
       
-      <section class="slide" data-slide="2"
+      <section class="slide" data-slide="2" id="3"
                data-title="用明确记号避免方向混乱">
         <div class="slide-inner"><h2>用明确记号避免方向混乱</h2>
 <div class="deck-fragment"><p><code>T_A_B</code> 是一个 4×4 齐次矩阵，把点的坐标<strong>从 B 系变换到 A 系</strong>。</p></div>
@@ -370,7 +386,7 @@ inverse(T_A_B) = T_B_A</code></pre><button class="code-more" type="button" data-
 <p>长度统一用米。旋转可以用矩阵、旋转向量或四元数表示，要说明具体约定。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="3"
+      <section class="slide" data-slide="3" id="4"
                data-title="相机投影模型">
         <div class="slide-inner"><h2>相机投影模型</h2>
 <div class="deck-fragment"><p>先忽略畸变。在相机坐标系中选一个镜头前方的点，满足 <code>Zc &gt; 0</code>。</p></div>
@@ -381,7 +397,7 @@ K = [[fx, 0, cx], [0, fy, cy], [0, 0, 1]]</code></pre><button class="code-more" 
 <p>实际处理图像时，针孔镜头和鱼眼镜头要选用各自的畸变模型和接口。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
+      <section class="slide" data-slide="4" id="5"
                data-title="同一个横向偏移，为什么越远越靠近主点？">
         <div class="slide-inner"><h2>同一个横向偏移，为什么越远越靠近主点？</h2>
 <div class="deck-fragment"><p>设 <code>fx = 600 px</code>、<code>cx = 320 px</code>，让点始终位于光轴右侧 <code>0.1 m</code>。</p>
@@ -412,7 +428,7 @@ depth<span class="tok-punct">.</span><span class="tok-function">addEventListener
 <div class="deck-fragment"><p>深度从 1 m 增至 2 m，横坐标从 380 px 变成 350 px。<strong>减半的是相对主点的偏移量</strong>，它从 60 px 缩到 30 px。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="5" id="6"
                data-title="采集内参图像">
         <div class="slide-inner"><h2>采集内参图像</h2>
 <div class="deck-fragment"><p>选一块平整的标定板，记下<strong>内角点</strong>的列数、行数和方格边长。</p></div>
@@ -424,7 +440,7 @@ depth<span class="tok-punct">.</span><span class="tok-function">addEventListener
 <div class="deck-fragment"><figure class="deck-figure" data-art="model"><img width="760" height="460" loading="lazy" srcset="/assets/responsive/6e772fec20a57823f019-480.webp 480w, /assets/docs/lab/arm.webp 760w" sizes="(max-width: 900px) 94vw, 860px" src="/assets/docs/lab/arm.webp" alt="实验室中的 UR5e 机械臂与末端目标" decoding="async"><figcaption>把标定板拍到画面四角，再换个倾角。</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="6" id="7"
                data-title="建立对应点">
         <div class="slide-inner"><h2>建立对应点</h2>
 <div class="deck-fragment"><p>棋盘有 10 列、7 行方格，每格边长 25 mm。去掉外边界，内角点就只有 9 列、6 行，共 <strong>54 个</strong>。</p></div>
@@ -439,7 +455,7 @@ object_points<span class="tok-punct">[</span><span class="tok-punct">:</span><sp
 <p><a href="/assets/docs/camera-handeye-calibration/calibrate_camera.py" download>完整内参脚本</a> 会检测角点、核对尺寸、计算误差并保存参数。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
+      <section class="slide" data-slide="7" id="8"
                data-title="运行内参实验">
         <div class="slide-inner"><h2>运行内参实验</h2>
 <div class="deck-fragment"><ul><li>在新虚拟环境里运行 <code>python -m pip install "opencv-python&gt;=4.8,&lt;5"</code>。</li><li>把拟合图放进 <code>images/</code>，至少要有 5 张图能成功检出角点。</li><li>另留一张同分辨率的 <code>check.jpg</code>，放在脚本旁，<strong>不要放入拟合目录</strong>。</li></ul></div>
@@ -448,7 +464,7 @@ object_points<span class="tok-punct">[</span><span class="tok-punct">:</span><sp
 <p>先调出误差较大的原图检查角点顺序，再看采集视角是否过于集中。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="8" id="9"
                data-title="留出独立图像验证">
         <div class="slide-inner"><h2>留出独立图像验证</h2>
 <div class="deck-fragment"><p>固定 K 和畸变系数，用 PnP 逐张求出留出图的位姿。把角点投回图像，和实际观测位置对比。</p></div>
@@ -457,7 +473,7 @@ object_points<span class="tok-punct">[</span><span class="tok-punct">:</span><sp
 <div class="deck-fragment"><p>图像缩放了，焦距和主点坐标也要按比例缩放。若还做了裁剪，主点坐标要减去裁剪区域的起点坐标。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="9" id="10"
                data-title="把留出的图像交给 solvePnP">
         <div class="slide-inner"><h2>把留出的图像交给 solvePnP</h2>
 <div class="deck-fragment"><p>把下面的代码接在创建 <code>object_points</code> 的代码后面。运行前确认目录里有 <code>camera.npz</code> 和 <code>check.jpg</code>。</p></div>
@@ -479,7 +495,7 @@ ok<span class="tok-punct">,</span> rvec<span class="tok-punct">,</span> tvec <sp
 <div class="deck-fragment"><p>输出 <code>T_camera_target</code> 的方向是 <strong>target → camera</strong>。三维点用米表示，所以平移向量 <code>tvec</code> 的单位也是米。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="10"
+      <section class="slide" data-slide="10" id="11"
                data-title="把角点投回原图">
         <div class="slide-inner"><h2>把角点投回原图</h2>
 <div class="deck-fragment"><p>确认所有角点都在相机前方后，把两组像素坐标整理成 54 行、2 列再相减，避免数组广播造成错配。</p></div>
@@ -494,7 +510,7 @@ rms <span class="tok-operator">=</span> np<span class="tok-punct">.</span><span 
 <p>要评估绝对测量精度，还需要独立的已知长度或位置作参照。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="11"
+      <section class="slide" data-slide="11" id="12"
                data-title="眼在手上的坐标链">
         <div class="slide-inner"><h2>眼在手上的坐标链</h2>
 <div class="deck-fragment"><p>标定板固定在桌上，相机随末端移动。沿坐标链换算后，<strong>同一点在基座中的位置应保持不变</strong>。</p></div>
@@ -504,7 +520,7 @@ rms <span class="tok-operator">=</span> np<span class="tok-punct">.</span><span 
 <p>先查机器人接口给的是 gripper → base 还是反向变换，别只凭变量名判断。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="12"
+      <section class="slide" data-slide="12" id="13"
                data-title="AX = XB 从哪里来">
         <div class="slide-inner"><h2>AX = XB 从哪里来</h2>
 <div class="deck-fragment"><ul><li>机器人的末端位姿记作 <code>G_i = T_base_gripper(i)</code>。</li><li>标定板在相机中的位姿记作 <code>C_i = T_camera_target(i)</code>。</li><li>待求的固定变换为 <code>X = T_gripper_camera</code>。</li></ul></div>
@@ -516,7 +532,7 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
 <p>只做平移或只绕同一根轴转动，约束都不够。采集时要<strong>绕多根不平行的轴旋转</strong>，覆盖不同姿态。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="13"
+      <section class="slide" data-slide="13" id="14"
                data-title="调用手眼接口">
         <div class="slide-inner"><h2>调用手眼接口</h2>
 <div class="deck-fragment"><p>逐帧记录机器人和标定板各自的旋转矩阵与平移向量。调用接口前，核对四个列表的长度和帧顺序。</p></div>
@@ -530,7 +546,7 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
 <p>可以标记方向或选用带唯一标识的标定板，采集后再检查相邻帧的位姿有没有异常跳变。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="14"
+      <section class="slide" data-slide="14" id="15"
                data-title="验证比“返回矩阵”更重要">
         <div class="slide-inner"><h2>验证比“返回矩阵”更重要</h2>
 <div class="deck-fragment"><p>选取未参与求解的新姿态，逐帧计算 <code>H_i = G_i X C_i</code>，再求相对首帧的变换 <code>D_i = inverse(H_0) H_i</code>。</p>
@@ -541,7 +557,7 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
 <div class="deck-fragment"><p>眼在手外时，相机固定在机械臂外部，坐标链变了，要重新核对输入方向。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="15"
+      <section class="slide" data-slide="15" id="16"
                data-title="练习与答案">
         <div class="slide-inner"><h2>练习与答案</h2>
 <div class="deck-fragment"><p>方格实际边长是 25 mm，错填成 25 m 会怎样？</p></div>
@@ -1126,11 +1142,11 @@ A X = X B</code></pre><button class="code-more" type="button" data-fold aria-lab
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/docs.js?v=d6899f96" defer></script>
-<script src="/assets/demo.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/docs.js?v=76dfb12c" defer></script>
+<script src="/assets/demo.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

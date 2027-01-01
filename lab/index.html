@@ -36,16 +36,16 @@
 <link rel="canonical" href="https://luoyebai.github.io/lab/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/go2-play.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/ankle-preview.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/step-chart.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/lab.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/notebook.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/catalog.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/go2-play.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/ankle-preview.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/step-chart.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/lab.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/notebook.css?v=76dfb12c">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -68,6 +68,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -107,6 +119,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -224,7 +240,7 @@
       <noscript><p>启用 JavaScript 后即可开始仿真。</p></noscript>
     </div>
     <button type="button" class="go2-poster" data-play="poster" aria-label="开始 Go2 挑战">
-      <img src="/assets/tools/go2/rings.webp?v=d6899f96" width="1440" height="800" loading="lazy" decoding="async" alt="Unitree Go2 在仿真赛道上奔跑">
+      <img src="/assets/tools/go2/rings.webp?v=76dfb12c" width="1440" height="800" loading="lazy" decoding="async" alt="Unitree Go2 在仿真赛道上奔跑">
     </button>
   </div>
   <div class="go2-machine" hidden>
@@ -291,11 +307,11 @@
 </section>
 <script type="importmap">{"imports":{
   "three":"/assets/vendor/three/three.module.min.js",
-  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=d6899f96",
-  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=d6899f96",
-  "/assets/tools/go2/course.mjs":"/assets/tools/go2/course.mjs?v=d6899f96"
+  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=76dfb12c",
+  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=76dfb12c",
+  "/assets/tools/go2/course.mjs":"/assets/tools/go2/course.mjs?v=76dfb12c"
 }}</script>
-<script type="module" src="/assets/tools/go2/play.mjs?v=d6899f96"></script>
+<script type="module" src="/assets/tools/go2/play.mjs?v=76dfb12c"></script>
 
   <div class="grid grid-2 lab-features">
     <article class="ui-panel lab-feature" id="mujoco-并联踝实验">
@@ -1542,14 +1558,14 @@ controlK<span class="tok-punct">.</span>oninput <span class="tok-operator">=</sp
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/library.js?v=d6899f96" defer></script>
-<script src="/assets/response.js?v=d6899f96" defer></script>
-<script src="/assets/demo.js?v=d6899f96" defer></script>
-<script src="/assets/math.js?v=d6899f96" defer></script>
-<script src="/assets/notebook.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/library.js?v=76dfb12c" defer></script>
+<script src="/assets/response.js?v=76dfb12c" defer></script>
+<script src="/assets/demo.js?v=76dfb12c" defer></script>
+<script src="/assets/math.js?v=76dfb12c" defer></script>
+<script src="/assets/notebook.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

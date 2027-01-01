@@ -241,9 +241,11 @@ function frameModel(parent, kit) {
   const fixed = group(parent), pool = new Map();
   function axes(node, length, radius, origin) {
     ball(node, 1.75, origin);
-    const plate = disk(node,[0,0,0],length*.58,.09,origin,length*.58,true,.12);
-    plate.renderOrder = -1;
-    ring(node, length*.58, .11, origin);
+    if (node===fixed) {
+      const plate = disk(node,[0,0,0],length*.58,.09,origin,length*.58,true,.12);
+      plate.renderOrder = -1;
+      ring(node, length*.58, .11, origin);
+    }
     AXES.forEach((color, i) => {
       const axis = group(node);
       axis.quaternion.setFromUnitVectors(Z, [X, new T.Vector3(0,1,0), Z][i]);
@@ -252,7 +254,7 @@ function frameModel(parent, kit) {
     });
   }
   axes(fixed, 26, .43, steel);
-  const point = ball(parent,1.9,amber,true);
+  const point = ball(parent,1.5,amber,true);
   const segment = line(parent,2,amber);
   const reading = line(parent,2,amber,true,.8);
   const split = line(parent,4,0x9eabcc,true,.9);

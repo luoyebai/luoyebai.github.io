@@ -36,8 +36,8 @@
 <link rel="canonical" href="https://luoyebai.github.io/about/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
 
@@ -59,6 +59,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -98,6 +110,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -206,29 +222,7 @@
       <nav class="toc" data-toc aria-label="目录">
         <p class="toc-title">目录</p>
         <ul>
-          
-          <li class="toc-l2"><a href="#现在在做什么">现在在做什么</a></li>
-          
-          <li class="toc-l2"><a href="#技术方向与实践">技术方向与实践</a></li>
-          
-          <li class="toc-l3"><a href="#中间件与实时通信">中间件与实时通信</a></li>
-          
-          <li class="toc-l3"><a href="#四足与全身运动控制">四足与全身运动控制</a></li>
-          
-          <li class="toc-l3"><a href="#强化学习与实机部署">强化学习与实机部署</a></li>
-          
-          <li class="toc-l3"><a href="#机械臂与接触控制">机械臂与接触控制</a></li>
-          
-          <li class="toc-l2"><a href="#技术栈">技术栈</a></li>
-          
-          <li class="toc-l2"><a href="#工具与开源">工具与开源</a></li>
-          
-          <li class="toc-l2"><a href="#在这里可以读到什么">在这里可以读到什么</a></li>
-          
-          <li class="toc-l3"><a href="#站点是怎么做的">站点是怎么做的</a></li>
-          
-          <li class="toc-l2"><a href="#联系">联系</a></li>
-          
+          <li class="toc-l2"><a href="#现在在做什么">现在在做什么</a></li><li class="toc-l2"><a href="#技术方向与实践">技术方向与实践</a></li><li class="toc-l3"><a href="#中间件与实时通信">中间件与实时通信</a></li><li class="toc-l3"><a href="#四足与全身运动控制">四足与全身运动控制</a></li><li class="toc-l3"><a href="#强化学习与实机部署">强化学习与实机部署</a></li><li class="toc-l3"><a href="#机械臂与接触控制">机械臂与接触控制</a></li><li class="toc-l2"><a href="#技术栈">技术栈</a></li><li class="toc-l2"><a href="#工具与开源">工具与开源</a></li><li class="toc-l2"><a href="#在这里可以读到什么">在这里可以读到什么</a></li><li class="toc-l2"><a href="#站点是怎么做的">站点是怎么做的</a></li><li class="toc-l3"><a href="#从写稿到网页">从写稿到网页</a></li><li class="toc-l3"><a href="#阅读设置">阅读设置</a></li><li class="toc-l3"><a href="#实验室里的机器人怎么动">实验室里的机器人怎么动</a></li><li class="toc-l3"><a href="#机器人模型与许可">机器人模型与许可</a></li><li class="toc-l3"><a href="#图标与署名">图标与署名</a></li><li class="toc-l2"><a href="#联系">联系</a></li>
         </ul>
       </nav>
     </aside>
@@ -238,7 +232,7 @@
       <details class="mobile-toc">
         <summary>本页目录</summary>
         <nav aria-label="本页目录"><ul>
-          <li class="toc-l2"><a href="#现在在做什么">现在在做什么</a></li><li class="toc-l2"><a href="#技术方向与实践">技术方向与实践</a></li><li class="toc-l3"><a href="#中间件与实时通信">中间件与实时通信</a></li><li class="toc-l3"><a href="#四足与全身运动控制">四足与全身运动控制</a></li><li class="toc-l3"><a href="#强化学习与实机部署">强化学习与实机部署</a></li><li class="toc-l3"><a href="#机械臂与接触控制">机械臂与接触控制</a></li><li class="toc-l2"><a href="#技术栈">技术栈</a></li><li class="toc-l2"><a href="#工具与开源">工具与开源</a></li><li class="toc-l2"><a href="#在这里可以读到什么">在这里可以读到什么</a></li><li class="toc-l3"><a href="#站点是怎么做的">站点是怎么做的</a></li><li class="toc-l2"><a href="#联系">联系</a></li>
+          <li class="toc-l2"><a href="#现在在做什么">现在在做什么</a></li><li class="toc-l2"><a href="#技术方向与实践">技术方向与实践</a></li><li class="toc-l3"><a href="#中间件与实时通信">中间件与实时通信</a></li><li class="toc-l3"><a href="#四足与全身运动控制">四足与全身运动控制</a></li><li class="toc-l3"><a href="#强化学习与实机部署">强化学习与实机部署</a></li><li class="toc-l3"><a href="#机械臂与接触控制">机械臂与接触控制</a></li><li class="toc-l2"><a href="#技术栈">技术栈</a></li><li class="toc-l2"><a href="#工具与开源">工具与开源</a></li><li class="toc-l2"><a href="#在这里可以读到什么">在这里可以读到什么</a></li><li class="toc-l2"><a href="#站点是怎么做的">站点是怎么做的</a></li><li class="toc-l3"><a href="#从写稿到网页">从写稿到网页</a></li><li class="toc-l3"><a href="#阅读设置">阅读设置</a></li><li class="toc-l3"><a href="#实验室里的机器人怎么动">实验室里的机器人怎么动</a></li><li class="toc-l3"><a href="#机器人模型与许可">机器人模型与许可</a></li><li class="toc-l3"><a href="#图标与署名">图标与署名</a></li><li class="toc-l2"><a href="#联系">联系</a></li>
         </ul></nav>
       </details>
       
@@ -278,19 +272,21 @@
 <h2 id="在这里可以读到什么">在这里可以读到什么<a class="heading-anchor" href="#在这里可以读到什么" aria-label="锚点">#</a></h2>
 <ul><li><a href="/learning/"><strong>学习路线</strong></a>把课件、工程笔记和实验串起来，可以从中间件、运动控制或实机部署开始。</li><li>在<a href="/lab/">机器人实验室</a>开着 <a href="/lab/go2/">Go2 穿过光环</a>，试试 <a href="/lab/kinematics/?scene=trajectory">TinyMPC 跟踪轨迹</a>，也可以直接操作 <a href="/lab/ankle/">MuJoCo 并联踝</a>。</li><li><a href="/posts/"><strong>文章</strong></a>记录设计取舍和调试过程，<a href="/projects/"><strong>项目</strong></a>介绍代码结构和关键模块。</li><li><a href="/docs/"><strong>文档课程</strong></a>里有 Linux、C/C++、ROS、机器视觉与编程基础，可以逐步播放幻灯片，也可以通读。</li><li><a href="/graph/"><strong>知识图谱</strong></a>能沿着标签找到相关的文章与项目。<a href="/links/"><strong>开发者书签</strong></a>收录了平时开发、查资料常用的链接。</li></ul>
 <p>读到带「运行」的代码块，可以先猜结果，改一个参数，再把输出和原文对照。文中的简化模型用来解释现象，实机数据和仿真结果会分开说明。</p>
-<h3 id="站点是怎么做的">站点是怎么做的<a class="heading-anchor" href="#站点是怎么做的" aria-label="锚点">#</a></h3>
-<p>本站由 Python 静态站点生成器构建，Markdown 解析、代码高亮、模板与本地写作后台都在项目源码中。公式由本地化的 KaTeX 渲染。</p>
-<p>文章和课件都在本地后台编辑，保存后构建成静态页面。想知道曲线怎样画出来，可以从 <a href="/posts/runnable-demos/">可运行的文章示例</a> 看起。</p>
-<p>外观支持主题、明暗模式、壁纸与阅读设置，偏好保存在当前浏览器。阅读时可以按自己的习惯调整动效、字号和宽度。</p>
-<p>首页、学习路线和部分课件使用了 Open Robotics 的 <a href="https://github.com/openrobotics/artwork/blob/master/ros_logo.svg" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>ROS 标志</a>（<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>）、Google DeepMind 的 <a href="https://github.com/google-deepmind/mujoco/blob/main/doc/images/banner.svg" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>MuJoCo 字标</a>和 <a href="https://github.com/onnx/onnx.github.io/blob/main/images/icon/ONNX-Logo-Black.svg" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>ONNX 项目标志</a>。页面取用 MuJoCo 横幅中的文字部分，标志的明暗随主题调整。</p>
-<p>课件中的工具标志来自 <a href="https://www.python.org/community/logos/" target="_blank" rel="noopener" class="site-link" data-site="www.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>Python 软件基金会</a>、<a href="https://cmake.org/" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>CMake</a>、<a href="https://bashlogo.com/" target="_blank" rel="noopener">Bash</a>（Prospect One 设计）、<a href="https://isocpp.org/home/terms-of-use" target="_blank" rel="noopener" class="site-link" data-site="isocpp.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>Standard C++ Foundation</a> 和 <a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a>。Linux 的 <a href="https://kernel.org/faq.html" target="_blank" rel="noopener" class="site-link" data-site="kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>Tux 企鹅</a> 由 Larry Ewing（lewing@isc.tamu.edu）使用 GIMP 绘制。实验室的配图取自站内三维模型，左踝使用 <a href="https://github.com/limxdynamics/humanoid-description" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LimX HU-D04 的公开模型</a>。</p>
-<p><a href="/lab/kinematics/">三维运动学实验室</a>的机械臂和四足机器人来自 MuJoCo Menagerie。页面用精简过的网格绘制模型，保留了原来的关节坐标系。封面和课件里的预览图也用这两套模型渲染。</p>
-<ul><li><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Universal Robots UR5e</a> · ROS Industrial Consortium · <a href="/assets/tools/kinematics/robots/ur5e-LICENSE.txt">BSD 三条款许可</a></li><li><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Unitree Go2</a> · Unitree Robotics · <a href="/assets/tools/kinematics/robots/go2-LICENSE.txt">BSD 三条款许可</a></li></ul>
-<p><a href="/lab/go2/">Go2 驾驶挑战</a>用的是 <a href="https://github.com/SafeRoboticsLab/go2_atomic_skills" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Safe Robotics Lab 的行走和跳跃策略</a>（<a href="/assets/tools/go2/policies/LICENSE.txt">MIT</a>）。我把三组权重转成 ONNX，交给 <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a> 和 MuJoCo 在本机运行。<a href="/assets/tools/go2/SOURCES.md">模型版本与许可</a></p>
-<p><a href="/lab/kinematics/?scene=trajectory">机械臂轨迹实验</a>把我的 <a href="https://github.com/luoyebai/TinyMPC-portable" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>TinyMPC Portable</a> 编译成 WebAssembly。先算末端的加速度，再用 UR5e 逆解算出六个关节角。<a href="/assets/tools/g2-mpc/licenses/TinyMPC-MIT.txt">求解器许可</a></p>
+<h2 id="站点是怎么做的">站点是怎么做的<a class="heading-anchor" href="#站点是怎么做的" aria-label="锚点">#</a></h2>
+<h3 id="从写稿到网页">从写稿到网页<a class="heading-anchor" href="#从写稿到网页" aria-label="锚点">#</a></h3>
+<ol><li>我在<strong>本地写作后台</strong>用 Markdown 写文章和课件。</li><li>保存后，<strong>Python 生成器</strong>解析正文、给代码上色，再把内容填进模板，生成静态网页。</li><li>浏览器用站内的 <strong>KaTeX</strong> 显示公式。想看曲线怎么画，可以改改<a href="/posts/runnable-demos/">示例里的参数</a>。</li></ol>
+<h3 id="阅读设置">阅读设置<a class="heading-anchor" href="#阅读设置" aria-label="锚点">#</a></h3>
+<ul><li>在<strong>外观设置</strong>里可以换主题、切换明暗模式或挑一张壁纸。</li><li>读长文时，可以调<strong>字号和正文宽度</strong>，也可以关掉动效。这些设置保存在当前浏览器里。</li></ul>
+<h3 id="实验室里的机器人怎么动">实验室里的机器人怎么动<a class="heading-anchor" href="#实验室里的机器人怎么动" aria-label="锚点">#</a></h3>
+<ul><li><strong><a href="/lab/kinematics/">坐标系变换</a></strong>　把相机挂在底座下，拖动底座的坐标轴，看看相机和点 P 怎么跟着走。</li><li><strong><a href="/lab/kinematics/?scene=trajectory">机械臂轨迹</a></strong>　我把 <a href="https://github.com/luoyebai/TinyMPC-portable" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>TinyMPC Portable</a> 编译成 WebAssembly，用它算末端加速度，再用 UR5e 的逆运动学求六个关节角。<a href="/assets/tools/g2-mpc/licenses/TinyMPC-MIT.txt">求解器许可</a></li><li><strong><a href="/lab/go2/">Go2 驾驶挑战</a></strong>　走路、跳窄沟、跳宽沟各用一套策略。我把 <a href="https://github.com/SafeRoboticsLab/go2_atomic_skills" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Safe Robotics Lab 的三组权重</a> 转成 ONNX，由 <a href="https://onnxruntime.ai/" target="_blank" rel="noopener">ONNX Runtime Web</a> 算动作，再用 MuJoCo 在浏览器里模拟行走和起跳。<a href="/assets/tools/go2/SOURCES.md">模型说明</a> · <a href="/assets/tools/go2/policies/LICENSE.txt">MIT 许可</a></li></ul>
+<h3 id="机器人模型与许可">机器人模型与许可<a class="heading-anchor" href="#机器人模型与许可" aria-label="锚点">#</a></h3>
+<p>机械臂和机器狗都来自 MuJoCo Menagerie。我精简了模型网格，保留原来的关节坐标系。封面和课件里的预览图也用这两套模型渲染。</p>
+<ul><li><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Universal Robots UR5e</a> · ROS Industrial Consortium · <a href="/assets/tools/kinematics/robots/ur5e-LICENSE.txt">BSD 三条款许可</a></li><li><a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Unitree Go2</a> · Unitree Robotics · <a href="/assets/tools/kinematics/robots/go2-LICENSE.txt">BSD 三条款许可</a></li><li>左踝实验使用 <a href="https://github.com/limxdynamics/humanoid-description" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>LimX HU-D04 的公开模型</a>。</li></ul>
+<h3 id="图标与署名">图标与署名<a class="heading-anchor" href="#图标与署名" aria-label="锚点">#</a></h3>
+<ul><li><strong>机器人与仿真</strong>　<a href="https://github.com/openrobotics/artwork/blob/master/ros_logo.svg" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>ROS 标志</a>来自 Open Robotics（<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>）。<a href="https://github.com/google-deepmind/mujoco/blob/main/doc/images/banner.svg" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>MuJoCo 字标</a>取自 Google DeepMind 的横幅。</li><li><strong>机器学习与视觉</strong>　<a href="https://github.com/onnx/onnx.github.io/blob/main/images/icon/ONNX-Logo-Black.svg" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>ONNX 项目标志</a>和 <a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV 标志</a>来自各自的项目。页面会随主题调整标志的明暗。</li><li><strong>编程与构建</strong>　课件和工具链接使用了 <a href="https://www.python.org/community/logos/" target="_blank" rel="noopener" class="site-link" data-site="www.python.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-python"/></svg>Python 软件基金会</a>、<a href="https://isocpp.org/home/terms-of-use" target="_blank" rel="noopener" class="site-link" data-site="isocpp.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cplusplus"/></svg>Standard C++ Foundation</a> 和 <a href="https://cmake.org/" target="_blank" rel="noopener" class="site-link" data-site="cmake.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-cmake"/></svg>CMake</a> 的标志。</li><li><strong>Linux 与 Shell</strong>　<a href="https://bashlogo.com/" target="_blank" rel="noopener">Bash 标志</a>由 Prospect One 设计。<a href="https://kernel.org/faq.html" target="_blank" rel="noopener" class="site-link" data-site="kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>Tux 企鹅</a>由 Larry Ewing（lewing@isc.tamu.edu）使用 GIMP 绘制。</li><li><strong>课件插图</strong>　我用 AI 生成了<a href="/docs/c-to-cpp/#5">波奇记录传感器读数</a>、<a href="/docs/linux-intro/#10">Tux 找脚本</a>等教学插图。</li></ul>
 <h2 id="联系">联系<a class="heading-anchor" href="#联系" aria-label="锚点">#</a></h2>
 <ul><li>GitHub：<a href="https://github.com/luoyebai" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>@luoyebai</a></li><li>Gmail：<a href="mailto:luoyebai4444@gmail.com">luoyebai4444@gmail.com</a></li></ul>
-<p>欢迎交流机器人中间件、运动控制、强化学习部署，以及开发工具相关的问题。开源项目的问题可以在对应仓库提交 issue；文章勘误或技术讨论也可以发邮件，附上页面链接、问题背景和复现信息会更方便沟通。</p></div>
+<p>欢迎交流机器人中间件、运动控制、强化学习部署，以及开发工具相关的问题。开源项目的问题可以在对应仓库提交 issue。文章勘误或技术讨论也可以发邮件，附上页面链接、问题背景和复现信息会更方便沟通。</p></div>
     </div>
   </div>
 </article>
@@ -841,9 +837,9 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

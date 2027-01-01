@@ -1470,6 +1470,53 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
   }
+  function watchRoutes() {
+    if (window !== window.top || !document.querySelector('.route-wait')) return;
+    var root = document.documentElement;
+    var prefix = (root.dataset.root || '').replace(/\/$/, '') + '/';
+    var pending;
+    function end() {
+      if (!pending) return;
+      clearTimeout(pending.delay);
+      clearTimeout(pending.timeout);
+      root.classList.remove('route-leaving');
+      pending = null;
+    }
+    function begin(url, event) {
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol) ||
+          !url.pathname.startsWith(prefix) || url.pathname === location.pathname ||
+          !/\/$|\.html?$/i.test(url.pathname)) return;
+      end();
+      var next = pending = {};
+      var signal = event.signal;
+      var cancel = function () { if (pending === next) end(); };
+      if (signal) signal.addEventListener('abort', cancel, { once: true });
+      next.delay = setTimeout(function () {
+        if (event.defaultPrevented || (signal && signal.aborted)) return cancel();
+        root.classList.add('route-leaving');
+      }, 220);
+      next.timeout = setTimeout(cancel, 30000);
+    }
+    if (window.navigation && window.navigation.addEventListener) {
+      window.navigation.addEventListener('navigate', function (event) {
+        if (event.hashChange || event.downloadRequest != null || event.destination.sameDocument ||
+            event.navigationType === 'reload') return;
+        begin(new URL(event.destination.url), event);
+      });
+    } else {
+      window.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+            event.shiftKey || event.altKey) return;
+        var a = event.target.closest && event.target.closest('a[href]');
+        if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+        try { begin(new URL(a.getAttribute('href'), document.baseURI), event); } catch (err) {}
+      });
+    }
+    window.addEventListener('keydown', function (e) { if (e.key === 'Escape') end(); });
+    window.addEventListener('pagehide', end);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) end(); });
+  }
+  watchRoutes();
   function wireShim(box) {
     var vid = box.querySelector('video');
     if (vid) { wireVideo(box, vid); return; }

@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/mini-linux/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=d6899f96">
-<link rel="stylesheet" href="/assets/site.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/themes.css?v=76dfb12c">
+<link rel="stylesheet" href="/assets/site.css?v=76dfb12c">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=d6899f96">
+<link rel="stylesheet" href="/assets/docs.css?v=76dfb12c">
 
 
 
@@ -60,6 +60,18 @@
   el.setAttribute('data-performance', compact ? 'compact' : 'standard');
   var q = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  /* 站内切页时，新页面可能还在等 defer 脚本。此时 site.js 本身也可能没到。 */
+  if (window === window.top && document.referrer) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname !== location.pathname) {
+        var arrival = setTimeout(function () { el.classList.add('route-arriving'); }, 220);
+        function ready() { clearTimeout(arrival); el.classList.remove('route-arriving'); }
+        document.addEventListener('DOMContentLoaded', ready, { once: true });
+        window.addEventListener('pagehide', ready, { once: true });
+      }
+    } catch (err) {}
+  }
   var s = {};
   try { s = JSON.parse(localStorage.getItem('blog.appearance') || '{}') || {}; } catch (e) {}
   function pick(k) { return q[k] !== undefined ? q[k] : s[k]; }
@@ -99,6 +111,10 @@
 </div>
 <div class="spotlight" aria-hidden="true"></div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
+<div class="route-wait" role="status" aria-live="polite">
+  <span class="route-sweep" aria-hidden="true"></span>
+  <span class="route-notice">正在打开页面<span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
 
 <header class="nav" id="nav">
   <div class="nav-inner">
@@ -307,7 +323,7 @@
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
       
-      <section class="slide slide--section" data-slide="0"
+      <section class="slide slide--section" data-slide="0" id="1"
                data-title="一个最小的 Linux" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>一个最小的 Linux</h2>
 <div class="deck-fragment"><p>想让 QEMU 打印自己写的启动消息，得准备哪些文件？</p>
@@ -317,7 +333,7 @@
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img width="104" height="120" loading="lazy" src="/assets/docs/brand/linux.png" alt="Linux 吉祥物 Tux" decoding="async"><figcaption>内核加载后，谁来执行 /init 里的第一条命令？</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="1"
+      <section class="slide" data-slide="1" id="2"
                data-title="启动链路">
         <div class="slide-inner"><h2>启动链路</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="text" data-lines="5"><div class="code-head"><span class="code-lang">text</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-text">QEMU 加载 bzImage
@@ -329,7 +345,7 @@
 <p>这次没接磁盘镜像，<strong>关机后客体中的修改会丢失</strong>。想保留改动，就在宿主机的 <code>rootfs</code> 里改文件，再打包。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="2"
+      <section class="slide" data-slide="2" id="3"
                data-title="安装构建依赖">
         <div class="slide-inner"><h2>安装构建依赖</h2>
 <p>先运行前两行，确认架构是 <code>x86_64</code>、磁盘空间充足，再安装构建工具。</p>
@@ -347,7 +363,7 @@ cd <span class="tok-string">&quot;$WORK&quot;</span></code></pre><button class="
 <p>后续尽量沿用这个终端。如果重新打开终端，先把 <code>WORK</code> 设回刚才的路径。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="3"
+      <section class="slide" data-slide="3" id="4"
                data-title="获取固定版本源码">
         <div class="slide-inner"><h2>获取固定版本源码</h2>
 <div class="deck-fragment"><p>为了复现实验，这里选用 Linux 6.12.111 和 BusyBox 1.37.0。等两个压缩包都下载成功，再解包。</p></div>
@@ -360,7 +376,7 @@ tar <span class="tok-operator">-</span>xf busybox-1.<span class="tok-number">37<
 <p>本实验的镜像只用于观察启动过程。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="4"
+      <section class="slide" data-slide="4" id="5"
                data-title="编译内核">
         <div class="slide-inner"><h2>编译内核</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="8"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK/linux-6.12.111&quot;</span>
@@ -375,7 +391,7 @@ file arch<span class="tok-operator">/</span>x86<span class="tok-operator">/</spa
 <p>如果虚拟机内存紧张，编译内核和 BusyBox 时都可以把 <code>-j"$(nproc)"</code> 改成 <code>-j2</code> 或 <code>-j1</code>。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="5"
+      <section class="slide" data-slide="5" id="6"
                data-title="构建静态 BusyBox">
         <div class="slide-inner"><h2>构建静态 BusyBox</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="8"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK/busybox-1.37.0&quot;</span>
@@ -390,7 +406,7 @@ ls <span class="tok-operator">-</span>l <span class="tok-string">&quot;$WORK/roo
 <p>如果是动态链接，镜像里缺少动态加载器时，<code>/bin/sh</code> 即使存在也无法启动。请在 <code>.config</code> 里核对 <code>CONFIG_STATIC=y</code>，再重新构建。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="6"
+      <section class="slide" data-slide="6" id="7"
                data-title="创建 /init">
         <div class="slide-inner"><h2>创建 /init</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="12"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-fold" type="button" data-fold aria-expanded="true"><span data-fold-label>收起</span><svg class="code-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">mkdir <span class="tok-operator">-</span>p <span class="tok-string">&quot;$WORK/rootfs&quot;</span><span class="tok-operator">/</span><span class="tok-punct">{</span>proc<span class="tok-punct">,</span>sys<span class="tok-punct">,</span>dev<span class="tok-punct">,</span>tmp<span class="tok-punct">}</span>
@@ -409,7 +425,7 @@ chmod <span class="tok-operator">+</span>x <span class="tok-string">&quot;$WORK/
 <p>这份 <a href="/assets/docs/mini-linux/code/init" download>init 示例</a> 可以直接下载。它只提供终端，不负责管理服务。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="7"
+      <section class="slide" data-slide="7" id="8"
                data-title="打包 initramfs">
         <div class="slide-inner"><h2>打包 initramfs</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="4"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">cd <span class="tok-string">&quot;$WORK/rootfs&quot;</span>
@@ -421,7 +437,7 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
 <ul><li><code>init</code> 有执行权限。从 Windows 复制的脚本还要确认使用 LF 换行。</li><li><code>bin/busybox</code> 已打包，<code>bin/sh</code> 的链接目标正确。</li></ul></div></div>
       </section>
       
-      <section class="slide" data-slide="8"
+      <section class="slide" data-slide="8" id="9"
                data-title="启动并验证">
         <div class="slide-inner"><h2>启动并验证</h2>
 <div class="deck-fragment"><div class="code-block" data-lang="bash" data-lines="5"><div class="code-head"><span class="code-lang">bash</span><div class="code-tools"><button class="code-copy" type="button" data-copy aria-label="复制代码"><span data-copy-label>复制</span></button></div></div><pre class="code-pre"><code class="language-bash">qemu-system-x86_64 \
@@ -438,7 +454,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 <p>想退出模拟器，按 <strong>Ctrl+A</strong>，松开后再按 <strong>x</strong>。别在客体中用 <code>exit</code> 结束 PID 1。</p></div></div>
       </section>
       
-      <section class="slide" data-slide="9"
+      <section class="slide" data-slide="9" id="10"
                data-title="第二次启动，哪些文件要重做？">
         <div class="slide-inner"><h2>第二次启动，哪些文件要重做？</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -453,7 +469,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img src="/assets/docs/brand/bash.svg" alt="Bash 标志" decoding="async"><figcaption>只改了启动提示，要重新编译内核吗？</figcaption></figure></div></div>
       </section>
       
-      <section class="slide" data-slide="10"
+      <section class="slide" data-slide="10" id="11"
                data-title="从错误反查链路">
         <div class="slide-inner"><h2>从错误反查链路</h2>
 <div class="deck-fragment"><div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
@@ -1052,10 +1068,10 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=d6899f96" defer></script>
-<script src="/assets/docs.js?v=d6899f96" defer></script>
+<script src="/assets/site.js?v=76dfb12c" defer></script>
+<script src="/assets/docs.js?v=76dfb12c" defer></script>
 
-<script src="/assets/reading.js?v=d6899f96" defer></script>
+<script src="/assets/reading.js?v=76dfb12c" defer></script>
 </body>
 </html>
 

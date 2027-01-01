@@ -1,6 +1,6 @@
 // A is the fixed root. Each node stores its transform in its parent's frame.
 // The six top-level slider values always belong to the selected edge.
-import { frames, transform, inverseTransform } from './model.js';
+import { RAD, rotation, transform, inverseTransform } from './model.js';
 
 export const IDS='BCDEFGHIJKLM';
 export const AXES_KEYS=['x','y','z','yaw','pitch','roll'];
@@ -99,6 +99,38 @@ function multiply(a,b) {
 }
 const transpose = m=>m[0].map((_,i)=>m.map(row=>row[i]));
 
+// Arrow directions are local to the child. Its x, y and z sliders, however,
+// are expressed in the parent. Stop the whole motion at the first limit.
+export function translateAxis(start, axis, distance, limits) {
+  const direction=rotation(start).map(row=>row[axis]);
+  const keys=['x','y','z'];
+  let delta=distance;
+  keys.forEach((key,i)=>{
+    const step=direction[i];
+    if (Math.abs(step)<1e-10) return;
+    const bound=step*distance>0 ? limits[key].max : limits[key].min;
+    const travel=(bound-start[key])/step;
+    if (Math.abs(travel)<Math.abs(delta)) delta=travel;
+  });
+  const patch=Object.fromEntries(keys.map((key,i)=>[key,start[key]+direction[i]*delta]));
+  return {patch,delta,limited:delta!==distance};
+}
+
+// Apply a rotation about a moving frame's own axis, then recover its ZYX
+// angles in the parent. At pitch ±90° only a combination of yaw and roll
+// is observable; keep the old roll and solve the remaining yaw.
+export function rotateAxis(start, axis, degrees) {
+  const offset={roll:0,pitch:0,yaw:0};
+  offset[['roll','pitch','yaw'][axis]]=degrees;
+  const r=multiply(rotation(start),rotation(offset));
+  const horizontal=Math.hypot(r[0][0],r[1][0]);
+  const pitch=Math.atan2(-r[2][0],horizontal)/RAD;
+  const roll=horizontal>1e-9 ? Math.atan2(r[2][1],r[2][2])/RAD : start.roll;
+  const yaw=horizontal>1e-9 ? Math.atan2(r[1][0],r[0][0])/RAD :
+    Math.atan2(-r[0][1],r[1][1])/RAD+Math.sign(pitch)*roll;
+  return {yaw:yaw>180 ? yaw-360 : yaw< -180 ? yaw+360 : yaw,pitch,roll};
+}
+
 export function frameTree(values) {
   const tree=prepareTree(values);
   syncTree(values);
@@ -106,7 +138,7 @@ export function frameTree(values) {
   function resolve(id) {
     if (!lookup.has(id)) {
       const node=find(tree,id), parent=resolve(node.parent);
-      const {R,t}=frames({...node,px:0,py:0,pz:0});
+      const R=rotation(node), t=[node.x,node.y,node.z];
       lookup.set(id,{...node,R:multiply(parent.R,R),t:transform(parent.R,parent.t,t)});
     }
     return lookup.get(id);
