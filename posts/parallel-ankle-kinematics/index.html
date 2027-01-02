@@ -36,12 +36,12 @@
 <link rel="canonical" href="https://luoyebai.github.io/posts/parallel-ankle-kinematics/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=f7c18efa">
-<link rel="stylesheet" href="/assets/site.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/themes.css?v=72951e54">
+<link rel="stylesheet" href="/assets/site.css?v=72951e54">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=f7c18efa">
-<link rel="stylesheet" href="/assets/study.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/library.css?v=72951e54">
+<link rel="stylesheet" href="/assets/study.css?v=72951e54">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -132,36 +132,36 @@
     </a>
 
     <nav class="nav-links" aria-label="主导航">
-      
+
       <a href="/">首页</a>
-      
+
       <a href="/posts/" class="is-active" aria-current="page">文章</a>
-      
+
       <a href="/projects/">项目</a>
-      
+
       <a href="/docs/">文档</a>
-      
+
       <a href="/lab/">实验室</a>
-      
+
       <a href="/graph/">图谱</a>
-      
+
       <a href="/archive/">归档</a>
-      
+
       <a href="/links/">链接</a>
-      
+
       <a href="/about/">关于</a>
-      
+
     </nav>
 
     <div class="nav-actions">
-      
+
       <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
         <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      
+
       <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
@@ -191,9 +191,9 @@
 
 
 <article class="post">
-  
+
   <header class="phero has-media">
-    
+
     <div class="phero-media media-shim">
       <img srcset="/assets/responsive/ecde4158f46754825dc8-480.webp 480w, /assets/responsive/ecde4158f46754825dc8-864.webp 864w, /assets/responsive/ecde4158f46754825dc8-1280.webp 1280w, /assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp 1920w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/uploads/yxz3pd-yxz3pd-5f025e515c.webp"
            alt="" aria-hidden="true"
@@ -201,7 +201,7 @@
            style="object-position: 50% 50%"
            fetchpriority="high" decoding="async">
     </div>
-    
+
     <span class="phero-scrim" aria-hidden="true"></span>
 
     <div class="phero-inner">
@@ -209,17 +209,17 @@
         <a href="/posts/">← 返回文章列表</a>
       </nav>
 
-      
+
       <div class="post-tags">
-        
+
         <a class="pill" href="/tags/运动控制/">运动控制</a>
-        
+
         <a class="pill" href="/tags/运动学/">运动学</a>
-        
+
         <a class="pill" href="/tags/人形/">人形</a>
-        
+
       </div>
-      
+
 
       <h1 class="phero-title">脚踝并联机构：正逆运动学与静力学解算</h1>
       <p class="phero-lede">一台电机转 10°，另一台给 0° 和直接断电，脚底会差多少？在 MuJoCo 里试完，再从两根定长连杆算回电机角和力矩。</p>
@@ -237,14 +237,14 @@
           </svg>
           19 分钟
         </span>
-        
+
         <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
 
   <div class="post-layout">
-    
+
     <aside class="post-aside">
       <nav class="toc" data-toc aria-label="目录">
         <noscript><p class="toc-title">目录</p></noscript>
@@ -264,10 +264,10 @@
         <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚踝并联解算需求">脚踝并联解算需求</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过采集数据进行函数拟合">通过采集数据进行函数拟合</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从-solidworks-导出采样点">从 SOLIDWORKS 导出采样点</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#数据形式和脚本使用方式">数据形式和脚本使用方式</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#数据形式">数据形式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚本使用方式">脚本使用方式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从采样图里能读出什么">从采样图里能读出什么</a></div></li></ul></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过正逆运动学解算得到答案">通过正逆运动学解算得到答案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先统一坐标顺序和单位">先统一坐标、顺序和单位</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#逆运动学姿态到两台电机">逆运动学：姿态到两台电机</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#雅可比始终使用同一个方向">雅可比：始终使用同一个方向</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#正运动学电机到姿态">正运动学：电机到姿态</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#静力学力矩映射与外力符号">静力学：力矩映射与外力符号</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对可视化确实来自并联机构">怎样核对可视化确实来自并联机构</a></div></li></ul></li></ul></div>
       </nav>
     </aside>
-    
+
 
     <div class="post-main">
-      
+
       <details class="mobile-toc">
         <summary>
           <span>目录</span>
@@ -280,9 +280,9 @@
         </summary>
         <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚踝并联解算需求">脚踝并联解算需求</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过采集数据进行函数拟合">通过采集数据进行函数拟合</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从-solidworks-导出采样点">从 SOLIDWORKS 导出采样点</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#数据形式和脚本使用方式">数据形式和脚本使用方式</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#数据形式">数据形式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#脚本使用方式">脚本使用方式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#从采样图里能读出什么">从采样图里能读出什么</a></div></li></ul></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#通过正逆运动学解算得到答案">通过正逆运动学解算得到答案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先统一坐标顺序和单位">先统一坐标、顺序和单位</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#逆运动学姿态到两台电机">逆运动学：姿态到两台电机</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#雅可比始终使用同一个方向">雅可比：始终使用同一个方向</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#正运动学电机到姿态">正运动学：电机到姿态</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#静力学力矩映射与外力符号">静力学：力矩映射与外力符号</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#怎样核对可视化确实来自并联机构">怎样核对可视化确实来自并联机构</a></div></li></ul></li></ul></nav>
       </details>
-      
 
-      
+
+
       <section class="study-guide" aria-label="阅读导览">
         <details>
           <summary>读前准备与章节提要</summary>
@@ -306,7 +306,7 @@
           </ol>
         </details>
       </section>
-      
+
 
       <div class="prose"><p>做小机器人的时候，控制程序给脚踝的是两个角度。一个让脚尖抬起来或压下去，叫 Pitch。一个让脚底向左、向右翻，叫 Roll。拆开小腿，里面也正好是两台电机。那是不是把 Pitch 发给 A，Roll 发给 B 就行了？</p>
 <p>先用下面的 <strong>LimX HU-D04 左踝</strong> 试一下。加载后点「只动 A」，再点「开始」。A 的目标是 10°，B 的目标是 0°。看第二张曲线，脚底到底动了几个方向？</p>
@@ -592,44 +592,91 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
       </div>
-      
+
       <nav class="study-route" aria-label="学习路径">
         <h2>接着学什么</h2>
         <ol>
-          
+
           <li><a href="/docs/ros-sim/">
             <span>课件</span><strong>仿真</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/posts/quadruped-mpc-kinematics/">
             <span>文章</span><strong>四足运控：MPC 代价函数推导与腿部正逆运动学</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/projects/arm-impedance-ctrl/">
             <span>项目</span><strong>arm-impedance-ctrl</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/lab/ankle/">
             <span>实验</span><strong>并联踝实验台</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
         </ol>
       </nav>
-      
+
     </div>
   </div>
 
-  
+
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="42" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
-  
+      <article class="card post-card reveal" data-tiltable data-minutes="7" data-featured="" data-reading-url="/posts/ur5e-moving-obstacles/">
+
+  <a class="card-link" href="/posts/ur5e-moving-obstacles/"><span class="sr-only">挡板移过来了，机械臂该等，还是绕？</span></a>
+  <div class="card-tilt">
+
+<div class="card-cover media-shim">
+
+  <img src="/assets/paper/arm-planner/gates.webp"
+       alt=""
+       width="1440" height="810"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+
+      <div class="card-tags">
+        <a class="pill" href="/tags/机械臂/">机械臂</a><a class="pill" href="/tags/运动规划/">运动规划</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mujoco/">MuJoCo</a>
+      </div>
+
+      <h3 class="card-title">挡板移过来了，机械臂该等，还是绕？</h3>
+      <p class="card-summary">等 0.7 秒再出发，比直接绕行早到 0.4 秒。再加一道占住起点的闸门，最后自己选个时刻放下挡板，看手腕还停不停得住。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>7 分钟</span>
+        <span class="card-meta-end">
+
+
+  <button type="button" class="card-options" aria-label="更多操作 · 挡板移过来了，机械臂该等，还是绕？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="42" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
+
   <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span></a>
   <div class="card-tilt">
-    
+
 <div class="card-cover media-shim">
-  
+
   <img srcset="/assets/responsive/9a46fec78b6135520e43-480.webp 480w, /assets/responsive/9a46fec78b6135520e43-864.webp 864w, /assets/responsive/9a46fec78b6135520e43-1280.webp 1280w, /assets/uploads/dp99xm-dp99xm-119b493c79.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/dp99xm-dp99xm-119b493c79.webp"
        alt=""
        width="1920" height="1080"
@@ -640,11 +687,11 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 
 
     <div class="card-body">
-      
+
       <div class="card-tags">
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/全身控制/">全身控制</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
-      
+
       <h3 class="card-title">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</h3>
       <p class="card-summary">把横杆往前送 60 厘米，车要不要动？再让分部 QP 和 MPC 跟同一条轨迹，看看腰腿提前 5 拍换向，双手差了多少。</p>
       <span class="card-progress" data-card-progress hidden></span>
@@ -653,8 +700,8 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
         <span class="sep" aria-hidden="true"></span>
         <span>42 分钟</span>
         <span class="card-meta-end">
-  
-  
+
+
   <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 把横杆往前送 60 厘米，底盘要动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
@@ -671,12 +718,12 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
   </div>
 </article>
 <article class="card post-card reveal" data-tiltable data-minutes="18" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
-  
+
   <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">ServoID 测到的 15.52 毫秒，都是延迟吗？</span></a>
   <div class="card-tilt">
-    
+
 <div class="card-cover media-shim">
-  
+
   <img srcset="/assets/responsive/c9f2db91c7e6673fdc67-480.webp 480w, /assets/responsive/c9f2db91c7e6673fdc67-864.webp 864w, /assets/responsive/c9f2db91c7e6673fdc67-1280.webp 1280w, /assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp"
        alt=""
        width="1920" height="1080"
@@ -687,11 +734,11 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 
 
     <div class="card-body">
-      
+
       <div class="card-tags">
         <a class="pill" href="/tags/系统辨识/">系统辨识</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
-      
+
       <h3 class="card-title">ServoID 测到的 15.52 毫秒，都是延迟吗？</h3>
       <p class="card-summary">仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。</p>
       <span class="card-progress" data-card-progress hidden></span>
@@ -700,56 +747,9 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
         <span class="sep" aria-hidden="true"></span>
         <span>18 分钟</span>
         <span class="card-meta-end">
-  
-  
+
+
   <button type="button" class="card-options" aria-label="更多操作 · ServoID 测到的 15.52 毫秒，都是延迟吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-  <span class="card-arrow" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-    </svg>
-  </span>
-</span>
-
-      </div>
-    </div>
-  </div>
-</article>
-<article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
-  
-  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 只走第一步，为什么要算第二步？</span></a>
-  <div class="card-tilt">
-    
-<div class="card-cover media-shim">
-  
-  <img srcset="/assets/responsive/7c9068c59a6400b7b272-480.webp 480w, /assets/responsive/7c9068c59a6400b7b272-864.webp 864w, /assets/responsive/7c9068c59a6400b7b272-1280.webp 1280w, /assets/bg/sakura.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/sakura.webp"
-       alt=""
-       width="1920" height="1080"
-       style="object-position: 50% 50%"
-       loading="lazy" decoding="async">
-  <span class="card-cover-veil"></span>
-</div>
-
-
-    <div class="card-body">
-      
-      <div class="card-tags">
-        <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
-      </div>
-      
-      <h3 class="card-title">MPC 只走第一步，为什么要算第二步？</h3>
-      <p class="card-summary">滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</p>
-      <span class="card-progress" data-card-progress hidden></span>
-      <div class="card-meta">
-        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
-        <span class="sep" aria-hidden="true"></span>
-        <span>6 分钟</span>
-        <span class="card-meta-end">
-  
-  
-  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -767,21 +767,21 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 
     </div>
   </section>
-  
+
 
   <nav class="post-nav" aria-label="上下篇">
-    
+
     <a class="post-nav-item prev" href="/posts/cpp-toolchain/">
       <span class="dir">← 上一篇</span>
       <span class="t">用四个文件试一遍 C++ 的构建和测试</span>
     </a>
-    
-    
+
+
     <a class="post-nav-item next" href="/posts/legacy-gait-tuning/">
       <span class="dir">下一篇 →</span>
       <span class="t">早期四足步态调参笔记（已归档）</span>
     </a>
-    
+
   </nav>
 </article>
 
@@ -800,46 +800,46 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
-      
+
       <p class="footer-now"><span class="pulse" aria-hidden="true"></span>轮式双臂机器人（智元 G2）的工业场景落地与工具链</p>
-      
+
 
       <div class="footer-social">
-        
+
         <a class="footer-chip" href="https://github.com/luoyebai" rel="noopener">GitHub</a>
-        
+
         <a class="footer-chip" href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
-        
+
       </div>
 
       <dl class="footer-stats">
-        <div><dt>17</dt><dd>篇文章</dd></div>
+        <div><dt>19</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
-        <div><dt>5</dt><dd>个项目</dd></div>
+        <div><dt>6</dt><dd>个项目</dd></div>
       </dl>
     </div>
 
     <div class="footer-col">
       <h4>推荐阅读</h4>
-      
+
+      <a class="footer-link" href="/posts/ur5e-moving-obstacles/">
+        <span class="t">挡板移过来了，机械臂该等，还是绕？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+
+      <a class="footer-link" href="/posts/ur5e-rrt-connect/">
+        <span class="t">UR5e 的手腕绕过去了，前臂怎么还会撞？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
         <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
-      
-      <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
-      </a>
-      
-      <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-
-      </a>
-      
       <a class="footer-more" href="/learning/">探索学习路线 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 </a>
     </div>
@@ -849,7 +849,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <nav class="footer-nav" aria-label="页脚导航">
         <a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         <a href="/tags/">标签</a>
-        
+
       </nav>
     </div>
   </div>
@@ -901,7 +901,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
       <section class="set-group">
         <h3>主题</h3>
         <div class="theme-grid">
-          
+
           <button class="theme-card" type="button" data-theme-pick="dusk" title="暮色风车">
             <span class="theme-thumb" style="background-image:url(/assets/bg/dusk.webp)">
               <span class="theme-swatches">
@@ -910,7 +910,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">暮色风车</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="neon" title="霓虹机房">
             <span class="theme-thumb" style="background-image:url(/assets/bg/neon.webp)">
               <span class="theme-swatches">
@@ -919,7 +919,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">霓虹机房</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="cyber" title="夜城投递">
             <span class="theme-thumb" style="background-image:url(/assets/bg/cyber.webp)">
               <span class="theme-swatches">
@@ -928,7 +928,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">夜城投递</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="sakura" title="樱色光爆">
             <span class="theme-thumb" style="background-image:url(/assets/bg/sakura.webp)">
               <span class="theme-swatches">
@@ -937,7 +937,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">樱色光爆</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.webp)">
               <span class="theme-swatches">
@@ -946,7 +946,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">虚空龙息</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mono" title="黑白编辑">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mono.webp)">
               <span class="theme-swatches">
@@ -955,7 +955,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">黑白编辑</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="paper" title="留白纸面">
             <span class="theme-thumb" style="background-image:url(/assets/bg/paper.webp)">
               <span class="theme-swatches">
@@ -964,7 +964,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">留白纸面</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="alpine" title="远山夜湖">
             <span class="theme-thumb" style="background-image:url(/assets/bg/alpine.webp)">
               <span class="theme-swatches">
@@ -973,7 +973,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">远山夜湖</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="moonlit" title="皎月水面">
             <span class="theme-thumb" style="background-image:url(/assets/bg/moonlit.webp)">
               <span class="theme-swatches">
@@ -982,7 +982,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">皎月水面</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="comet" title="彗星山晚">
             <span class="theme-thumb" style="background-image:url(/assets/bg/comet.webp)">
               <span class="theme-swatches">
@@ -991,7 +991,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">彗星山晚</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="lantern" title="林间提灯">
             <span class="theme-thumb" style="background-image:url(/assets/bg/lantern.webp)">
               <span class="theme-swatches">
@@ -1000,7 +1000,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">林间提灯</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="sketch" title="素描线稿">
             <span class="theme-thumb" style="background-image:url(/assets/bg/sketch.webp)">
               <span class="theme-swatches">
@@ -1009,7 +1009,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">素描线稿</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="manga" title="漫画分格">
             <span class="theme-thumb" style="background-image:url(/assets/bg/manga.webp)">
               <span class="theme-swatches">
@@ -1018,7 +1018,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">漫画分格</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="lumen" title="暖灯夜色">
             <span class="theme-thumb" style="background-image:url(/assets/bg/lumen.webp)">
               <span class="theme-swatches">
@@ -1027,7 +1027,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">暖灯夜色</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="bocchi" title="波奇光晕">
             <span class="theme-thumb" style="background-image:url(/assets/bg/bocchi.webp)">
               <span class="theme-swatches">
@@ -1036,7 +1036,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">波奇光晕</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="vertin" title="维尔汀">
             <span class="theme-thumb" style="background-image:url(/assets/bg/vertin.webp)">
               <span class="theme-swatches">
@@ -1045,7 +1045,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">维尔汀</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mita" title="米塔">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mita.webp)">
               <span class="theme-swatches">
@@ -1054,7 +1054,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">米塔</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mutsumi" title="清夏">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mutsumi.webp)">
               <span class="theme-swatches">
@@ -1063,7 +1063,7 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
             </span>
             <span class="theme-name">清夏</span>
           </button>
-          
+
         </div>
       </section>
 
@@ -1148,79 +1148,79 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
           <span data-wallpaper-name></span>
           <span data-wallpaper-preview></span>
         </a>
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         <p class="set-note" data-wallpaper-credit="mutsumi" hidden>原画 虎皮玄椒 · 动效 bai22331 · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3558034522" target="_blank" rel="noopener noreferrer">创意工坊 ↗</a></p>
-        
-        
+
+
         <div class="set-field">
           <span class="set-label">壁纸色调</span>
           <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
@@ -1335,14 +1335,13 @@ D_i=\mathbf r_i^T\frac{\partial\mathbf B_i}{\partial q_i}$$</div></div>
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=f7c18efa" defer></script>
-<script src="/assets/library.js?v=f7c18efa" defer></script>
-<script src="/assets/annotation-sync.js?v=f7c18efa" defer></script>
-<script src="/assets/study.js?v=f7c18efa" defer></script>
-<script src="/assets/lab-embed.js?v=f7c18efa" defer></script>
-<script src="/assets/math.js?v=f7c18efa" defer></script>
+<script src="/assets/site.js?v=72951e54" defer></script>
+<script src="/assets/library.js?v=72951e54" defer></script>
+<script src="/assets/annotation-sync.js?v=72951e54" defer></script>
+<script src="/assets/study.js?v=72951e54" defer></script>
+<script src="/assets/lab-embed.js?v=72951e54" defer></script>
+<script src="/assets/math.js?v=72951e54" defer></script>
 
-<script src="/assets/reading.js?v=f7c18efa" defer></script>
+<script src="/assets/reading.js?v=72951e54" defer></script>
 </body>
 </html>
-

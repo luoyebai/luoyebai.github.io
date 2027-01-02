@@ -18,7 +18,7 @@
         url.href === new URL('./index.html',location.href).href;
       if (!offline && (!Object.hasOwn(allowed,sim) || !url.pathname.endsWith('/lab/'+allowed[sim]+'/'))) continue;
       url.searchParams.set('autoload','1');
-    } else if (!/\/lab\/(kinematics|workbench)\/$/.test(url.pathname) ||
+    } else if (!/\/lab\/(kinematics|workbench|arm-planner)\/$/.test(url.pathname) ||
       url.searchParams.get('scene') !== panel.dataset.labTool) continue;
     url.searchParams.set('embed','1');
     let frame, palette, observer, previous, feedback, timer;

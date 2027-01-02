@@ -36,11 +36,11 @@
 <link rel="canonical" href="https://luoyebai.github.io/docs/mini-linux/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=f7c18efa">
-<link rel="stylesheet" href="/assets/site.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/themes.css?v=72951e54">
+<link rel="stylesheet" href="/assets/site.css?v=72951e54">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/docs.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/docs.css?v=72951e54">
 
 
 
@@ -128,36 +128,36 @@
     </a>
 
     <nav class="nav-links" aria-label="主导航">
-      
+
       <a href="/">首页</a>
-      
+
       <a href="/posts/">文章</a>
-      
+
       <a href="/projects/">项目</a>
-      
+
       <a href="/docs/" class="is-active" aria-current="page">文档</a>
-      
+
       <a href="/lab/">实验室</a>
-      
+
       <a href="/graph/">图谱</a>
-      
+
       <a href="/archive/">归档</a>
-      
+
       <a href="/links/">链接</a>
-      
+
       <a href="/about/">关于</a>
-      
+
     </nav>
 
     <div class="nav-actions">
-      
+
       <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
         <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      
+
       <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
@@ -252,79 +252,79 @@
 
     <nav class="deck-outline" id="deck-outline" data-deck-outline-panel hidden aria-label="幻灯片目录">
       <ol>
-        
+
         <li class="is-section">
           <button type="button" data-deck-goto="0">
             <span class="ol-no">0</span>一个最小的 Linux
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="1">
             <span class="ol-no">1</span>从按下回车到看见提示符
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="2">
             <span class="ol-no">2</span>安装构建依赖
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="3">
             <span class="ol-no">3</span>获取固定版本源码
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="4">
             <span class="ol-no">4</span>编译内核
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="5">
             <span class="ol-no">5</span>一个 BusyBox，怎么又能当 sh 又能当 ls？
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="6">
             <span class="ol-no">6</span>/init 怎样把键盘交给 Shell？
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="7">
             <span class="ol-no">7</span>打包 initramfs
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="8">
             <span class="ol-no">8</span>启动并验证
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="9">
             <span class="ol-no">9</span>第二次启动，哪些文件要重做？
           </button>
         </li>
-        
+
         <li>
           <button type="button" data-deck-goto="10">
             <span class="ol-no">10</span>从错误反查链路
           </button>
         </li>
-        
+
       </ol>
     </nav>
 
     <div class="deck-stage" id="deck-stage" data-deck-stage tabindex="0"
          aria-label="幻灯片内容，左右方向键翻页，空格前进，Shift+空格后退">
-      
+
       <section class="slide slide--section" data-slide="0" id="1"
                data-title="一个最小的 Linux" data-section="1">
         <div class="slide-inner"><h2 data-slide-hook>一个最小的 Linux</h2>
@@ -334,7 +334,7 @@
 <p>编译和打包都在<strong>宿主机 Bash</strong> 中完成，只有标明“客体”的命令才在 QEMU 里运行。</p></div>
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img width="104" height="120" loading="lazy" src="/assets/docs/brand/linux.png" alt="Linux 吉祥物 Tux" decoding="async"><figcaption>内核加载后，谁来执行 /init 里的第一条命令？</figcaption></figure></div></div>
       </section>
-      
+
       <section class="slide" data-slide="1" id="2"
                data-title="从按下回车到看见提示符">
         <div class="slide-inner"><h2>从按下回车到看见提示符</h2>
@@ -346,7 +346,7 @@
 <div class="deck-fragment"><ol><li><strong>QEMU</strong> 把内核镜像和初始文件系统归档装进内存。</li><li><strong>内核</strong> 解开归档，找到 <code>/init</code>。脚本第一行写着 <code>#!/bin/sh</code>，所以用 BusyBox 提供的 <code>/bin/sh</code> 来读它。</li><li><strong>脚本</strong> 挂载目录、接通终端，打印欢迎语，最后让 Shell 接手键盘。</li></ol></div>
 <div class="deck-fragment"><p>这次没有接磁盘镜像。客体关机后，里面改的文件就没了。要保留修改，在宿主机的 <code>rootfs</code> 里改完再打包。</p></div></div>
       </section>
-      
+
       <section class="slide" data-slide="2" id="3"
                data-title="安装构建依赖">
         <div class="slide-inner"><h2>安装构建依赖</h2>
@@ -364,7 +364,7 @@ cd <span class="tok-string">&quot;$WORK&quot;</span></code></pre><button class="
 <div class="deck-fragment"><p>安装好工具后，用普通账户编译。<code>mktemp -d</code> 每次都会新建目录，记下它打印的绝对路径。</p>
 <p>后续尽量沿用这个终端。如果重新打开终端，先把 <code>WORK</code> 设回刚才的路径。</p></div></div>
       </section>
-      
+
       <section class="slide" data-slide="3" id="4"
                data-title="获取固定版本源码">
         <div class="slide-inner"><h2>获取固定版本源码</h2>
@@ -377,7 +377,7 @@ tar <span class="tok-operator">-</span>xf busybox-1.<span class="tok-number">37<
 <div class="deck-fragment"><p>到 <a href="https://cdn.kernel.org/pub/linux/kernel/v6.x/" target="_blank" rel="noopener" class="site-link" data-site="cdn.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>Kernel.org 的 6.x 发布目录</a> 和 <a href="https://busybox.net/downloads/" target="_blank" rel="noopener">BusyBox 下载页</a> 核对文件。</p>
 <p>本实验的镜像只用于观察启动过程。</p></div></div>
       </section>
-      
+
       <section class="slide" data-slide="4" id="5"
                data-title="编译内核">
         <div class="slide-inner"><h2>编译内核</h2>
@@ -392,7 +392,7 @@ file arch<span class="tok-operator">/</span>x86<span class="tok-operator">/</spa
 <div class="deck-fragment"><p>即使编译的是 64 位 x86 内核，镜像路径也是 <code>arch/x86/boot/bzImage</code>。用 <code>file</code> 确认它是 Linux 启动镜像。</p>
 <p>如果虚拟机内存紧张，编译内核和 BusyBox 时都可以把 <code>-j"$(nproc)"</code> 改成 <code>-j2</code> 或 <code>-j1</code>。</p></div></div>
       </section>
-      
+
       <section class="slide" data-slide="5" id="6"
                data-title="一个 BusyBox，怎么又能当 sh 又能当 ls？">
         <div class="slide-inner"><h2>一个 BusyBox，怎么又能当 sh 又能当 ls？</h2>
@@ -409,7 +409,7 @@ file <span class="tok-string">&quot;$WORK/rootfs/bin/busybox&quot;</span>
 ls <span class="tok-operator">-</span>l <span class="tok-string">&quot;$WORK/rootfs/bin/sh&quot;</span></code></pre><button class="code-more" type="button" data-fold aria-label="展开全部代码" hidden><span data-fold-more>展开全部</span></button></div></div>
 <div class="deck-fragment"><p>检查最后两行。<code>file</code> 应显示静态链接，<code>bin/sh</code> 应指向 BusyBox。用动态版本时，镜像里少了加载器，有文件也启动不了。</p></div></div>
       </section>
-      
+
       <section class="slide" data-slide="6" id="7"
                data-title="/init 怎样把键盘交给 Shell？">
         <div class="slide-inner"><h2>/init 怎样把键盘交给 Shell？</h2>
@@ -428,7 +428,7 @@ chmod <span class="tok-operator">+</span>x <span class="tok-string">&quot;$WORK/
 <div class="deck-fragment"><ol><li>挂载 <code>/dev</code> 后，用 <code>/dev/console</code> 接收输入、显示输出。</li><li>看到 <code>mini-linux: ready</code>，说明脚本已经执行到了 <code>echo</code>。</li><li><code>exec /bin/sh</code> 让 Shell 接替脚本，<strong>进程号仍是 1</strong>。</li></ol></div>
 <div class="deck-fragment"><p><a href="/assets/docs/mini-linux/code/init" download>下载这份 init</a>。它只负责把终端开起来，不管理后台服务。</p></div></div>
       </section>
-      
+
       <section class="slide" data-slide="7" id="8"
                data-title="打包 initramfs">
         <div class="slide-inner"><h2>打包 initramfs</h2>
@@ -440,7 +440,7 @@ gzip <span class="tok-operator">-</span>dc <span class="tok-string">&quot;$WORK/
 <p>打包后，根据详细列表检查归档。</p>
 <ul><li><code>init</code> 有执行权限。从 Windows 复制的脚本还要确认使用 LF 换行。</li><li><code>bin/busybox</code> 已打包，<code>bin/sh</code> 的链接目标正确。</li></ul></div></div>
       </section>
-      
+
       <section class="slide" data-slide="8" id="9"
                data-title="启动并验证">
         <div class="slide-inner"><h2>启动并验证</h2>
@@ -457,7 +457,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 <div class="deck-fragment"><ul><li>内核版本应以 <code>6.12.111</code> 开头，Shell 的 PID 应为 <code>1</code>。</li><li><code>/proc/1/comm</code> 显示进程名，<code>/sys</code> 下能列出目录。</li></ul>
 <p>想退出模拟器，按 <strong>Ctrl+A</strong>，松开后再按 <strong>x</strong>。别在客体中用 <code>exit</code> 结束 PID 1。</p></div></div>
       </section>
-      
+
       <section class="slide" data-slide="9" id="10"
                data-title="第二次启动，哪些文件要重做？">
         <div class="slide-inner"><h2>第二次启动，哪些文件要重做？</h2>
@@ -471,7 +471,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 <div class="deck-fragment"><ol><li>在宿主机把 <code>rootfs/init</code> 里的 <code>ready</code> 换成 <code>hello</code>。</li><li>重做第 8 页的打包步骤，沿用第 9 页的 QEMU 命令。</li><li>看到 <code>mini-linux: hello</code>，就说明这次读到了新归档。</li></ol></div>
 <div class="deck-fragment"><figure class="deck-figure" data-art="brand"><img src="/assets/docs/brand/bash.svg" alt="Bash 标志" decoding="async"><figcaption>只改了启动提示，要重新编译内核吗？</figcaption></figure></div></div>
       </section>
-      
+
       <section class="slide" data-slide="10" id="11"
                data-title="从错误反查链路">
         <div class="slide-inner"><h2>从错误反查链路</h2>
@@ -489,14 +489,14 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 <p>为什么要把命令写在 <strong><code>exec /bin/sh</code> 之前</strong>？一旦 Shell 接替脚本，后面的命令就没机会执行了。</p></div>
 <div class="deck-fragment"><ul><li>内核资料包括 <a href="https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>内核 initramfs 文档</a> 和 <a href="https://docs.kernel.org/filesystems/proc.html" target="_blank" rel="noopener" class="site-link" data-site="docs.kernel.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-linux"/></svg>proc 文件系统</a>。</li><li>虚拟机操作见 <a href="https://www.qemu.org/docs/master/system/invocation.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>QEMU 启动参数</a> 和 <a href="https://www.qemu.org/docs/master/system/mux-chardev.html" target="_blank" rel="noopener" class="site-link" data-site="www.qemu.org"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-qemu"/></svg>串口快捷键</a>。</li></ul></div></div>
       </section>
-      
+
     </div>
 
     <p class="deck-hint">
       <kbd>←</kbd> 或 <kbd>Shift+空格</kbd> 上一页 · <kbd>→</kbd> 或 <kbd>空格</kbd> 下一页 · <kbd>F</kbd> 全屏 · <kbd>Esc</kbd> 退出
     </p>
 
-    
+
     <button type="button" class="deck-zone deck-zone--prev" data-deck-prev aria-label="上一页" tabindex="-1">
       <span aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
@@ -510,18 +510,18 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
   </section>
 
   <nav class="doc-nav" aria-label="上下篇">
-    
+
     <a class="doc-nav-item prev" href="/docs/python-first/">
       <span class="dir">← 上一篇</span>
       <span class="t">从 Python 入手</span>
     </a>
-    
-    
+
+
     <a class="doc-nav-item next" href="/docs/mini-sh/">
       <span class="dir">下一篇 →</span>
       <span class="t">手写一个最小 Shell</span>
     </a>
-    
+
   </nav>
 </article>
 
@@ -540,46 +540,46 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
-      
+
       <p class="footer-now"><span class="pulse" aria-hidden="true"></span>轮式双臂机器人（智元 G2）的工业场景落地与工具链</p>
-      
+
 
       <div class="footer-social">
-        
+
         <a class="footer-chip" href="https://github.com/luoyebai" rel="noopener">GitHub</a>
-        
+
         <a class="footer-chip" href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
-        
+
       </div>
 
       <dl class="footer-stats">
-        <div><dt>17</dt><dd>篇文章</dd></div>
+        <div><dt>19</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
-        <div><dt>5</dt><dd>个项目</dd></div>
+        <div><dt>6</dt><dd>个项目</dd></div>
       </dl>
     </div>
 
     <div class="footer-col">
       <h4>推荐阅读</h4>
-      
+
+      <a class="footer-link" href="/posts/ur5e-moving-obstacles/">
+        <span class="t">挡板移过来了，机械臂该等，还是绕？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+
+      <a class="footer-link" href="/posts/ur5e-rrt-connect/">
+        <span class="t">UR5e 的手腕绕过去了，前臂怎么还会撞？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
         <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
-      
-      <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
-      </a>
-      
-      <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-
-      </a>
-      
       <a class="footer-more" href="/learning/">探索学习路线 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 </a>
     </div>
@@ -589,7 +589,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
       <nav class="footer-nav" aria-label="页脚导航">
         <a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         <a href="/tags/">标签</a>
-        
+
       </nav>
     </div>
   </div>
@@ -641,7 +641,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
       <section class="set-group">
         <h3>主题</h3>
         <div class="theme-grid">
-          
+
           <button class="theme-card" type="button" data-theme-pick="dusk" title="暮色风车">
             <span class="theme-thumb" style="background-image:url(/assets/bg/dusk.webp)">
               <span class="theme-swatches">
@@ -650,7 +650,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">暮色风车</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="neon" title="霓虹机房">
             <span class="theme-thumb" style="background-image:url(/assets/bg/neon.webp)">
               <span class="theme-swatches">
@@ -659,7 +659,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">霓虹机房</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="cyber" title="夜城投递">
             <span class="theme-thumb" style="background-image:url(/assets/bg/cyber.webp)">
               <span class="theme-swatches">
@@ -668,7 +668,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">夜城投递</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="sakura" title="樱色光爆">
             <span class="theme-thumb" style="background-image:url(/assets/bg/sakura.webp)">
               <span class="theme-swatches">
@@ -677,7 +677,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">樱色光爆</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.webp)">
               <span class="theme-swatches">
@@ -686,7 +686,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">虚空龙息</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mono" title="黑白编辑">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mono.webp)">
               <span class="theme-swatches">
@@ -695,7 +695,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">黑白编辑</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="paper" title="留白纸面">
             <span class="theme-thumb" style="background-image:url(/assets/bg/paper.webp)">
               <span class="theme-swatches">
@@ -704,7 +704,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">留白纸面</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="alpine" title="远山夜湖">
             <span class="theme-thumb" style="background-image:url(/assets/bg/alpine.webp)">
               <span class="theme-swatches">
@@ -713,7 +713,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">远山夜湖</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="moonlit" title="皎月水面">
             <span class="theme-thumb" style="background-image:url(/assets/bg/moonlit.webp)">
               <span class="theme-swatches">
@@ -722,7 +722,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">皎月水面</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="comet" title="彗星山晚">
             <span class="theme-thumb" style="background-image:url(/assets/bg/comet.webp)">
               <span class="theme-swatches">
@@ -731,7 +731,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">彗星山晚</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="lantern" title="林间提灯">
             <span class="theme-thumb" style="background-image:url(/assets/bg/lantern.webp)">
               <span class="theme-swatches">
@@ -740,7 +740,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">林间提灯</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="sketch" title="素描线稿">
             <span class="theme-thumb" style="background-image:url(/assets/bg/sketch.webp)">
               <span class="theme-swatches">
@@ -749,7 +749,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">素描线稿</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="manga" title="漫画分格">
             <span class="theme-thumb" style="background-image:url(/assets/bg/manga.webp)">
               <span class="theme-swatches">
@@ -758,7 +758,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">漫画分格</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="lumen" title="暖灯夜色">
             <span class="theme-thumb" style="background-image:url(/assets/bg/lumen.webp)">
               <span class="theme-swatches">
@@ -767,7 +767,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">暖灯夜色</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="bocchi" title="波奇光晕">
             <span class="theme-thumb" style="background-image:url(/assets/bg/bocchi.webp)">
               <span class="theme-swatches">
@@ -776,7 +776,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">波奇光晕</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="vertin" title="维尔汀">
             <span class="theme-thumb" style="background-image:url(/assets/bg/vertin.webp)">
               <span class="theme-swatches">
@@ -785,7 +785,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">维尔汀</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mita" title="米塔">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mita.webp)">
               <span class="theme-swatches">
@@ -794,7 +794,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">米塔</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mutsumi" title="清夏">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mutsumi.webp)">
               <span class="theme-swatches">
@@ -803,7 +803,7 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
             </span>
             <span class="theme-name">清夏</span>
           </button>
-          
+
         </div>
       </section>
 
@@ -888,79 +888,79 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
           <span data-wallpaper-name></span>
           <span data-wallpaper-preview></span>
         </a>
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         <p class="set-note" data-wallpaper-credit="mutsumi" hidden>原画 虎皮玄椒 · 动效 bai22331 · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3558034522" target="_blank" rel="noopener noreferrer">创意工坊 ↗</a></p>
-        
-        
+
+
         <div class="set-field">
           <span class="set-label">壁纸色调</span>
           <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
@@ -1071,10 +1071,9 @@ ls <span class="tok-operator">/</span>sys</code></pre><button class="code-more" 
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=f7c18efa" defer></script>
-<script src="/assets/docs.js?v=f7c18efa" defer></script>
+<script src="/assets/site.js?v=72951e54" defer></script>
+<script src="/assets/docs.js?v=72951e54" defer></script>
 
-<script src="/assets/reading.js?v=f7c18efa" defer></script>
+<script src="/assets/reading.js?v=72951e54" defer></script>
 </body>
 </html>
-

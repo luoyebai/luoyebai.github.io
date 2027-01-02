@@ -14,7 +14,7 @@ function joint(root, name, axis) {
   return angle => body.quaternion.copy(rest).multiply(rotation.setFromAxisAngle(axis,angle));
 }
 
-async function loadBody(parent, name) {
+export async function loadBody(parent, name) {
   const { GLTFLoader } = await import('../../vendor/three/loaders/GLTFLoader.js');
   const walking = name === 'gait';
   const url = new URL(walking ? 'robots/go2.glb' : 'robots/ur5e.glb', import.meta.url);

@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/luoyebai/arm-motion-planner",
+  "revision": "3f6355f07a9234c8e46e03a47a05423bb25b90f3",
+  "sha256": {
+    "armplan-core.wasm": "a89e5eb6a799c7de1b043ce1d9982e4ea260fdee0c24d754c271d154544b09be",
+    "armplan-core.mjs": "6a126ebc6e8340bcd295586db63d2606e9b5f175af6ff2ca269bc63ce5605ea3",
+    "armplan.mjs": "670c5141d5ec918a335aa078269228376c4757733b1e2025c6d913750ddb0a38",
+    "LICENSE.txt": "d8e28145144185673b45a1d28f6f834326d97408d7c7f4b0c1f0d0df9414e17f"
+  }
+}

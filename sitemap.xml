@@ -53,6 +53,18 @@
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
+    <loc>https://luoyebai.github.io/lab/arm-planner/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://luoyebai.github.io/posts/ur5e-moving-obstacles/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://luoyebai.github.io/posts/ur5e-rrt-connect/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
     <loc>https://luoyebai.github.io/posts/agibot-g2-whole-body-mpc/</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
@@ -122,6 +134,10 @@
   </url>
   <url>
     <loc>https://luoyebai.github.io/posts/legacy-gait-tuning/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://luoyebai.github.io/projects/arm-motion-planner/</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
@@ -257,6 +273,14 @@
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
+    <loc>https://luoyebai.github.io/tags/mujoco/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://luoyebai.github.io/tags/机械臂/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
     <loc>https://luoyebai.github.io/tags/mpc/</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
@@ -266,10 +290,6 @@
   </url>
   <url>
     <loc>https://luoyebai.github.io/tags/dds/</loc>
-    <lastmod>2027-01-02</lastmod>
-  </url>
-  <url>
-    <loc>https://luoyebai.github.io/tags/mujoco/</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
@@ -297,7 +317,7 @@
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>
-    <loc>https://luoyebai.github.io/tags/机械臂/</loc>
+    <loc>https://luoyebai.github.io/tags/运动规划/</loc>
     <lastmod>2027-01-02</lastmod>
   </url>
   <url>

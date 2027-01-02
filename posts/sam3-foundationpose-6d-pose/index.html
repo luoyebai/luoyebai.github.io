@@ -36,12 +36,12 @@
 <link rel="canonical" href="https://luoyebai.github.io/posts/sam3-foundationpose-6d-pose/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=f7c18efa">
-<link rel="stylesheet" href="/assets/site.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/themes.css?v=72951e54">
+<link rel="stylesheet" href="/assets/site.css?v=72951e54">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=f7c18efa">
-<link rel="stylesheet" href="/assets/study.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/library.css?v=72951e54">
+<link rel="stylesheet" href="/assets/study.css?v=72951e54">
 
 
 
@@ -129,36 +129,36 @@
     </a>
 
     <nav class="nav-links" aria-label="主导航">
-      
+
       <a href="/">首页</a>
-      
+
       <a href="/posts/" class="is-active" aria-current="page">文章</a>
-      
+
       <a href="/projects/">项目</a>
-      
+
       <a href="/docs/">文档</a>
-      
+
       <a href="/lab/">实验室</a>
-      
+
       <a href="/graph/">图谱</a>
-      
+
       <a href="/archive/">归档</a>
-      
+
       <a href="/links/">链接</a>
-      
+
       <a href="/about/">关于</a>
-      
+
     </nav>
 
     <div class="nav-actions">
-      
+
       <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
         <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      
+
       <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
@@ -188,9 +188,9 @@
 
 
 <article class="post">
-  
+
   <header class="phero has-media">
-    
+
     <div class="phero-media media-shim">
       <img srcset="/assets/responsive/c1f6bd4cf3f8a0371655-480.webp 480w, /assets/responsive/c1f6bd4cf3f8a0371655-864.webp 864w, /assets/responsive/c1f6bd4cf3f8a0371655-1280.webp 1280w, /assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp 2000w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/uploads/8xvppo-8xvppo-a9ab39deb6.webp"
            alt="" aria-hidden="true"
@@ -198,7 +198,7 @@
            style="object-position: 50% 50%"
            fetchpriority="high" decoding="async">
     </div>
-    
+
     <span class="phero-scrim" aria-hidden="true"></span>
 
     <div class="phero-inner">
@@ -206,17 +206,17 @@
         <a href="/posts/">← 返回文章列表</a>
       </nav>
 
-      
+
       <div class="post-tags">
-        
+
         <a class="pill" href="/tags/机器视觉/">机器视觉</a>
-        
+
         <a class="pill" href="/tags/机械臂/">机械臂</a>
-        
+
         <a class="pill" href="/tags/ros-2/">ROS 2</a>
-        
+
       </div>
-      
+
 
       <h1 class="phero-title">用 SAM3 和 FoundationPose 算工件的 6D 位姿</h1>
       <p class="phero-lede">相机每秒拍 30 帧，SAM3 分割一帧只要 20～25 ms，为什么第一次算出工件朝向还要等 700 ms？从桌面相机试到 G2 的料箱。</p>
@@ -234,14 +234,14 @@
           </svg>
           9 分钟
         </span>
-        
+
         <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
 
   <div class="post-layout">
-    
+
     <aside class="post-aside">
       <nav class="toc" data-toc aria-label="目录">
         <noscript><p class="toc-title">目录</p></noscript>
@@ -261,10 +261,10 @@
         <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#概述">概述</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一张掩码能告诉我们什么">一张掩码能告诉我们什么？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#效果图">效果图</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#代码与模型">代码与模型</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#环境搭建">环境搭建</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#c绑定和性能优化">C++绑定和性能优化</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#g2-本体测试">G2 本体测试</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#精度优化方案">精度优化方案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先区分偏心和距离的影响">先区分偏心和距离的影响</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#外接传感器">外接传感器</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vlm-方案">VLM 方案</a></div></li></ul></li></ul></div>
       </nav>
     </aside>
-    
+
 
     <div class="post-main">
-      
+
       <details class="mobile-toc">
         <summary>
           <span>目录</span>
@@ -277,9 +277,9 @@
         </summary>
         <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#概述">概述</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#一张掩码能告诉我们什么">一张掩码能告诉我们什么？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#效果图">效果图</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#代码与模型">代码与模型</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#环境搭建">环境搭建</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#c绑定和性能优化">C++绑定和性能优化</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#g2-本体测试">G2 本体测试</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#精度优化方案">精度优化方案</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#先区分偏心和距离的影响">先区分偏心和距离的影响</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#外接传感器">外接传感器</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#vlm-方案">VLM 方案</a></div></li></ul></li></ul></nav>
       </details>
-      
 
-      
+
+
       <section class="study-guide" aria-label="阅读导览">
         <details>
           <summary>读前准备与章节提要</summary>
@@ -323,7 +323,7 @@
           </ol>
         </details>
       </section>
-      
+
 
       <div class="prose"><h2 id="概述">概述<a class="heading-anchor" href="#概述" aria-label="锚点">#</a></h2>
 <p>下面这张图里，绿色的框已经把桌上的工件套住了。假如现在要从开口这侧下夹爪，光看框，能看出来开口朝哪边吗？</p>
@@ -446,44 +446,138 @@
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
       </div>
-      
+
       <nav class="study-route" aria-label="学习路径">
         <h2>接着学什么</h2>
         <ol>
-          
+
           <li><a href="/docs/camera-handeye-calibration/">
             <span>课件</span><strong>标定：相机与手眼</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/posts/arm-impedance-control/">
             <span>文章</span><strong>机械臂擦桌子，桌面比预想的高了 2 毫米</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/projects/arm-impedance-ctrl/">
             <span>项目</span><strong>arm-impedance-ctrl</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/posts/arm-impedance-control/#先用一个滑块感受阻尼">
             <span>实验</span><strong>阻抗与阻尼</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
         </ol>
       </nav>
-      
+
     </div>
   </div>
 
-  
+
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/ros2-latency-benchmark/">
-  
+      <article class="card post-card reveal" data-tiltable data-minutes="7" data-featured="" data-reading-url="/posts/ur5e-moving-obstacles/">
+
+  <a class="card-link" href="/posts/ur5e-moving-obstacles/"><span class="sr-only">挡板移过来了，机械臂该等，还是绕？</span></a>
+  <div class="card-tilt">
+
+<div class="card-cover media-shim">
+
+  <img src="/assets/paper/arm-planner/gates.webp"
+       alt=""
+       width="1440" height="810"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+
+      <div class="card-tags">
+        <a class="pill" href="/tags/机械臂/">机械臂</a><a class="pill" href="/tags/运动规划/">运动规划</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mujoco/">MuJoCo</a>
+      </div>
+
+      <h3 class="card-title">挡板移过来了，机械臂该等，还是绕？</h3>
+      <p class="card-summary">等 0.7 秒再出发，比直接绕行早到 0.4 秒。再加一道占住起点的闸门，最后自己选个时刻放下挡板，看手腕还停不停得住。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>7 分钟</span>
+        <span class="card-meta-end">
+
+
+  <button type="button" class="card-options" aria-label="更多操作 · 挡板移过来了，机械臂该等，还是绕？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="7" data-featured="" data-reading-url="/posts/ur5e-rrt-connect/">
+
+  <a class="card-link" href="/posts/ur5e-rrt-connect/"><span class="sr-only">UR5e 的手腕绕过去了，前臂怎么还会撞？</span></a>
+  <div class="card-tilt">
+
+<div class="card-cover media-shim">
+
+  <img src="/assets/paper/arm-planner/route.webp"
+       alt=""
+       width="1440" height="810"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+
+      <div class="card-tags">
+        <a class="pill" href="/tags/机械臂/">机械臂</a><a class="pill" href="/tags/运动规划/">运动规划</a><a class="pill" href="/tags/c/">C++</a><a class="pill" href="/tags/mujoco/">MuJoCo</a>
+      </div>
+
+      <h3 class="card-title">UR5e 的手腕绕过去了，前臂怎么还会撞？</h3>
+      <p class="card-summary">从上面看，法兰离挡板还有 20 厘米，前臂却已经撞上了。换成整条手臂检查，再看 RRT-Connect 怎么绕路、删掉多余的停顿。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>7 分钟</span>
+        <span class="card-meta-end">
+
+
+  <button type="button" class="card-options" aria-label="更多操作 · UR5e 的手腕绕过去了，前臂怎么还会撞？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/ros2-latency-benchmark/">
+
   <a class="card-link" href="/posts/ros2-latency-benchmark/"><span class="sr-only">用三条消息看懂 ROS 2 通信的频率和延迟</span></a>
   <div class="card-tilt">
-    
+
 <div class="card-cover media-shim">
-  
+
   <img srcset="/assets/responsive/787448a0c7e22e15a30e-480.webp 480w, /assets/responsive/787448a0c7e22e15a30e-864.webp 864w, /assets/responsive/787448a0c7e22e15a30e-1280.webp 1280w, /assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/x6ryxz-x6ryxz-62aca69edd.webp"
        alt=""
        width="1920" height="1080"
@@ -494,11 +588,11 @@
 
 
     <div class="card-body">
-      
+
       <div class="card-tags">
         <a class="pill" href="/tags/ros-2/">ROS 2</a><a class="pill" href="/tags/dds/">DDS</a><a class="pill" href="/tags/中间件/">中间件</a><a class="pill" href="/tags/实时性/">实时性</a>
       </div>
-      
+
       <h3 class="card-title">用三条消息看懂 ROS 2 通信的频率和延迟</h3>
       <p class="card-summary">把发送和接收时刻排成三行，分清消息频率和延迟。再从 100 条记录里找出最慢的一包，看看 P99 为什么会漏掉它。</p>
       <span class="card-progress" data-card-progress hidden></span>
@@ -507,103 +601,9 @@
         <span class="sep" aria-hidden="true"></span>
         <span>6 分钟</span>
         <span class="card-meta-end">
-  
-  
+
+
   <button type="button" class="card-options" aria-label="更多操作 · 用三条消息看懂 ROS 2 通信的频率和延迟" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-  <span class="card-arrow" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-    </svg>
-  </span>
-</span>
-
-      </div>
-    </div>
-  </div>
-</article>
-<article class="card post-card reveal" data-tiltable data-minutes="9" data-featured="" data-reading-url="/posts/arm-impedance-control/">
-  
-  <a class="card-link" href="/posts/arm-impedance-control/"><span class="sr-only">机械臂擦桌子，桌面比预想的高了 2 毫米</span></a>
-  <div class="card-tilt">
-    
-<div class="card-cover media-shim">
-  
-  <img srcset="/assets/responsive/e9b8c2be0c22a4ca9db9-480.webp 480w, /assets/responsive/e9b8c2be0c22a4ca9db9-864.webp 864w, /assets/responsive/e9b8c2be0c22a4ca9db9-1280.webp 1280w, /assets/bg/cyber.jpg 2560w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/cyber.jpg"
-       alt=""
-       width="2560" height="1440"
-       style="object-position: 50% 50%"
-       loading="lazy" decoding="async">
-  <span class="card-cover-veil"></span>
-</div>
-
-
-    <div class="card-body">
-      
-      <div class="card-tags">
-        <a class="pill" href="/tags/机械臂/">机械臂</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/力控/">力控</a>
-      </div>
-      
-      <h3 class="card-title">机械臂擦桌子，桌面比预想的高了 2 毫米</h3>
-      <p class="card-summary">海绵在压缩，机械臂也可能跟着抬起。沿着擦桌子的动作，看阻抗、导纳和力位混合控制各管哪件事。</p>
-      <span class="card-progress" data-card-progress hidden></span>
-      <div class="card-meta">
-        <time datetime="2026-01-22" title="2026 年 1 月 22 日">2026-01-22</time>
-        <span class="sep" aria-hidden="true"></span>
-        <span>9 分钟</span>
-        <span class="card-meta-end">
-  
-  
-  <button type="button" class="card-options" aria-label="更多操作 · 机械臂擦桌子，桌面比预想的高了 2 毫米" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-  <span class="card-arrow" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-    </svg>
-  </span>
-</span>
-
-      </div>
-    </div>
-  </div>
-</article>
-<article class="card post-card reveal" data-tiltable data-minutes="7" data-featured="" data-reading-url="/posts/realtime-control-loop/">
-  
-  <a class="card-link" href="/posts/realtime-control-loop/"><span class="sr-only">1 kHz 控制循环里，消失的 270 微秒</span></a>
-  <div class="card-tilt">
-    
-<div class="card-cover media-shim">
-  
-  <img srcset="/assets/responsive/20d0f2cebf6982cee8a0-480.webp 480w, /assets/responsive/20d0f2cebf6982cee8a0-864.webp 864w, /assets/responsive/20d0f2cebf6982cee8a0-1280.webp 1280w, /assets/bg/void.jpg 2560w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/void.jpg"
-       alt=""
-       width="2560" height="1440"
-       style="object-position: 50% 50%"
-       loading="lazy" decoding="async">
-  <span class="card-cover-veil"></span>
-</div>
-
-
-    <div class="card-body">
-      
-      <div class="card-tags">
-        <a class="pill" href="/tags/实时系统/">实时系统</a><a class="pill" href="/tags/ros-2/">ROS 2</a><a class="pill" href="/tags/运控/">运控</a>
-      </div>
-      
-      <h3 class="card-title">1 kHz 控制循环里，消失的 270 微秒</h3>
-      <p class="card-summary">计算只用 730 微秒，1 毫秒的周期为什么还会超时？拖动时间轴上的两个参数，再用 C++ 记录唤醒、完成和丢样。</p>
-      <span class="card-progress" data-card-progress hidden></span>
-      <div class="card-meta">
-        <time datetime="2025-12-18" title="2025 年 12 月 18 日">2025-12-18</time>
-        <span class="sep" aria-hidden="true"></span>
-        <span>7 分钟</span>
-        <span class="card-meta-end">
-  
-  
-  <button type="button" class="card-options" aria-label="更多操作 · 1 kHz 控制循环里，消失的 270 微秒" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -621,21 +621,21 @@
 
     </div>
   </section>
-  
+
 
   <nav class="post-nav" aria-label="上下篇">
-    
+
     <a class="post-nav-item prev" href="/posts/arm-impedance-control/">
       <span class="dir">← 上一篇</span>
       <span class="t">机械臂擦桌子，桌面比预想的高了 2 毫米</span>
     </a>
-    
-    
+
+
     <a class="post-nav-item next" href="/posts/realtime-control-loop/">
       <span class="dir">下一篇 →</span>
       <span class="t">1 kHz 控制循环里，消失的 270 微秒</span>
     </a>
-    
+
   </nav>
 </article>
 
@@ -654,46 +654,46 @@
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
-      
+
       <p class="footer-now"><span class="pulse" aria-hidden="true"></span>轮式双臂机器人（智元 G2）的工业场景落地与工具链</p>
-      
+
 
       <div class="footer-social">
-        
+
         <a class="footer-chip" href="https://github.com/luoyebai" rel="noopener">GitHub</a>
-        
+
         <a class="footer-chip" href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
-        
+
       </div>
 
       <dl class="footer-stats">
-        <div><dt>17</dt><dd>篇文章</dd></div>
+        <div><dt>19</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
-        <div><dt>5</dt><dd>个项目</dd></div>
+        <div><dt>6</dt><dd>个项目</dd></div>
       </dl>
     </div>
 
     <div class="footer-col">
       <h4>推荐阅读</h4>
-      
+
+      <a class="footer-link" href="/posts/ur5e-moving-obstacles/">
+        <span class="t">挡板移过来了，机械臂该等，还是绕？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+
+      <a class="footer-link" href="/posts/ur5e-rrt-connect/">
+        <span class="t">UR5e 的手腕绕过去了，前臂怎么还会撞？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
         <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
-      
-      <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
-      </a>
-      
-      <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-
-      </a>
-      
       <a class="footer-more" href="/learning/">探索学习路线 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 </a>
     </div>
@@ -703,7 +703,7 @@
       <nav class="footer-nav" aria-label="页脚导航">
         <a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         <a href="/tags/">标签</a>
-        
+
       </nav>
     </div>
   </div>
@@ -755,7 +755,7 @@
       <section class="set-group">
         <h3>主题</h3>
         <div class="theme-grid">
-          
+
           <button class="theme-card" type="button" data-theme-pick="dusk" title="暮色风车">
             <span class="theme-thumb" style="background-image:url(/assets/bg/dusk.webp)">
               <span class="theme-swatches">
@@ -764,7 +764,7 @@
             </span>
             <span class="theme-name">暮色风车</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="neon" title="霓虹机房">
             <span class="theme-thumb" style="background-image:url(/assets/bg/neon.webp)">
               <span class="theme-swatches">
@@ -773,7 +773,7 @@
             </span>
             <span class="theme-name">霓虹机房</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="cyber" title="夜城投递">
             <span class="theme-thumb" style="background-image:url(/assets/bg/cyber.webp)">
               <span class="theme-swatches">
@@ -782,7 +782,7 @@
             </span>
             <span class="theme-name">夜城投递</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="sakura" title="樱色光爆">
             <span class="theme-thumb" style="background-image:url(/assets/bg/sakura.webp)">
               <span class="theme-swatches">
@@ -791,7 +791,7 @@
             </span>
             <span class="theme-name">樱色光爆</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.webp)">
               <span class="theme-swatches">
@@ -800,7 +800,7 @@
             </span>
             <span class="theme-name">虚空龙息</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mono" title="黑白编辑">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mono.webp)">
               <span class="theme-swatches">
@@ -809,7 +809,7 @@
             </span>
             <span class="theme-name">黑白编辑</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="paper" title="留白纸面">
             <span class="theme-thumb" style="background-image:url(/assets/bg/paper.webp)">
               <span class="theme-swatches">
@@ -818,7 +818,7 @@
             </span>
             <span class="theme-name">留白纸面</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="alpine" title="远山夜湖">
             <span class="theme-thumb" style="background-image:url(/assets/bg/alpine.webp)">
               <span class="theme-swatches">
@@ -827,7 +827,7 @@
             </span>
             <span class="theme-name">远山夜湖</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="moonlit" title="皎月水面">
             <span class="theme-thumb" style="background-image:url(/assets/bg/moonlit.webp)">
               <span class="theme-swatches">
@@ -836,7 +836,7 @@
             </span>
             <span class="theme-name">皎月水面</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="comet" title="彗星山晚">
             <span class="theme-thumb" style="background-image:url(/assets/bg/comet.webp)">
               <span class="theme-swatches">
@@ -845,7 +845,7 @@
             </span>
             <span class="theme-name">彗星山晚</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="lantern" title="林间提灯">
             <span class="theme-thumb" style="background-image:url(/assets/bg/lantern.webp)">
               <span class="theme-swatches">
@@ -854,7 +854,7 @@
             </span>
             <span class="theme-name">林间提灯</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="sketch" title="素描线稿">
             <span class="theme-thumb" style="background-image:url(/assets/bg/sketch.webp)">
               <span class="theme-swatches">
@@ -863,7 +863,7 @@
             </span>
             <span class="theme-name">素描线稿</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="manga" title="漫画分格">
             <span class="theme-thumb" style="background-image:url(/assets/bg/manga.webp)">
               <span class="theme-swatches">
@@ -872,7 +872,7 @@
             </span>
             <span class="theme-name">漫画分格</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="lumen" title="暖灯夜色">
             <span class="theme-thumb" style="background-image:url(/assets/bg/lumen.webp)">
               <span class="theme-swatches">
@@ -881,7 +881,7 @@
             </span>
             <span class="theme-name">暖灯夜色</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="bocchi" title="波奇光晕">
             <span class="theme-thumb" style="background-image:url(/assets/bg/bocchi.webp)">
               <span class="theme-swatches">
@@ -890,7 +890,7 @@
             </span>
             <span class="theme-name">波奇光晕</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="vertin" title="维尔汀">
             <span class="theme-thumb" style="background-image:url(/assets/bg/vertin.webp)">
               <span class="theme-swatches">
@@ -899,7 +899,7 @@
             </span>
             <span class="theme-name">维尔汀</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mita" title="米塔">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mita.webp)">
               <span class="theme-swatches">
@@ -908,7 +908,7 @@
             </span>
             <span class="theme-name">米塔</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mutsumi" title="清夏">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mutsumi.webp)">
               <span class="theme-swatches">
@@ -917,7 +917,7 @@
             </span>
             <span class="theme-name">清夏</span>
           </button>
-          
+
         </div>
       </section>
 
@@ -1002,79 +1002,79 @@
           <span data-wallpaper-name></span>
           <span data-wallpaper-preview></span>
         </a>
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         <p class="set-note" data-wallpaper-credit="mutsumi" hidden>原画 虎皮玄椒 · 动效 bai22331 · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3558034522" target="_blank" rel="noopener noreferrer">创意工坊 ↗</a></p>
-        
-        
+
+
         <div class="set-field">
           <span class="set-label">壁纸色调</span>
           <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
@@ -1185,12 +1185,11 @@
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=f7c18efa" defer></script>
-<script src="/assets/library.js?v=f7c18efa" defer></script>
-<script src="/assets/annotation-sync.js?v=f7c18efa" defer></script>
-<script src="/assets/study.js?v=f7c18efa" defer></script>
+<script src="/assets/site.js?v=72951e54" defer></script>
+<script src="/assets/library.js?v=72951e54" defer></script>
+<script src="/assets/annotation-sync.js?v=72951e54" defer></script>
+<script src="/assets/study.js?v=72951e54" defer></script>
 
-<script src="/assets/reading.js?v=f7c18efa" defer></script>
+<script src="/assets/reading.js?v=72951e54" defer></script>
 </body>
 </html>
-

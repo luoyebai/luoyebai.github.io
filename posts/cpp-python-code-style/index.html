@@ -36,12 +36,12 @@
 <link rel="canonical" href="https://luoyebai.github.io/posts/cpp-python-code-style/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=f7c18efa">
-<link rel="stylesheet" href="/assets/site.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/themes.css?v=72951e54">
+<link rel="stylesheet" href="/assets/site.css?v=72951e54">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=f7c18efa">
-<link rel="stylesheet" href="/assets/study.css?v=f7c18efa">
+<link rel="stylesheet" href="/assets/library.css?v=72951e54">
+<link rel="stylesheet" href="/assets/study.css?v=72951e54">
 
 
 
@@ -129,36 +129,36 @@
     </a>
 
     <nav class="nav-links" aria-label="主导航">
-      
+
       <a href="/">首页</a>
-      
+
       <a href="/posts/" class="is-active" aria-current="page">文章</a>
-      
+
       <a href="/projects/">项目</a>
-      
+
       <a href="/docs/">文档</a>
-      
+
       <a href="/lab/">实验室</a>
-      
+
       <a href="/graph/">图谱</a>
-      
+
       <a href="/archive/">归档</a>
-      
+
       <a href="/links/">链接</a>
-      
+
       <a href="/about/">关于</a>
-      
+
     </nav>
 
     <div class="nav-actions">
-      
+
       <button class="icon-btn nav-search" type="button" data-open-search aria-label="搜索 (Ctrl+K)" aria-haspopup="dialog" aria-controls="search" data-hint="搜索 · Ctrl K">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
           <circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2 21 21"/>
         </svg>
         <span aria-hidden="true">搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
       </button>
-      
+
       <button class="icon-btn" type="button" data-toggle-mode aria-label="切换明暗" data-hint="切换明暗">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
@@ -188,9 +188,9 @@
 
 
 <article class="post">
-  
+
   <header class="phero has-media">
-    
+
     <div class="phero-media media-shim">
       <img srcset="/assets/responsive/258c1bf6348dc6ac292e-480.webp 480w, /assets/responsive/258c1bf6348dc6ac292e-864.webp 864w, /assets/responsive/258c1bf6348dc6ac292e-1280.webp 1280w, /assets/uploads/w5opq7-w5opq7-d521b09390.webp 1920w" sizes="(max-width: 820px) 100vw, (max-width: 1440px) 53vw, 764px" src="/assets/uploads/w5opq7-w5opq7-d521b09390.webp"
            alt="" aria-hidden="true"
@@ -198,7 +198,7 @@
            style="object-position: 50% 50%"
            fetchpriority="high" decoding="async">
     </div>
-    
+
     <span class="phero-scrim" aria-hidden="true"></span>
 
     <div class="phero-inner">
@@ -206,17 +206,17 @@
         <a href="/posts/">← 返回文章列表</a>
       </nav>
 
-      
+
       <div class="post-tags">
-        
+
         <a class="pill" href="/tags/c/">C++</a>
-        
+
         <a class="pill" href="/tags/python/">Python</a>
-        
+
         <a class="pill" href="/tags/系统工程/">系统工程</a>
-        
+
       </div>
-      
+
 
       <h1 class="phero-title">C++ / Python 代码规范</h1>
       <p class="phero-lede">C++ 回调拿到的是哪一帧？NumPy 切片会不会改到原始数据？沿着一份关节日志查所有权、类型、异常和跨平台读写。</p>
@@ -234,14 +234,14 @@
           </svg>
           43 分钟
         </span>
-        
+
         <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
       </div>
     </div>
   </header>
 
   <div class="post-layout">
-    
+
     <aside class="post-aside">
       <nav class="toc" data-toc aria-label="目录">
         <noscript><p class="toc-title">目录</p></noscript>
@@ -261,10 +261,10 @@
         <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#从这里开始">从这里开始</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#提交前的-10-条速查">提交前的 10 条速查</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#概述">概述</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#c-代码规范">C++ 代码规范</a></div><ul class="toc-list"><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#头文件">头文件</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#所有头文件应该自给自足">所有头文件应该自给自足</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#前向声明">前向声明</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#include-的路径及顺序">`#include` 的路径及顺序</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#作用域">作用域</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#命名空间">命名空间</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#局部变量">局部变量</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#静态变量和全局变量及-thread-local-变量">静态变量和全局变量及 thread_local 变量</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#类">类</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#构造函数的内部操作">构造函数的内部操作</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#struct和class-的选择">`struct`和`class` 的选择</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#隐式类型转换">隐式类型转换</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#成员数据类型的选择">成员数据类型的选择</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#继承">继承</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#运算符重载">运算符重载</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#可见性和声明次序">可见性和声明次序</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#函数">函数</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#函数应当执行单一逻辑">函数应当执行单一逻辑</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#保持函数简短且简单">保持函数简短且简单</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#函数如果不能抛出异常声明-noexcept">函数如果不能抛出异常，声明 `noexcept`</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#对于通用函数而言使用-t-或-t-传递参数">对于通用函数而言，使用 `T*` 或 `T&amp;` 传递参数</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#优先使用纯函数">优先使用纯函数</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#优先使用简单和惯用的信息传递方式">优先使用简单和惯用的信息传递方式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#要返回多个输出值优先使用结构体">要返回多个“输出”值，优先使用结构体</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#当无参数是一个有效选项时优先使用-t-而不是-t">当“无参数”是一个有效选项时，优先使用 `T*` 而不是 `T&amp;`</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#异步任务里的-lambda-应该捕获什么">异步任务里的 lambda 应该捕获什么</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#c-技巧和最佳实践">C++ 技巧和最佳实践</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#代码中直接表达思想">代码中直接表达思想</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#使用-iso-标准-c-编写">使用 ISO 标准 C++ 编写</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#表达意图">表达意图</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#理想情况下程序应该是静态类型安全的">理想情况下，程序应该是静态类型安全的</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#优先选择编译时检查而非运行时检查">优先选择编译时检查而非运行时检查</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#尽早捕获运行时错误">尽早捕获运行时错误</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#不要泄露任何资源">不要泄露任何资源</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#不要浪费时间和空间">不要浪费时间和空间</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#优先选择不可变数据而非可变数据">优先选择不可变数据而非可变数据</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#将混乱的结构封装起来而不是散布在代码各处">将混乱的结构封装起来，而不是散布在代码各处</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#酌情使用辅助工具和支持库">酌情使用辅助工具和支持库</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#命名约定和注释">命名约定和注释</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#类型命名">类型命名</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#变量命名">变量命名</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#函数命名">函数命名</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#其他命名">其他命名</a></div></li></ul></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#cmake-相关模板">CMake 相关模板</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#代码格式及相关检查工具">代码格式及相关检查工具</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#配置文件">配置文件</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#如何在-vs-code-中使用">如何在 VS Code 中使用</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#临时禁用格式化">临时禁用格式化</a></div></li></ul></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#python-代码规范">Python 代码规范</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#格式与命名">格式与命名</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#类型标注">类型标注</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#异常与资源">异常与资源</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#数值与并发">数值与并发</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#工程约定">工程约定</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#操作系统架构-平台相关注意事项">操作系统/架构 平台相关注意事项</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#总体原则">总体原则</a></div></li></ul></li></ul></div>
       </nav>
     </aside>
-    
+
 
     <div class="post-main">
-      
+
       <details class="mobile-toc">
         <summary>
           <span>目录</span>
@@ -277,9 +277,9 @@
         </summary>
         <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#从这里开始">从这里开始</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#提交前的-10-条速查">提交前的 10 条速查</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#概述">概述</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#c-代码规范">C++ 代码规范</a></div><ul class="toc-list"><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#头文件">头文件</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#所有头文件应该自给自足">所有头文件应该自给自足</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#前向声明">前向声明</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#include-的路径及顺序">`#include` 的路径及顺序</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#作用域">作用域</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#命名空间">命名空间</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#局部变量">局部变量</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#静态变量和全局变量及-thread-local-变量">静态变量和全局变量及 thread_local 变量</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#类">类</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#构造函数的内部操作">构造函数的内部操作</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#struct和class-的选择">`struct`和`class` 的选择</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#隐式类型转换">隐式类型转换</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#成员数据类型的选择">成员数据类型的选择</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#继承">继承</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#运算符重载">运算符重载</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#可见性和声明次序">可见性和声明次序</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#函数">函数</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#函数应当执行单一逻辑">函数应当执行单一逻辑</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#保持函数简短且简单">保持函数简短且简单</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#函数如果不能抛出异常声明-noexcept">函数如果不能抛出异常，声明 `noexcept`</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#对于通用函数而言使用-t-或-t-传递参数">对于通用函数而言，使用 `T*` 或 `T&amp;` 传递参数</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#优先使用纯函数">优先使用纯函数</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#优先使用简单和惯用的信息传递方式">优先使用简单和惯用的信息传递方式</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#要返回多个输出值优先使用结构体">要返回多个“输出”值，优先使用结构体</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#当无参数是一个有效选项时优先使用-t-而不是-t">当“无参数”是一个有效选项时，优先使用 `T*` 而不是 `T&amp;`</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#异步任务里的-lambda-应该捕获什么">异步任务里的 lambda 应该捕获什么</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#c-技巧和最佳实践">C++ 技巧和最佳实践</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#代码中直接表达思想">代码中直接表达思想</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#使用-iso-标准-c-编写">使用 ISO 标准 C++ 编写</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#表达意图">表达意图</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#理想情况下程序应该是静态类型安全的">理想情况下，程序应该是静态类型安全的</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#优先选择编译时检查而非运行时检查">优先选择编译时检查而非运行时检查</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#尽早捕获运行时错误">尽早捕获运行时错误</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#不要泄露任何资源">不要泄露任何资源</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#不要浪费时间和空间">不要浪费时间和空间</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#优先选择不可变数据而非可变数据">优先选择不可变数据而非可变数据</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#将混乱的结构封装起来而不是散布在代码各处">将混乱的结构封装起来，而不是散布在代码各处</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#酌情使用辅助工具和支持库">酌情使用辅助工具和支持库</a></div></li></ul></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#命名约定和注释">命名约定和注释</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#类型命名">类型命名</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#变量命名">变量命名</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#函数命名">函数命名</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#其他命名">其他命名</a></div></li></ul></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#cmake-相关模板">CMake 相关模板</a></div></li><li class="toc-item toc-l3 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#代码格式及相关检查工具">代码格式及相关检查工具</a></div><ul class="toc-list"><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#配置文件">配置文件</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#如何在-vs-code-中使用">如何在 VS Code 中使用</a></div></li><li class="toc-item toc-l4"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#临时禁用格式化">临时禁用格式化</a></div></li></ul></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#python-代码规范">Python 代码规范</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#格式与命名">格式与命名</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#类型标注">类型标注</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#异常与资源">异常与资源</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#数值与并发">数值与并发</a></div></li><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#工程约定">工程约定</a></div></li></ul></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#操作系统架构-平台相关注意事项">操作系统/架构 平台相关注意事项</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#总体原则">总体原则</a></div></li></ul></li></ul></nav>
       </details>
-      
 
-      
+
+
       <section class="study-guide" aria-label="阅读导览">
         <details>
           <summary>读前准备与章节提要</summary>
@@ -313,7 +313,7 @@
           </ol>
         </details>
       </section>
-      
+
 
       <div class="prose"><h2 id="从这里开始">从这里开始<a class="heading-anchor" href="#从这里开始" aria-label="锚点">#</a></h2>
 <p>假设有一帧关节数据，里面装了 12 个角度。C++ 这边收到数据，丢给另一个线程写日志。Python 那边读日志，取出左前腿的三个数，减去零位，再画条曲线。</p>
@@ -1130,44 +1130,91 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
       </div>
-      
+
       <nav class="study-route" aria-label="学习路径">
         <h2>接着学什么</h2>
         <ol>
-          
+
           <li><a href="/docs/c-to-cpp/">
             <span>课件</span><strong>从 C 到 C++，让类型说明资源归谁</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/posts/cpp-toolchain/">
             <span>文章</span><strong>用四个文件试一遍 C++ 的构建和测试</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/projects/git-vis/">
             <span>项目</span><strong>git-vis</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
           <li><a href="/posts/dds-qos-tuning/#小实验消息到了为什么还是旧的">
             <span>实验</span><strong>接收队列</strong><span aria-hidden="true">→</span>
           </a></li>
-          
+
         </ol>
       </nav>
-      
+
     </div>
   </div>
 
-  
+
   <section class="related">
     <h2>相关文章</h2>
     <div class="grid grid-3">
-      <article class="card post-card reveal" data-tiltable data-minutes="42" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
-  
+      <article class="card post-card reveal" data-tiltable data-minutes="7" data-featured="" data-reading-url="/posts/ur5e-rrt-connect/">
+
+  <a class="card-link" href="/posts/ur5e-rrt-connect/"><span class="sr-only">UR5e 的手腕绕过去了，前臂怎么还会撞？</span></a>
+  <div class="card-tilt">
+
+<div class="card-cover media-shim">
+
+  <img src="/assets/paper/arm-planner/route.webp"
+       alt=""
+       width="1440" height="810"
+       style="object-position: 50% 50%"
+       loading="lazy" decoding="async">
+  <span class="card-cover-veil"></span>
+</div>
+
+
+    <div class="card-body">
+
+      <div class="card-tags">
+        <a class="pill" href="/tags/机械臂/">机械臂</a><a class="pill" href="/tags/运动规划/">运动规划</a><a class="pill" href="/tags/c/">C++</a><a class="pill" href="/tags/mujoco/">MuJoCo</a>
+      </div>
+
+      <h3 class="card-title">UR5e 的手腕绕过去了，前臂怎么还会撞？</h3>
+      <p class="card-summary">从上面看，法兰离挡板还有 20 厘米，前臂却已经撞上了。换成整条手臂检查，再看 RRT-Connect 怎么绕路、删掉多余的停顿。</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>7 分钟</span>
+        <span class="card-meta-end">
+
+
+  <button type="button" class="card-options" aria-label="更多操作 · UR5e 的手腕绕过去了，前臂怎么还会撞？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</button>
+
+  <span class="card-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
+    </svg>
+  </span>
+</span>
+
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card post-card reveal" data-tiltable data-minutes="42" data-featured="" data-reading-url="/posts/agibot-g2-whole-body-mpc/">
+
   <a class="card-link" href="/posts/agibot-g2-whole-body-mpc/"><span class="sr-only">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span></a>
   <div class="card-tilt">
-    
+
 <div class="card-cover media-shim">
-  
+
   <img srcset="/assets/responsive/9a46fec78b6135520e43-480.webp 480w, /assets/responsive/9a46fec78b6135520e43-864.webp 864w, /assets/responsive/9a46fec78b6135520e43-1280.webp 1280w, /assets/uploads/dp99xm-dp99xm-119b493c79.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/dp99xm-dp99xm-119b493c79.webp"
        alt=""
        width="1920" height="1080"
@@ -1178,11 +1225,11 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
 
 
     <div class="card-body">
-      
+
       <div class="card-tags">
         <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/全身控制/">全身控制</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
-      
+
       <h3 class="card-title">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</h3>
       <p class="card-summary">把横杆往前送 60 厘米，车要不要动？再让分部 QP 和 MPC 跟同一条轨迹，看看腰腿提前 5 拍换向，双手差了多少。</p>
       <span class="card-progress" data-card-progress hidden></span>
@@ -1191,8 +1238,8 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
         <span class="sep" aria-hidden="true"></span>
         <span>42 分钟</span>
         <span class="card-meta-end">
-  
-  
+
+
   <button type="button" class="card-options" aria-label="更多操作 · 精灵 G2 把横杆往前送 60 厘米，底盘要动吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
@@ -1209,12 +1256,12 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
   </div>
 </article>
 <article class="card post-card reveal" data-tiltable data-minutes="18" data-featured="" data-reading-url="/posts/servoid-position-loop-identification/">
-  
+
   <a class="card-link" href="/posts/servoid-position-loop-identification/"><span class="sr-only">ServoID 测到的 15.52 毫秒，都是延迟吗？</span></a>
   <div class="card-tilt">
-    
+
 <div class="card-cover media-shim">
-  
+
   <img srcset="/assets/responsive/c9f2db91c7e6673fdc67-480.webp 480w, /assets/responsive/c9f2db91c7e6673fdc67-864.webp 864w, /assets/responsive/c9f2db91c7e6673fdc67-1280.webp 1280w, /assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/uploads/m3vo2y-m3vo2y-0a4a5a79d8.webp"
        alt=""
        width="1920" height="1080"
@@ -1225,11 +1272,11 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
 
 
     <div class="card-body">
-      
+
       <div class="card-tags">
         <a class="pill" href="/tags/系统辨识/">系统辨识</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/mujoco/">MuJoCo</a><a class="pill" href="/tags/c/">C++</a>
       </div>
-      
+
       <h3 class="card-title">ServoID 测到的 15.52 毫秒，都是延迟吗？</h3>
       <p class="card-summary">仿真里把电机指令推迟了 13 毫秒，肩关节却测出 15.52 毫秒。去掉这段等待再跑一遍，看看多出的时间从哪来。</p>
       <span class="card-progress" data-card-progress hidden></span>
@@ -1238,56 +1285,9 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
         <span class="sep" aria-hidden="true"></span>
         <span>18 分钟</span>
         <span class="card-meta-end">
-  
-  
+
+
   <button type="button" class="card-options" aria-label="更多操作 · ServoID 测到的 15.52 毫秒，都是延迟吗？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-</button>
-
-  <span class="card-arrow" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5 12h13"/><path d="m12.5 5.5 6.5 6.5-6.5 6.5"/>
-    </svg>
-  </span>
-</span>
-
-      </div>
-    </div>
-  </div>
-</article>
-<article class="card post-card reveal" data-tiltable data-minutes="6" data-featured="" data-reading-url="/posts/mpc-qp-workshop/">
-  
-  <a class="card-link" href="/posts/mpc-qp-workshop/"><span class="sr-only">MPC 只走第一步，为什么要算第二步？</span></a>
-  <div class="card-tilt">
-    
-<div class="card-cover media-shim">
-  
-  <img srcset="/assets/responsive/7c9068c59a6400b7b272-480.webp 480w, /assets/responsive/7c9068c59a6400b7b272-864.webp 864w, /assets/responsive/7c9068c59a6400b7b272-1280.webp 1280w, /assets/bg/sakura.webp 1920w" sizes="(max-width: 640px) 95vw, (max-width: 980px) 48vw, 430px" src="/assets/bg/sakura.webp"
-       alt=""
-       width="1920" height="1080"
-       style="object-position: 50% 50%"
-       loading="lazy" decoding="async">
-  <span class="card-cover-veil"></span>
-</div>
-
-
-    <div class="card-body">
-      
-      <div class="card-tags">
-        <a class="pill" href="/tags/mpc/">MPC</a><a class="pill" href="/tags/运动控制/">运动控制</a><a class="pill" href="/tags/优化/">优化</a><a class="pill" href="/tags/python/">Python</a>
-      </div>
-      
-      <h3 class="card-title">MPC 只走第一步，为什么要算第二步？</h3>
-      <p class="card-summary">滑台要走 1 米，每次最多走 60 厘米。拖动上限，看第二步为什么从 18 厘米变成 27 厘米，再用 OSQP 验算。</p>
-      <span class="card-progress" data-card-progress hidden></span>
-      <div class="card-meta">
-        <time datetime="2026-12-13" title="2026 年 12 月 13 日">2026-12-13</time>
-        <span class="sep" aria-hidden="true"></span>
-        <span>6 分钟</span>
-        <span class="card-meta-end">
-  
-  
-  <button type="button" class="card-options" aria-label="更多操作 · MPC 只走第一步，为什么要算第二步？" aria-haspopup="dialog" aria-expanded="false" data-hint="预览与分享">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 </button>
 
@@ -1305,21 +1305,21 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
 
     </div>
   </section>
-  
+
 
   <nav class="post-nav" aria-label="上下篇">
-    
+
     <a class="post-nav-item prev" href="/posts/realtime-control-loop/">
       <span class="dir">← 上一篇</span>
       <span class="t">1 kHz 控制循环里，消失的 270 微秒</span>
     </a>
-    
-    
+
+
     <a class="post-nav-item next" href="/posts/cpp-toolchain/">
       <span class="dir">下一篇 →</span>
       <span class="t">用四个文件试一遍 C++ 的构建和测试</span>
     </a>
-    
+
   </nav>
 </article>
 
@@ -1338,46 +1338,46 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
 </div>
         <div><p class="footer-title">洛叶白</p><p class="footer-tag">中间件 · 运动控制 · 强化学习</p></div>
       </a>
-      
+
       <p class="footer-now"><span class="pulse" aria-hidden="true"></span>轮式双臂机器人（智元 G2）的工业场景落地与工具链</p>
-      
+
 
       <div class="footer-social">
-        
+
         <a class="footer-chip" href="https://github.com/luoyebai" rel="noopener">GitHub</a>
-        
+
         <a class="footer-chip" href="mailto:luoyebai4444@gmail.com" rel="noopener">Gmail</a>
-        
+
       </div>
 
       <dl class="footer-stats">
-        <div><dt>17</dt><dd>篇文章</dd></div>
+        <div><dt>19</dt><dd>篇文章</dd></div>
         <div><dt>19</dt><dd>篇文档</dd></div>
-        <div><dt>5</dt><dd>个项目</dd></div>
+        <div><dt>6</dt><dd>个项目</dd></div>
       </dl>
     </div>
 
     <div class="footer-col">
       <h4>推荐阅读</h4>
-      
+
+      <a class="footer-link" href="/posts/ur5e-moving-obstacles/">
+        <span class="t">挡板移过来了，机械臂该等，还是绕？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+
+      <a class="footer-link" href="/posts/ur5e-rrt-connect/">
+        <span class="t">UR5e 的手腕绕过去了，前臂怎么还会撞？</span>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+
+      </a>
+
       <a class="footer-link" href="/posts/agibot-g2-whole-body-mpc/">
         <span class="t">精灵 G2 把横杆往前送 60 厘米，底盘要动吗？</span>
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
       </a>
-      
-      <a class="footer-link" href="/posts/servoid-position-loop-identification/">
-        <span class="t">ServoID 测到的 15.52 毫秒，都是延迟吗？</span>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 
-      </a>
-      
-      <a class="footer-link" href="/posts/mpc-qp-workshop/">
-        <span class="t">MPC 只走第一步，为什么要算第二步？</span>
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
-
-      </a>
-      
       <a class="footer-more" href="/learning/">探索学习路线 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
 </a>
     </div>
@@ -1387,7 +1387,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
       <nav class="footer-nav" aria-label="页脚导航">
         <a href="/posts/">文章</a><a href="/projects/">项目</a><a href="/docs/">文档</a><a href="/lab/">实验室</a><a href="/graph/">图谱</a><a href="/archive/">归档</a><a href="/links/">链接</a><a href="/about/">关于</a>
         <a href="/tags/">标签</a>
-        
+
       </nav>
     </div>
   </div>
@@ -1439,7 +1439,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
       <section class="set-group">
         <h3>主题</h3>
         <div class="theme-grid">
-          
+
           <button class="theme-card" type="button" data-theme-pick="dusk" title="暮色风车">
             <span class="theme-thumb" style="background-image:url(/assets/bg/dusk.webp)">
               <span class="theme-swatches">
@@ -1448,7 +1448,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">暮色风车</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="neon" title="霓虹机房">
             <span class="theme-thumb" style="background-image:url(/assets/bg/neon.webp)">
               <span class="theme-swatches">
@@ -1457,7 +1457,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">霓虹机房</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="cyber" title="夜城投递">
             <span class="theme-thumb" style="background-image:url(/assets/bg/cyber.webp)">
               <span class="theme-swatches">
@@ -1466,7 +1466,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">夜城投递</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="sakura" title="樱色光爆">
             <span class="theme-thumb" style="background-image:url(/assets/bg/sakura.webp)">
               <span class="theme-swatches">
@@ -1475,7 +1475,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">樱色光爆</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="void" title="虚空龙息">
             <span class="theme-thumb" style="background-image:url(/assets/bg/void.webp)">
               <span class="theme-swatches">
@@ -1484,7 +1484,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">虚空龙息</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mono" title="黑白编辑">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mono.webp)">
               <span class="theme-swatches">
@@ -1493,7 +1493,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">黑白编辑</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="paper" title="留白纸面">
             <span class="theme-thumb" style="background-image:url(/assets/bg/paper.webp)">
               <span class="theme-swatches">
@@ -1502,7 +1502,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">留白纸面</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="alpine" title="远山夜湖">
             <span class="theme-thumb" style="background-image:url(/assets/bg/alpine.webp)">
               <span class="theme-swatches">
@@ -1511,7 +1511,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">远山夜湖</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="moonlit" title="皎月水面">
             <span class="theme-thumb" style="background-image:url(/assets/bg/moonlit.webp)">
               <span class="theme-swatches">
@@ -1520,7 +1520,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">皎月水面</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="comet" title="彗星山晚">
             <span class="theme-thumb" style="background-image:url(/assets/bg/comet.webp)">
               <span class="theme-swatches">
@@ -1529,7 +1529,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">彗星山晚</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="lantern" title="林间提灯">
             <span class="theme-thumb" style="background-image:url(/assets/bg/lantern.webp)">
               <span class="theme-swatches">
@@ -1538,7 +1538,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">林间提灯</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="sketch" title="素描线稿">
             <span class="theme-thumb" style="background-image:url(/assets/bg/sketch.webp)">
               <span class="theme-swatches">
@@ -1547,7 +1547,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">素描线稿</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="manga" title="漫画分格">
             <span class="theme-thumb" style="background-image:url(/assets/bg/manga.webp)">
               <span class="theme-swatches">
@@ -1556,7 +1556,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">漫画分格</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="lumen" title="暖灯夜色">
             <span class="theme-thumb" style="background-image:url(/assets/bg/lumen.webp)">
               <span class="theme-swatches">
@@ -1565,7 +1565,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">暖灯夜色</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="bocchi" title="波奇光晕">
             <span class="theme-thumb" style="background-image:url(/assets/bg/bocchi.webp)">
               <span class="theme-swatches">
@@ -1574,7 +1574,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">波奇光晕</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="vertin" title="维尔汀">
             <span class="theme-thumb" style="background-image:url(/assets/bg/vertin.webp)">
               <span class="theme-swatches">
@@ -1583,7 +1583,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">维尔汀</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mita" title="米塔">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mita.webp)">
               <span class="theme-swatches">
@@ -1592,7 +1592,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">米塔</span>
           </button>
-          
+
           <button class="theme-card" type="button" data-theme-pick="mutsumi" title="清夏">
             <span class="theme-thumb" style="background-image:url(/assets/bg/mutsumi.webp)">
               <span class="theme-swatches">
@@ -1601,7 +1601,7 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
             </span>
             <span class="theme-name">清夏</span>
           </button>
-          
+
         </div>
       </section>
 
@@ -1686,79 +1686,79 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
           <span data-wallpaper-name></span>
           <span data-wallpaper-preview></span>
         </a>
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         <p class="set-note" data-wallpaper-credit="mutsumi" hidden>原画 虎皮玄椒 · 动效 bai22331 · <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3558034522" target="_blank" rel="noopener noreferrer">创意工坊 ↗</a></p>
-        
-        
+
+
         <div class="set-field">
           <span class="set-label">壁纸色调</span>
           <div class="seg" data-seg="bgTone" role="group" aria-label="壁纸色调">
@@ -1869,12 +1869,11 @@ wire <span class="tok-operator">=</span> struct<span class="tok-punct">.</span><
 
 <script type="application/json" id="theme-meta">{"dusk":{"name":"暮色风车","nameEn":"Dusk","swatch":["#ff9d5c","#7aa2ff","#0b1020"],"bg":"assets/bg/dusk.webp","video":"assets/bg/dusk.mp4"},"neon":{"name":"霓虹机房","nameEn":"Neon","swatch":["#c04bff","#22d3ee","#0a0718"],"bg":"assets/bg/neon.webp","video":"assets/bg/neon.mp4"},"cyber":{"name":"夜城投递","nameEn":"Cyber","swatch":["#ff7ab6","#5ee7c4","#141019"],"bg":"assets/bg/cyber.webp","video":"assets/bg/cyber.mp4"},"sakura":{"name":"樱色光爆","nameEn":"Sakura","swatch":["#ff6fa5","#b78bff","#120a14"],"bg":"assets/bg/sakura.webp","video":"assets/bg/sakura.mp4"},"void":{"name":"虚空龙息","nameEn":"Void","swatch":["#579eff","#61d4ff","#080e1b"],"bg":"assets/bg/void.webp","video":"assets/bg/void.mp4"},"mono":{"name":"黑白编辑","nameEn":"Mono","swatch":["#e8e8e8","#9aa0a6","#0c0c0d"],"bg":"assets/bg/mono.webp","video":"assets/bg/mono.mp4"},"paper":{"name":"留白纸面","nameEn":"Paper","swatch":["#17b8a6","#f0a04b","#fbfcfc"],"bg":"assets/bg/paper.webp","video":"assets/bg/paper.mp4"},"alpine":{"name":"远山夜湖","nameEn":"Alpine","swatch":["#5b8dd9","#78d9c8","#0a1220"],"bg":"assets/bg/alpine.webp","video":"assets/bg/alpine.mp4"},"moonlit":{"name":"皎月水面","nameEn":"Moonlit","swatch":["#7fd4f0","#ffd9a0","#050b1c"],"bg":"assets/bg/moonlit.webp","video":"assets/bg/moonlit.mp4"},"comet":{"name":"彗星山晚","nameEn":"Comet","swatch":["#e07a5f","#9b8cff","#1c2242"],"bg":"assets/bg/comet.webp","video":"assets/bg/comet.mp4"},"lantern":{"name":"林间提灯","nameEn":"Lantern","swatch":["#e8a45c","#66d6a8","#141121"],"bg":"assets/bg/lantern.webp","video":"assets/bg/lantern.mp4"},"sketch":{"name":"素描线稿","nameEn":"Sketch","swatch":["#5a6b96","#8a6f52","#1f2024"],"bg":"assets/bg/sketch.webp","video":"assets/bg/sketch.mp4"},"manga":{"name":"漫画分格","nameEn":"Manga","swatch":["#cf4436","#4a6fa8","#242428"],"bg":"assets/bg/manga.webp","video":"assets/bg/manga.mp4"},"lumen":{"name":"暖灯夜色","nameEn":"Lumen","swatch":["#ffbe4d","#7ad3e8","#0d1a28"],"bg":"assets/bg/lumen.webp","video":"assets/bg/lumen.mp4"},"bocchi":{"name":"波奇光晕","nameEn":"Bocchi Halo","swatch":["#eaa5bc","#6acbc9","#101b2d"],"bg":"assets/bg/bocchi.webp","video":"assets/bg/bocchi.mp4"},"vertin":{"name":"维尔汀","nameEn":"Vertin","swatch":["#bd9c7f","#241f90","#0f0e14"],"bg":"assets/bg/vertin.webp","video":"assets/bg/vertin.mp4"},"mita":{"name":"米塔","nameEn":"Mita","swatch":["#6d0b52","#272e75","#010008"],"bg":"assets/bg/mita.webp","video":"assets/bg/mita.mp4"},"mutsumi":{"name":"清夏","nameEn":"Mutsumi","swatch":["#e0bc0c","#93cf91","#2f322d"],"bg":"assets/bg/mutsumi.webp","video":"assets/bg/mutsumi.mp4"}}</script>
 
-<script src="/assets/site.js?v=f7c18efa" defer></script>
-<script src="/assets/library.js?v=f7c18efa" defer></script>
-<script src="/assets/annotation-sync.js?v=f7c18efa" defer></script>
-<script src="/assets/study.js?v=f7c18efa" defer></script>
+<script src="/assets/site.js?v=72951e54" defer></script>
+<script src="/assets/library.js?v=72951e54" defer></script>
+<script src="/assets/annotation-sync.js?v=72951e54" defer></script>
+<script src="/assets/study.js?v=72951e54" defer></script>
 
-<script src="/assets/reading.js?v=f7c18efa" defer></script>
+<script src="/assets/reading.js?v=72951e54" defer></script>
 </body>
 </html>
-
