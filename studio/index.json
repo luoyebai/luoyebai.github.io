@@ -2,11 +2,13 @@
   "schema": 1,
   "release": {
     "kind": "publish",
-    "base": "7fe72da22f6f10da6eedd79d260b929fa691ac54",
-    "id": "f316cc803594412693af906068f74a34",
+    "base": "7d9741fb61e3ed8bd9c37562fe45639703d4ef25",
+    "id": "e7c718f5d9e5498bb5e380128e526fb2",
     "slug": "agibot-g2-whole-body-mpc",
-    "origin": "37a5d582f0c759572bda738a6e9ec2c120a5902c",
-    "removed": []
+    "origin": "665dc4d324dd68294fdbf2e373fa6bdfd5a1b38d",
+    "removed": [
+      "content/posts/ur5e-delay-distance-check.md"
+    ]
   },
   "posts": [
     {
@@ -305,20 +307,6 @@
       "cover": "assets/uploads/gpzko7-gpzko7-996c03172c.webp",
       "blob": "f20a48759b8601cc33ea0536f9e489afa1c5742d",
       "archived": false
-    },
-    {
-      "title": "仿真多算 20 毫秒，手腕又走了多远？",
-      "slug": "ur5e-delay-distance-check",
-      "summary": "在匀速的这一小段，把速度和时间换成同一套单位，算一下手腕的位置。",
-      "date": "2027-01-02",
-      "updated": "",
-      "tags": [
-        "运动规划"
-      ],
-      "featured": false,
-      "cover": "",
-      "blob": "ca866f150dbe8e9cc2286bd62f6b4bbdddb88c21",
-      "archived": true
     },
     {
       "title": "挡板移过来了，机械臂该等，还是绕？",
