@@ -4,6 +4,7 @@ import {scenes,presets,preset,fields,objectKeys,quantise,readState,isPreset,enco
 import {caption,compareTime,describe,at,indexAt,mm,sec,speed,link,csv,download} from './readings.mjs';
 import {drawPlot} from './plot.mjs';
 import {Station} from './view.mjs';
+import {makeShuttle} from './shuttle.mjs';
 
 const $=id=>document.getElementById('ap-'+id);
 const root=$('lab'), all=sel=>[...root.querySelectorAll(sel)];
@@ -37,7 +38,13 @@ const permanent=i=>s.scene!=='avoid'&&(i===0||(s.preset==='gates'&&i===1));
 const objCaption=i=>s.preset==='gates'&&i<2?(i?'后闸 · 移入后停留':'前闸 · 移入后退出'):i===0&&s.scene==='moving'?'移动挡板':i===0&&s.scene==='replan'?'临时挡板':'固定挡板 '+(i+1);
 const formatUnit=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—';
 const station=new Station(root,{
-  select(id) {
+  select(id,position) {
+    if(s.scene==='shuttle'){
+      if(!Number.isInteger(id))return;
+      shuttle.select(id);
+      station.origin=position.slice(0,2).map(x=>x*100);
+      return;
+    }
     play(false);
     if(typeof id==='string'){
       endpoint=id;s.panel='ends';
@@ -48,6 +55,10 @@ const station=new Station(root,{
     sync();
   },
   move(id,dx,dy) {
+    if(s.scene==='shuttle'){
+      shuttle.edit(station.origin[0]+dx,station.origin[1]+dy);
+      return;
+    }
     const point=typeof id==='string';
     const target=point?s:selected(),prefix=point?id:'';
     target[prefix+'x']=quantise(prefix+'x',station.origin[0]+dx);
@@ -58,8 +69,9 @@ const station=new Station(root,{
     clearTimeout(debounce);clearTimeout(timeout);clearTimeout(loading);
     text($('badge'),'松开后重新规划');
   },
-  commit(){s.path='trajectory';compute();}
+  commit(){if(s.scene!=='shuttle'){s.path='trajectory';compute();}}
 });
+const shuttle=makeShuttle({root,station,bar,error:fail,reset:next=>switchScene('shuttle',next)});
 
 function setField(key) {
   const obj=objectKeys.includes(key)?selected():s;
@@ -422,6 +434,10 @@ function compute(time) {
   if(Number.isFinite(time))requestTime=time;
   else if(active())requestTime=current()[0];
   busy();
+  if(s.scene==='shuttle'){
+    try{shuttle.open(s);}catch(err){shuttle.stop();fail(err.message,true);}
+    return;
+  }
   try {query=buildQuery(s);}
   catch(err){fail(err.message);return;}
   loading=setTimeout(()=>{
@@ -450,9 +466,20 @@ function compute(time) {
 }
 function switchScene(id,next){
   if(!scenes.includes(id))return;
+  station.cancelDrag();
+  if(s.scene==='shuttle'||id==='shuttle'){
+    shuttle.stop();resetWorker();play(false);
+    setTrial(false);
+    result=null;query=null;station.row=null;
+  }
   s=next||preset(id);
+  root.dataset.stream=String(id==='shuttle');
+  $('view').setAttribute('aria-label',id==='shuttle'?
+    '实时往返。拖动挡板，或使用挡板位置滑块。拖动空白处转动视角，方向键转动，加减键缩放。':
+    'UR5e 工作台。拖动挡板或 A、B 改变位置，拖动空白处转动视角，方向键转动，加减键缩放。');
   endpoint='s';frame=0;
   text($('results-title'),s.plot==='gap'?'沿途离挡板有多近？':'关节什么时候停下来？');
+  station.driven=id==='shuttle';
   station.look(s.cam);
   sync();
   compute(next?requestTime:0);
@@ -532,6 +559,7 @@ function bind(){
   bindScrubber(plot,()=>!!active()&&!timeline.disabled,t=>seek(indexAt(active().trace,active().finish*t)));
   new ResizeObserver(()=>drawPlot(plot,s,result,frame)).observe(plot);
   watchPalette(()=>{
+    if(s.scene==='shuttle'){shuttle.repaint();return;}
     station.update(s,result,s.path);station.draw();
     drawPlot(plot,s,result,frame);
   });

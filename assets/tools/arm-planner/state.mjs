@@ -1,9 +1,10 @@
 import {arm} from '../kinematics/model.js';
 
-export const scenes=['avoid','moving','replan'];
+export const scenes=['avoid','moving','replan','shuttle'];
 export const presets={
   avoid:[['barrier','一道挡板'],['elbow','只挡手臂'],['corner','两块挡板'],['blocked','堵住终点']],
   moving:[['short','短暂停留'],['long','长时间挡路'],['gates','两道闸门'],['clear','错开到达']],
+  shuttle:[['single','单挡板'],['pair','双挡板']],
   replan:[['early','提前发现'],['late','来不及停'],['aside','路外出现']]
 };
 export const linkNames=['底座','肩部','上臂','前臂','腕部 1','腕部 2','法兰'];
@@ -32,6 +33,15 @@ export function preset(scene,key) {
     policy:'auto',panel:'environment',path:'trajectory',plot:'gap',cam:'iso',shell:false};
   const o=state.obstacles[0];
   switch (selected) {
+    case 'pair':
+    case 'single':
+      state.speed=75;state.rail=85;state.demo=false;
+      Object.assign(o,{x:86,y:0,h:36,w:11,d:14});
+      if(selected==='pair'){
+        o.y=-14;
+        state.obstacles.push({x:83,y:22,h:30,w:10,d:11});
+      }
+      break;
     case 'elbow':Object.assign(o,{x:36,h:56,w:10,d:12});break;
     case 'corner':state.obstacles.push({x:69,y:23,w:12,h:49,d:14});break;
     case 'blocked':Object.assign(o,{x:48,y:40});break;
@@ -66,9 +76,16 @@ export function readState(params) {
   }
   const blocks=params.getAll('box').slice(0,4).map(raw=>raw.split(',')).filter(
     parts=>parts.length===objectKeys.length&&parts.every(p=>p.trim()&&Number.isFinite(Number(p))));
-  if(blocks.length>=(state.preset==='gates'?2:1))state.obstacles=blocks.map(arr=>Object.fromEntries(objectKeys.map((key,i)=>[key,quantise(key,Number(arr[i]))])));
+  const valid=scene==='shuttle'?blocks.length===state.obstacles.length:blocks.length>=(state.preset==='gates'?2:1);
+  if(valid)state.obstacles=blocks.map(arr=>Object.fromEntries(objectKeys.map((key,i)=>[key,quantise(key,Number(arr[i]))])));
   const focus=Number(params.get('active'));
   if (Number.isInteger(focus)&&focus>=0&&focus<state.obstacles.length)state.active=focus;
+  if (scene==='shuttle'){
+    state.demo=state.preset==='single'&&params.get('demo')==='1';
+    if(state.demo)state.obstacles=preset(scene,'single').obstacles;
+    state.rail=Number(params.get('rail'))||85;
+    state.rail=Math.max(30,Math.min(130,Math.round(state.rail/5)*5));
+  }
   return state;
 }
 export function isPreset(state,ref=preset(state.scene,state.preset)) {
@@ -82,9 +99,12 @@ export function encode(state,seconds) {
     if(state[k]!==defaults[k])p.set(k,String(state[k]));
   }
   if(state.shell)p.set('shell','1');
-  if(JSON.stringify(defaults.obstacles)!==JSON.stringify(state.obstacles))
+  if(!state.demo && JSON.stringify(defaults.obstacles)!==JSON.stringify(state.obstacles))
     for(const o of state.obstacles)p.append('box',objectKeys.map(k=>o[k]).join(','));
-  p.set('t',seconds.toFixed(5));
+  if(state.scene==='shuttle'){
+    if(state.demo)p.set('demo','1');
+    if(state.rail!==85)p.set('rail',String(state.rail));
+  }else p.set('t',seconds.toFixed(5));
   return p;
 }
 export const point=(s,which)=>['x','y','z'].map(axis=>s[which+axis]/100);

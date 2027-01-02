@@ -67,6 +67,31 @@ function addTrail(group,trace,color,dash,fade=false) {
   mesh.renderOrder=dash?3:2;
   group.add(mesh);
 }
+// Reuse GPU buffers for both trails while the arm is moving.
+function trailBuffer(scene,color,alpha) {
+  const material=flat(color,{transparent:true,opacity:alpha,depthWrite:false});
+  const line=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,8),material,180);
+  line.frustumCulled=false;
+  line.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  line.visible=false;scene.add(line);
+  const segment=new T.Object3D(),from=new T.Vector3(),to=new T.Vector3(),direction=new T.Vector3();
+  return {line,write(points){
+    line.count=0;
+    for(let i=1;i<points.length;i++){
+      from.fromArray(points[i-1]);to.fromArray(points[i]);
+      direction.subVectors(to,from);
+      const length=direction.length();
+      if(length<.0001)continue;
+      segment.position.copy(from).lerp(to,.5);
+      segment.quaternion.setFromUnitVectors(Y,direction.multiplyScalar(1/length));
+      segment.scale.set(.0038,length+.0007,.0038);segment.updateMatrix();
+      line.setMatrixAt(line.count++,segment.matrix);
+    }
+    line.visible=line.count>0;
+    line.instanceMatrix.needsUpdate=true;
+  }};
+}
+
 function workpiece(parent) {
   const node=new T.Group();
   parent.add(node);
@@ -147,6 +172,9 @@ export class Station {
     world3.add(this.grid);
     this.trails=new T.Group();world3.add(this.trails);
     this.boxes=Array.from({length:4},()=>workpiece(world3));
+    this.ahead=trailBuffer(world3,0x3df0d4,.98);
+    this.behind=trailBuffer(world3,0x6db9ff,.74);
+    this.targets=[];
     this.body=new T.Group();this.body.scale.setScalar(.01);world3.add(this.body);
     this.capsules=new T.Group();world3.add(this.capsules);
     this.links=Array.from({length:10},()=>tube(this.capsules,.03,0x56b9ee));
@@ -186,9 +214,10 @@ export class Station {
     this.mode=mode; this.manual=false;
     const direction=mode==='top'?[.001,0,1]:mode==='side'?[1,0,.17]:[1.56,-.83,.94];
     const target=this.controls.target;
-    target.set(.345,0,mode==='top'?.16:.282);
+    target.set(this.driven?.44:.345,0,mode==='top'?.16:.282);
     const span=Math.max(1.,1.49/this.camera.aspect);
-    this.camera.position.copy(V(direction).normalize().multiplyScalar(1.72*span)).add(target);
+    const distance=this.driven?Math.max(mode==='top'?2.41:2.06,1.81/this.camera.aspect):1.72*span;
+    this.camera.position.copy(V(direction).normalize().multiplyScalar(distance)).add(target);
     this.controls.update();
     this.draw();
   }
@@ -200,6 +229,10 @@ export class Station {
     this.state=s;this.result=result;this.path=path;
     this.preview=false;
     this.objects=world(s);
+    this.ahead.line.visible=this.behind.line.visible=false;
+    for(const ghost of this.targets) ghost.node.visible=false;
+    this.sweep=null;this.past=[];this.next=[];
+    this.driven=s.scene==='shuttle';
     this.light=document.documentElement.dataset.mode==='light';
     this.grid.material.color.setHex(this.light?0x6a809a:0xaccbe6);
     this.grid.material.opacity=this.light?.32:.23;
@@ -220,6 +253,24 @@ export class Station {
       addTrail(this.trails,r.reference.trace,this.trial?color:this.light?0xd43252:0xff7892,true);
     if(r[path]&&['raw','alternative'].includes(path))addTrail(this.trails,r[path].trace,this.light?0x325ac8:0x99aaff,false);
   }
+  stream(tick) {
+    const t=tick.row[0],point=Array.from(tick.row.subarray(1,4));
+    if(!this.past.length || t-this.past.at(-1).time>=.024){
+      this.past.push({time:t,point});
+      while(this.past.length>115 || this.past[0].time<t-2.5)this.past.shift();
+    }
+    this.behind.write(this.past.map(s=>s.point));
+    if(tick.future)this.sweep=tick.future;
+    const next=this.next=[point];
+    for(let i=0;i<this.sweep?.length;i+=4)if(this.sweep[i]>t)
+      next.push(Array.from(this.sweep.subarray(i+1,i+4)));
+    this.ahead.line.material.color.setHex(this.light?0x007561:0x3df0d4);
+    this.behind.line.material.color.setHex(this.light?0x3756ba:0x80beff);
+    this.ahead.write(next);
+    this.objects.forEach((o,i)=>{o.center=tick.positions[i];});
+    this.buttons.forEach((button,i)=>button.classList.toggle('destination',tick.target===i));
+    this.frame(tick.row);
+  }
   frame(row){this.row=row;this.draw();}
   draw(){
     if(!this.state||!this.width||!this.height||this.dead)return;
@@ -235,6 +286,12 @@ export class Station {
       if(!o)continue;
       const danger=unsafe&&row[16]===1&&row[6]+Number(future)===i;
       m.update(o,centerAt(o,t),i===s.active,future&&!i,danger);
+      if(this.driven && this.destinations?.[i]){
+        const dest=this.destinations[i];
+        const ghost=this.targets[i]??(this.targets[i]=workpiece(this.scene));
+        ghost.node.visible=V(dest).distanceToSquared(m.node.position)>.00004;
+        if(ghost.node.visible)ghost.update(o,dest,true,true,false);
+      }
     }
     this.marks.forEach(({group,post},i)=>{
       const p=point(s,i?'g':'s');
@@ -310,7 +367,7 @@ export class Station {
       vector([k*.1,-.9,0],[k*.1,1,0],1,'#8aaac03b');
       vector([-.5,k*.1,0],[1.1,k*.1,0],1,'#8aaac03b');
     }
-    for(const b of this.boxes)if(b.node.visible){
+    for(const b of this.boxes.concat(this.targets))if(b.node.visible){
       const p=b.node.position.toArray(),h=b.body.scale.toArray().map(x=>x/2);
       const pts=Array.from({length:8},(_,i)=>this.project(p.map((x,k)=>x+(i&(1<<k)?1:-1)*h[k])));
       c.fillStyle=b.body.material.opacity<.3?'#ffb55514':'#ffb55566';
@@ -323,6 +380,10 @@ export class Station {
     }
     if(!this.row||!this.result||this.preview)return;
     const r=this.row;
+    if(this.driven){
+      for(const [line,color] of [[this.past.map(x=>x.point),'#719af4'],[this.next,'#13c6a0']])
+        for(let i=1;i<line.length;i++)vector(line[i-1],line[i],2,color);
+    }
     for(const key of this.trial?['reference']:['trajectory','rejectedBrake',...(['alternative','raw'].includes(this.path)?[this.path]:['reference'])]){
       if(key==='reference' && !this.trial && (compareTime(this.state,this.result)||(this.path==='trajectory' && this.result.report.verdict==='clear')))continue;
       const tr=this.result[key]?.trace;
@@ -350,8 +411,8 @@ export class Station {
     const start=e=>{
       if(!this.state||!e.isPrimary||e.button!==0)return;
       const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
-      let id=null,anchor;
-      for(const key of ['s','g']){
+      let id=null,anchor,anchorForDrag;
+      if(!this.driven)for(const key of ['s','g']){
         const p=point(this.state,key),[px,py]=this.project(p);
         if(Math.hypot(px-x,py-20-y)<18||Math.hypot(px-x,py-y)<12){
           id=key;anchor=V(p);break;
@@ -359,12 +420,14 @@ export class Station {
       }
       this.ray.setFromCamera(new T.Vector2(2*x/rect.width-1,1-2*y/rect.height),this.camera);
       if(id===null){
-        const hits=this.ray.intersectObjects(this.boxes.filter(x=>x.node.visible).map(x=>{
+        const hits=this.ray.intersectObjects(this.boxes.concat(this.targets).filter(x=>x.node.visible).map(x=>{
           x.node.updateMatrixWorld(true);
           return x.body;
         }),false);
         if(!hits.length)return;
         id=this.boxes.findIndex(x=>x.body===hits[0].object);
+        if(id===-1){id=this.targets.findIndex(x=>x.body===hits[0].object);anchorForDrag=this.destinations[id];}
+        else anchorForDrag=this.objects[id].center;
         anchor=hits[0].point;
       }
       const plane=new T.Plane(up,-anchor.z);
@@ -375,7 +438,7 @@ export class Station {
       this.controls.enabled=false;
       canvas.setPointerCapture(e.pointerId);
       canvas.classList.add('moving');
-      this.handlers.select(id);
+      this.handlers.select(id,typeof id==='number'?(this.driven?anchorForDrag:this.objects[id].center):null);
     };
     canvas.addEventListener('pointerdown',start,true);
     canvas.addEventListener('pointermove',e=>{
@@ -388,10 +451,10 @@ export class Station {
       this.ray.setFromCamera(new T.Vector2(2*x/b.width-1,1-2*y/b.height),this.camera);
       const v=this.ray.ray.intersectPlane(d.plane,new T.Vector3());
       if(v){
-        d.moved=true;this.preview=true;
+        d.moved=true;this.preview=!this.driven;
         const delta=v.sub(d.origin);
         this.handlers.move(d.id,delta.x*100,delta.y*100);
-        this.draw();
+        if(!this.driven)this.draw();
       }
     },true);
     const finish=e=>{
@@ -418,6 +481,13 @@ export class Station {
       this.camera.position.copy(this.controls.target).add(delta);
       this.controls.update();
     });
+  }
+  cancelDrag(){
+    if(this.drag && this.canvas.hasPointerCapture(this.drag.pointer))
+      this.canvas.releasePointerCapture(this.drag.pointer);
+    this.drag=null;this.controls.enabled=true;this.preview=false;
+    this.canvas.classList.remove('moving');
+    this.buttons.forEach(b=>b.classList.remove('destination'));
   }
   dispose(){
     this.dead=true;

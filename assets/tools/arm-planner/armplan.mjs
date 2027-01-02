@@ -81,9 +81,9 @@ export async function createPlanner({moduleURL,wasmURL}={}) {
   const m=await factory(options);
   const base=m._amp_data()/8;
   const take=n=>m.HEAPF64.slice(base,base+n);
-  let paths=[],dof=0,bodies=0;
+  let paths=[],dof=0,bodies=0,session=0;
   function solve(req) {
-    paths=[];
+    paths=[];session++;
     const data=pack(req);
     m.HEAPF64.set(data,base);
     const count=m._amp_solve(data.length);
@@ -142,5 +142,41 @@ export async function createPlanner({moduleURL,wasmURL}={}) {
     for(let k=0;k<sorted.length;k++) data.set(read(id,sorted[k],capsules),k*stride);
     return {data,stride,begin,finish,dt:extra.length?null:dt,count:sorted.length};
   }
-  return {solve,sample,trace};
+  // One mutable session per module instance. Calling solve() or starting
+  // another loop invalidates every handle to the previous run.
+  function shuttle(req) {
+    const key=++session;
+    paths=[];
+    const data=pack(req);
+    m.HEAPF64.set(data,base);
+    if (!m._amp_loop(data.length)) throw RangeError('Invalid shuttle configuration or obstructed start');
+    const n=req.robot?.joints.length??6, nc=req.robot?.body.length??10;
+    const centres=(req.obstacles??[]).map(o=>Array.from(o.keys?.[0][1]??o.center));
+    const actions=['continue','depart','redirect','brake','wait','reverse','yield'];
+    let version=-1;
+    return {advance(dt,targets=centres,{obstacleSpeed=.85,stopFirst=false}={}) {
+      if (session!==key) throw Error('Expired shuttle');
+      if (!Number.isFinite(dt)||!Number.isFinite(obstacleSpeed)||targets.length!==centres.length)
+        throw RangeError('Invalid tick');
+      const input=[dt,obstacleSpeed,flag(stopFirst)];
+      for (const target of targets)input.push(...vector(target,3));
+      m.HEAPF64.set(input,base);
+      const size=m._amp_tick(input.length),offset=12+3*centres.length;
+      if (size!==offset+20+2*n+8*nc) throw RangeError('Shuttle tick rejected');
+      const out=take(size);
+      const [target,code,limited,blocked,arrivals,redirects,brakes,revision,guards,
+             joinSpeed,finish,legs]=out;
+      const positions=centres.map((_,i)=>Array.from(out.subarray(12+3*i,15+3*i)));
+      for (let i=0;i<targets.length;i++) centres[i]=Array.from(targets[i]);
+      const row=out.subarray(offset);
+      let future=null;
+      if (version!==revision) {
+        future=take(m._amp_future(73));
+        version=revision;
+      }
+      return {target,action:actions[code],limited:!!limited,blocked:!!blocked,arrivals,redirects,brakes,
+              revision,guards,joinSpeed,finish,legs,positions,row,future};
+    }};
+  }
+  return {solve,sample,trace,shuttle};
 }

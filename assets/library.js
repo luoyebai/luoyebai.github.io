@@ -38,7 +38,9 @@
   const stateKey = isLab ? 'lab' : 'library';
   function readCards(root) {
     if (isLab) return Array.from(root.querySelectorAll('[data-group]'), card => ({
-      card, group: card.dataset.group, text: normalize(card.dataset.group + ' ' + card.textContent)
+      card, group: card.dataset.group, kind: card.dataset.entry,
+      text: normalize([card.dataset.group, card.dataset.words, card.dataset.entry === 'direct'
+        ? '独立实验' : card.dataset.entry === 'examples' ? '文内示例' : '本页挑战', card.textContent].join(' '))
     }));
     return Array.from(root.querySelectorAll('article.post-card'), card => ({
       card,
@@ -50,6 +52,7 @@
     }));
   }
   const page = readCards(grid);
+  const sections = grid.querySelectorAll('[data-lab-section]');
   const matches = {
     all: () => true,
     featured: item => item.featured,
@@ -90,7 +93,7 @@
     if (pager) pager.hidden = active && !!all;
     const source = all || page;
     const find = words => source.filter(item =>
-      (isLab ? (filter === 'all' || filter === item.group) : matches[filter](item)) &&
+      (isLab ? (filter === 'all' || filter === item.group || filter === item.kind) : matches[filter](item)) &&
       words.every(word => item.text.includes(word)));
     let items = active ? find(keywords) : page;
     if (!items.length && !isLab && search) {
@@ -99,7 +102,13 @@
     }
     if (searchAll) searchAll.hidden = !search || pending || !keywords.length || !!items.length;
     if (sort && compare[sort.value]) items.sort(compare[sort.value]);
-    if (items.length !== grid.children.length || items.some((item, i) => grid.children[i] !== item.card)) {
+    if (isLab) {
+      const visible = new Set(items);
+      page.forEach(item => { item.card.hidden = !visible.has(item); });
+      sections.forEach(section => {
+        section.hidden = !section.querySelector('[data-group]:not([hidden])');
+      });
+    } else if (items.length !== grid.children.length || items.some((item, i) => grid.children[i] !== item.card)) {
       grid.replaceChildren(...items.map(item => item.card));
     }
     const status = items.length ? '匹配 ' + items.length + (isLab ? ' 个实验' : ' 篇文章')
@@ -123,6 +132,24 @@
     update();
     query.focus({ preventScroll: true });
   });
+  if (isLab) {
+    function reveal(id) {
+      const target = document.getElementById(id);
+      if (id !== 'lab-directory' && !target?.closest('[data-library-grid] [hidden]')) return;
+      filter = 'all';
+      query.value = '';
+      update();
+    }
+    document.querySelectorAll('.lab-shortcuts a[href^="#"]').forEach(link =>
+      link.addEventListener('click', () => reveal(link.hash.slice(1))));
+    addEventListener('hashchange', () => {
+      let id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+      if (!document.getElementById(id)?.closest('[data-library-grid] [hidden]')) return;
+      reveal(id);
+      document.getElementById(id)?.scrollIntoView({ block: 'start' });
+    });
+  }
   const saved = history.state && history.state[stateKey];
   if (saved) {
     if (Array.from(filters).some(button => button.dataset.filter === saved.filter)) filter = saved.filter;

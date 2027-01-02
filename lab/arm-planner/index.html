@@ -17,34 +17,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UR5e 机械臂避障规划 · 洛叶白</title>
-<meta name="description" content="在三维工位放置挡板，让 UR5e 绕行、等待或刹停后重新规划。">
+<meta name="description" content="拖动三维挡板，让 UR5e 在 A、B 之间往返，比较行进中改道和先停再算。">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="UR5e 机械臂避障规划">
-<meta property="og:description" content="在三维工位放置挡板，让 UR5e 绕行、等待或刹停后重新规划。">
+<meta property="og:description" content="拖动三维挡板，让 UR5e 在 A、B 之间往返，比较行进中改道和先停再算。">
 <meta property="og:url" content="https://luoyebai.github.io/lab/arm-planner/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="UR5e 机械臂避障规划">
-<meta name="twitter:description" content="在三维工位放置挡板，让 UR5e 绕行、等待或刹停后重新规划。">
+<meta name="twitter:description" content="拖动三维挡板，让 UR5e 在 A、B 之间往返，比较行进中改道和先停再算。">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/bg/bocchi.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"UR5e 机械臂避障规划","url":"https://luoyebai.github.io/lab/arm-planner/","inLanguage":"zh-CN","description":"在三维工位放置挡板，让 UR5e 绕行、等待或刹停后重新规划。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"UR5e 机械臂避障规划","url":"https://luoyebai.github.io/lab/arm-planner/","inLanguage":"zh-CN","description":"拖动三维挡板，让 UR5e 在 A、B 之间往返，比较行进中改道和先停再算。","image":"https://luoyebai.github.io/assets/bg/bocchi.webp","author":{"@type":"Person","name":"洛叶白"}}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/lab/arm-planner/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=72951e54">
-<link rel="stylesheet" href="/assets/site.css?v=72951e54">
+<link rel="stylesheet" href="/assets/themes.css?v=744a2c43">
+<link rel="stylesheet" href="/assets/site.css?v=744a2c43">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/catalog.css?v=72951e54">
-<link rel="stylesheet" href="/assets/lab-ui.css?v=72951e54">
-<link rel="stylesheet" href="/assets/ui/bench.css?v=72951e54">
-<link rel="stylesheet" href="/assets/ui/select.css?v=72951e54">
-<link rel="stylesheet" href="/assets/tools/arm-planner/lab.css?v=72951e54">
+<link rel="stylesheet" href="/assets/catalog.css?v=744a2c43">
+<link rel="stylesheet" href="/assets/lab-ui.css?v=744a2c43">
+<link rel="stylesheet" href="/assets/ui/bench.css?v=744a2c43">
+<link rel="stylesheet" href="/assets/ui/select.css?v=744a2c43">
+<link rel="stylesheet" href="/assets/tools/arm-planner/lab.css?v=744a2c43">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -201,25 +201,26 @@
 </script>
 
 <script type="importmap">{"imports":{
-  "/assets/ui/lab.js":"/assets/ui/lab.js?v=72951e54",
+  "/assets/ui/lab.js":"/assets/ui/lab.js?v=744a2c43",
 
   "three":"/assets/vendor/three/three.module.min.js",
-  "/assets/vendor/three/OrbitControls.js":"/assets/vendor/three/OrbitControls.js?v=72951e54",
-  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=72951e54",
-  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=72951e54",
-  "/assets/tools/kinematics/model.js":"/assets/tools/kinematics/model.js?v=72951e54",
-  "/assets/tools/kinematics/models.js":"/assets/tools/kinematics/models.js?v=72951e54",
-  "/assets/ui/plot.js":"/assets/ui/plot.js?v=72951e54",
-  "/assets/tools/arm-planner/state.mjs":"/assets/tools/arm-planner/state.mjs?v=72951e54",
-  "/assets/tools/arm-planner/readings.mjs":"/assets/tools/arm-planner/readings.mjs?v=72951e54",
-  "/assets/tools/arm-planner/plot.mjs":"/assets/tools/arm-planner/plot.mjs?v=72951e54",
-  "/assets/tools/arm-planner/view.mjs":"/assets/tools/arm-planner/view.mjs?v=72951e54"
+  "/assets/vendor/three/OrbitControls.js":"/assets/vendor/three/OrbitControls.js?v=744a2c43",
+  "/assets/vendor/three/loaders/GLTFLoader.js":"/assets/vendor/three/loaders/GLTFLoader.js?v=744a2c43",
+  "/assets/vendor/three/utils/BufferGeometryUtils.js":"/assets/vendor/three/utils/BufferGeometryUtils.js?v=744a2c43",
+  "/assets/tools/kinematics/model.js":"/assets/tools/kinematics/model.js?v=744a2c43",
+  "/assets/tools/kinematics/models.js":"/assets/tools/kinematics/models.js?v=744a2c43",
+  "/assets/ui/plot.js":"/assets/ui/plot.js?v=744a2c43",
+  "/assets/tools/arm-planner/state.mjs":"/assets/tools/arm-planner/state.mjs?v=744a2c43",
+  "/assets/tools/arm-planner/readings.mjs":"/assets/tools/arm-planner/readings.mjs?v=744a2c43",
+  "/assets/tools/arm-planner/plot.mjs":"/assets/tools/arm-planner/plot.mjs?v=744a2c43",
+  "/assets/tools/arm-planner/shuttle.mjs":"/assets/tools/arm-planner/shuttle.mjs?v=744a2c43",
+  "/assets/tools/arm-planner/view.mjs":"/assets/tools/arm-planner/view.mjs?v=744a2c43"
 }}</script>
 <header class="list-head catalog-head">
   <div>
     <a class="back" href="/lab/">← 返回实验室</a>
     <h1>UR5e 机械臂避障规划</h1>
-    <p>从 A 移到 B。拖动挡板，看看机械臂什么时候绕行，什么时候等一等更快。</p>
+    <p>拖动挡板，看看机械臂怎样绕行。选「实时往返」，让它边走边改道。</p>
   </div>
 
 </header>
@@ -234,6 +235,8 @@
       <button type="button" data-scene="moving">移动障碍</button>
 
       <button type="button" data-scene="replan">途中重规划</button>
+
+      <button type="button" data-scene="shuttle">实时往返</button>
 
     </div>
     <div class="kv-actions">
@@ -270,7 +273,13 @@
           </div>
           <div id="ap-loading" role="status">加载 UR5e 和规划器…</div>
         </div>
-        <div class="ap-player">
+        <div class="ap-stream-player ap-stream">
+          <button class="btn primary small" type="button" id="ap-hold">暂停</button>
+          <output id="ap-elapsed">0.00 s</output>
+          <span id="ap-direction">前往 B</span>
+          <button type="button" class="ui-action" id="ap-pace">1×</button>
+        </div>
+        <div class="ap-player ap-once">
           <button class="btn small primary" id="ap-play" type="button" disabled>播放</button>
           <button class="ui-action" type="button" id="ap-prev" aria-label="后退一帧" disabled>−</button>
           <input id="ap-time" type="range" aria-label="回放时间" min="0" max="1" value="0" step="1" disabled>
@@ -281,11 +290,33 @@
         <div class="ap-metrics lab-metrics">
           <div><span>当前间隙</span><b id="ap-gap">—</b></div>
           <div><span>最近部位</span><b id="ap-link">—</b></div>
-          <div><span>等待时间</span><b id="ap-wait">—</b></div>
-          <div><span id="ap-end-label">到达时间</span><b id="ap-end">—</b></div>
+          <div class="ap-stream"><span>行进中改道</span><b id="ap-switches">0 次</b></div>
+          <div class="ap-stream"><span>到达端点</span><b id="ap-arrivals">0 次</b></div>
+          <div class="ap-once"><span>等待时间</span><b id="ap-wait">—</b></div>
+          <div class="ap-once"><span id="ap-end-label">到达时间</span><b id="ap-end">—</b></div>
         </div>
       </div>
-      <section class="kv-controls lab-controls ap-controls" aria-label="规划设置">
+      <section class="kv-controls lab-controls ap-controls ap-stream" aria-label="实时工位">
+  <div class="ui-segment" id="ap-cell" role="group" aria-label="重新布置工位">
+    <button type="button" data-cell="single" aria-pressed="true">单挡板</button>
+    <button type="button" data-cell="pair" aria-pressed="false">双挡板</button>
+  </div>
+  <div class="ap-stream-intro">
+    <h2>拖动橙色挡板</h2>
+    <p>不用松手，手臂会边走边改道。虚框是你指的位置，实心挡板按设定速度追过去。</p>
+  </div>
+  <div id="ap-pick" class="ui-segment" role="group" aria-label="选择要移动的挡板" hidden></div>
+  <div class="ap-places" role="group" aria-label="移动所选挡板">
+    <button class="ui-action" type="button" data-place="route">挡住中间</button>
+    <button class="ui-action" type="button" data-place="goal">挡住终点</button>
+    <button class="ui-action" type="button" data-place="out">移开</button>
+  </div>
+  <div class="ap-fields" id="ap-drag-fields"></div>
+  <button class="btn primary small" id="ap-script" type="button">演示一次改道</button>
+  <p class="ap-stream-note">切换工位或演示会从 A 重新出发。拖动或点上方按钮可随时接手。</p>
+</section>
+
+      <section class="kv-controls lab-controls ap-controls ap-once" aria-label="规划设置">
         <div class="ui-segment" id="ap-panels" role="group" aria-label="参数分类">
           <button type="button" data-panel="environment" aria-pressed="true">工位</button>
           <button type="button" data-panel="ends" aria-pressed="false">起终点</button>
@@ -331,7 +362,32 @@
       <b id="ap-outcome">正在规划</b><span id="ap-explain">参数更改后自动重算。拖动空白处可转动视角。</span>
       <button type="button" id="ap-retry" class="ui-action" hidden>重新加载</button>
     </div>
-    <section class="ap-results" aria-labelledby="ap-results-title">
+    <section class="ap-results ap-stream" aria-labelledby="ap-stream-title">
+  <div class="ap-line ap-report-title">
+    <h2 id="ap-stream-title">这次绕行，停过几次？</h2>
+    <div class="ui-segment" id="ap-reading" role="group" aria-label="实时曲线">
+      <button type="button" data-reading="speed" aria-pressed="true">关节速率</button>
+      <button type="button" data-reading="gap" aria-pressed="false">间隙</button>
+    </div>
+  </div>
+  <table class="ap-score" aria-label="相同挡板指令下的两种规划策略">
+    <thead><tr><th scope="col">策略</th><th scope="col">首次到 B</th><th scope="col">到达</th><th scope="col">制动</th><th scope="col">当前间隙</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">边走边改</th><td id="ap-f-first">—</td><td id="ap-f-arr">0</td><td id="ap-f-stop">0</td><td id="ap-f-gap">—</td></tr>
+      <tr><th scope="row">先停再算</th><td id="ap-b-first">—</td><td id="ap-b-arr">0</td><td id="ap-b-stop">0</td><td id="ap-b-gap">—</td></tr>
+    </tbody>
+  </table>
+
+  <canvas id="ap-roll" role="img" aria-label="两种策略最近 8 秒的关节速率"></canvas>
+  <p id="ap-last">等待第一次改道。</p>
+  <p>三维画面显示第一组。两组都从 A 出发，收到相同的挡板指令。每到一端记一次，正常掉头不计入制动。挡板若会穿过手臂，各组会独立限制它的移动。</p>
+  <div class="ap-line ap-stream-tools">
+    <button class="ap-link" type="button" id="ap-record">导出最近 30 秒 CSV</button>
+    <a class="ap-link" href="#ap-stage">回到机械臂</a>
+  </div>
+</section>
+
+    <section class="ap-results ap-once" aria-labelledby="ap-results-title">
       <div class="ap-line ap-report-title">
         <h2 id="ap-results-title">沿途离挡板有多近？</h2>
         <div class="ui-segment" role="group" id="ap-plots" aria-label="曲线类型">
@@ -384,10 +440,16 @@
     <div><h3>从哪里重新出发？</h3><p>若某个关节以 <span class="math-wrap"><span class="math-inline" data-tex="v">v</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 运动，用恒定减速度在 <span class="math-wrap"><span class="math-inline" data-tex="T">T</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span> 秒内停下，期间还会转过 <span class="math-wrap"><span class="math-inline" data-tex="vT/2">vT/2</span><button class="math-copy" type="button" data-math-copy aria-label="复制 LaTeX 公式" title="复制 LaTeX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg><span data-copy-label>复制 LaTeX</span></button></span>。这里所有关节共用一段刹停时间，由最晚能停下的那根轴决定。</p>
 <p>反应、刹车和停留都要通过检查。无法确认时只展示原路预览。</p></div>
   </section>
+  <section class="lab-guide lab-columns ui-panel" data-guide="shuttle" hidden>
+    <div><h2>拖动时看哪里？</h2><ol><li>按「演示一次改道」，看青色曲线。手臂在动时，挡板从外侧移到路线中间。</li><li>按「挡住终点」，再按「移开」。手臂需要等的时候会减速，路通了会自己继续。</li><li>试试「双挡板」。直接拖动任意一块，或选中它再用滑块微调。拖空白处旋转视角。</li></ol>
+      <a class="more" href="/posts/ur5e-moving-obstacles/#能不能边走边改道">边走边改道，速度怎么接？ →</a></div>
+    <div><h3>为什么有时还会停？</h3><p>每次换路都保留此刻的关节角和速度。新路线要满足关节限位、速度和加速度限制，还要保证中间的连杆也有间隙。</p>
+<p>如果找不到能接上的路，就试着减速停下或先让开。连这两种办法都不够时，挡板只走到可以验证的位置。这里模拟的是受约束的工位，鼠标不能把物体瞬移进机械臂。</p></div>
+  </section>
   <p class="ap-caution">用胶囊体近似连杆，检查非相邻连杆、台面和挡板。未模拟负载、跟踪误差或感知噪声，结果不可直接下发真机。 <a href="/projects/arm-motion-planner/">如何换成自己的机械臂 →</a></p>
 </section>
-<script defer src="/assets/tools/embed.js?v=72951e54"></script>
-<script type="module" src="/assets/tools/arm-planner/app.mjs?v=72951e54"></script>
+<script defer src="/assets/tools/embed.js?v=744a2c43"></script>
+<script type="module" src="/assets/tools/arm-planner/app.mjs?v=744a2c43"></script>
 </main>
 
 <footer class="footer">
@@ -938,9 +1000,9 @@
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=72951e54" defer></script>
-<script src="/assets/math.js?v=72951e54" defer></script>
+<script src="/assets/site.js?v=744a2c43" defer></script>
+<script src="/assets/math.js?v=744a2c43" defer></script>
 
-<script src="/assets/reading.js?v=72951e54" defer></script>
+<script src="/assets/reading.js?v=744a2c43" defer></script>
 </body>
 </html>

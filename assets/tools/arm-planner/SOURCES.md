@@ -22,4 +22,6 @@ python tools/sync-arm-planner.py --from-build ../arm-motion-planner
 node --test tools/test-arm-planner.mjs
 ```
 
-`state.mjs` 负责从厘米、毫米和百分比换算到 m、rad、s。导出 JSON 可以直接交给源码库的 `web/replay.mjs`。导出的 CSV 里 `trajectory` 是规划结果，`reference`、`raw` 用于对照，`alternative` 是另一种可行时序，`rejectedBrake` 是没有通过的刹车预演。先读 `status`，只有 `ok` 表示到达目标。
+`state.mjs` 负责从厘米、毫米和百分比换算到 m、rad、s。前三个场景导出的 JSON 可以直接交给源码库的 `web/replay.mjs`。导出的 CSV 里 `trajectory` 是规划结果，`reference`、`raw` 用于对照，`alternative` 是另一种可行时序，`rejectedBrake` 是没有通过的刹车预演。先读 `status`，只有 `ok` 表示到达目标。
+
+实时往返使用 `shuttle-worker.mjs`。两个独立的规划器实例同时推进 10 ms，收到同一组挡板目标。导出最近 30 秒的 CSV 时，`requested` 列记录目标，`flow`、`stop` 分别记录边走边改和先停再算两组的实际状态。`limited` 标记挡板保护。挡板移动受限时应分别核对两组实际位置。完整用例和独立复查见[实时往返记录](https://github.com/luoyebai/arm-motion-planner/blob/main/results/README.md#实时往返)。

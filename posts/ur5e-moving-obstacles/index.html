@@ -17,31 +17,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>挡板移过来了，机械臂该等，还是绕？ · 洛叶白</title>
-<meta name="description" content="等 0.7 秒再出发，比直接绕行早到 0.4 秒。再加一道占住起点的闸门，最后自己选个时刻放下挡板，看手腕还停不停得住。">
+<meta name="description" content="先试两道会动的闸门，再趁 UR5e 往返时拖动挡板。同样的动作，一次停下来再算，一次边走边改道，差了多久？">
 <meta name="author" content="洛叶白">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080e1b">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="洛叶白">
 <meta property="og:title" content="挡板移过来了，机械臂该等，还是绕？">
-<meta property="og:description" content="等 0.7 秒再出发，比直接绕行早到 0.4 秒。再加一道占住起点的闸门，最后自己选个时刻放下挡板，看手腕还停不停得住。">
+<meta property="og:description" content="先试两道会动的闸门，再趁 UR5e 往返时拖动挡板。同样的动作，一次停下来再算，一次边走边改道，差了多久？">
 <meta property="og:url" content="https://luoyebai.github.io/posts/ur5e-moving-obstacles/">
 <meta property="og:image" content="https://luoyebai.github.io/assets/paper/arm-planner/gates.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="挡板移过来了，机械臂该等，还是绕？">
-<meta name="twitter:description" content="等 0.7 秒再出发，比直接绕行早到 0.4 秒。再加一道占住起点的闸门，最后自己选个时刻放下挡板，看手腕还停不停得住。">
+<meta name="twitter:description" content="先试两道会动的闸门，再趁 UR5e 往返时拖动挡板。同样的动作，一次停下来再算，一次边走边改道，差了多久？">
 <meta name="twitter:image" content="https://luoyebai.github.io/assets/paper/arm-planner/gates.webp">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"挡板移过来了，机械臂该等，还是绕？","url":"https://luoyebai.github.io/posts/ur5e-moving-obstacles/","inLanguage":"zh-CN","description":"等 0.7 秒再出发，比直接绕行早到 0.4 秒。再加一道占住起点的闸门，最后自己选个时刻放下挡板，看手腕还停不停得住。","image":"https://luoyebai.github.io/assets/paper/arm-planner/gates.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"挡板移过来了，机械臂该等，还是绕？","mainEntityOfPage":"https://luoyebai.github.io/posts/ur5e-moving-obstacles/","keywords":["机械臂","运动规划","运动控制","MuJoCo"],"timeRequired":"PT7M","datePublished":"2027-01-02","dateModified":"2027-01-02"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","name":"挡板移过来了，机械臂该等，还是绕？","url":"https://luoyebai.github.io/posts/ur5e-moving-obstacles/","inLanguage":"zh-CN","description":"先试两道会动的闸门，再趁 UR5e 往返时拖动挡板。同样的动作，一次停下来再算，一次边走边改道，差了多久？","image":"https://luoyebai.github.io/assets/paper/arm-planner/gates.webp","author":{"@type":"Person","name":"洛叶白"},"headline":"挡板移过来了，机械臂该等，还是绕？","mainEntityOfPage":"https://luoyebai.github.io/posts/ur5e-moving-obstacles/","keywords":["机械臂","运动规划","运动控制","MuJoCo"],"timeRequired":"PT9M","datePublished":"2027-01-02","dateModified":"2027-01-02"}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="canonical" href="https://luoyebai.github.io/posts/ur5e-moving-obstacles/">
 <link rel="icon" href="/assets/images/blog-icon.png" type="image/png" sizes="240x240">
 
-<link rel="stylesheet" href="/assets/themes.css?v=72951e54">
-<link rel="stylesheet" href="/assets/site.css?v=72951e54">
+<link rel="stylesheet" href="/assets/themes.css?v=744a2c43">
+<link rel="stylesheet" href="/assets/site.css?v=744a2c43">
 
 <noscript><style>.boot{display:none !important}</style></noscript>
-<link rel="stylesheet" href="/assets/library.css?v=72951e54">
-<link rel="stylesheet" href="/assets/study.css?v=72951e54">
+<link rel="stylesheet" href="/assets/library.css?v=744a2c43">
+<link rel="stylesheet" href="/assets/study.css?v=744a2c43">
 
 
 <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
@@ -224,7 +224,7 @@
 
 
       <h1 class="phero-title">挡板移过来了，机械臂该等，还是绕？</h1>
-      <p class="phero-lede">等 0.7 秒再出发，比直接绕行早到 0.4 秒。再加一道占住起点的闸门，最后自己选个时刻放下挡板，看手腕还停不停得住。</p>
+      <p class="phero-lede">先试两道会动的闸门，再趁 UR5e 往返时拖动挡板。同样的动作，一次停下来再算，一次边走边改道，差了多久？</p>
 
       <div class="phero-meta">
         <span class="meta-item">
@@ -237,7 +237,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
           </svg>
-          7 分钟
+          9 分钟
         </span>
 
         <span class="meta-item muted">更新于 <time datetime="2027-01-02" title="2027 年 1 月 2 日">2027-01-02</time></span>
@@ -255,7 +255,7 @@
                   aria-controls="toc-list" aria-label="折叠或展开目录">
             <span class="toc-title">目录</span>
             <span class="toc-current" data-toc-current aria-hidden="true"></span>
-            <span class="toc-count">5 节</span>
+            <span class="toc-count">7 节</span>
             <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round"/>
@@ -263,7 +263,7 @@
           </button>
           <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
         </div>
-        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#先留一道门谁先到-b">先留一道门，谁先到 B？</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#为什么等-070-秒就够了">为什么等 0.70 秒就够了？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#在起点等会被后面那扇门撞到">在起点等，会被后面那扇门撞到</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#走到半路才看见来得及停吗">走到半路才看见，来得及停吗？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#如果要接到自己的程序里">如果要接到自己的程序里</a></div></li></ul></div>
+        <div id="toc-list"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#先留一道门谁先到-b">先留一道门，谁先到 B？</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#为什么等-070-秒就够了">为什么等 0.70 秒就够了？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#在起点等会被后面那扇门撞到">在起点等，会被后面那扇门撞到</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#走到半路才看见来得及停吗">走到半路才看见，来得及停吗？</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#能不能边走边改道">能不能边走边改道？</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#路从哪儿接上">路从哪儿接上？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#如果要接到自己的程序里">如果要接到自己的程序里</a></div></li></ul></div>
       </nav>
     </aside>
 
@@ -280,7 +280,7 @@
                   stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </summary>
-        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#先留一道门谁先到-b">先留一道门，谁先到 B？</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#为什么等-070-秒就够了">为什么等 0.70 秒就够了？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#在起点等会被后面那扇门撞到">在起点等，会被后面那扇门撞到</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#走到半路才看见来得及停吗">走到半路才看见，来得及停吗？</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#如果要接到自己的程序里">如果要接到自己的程序里</a></div></li></ul></nav>
+        <nav aria-label="本页目录"><ul class="toc-list"><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#先留一道门谁先到-b">先留一道门，谁先到 B？</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#为什么等-070-秒就够了">为什么等 0.70 秒就够了？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#在起点等会被后面那扇门撞到">在起点等，会被后面那扇门撞到</a></div></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#走到半路才看见来得及停吗">走到半路才看见，来得及停吗？</a></div></li><li class="toc-item toc-l2 has-kids"><div class="toc-row"><button class="toc-node" type="button" data-toc-node aria-expanded="true" aria-label="折叠这一节"><svg class="toc-caret-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a href="#能不能边走边改道">能不能边走边改道？</a></div><ul class="toc-list"><li class="toc-item toc-l3"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#路从哪儿接上">路从哪儿接上？</a></div></li></ul></li><li class="toc-item toc-l2"><div class="toc-row"><span class="toc-dot" aria-hidden="true"></span><a href="#如果要接到自己的程序里">如果要接到自己的程序里</a></div></li></ul></nav>
       </details>
 
 
@@ -302,13 +302,18 @@
             </a></li>
             <li><a href="#走到半路才看见来得及停吗">
               <span class="study-num" aria-hidden="true">03</span>
-              <span class="study-topic">走到半路才看见，来得及停吗？</span><span class="study-time">约 3 分钟</span>
+              <span class="study-topic">走到半路才看见，来得及停吗？</span><span class="study-time">约 2 分钟</span>
               <span class="study-abstract">换到「途中重规划」。</span>
             </a></li>
-            <li><a href="#如果要接到自己的程序里">
+            <li><a href="#能不能边走边改道">
               <span class="study-num" aria-hidden="true">04</span>
+              <span class="study-topic">能不能边走边改道？</span><span class="study-time">约 2 分钟</span>
+              <span class="study-abstract">你端着一杯水往右走，旁边有人把纸箱推了过来。</span>
+            </a></li>
+            <li><a href="#如果要接到自己的程序里">
+              <span class="study-num" aria-hidden="true">05</span>
               <span class="study-topic">如果要接到自己的程序里</span><span class="study-time">约 1 分钟</span>
-              <span class="study-abstract">实验里的临时挡板代表一次新的环境观测，发现后位置固定。</span>
+              <span class="study-abstract">「途中重规划」里的临时挡板只出现一次。</span>
             </a></li>
           </ol>
         </details>
@@ -318,8 +323,8 @@
       <div class="prose"><p>电梯门快关上了，你推着小车要过去。知道门过两秒会开，可以在门口等一等。如果背后还有一扇门也要关，就得先往前挪，找个两边都碰不到的位置停下。</p>
 <p>我把这两扇门搬到了 UR5e 的工作台上。图里左边那块已经占住了起点 A，右边这块还没让开。手腕夹在中间，离最近的挡板只剩 34 毫米。</p>
 <p><img src="/assets/paper/arm-planner/gates-top.webp" alt="从上面看第 2 秒，后闸已经占据 A，机械臂停在前后两道闸门中间，等待前闸打开。" loading="lazy" decoding="async"></p>
-<p>可以先<a href="/lab/arm-planner/?scene=moving&amp;preset=gates&amp;t=2#ap-stage">看看它停在哪儿</a>。这个实验要分开想两件事。</p>
-<ul><li><strong>提前知道挡板怎么走</strong>，就把机械臂和挡板放在同一条时间轴上，算什么时候走得通。</li><li><strong>机械臂动起来才发现挡板</strong>，先要知道它刹车时还会往前走多远。这一段过不去，后面规划出再好的路也接不上。</li></ul>
+<p>可以先<a href="/lab/arm-planner/?scene=moving&amp;preset=gates&amp;t=2#ap-stage">看看它停在哪儿</a>。这回有三种玩法。</p>
+<ul><li><strong>提前知道挡板怎么走</strong>，就把机械臂和挡板放在同一条时间轴上，算什么时候走得通。</li><li><strong>机械臂动起来才发现挡板</strong>，先要知道它刹车时还会往前走多远。这一段过不去，后面规划出再好的路也接不上。</li><li><strong>想自己动手</strong>，直接<a href="#能不能边走边改道">拖动往返路上的挡板</a>。试着一边挪，一边看关节速度有没有降到零。</li></ul>
 <h2 id="先留一道门谁先到-b">先留一道门，谁先到 B？<a class="heading-anchor" href="#先留一道门谁先到-b" aria-label="锚点">#</a></h2>
 <p>选「短暂停留」，点播放。粉色小圆点沿着原来的路走，代表一开始就出发的法兰中心。看第 1.10 秒，挡板刚移到最里面。小圆点已经到了挡板旁边，真正的手腕还在左边。</p>
 <section class="mujoco-embed lab-embed" data-lab-tool="moving" aria-label="移动障碍"><div class="mujoco-embed-intro"><span class="mujoco-tag">ROBOT LAB · 交互实验</span><h3>移动障碍</h3><div class="mujoco-embed-actions"><button type="button" data-lab-load>加载实验</button><a href="/lab/arm-planner/?scene=moving" data-lab-link="moving" target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">点击加载后即可在这里调节参数，观察变化。</p></div><div data-lab-mount hidden></div><button class="mujoco-unload" type="button" data-lab-unload hidden>关闭实验并释放资源</button></section>
@@ -373,10 +378,26 @@
 </details>
 <p>左边这次能刹住。程序在停下的姿势留出 150 毫秒给重新规划，约第 0.975 秒再出发，到 B 一共用了 4.32 秒。这个 150 毫秒是我给实验设的时间预算，实际求解耗时可以展开「本次求解和关节读数」查看。</p>
 <p>最后点「我来放挡板」。机械臂会以四分之一速度走原路。等它动起来，再点「放下挡板」。试着在<a href="/lab/arm-planner/?scene=replan&amp;preset=late&amp;plot=speed&amp;t=0.60#ap-stage">第 0.60 秒</a>附近放下，然后只把反应延迟从 100 毫秒调到 0，看看结果变不变。</p>
+<h2 id="能不能边走边改道">能不能边走边改道？<a class="heading-anchor" href="#能不能边走边改道" aria-label="锚点">#</a></h2>
+<p>你端着一杯水往右走，旁边有人把纸箱推了过来。离得还远，手往上一抬就过去了。非要先把手停住，再抬起来吗？</p>
+<p>让 UR5e 从 A 走到 B，再原路往回走。点一次「演示一次改道」，我把推纸箱的动作写成了同一组指令，分给两台虚拟机械臂。<strong>第 0.35 秒，挡板开始往里走。</strong> 对照一下图下方的两条速度曲线。</p>
+<section class="mujoco-embed lab-embed" data-lab-tool="shuttle" aria-label="实时往返"><div class="mujoco-embed-intro"><span class="mujoco-tag">ROBOT LAB · 交互实验</span><h3>实时往返</h3><div class="mujoco-embed-actions"><button type="button" data-lab-load>加载实验</button><a href="/lab/arm-planner/?scene=shuttle" data-lab-link="shuttle" target="_blank" rel="noopener">独立打开 ↗</a></div><p class="mujoco-embed-note">点击加载后即可在这里调节参数，观察变化。</p></div><div data-lab-mount hidden></div><button class="mujoco-unload" type="button" data-lab-unload hidden>关闭实验并释放资源</button></section>
+<div class="table-wrap" tabindex="0" role="region" aria-label="表格，可横向滚动"><table>
+<thead><tr><th>怎么走</th><th>看第 0.53 秒附近</th><th style="text-align:right">第一次到 B</th></tr></thead>
+<tbody>
+<tr><td>先停再算</td><td>虚线落到谷底，又从头加速</td><td style="text-align:right">2.70 秒</td></tr>
+<tr><td>边走边改</td><td>实线还在往上走，手腕已经开始绕</td><td style="text-align:right">2.56 秒</td></tr>
+</tbody></table></div>
+<p>这次省了 <strong>0.14 秒</strong>。把挡板放到别处，结果也会变。两次都没限制挡板移动，用的关节速度上限也一样。</p>
+<h3 id="路从哪儿接上">路从哪儿接上？<a class="heading-anchor" href="#路从哪儿接上" aria-label="锚点">#</a></h3>
+<p>点<a href="/lab/arm-planner/?scene=shuttle&amp;demo=1#ap-stage">斜视演示</a>。绿线是准备走的路，蓝线是已经走过的路。用鼠标把挡板拉到绿线上，手先别松，继续往旁边拖。</p>
+<ol><li><strong>旧路还能走吗？</strong> 按照挡板现在的位置、移动速度和你拖到的地方，检查剩下的路线。能过就继续走，手指抖了一下也不用重算。</li><li><strong>从现在这个姿势接。</strong> 第 0.35 秒，转得最快的关节还有 0.462 rad/s。把这个速度也交给下一段，手就能顺势抬起来。要是只交出关节角，下一段又从零速出发，接头处就会顿一下。</li><li><strong>绕行也得检查整条手臂。</strong> 先试着直接接到 B，再试着加个弯。每一段都要查连杆、关节速度和加速度。太晚了，连拐弯的余地都没有，就得减速或让行。</li></ol>
+<p>再试一次，刚离开 A 就点「挡住终点」。这回即使能绕开纸箱，<strong>要放杯子的地方也被占了</strong>。等它停下，点「移开」，看看它会不会自己接着走。</p>
+<p>虚框是你要把挡板拖到的地方，实心才是它现在的位置。如果直接推过去会穿进手臂，实验会限制挡板的移动。两组各自检查，实心挡板就可能走到不同的位置。想核对时，导出最近 30 秒的 CSV，先看 <code>limited_flow</code> 和 <code>limited_stop</code>。有一个为 1，那一刻两组收到的指令相同，实际障碍的位置未必相同。</p>
 <h2 id="如果要接到自己的程序里">如果要接到自己的程序里<a class="heading-anchor" href="#如果要接到自己的程序里" aria-label="锚点">#</a></h2>
-<ul><li><strong>已知轨迹</strong>。给挡板几个「时间、位置」的关键帧。规划器分别试着给原路排时间、绕开受阻处，再按真实的挡板位置复查。只在试过的候选里选先到的那条。</li><li><strong>新观测</strong>。用新环境检查原路剩下的部分。还能走就接着走。需要停，就保留已经走过的部分，从算出来的停稳姿势重新规划。</li><li><strong>复现</strong>。在实验底部导出 JSON，用<a href="https://github.com/luoyebai/arm-motion-planner#replay" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>仓库里的回放工具</a>重算。如果想比较时间维度的其他做法，可以看<a href="https://github.com/luoyebai/arm-motion-planner/blob/main/docs/survey.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>方案调研</a>里的 ST-RRT* 和 SIPP。</li></ul>
-<p>实验里的临时挡板代表一次新的环境观测，发现后位置固定。模型没有接入相机、负载或电机反馈。刹车曲线也只按给定的关节限值推算，这些结果适合在仿真里比较，不能作为真机停车距离的依据。</p></div>
-      <script type="application/json" id="study-data">{"examples":{},"symbols":{},"anchors":["先留一道门谁先到-b","在起点等会被后面那扇门撞到","走到半路才看见来得及停吗","如果要接到自己的程序里"]}</script>
+<ul><li><strong>已知轨迹</strong>。给挡板几个「时间、位置」的关键帧。规划器分别试着给原路排时间、绕开受阻处，再按真实的挡板位置复查。只在试过的候选里选先到的那条。</li><li><strong>途中只来一次新观测</strong>。用新环境检查原路剩下的部分。还能走就接着走。需要停，就保留已经走过的部分，从算出来的停稳姿势重新规划。</li><li><strong>连续拖动</strong>。用 <a href="https://github.com/luoyebai/arm-motion-planner/blob/main/include/armplan/shuttle.hpp" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>Shuttle</a> 保存当下的姿势、速度和剩余路线。网页每 10 毫秒仿真时间推进一步，改道时接上关节位置和速度，加速度允许在限值内变化。</li><li><strong>复现</strong>。前两个场景可以在实验底部导出 JSON，用<a href="https://github.com/luoyebai/arm-motion-planner#replay" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>仓库里的回放工具</a>重算。如果想比较时间维度的其他做法，可以看<a href="https://github.com/luoyebai/arm-motion-planner/blob/main/docs/survey.md" target="_blank" rel="noopener" class="site-link" data-site="github.com"><svg class="site-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#site-github"/></svg>方案调研</a>里的 ST-RRT* 和 SIPP。</li></ul>
+<p>「途中重规划」里的临时挡板只出现一次。「实时往返」里的挡板可以一直拖，程序只知道你这次指向哪里。模型没有接入相机、负载或电机反馈。刹车曲线也只按给定的关节限值推算，这些结果适合在仿真里比较，不能作为真机停车距离的依据。</p></div>
+      <script type="application/json" id="study-data">{"examples":{},"symbols":{},"anchors":["先留一道门谁先到-b","在起点等会被后面那扇门撞到","走到半路才看见来得及停吗","能不能边走边改道","如果要接到自己的程序里"]}</script>
 
       <div class="post-end">
         <span class="end-mark" aria-hidden="true">◆</span>
@@ -1119,13 +1140,13 @@
 <script defer src="/assets/vendor/katex/katex.min.js"></script>
 
 
-<script src="/assets/site.js?v=72951e54" defer></script>
-<script src="/assets/library.js?v=72951e54" defer></script>
-<script src="/assets/annotation-sync.js?v=72951e54" defer></script>
-<script src="/assets/study.js?v=72951e54" defer></script>
-<script src="/assets/lab-embed.js?v=72951e54" defer></script>
-<script src="/assets/math.js?v=72951e54" defer></script>
+<script src="/assets/site.js?v=744a2c43" defer></script>
+<script src="/assets/library.js?v=744a2c43" defer></script>
+<script src="/assets/annotation-sync.js?v=744a2c43" defer></script>
+<script src="/assets/study.js?v=744a2c43" defer></script>
+<script src="/assets/lab-embed.js?v=744a2c43" defer></script>
+<script src="/assets/math.js?v=744a2c43" defer></script>
 
-<script src="/assets/reading.js?v=72951e54" defer></script>
+<script src="/assets/reading.js?v=744a2c43" defer></script>
 </body>
 </html>
