@@ -57,6 +57,14 @@ def validate():
             "Incomplete publication index")
     require(not any(row.get("archived") for row in posts if row["slug"] == request["slug"]),
             "The target article is archived")
+    # A new release may include any of the four desktop collections. Nothing
+    # marked as a private draft should be present even in the public source tree.
+    for collection in ("docs", "projects", "pages"):
+        for path in (ROOT / "content" / collection).glob("*.md"):
+            meta, body = parse_front_matter(path.read_text(encoding="utf8"))
+            require(not path.is_symlink() and not meta.get("draft") and body.strip(), f"Invalid document {path.name}")
+            require((meta.get("slug") or path.stem) == path.stem, f"Unexpected slug for {path.name}")
+    requested_removals(request)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         require(os.getenv("GITHUB_REF") == "refs/heads/studio-source", "Unexpected source branch")
         require(os.getenv("GITHUB_SHA") == git("rev-parse", "HEAD"), "Unexpected source revision")
@@ -82,6 +90,22 @@ def restore_variants(base):
     print(f"Reused {count} published WebP derivatives", flush=True)
 
 
+def requested_removals(request):
+    """Map explicitly confirmed source removals to exact routes, never to folders."""
+    names = request.get("removed", [])
+    require(isinstance(names, list), "Invalid removal list")
+    routes = set()
+    for path in names:
+        match = re.fullmatch(r"content/(posts|projects|docs|pages)/([a-z0-9][a-z0-9_-]{0,95})\.md", path)
+        require(match and not (ROOT / path).exists(), "Unconfirmed or invalid removal")
+        kind, slug = match.groups()
+        route = f"{slug}/" if kind == "pages" else f"{kind}/{slug}/"
+        require(route not in ("lab/", "posts/", "docs/", "projects/", "assets/"), "Cannot remove a directory")
+        routes.add(route + "index.html")
+    require(len(routes) == len(names), "Duplicate removal")
+    return routes
+
+
 def stage(request, push):
     slug = request["slug"]
     source = git("rev-parse", "HEAD")
@@ -96,7 +120,7 @@ def stage(request, push):
     if cfg["build"].get("enableRss"):
         require((OUT / "feed.xml").is_file(), "Missing RSS feed")
     for theme in cfg["themes"]:
-        meta = json.loads((ROOT / "assets/bg/manifest.json").read_text(encoding="utf8"))[theme["id"]]
+        meta = json.loads((ROOT / "assets/bg/manifest.json").read_text(encoding="utf8")).get(theme["id"], {})
         if meta.get("video"):
             require((OUT / meta["video"]).is_file(), "Missing wallpaper video")
     for name in (".nojekyll", "404.html", "assets/site.js", "lab/index.html",
@@ -123,11 +147,25 @@ def stage(request, push):
     current = set(git("-c", "core.quotepath=false", "ls-tree", "-r", "--name-only", tree).splitlines())
     require(current == {file.relative_to(OUT).as_posix() for file in OUT.rglob("*") if file.is_file()},
             "Unexpected output file list")
-    # An article-only edit cannot silently remove any other article, experiment, wallpaper or model.
     if request["kind"] == "publish":
-        protected = [n for n in previous - current if n.startswith(("posts/", "assets/tools/", "lab/", "docs/", "assets/bg/"))
-                     and (n.startswith("assets/") or n.endswith("index.html"))]
+        removed = requested_removals(request)
+        # Only a confirmed deletion or rename can drop a protected route.
+        # Removing the last item on a paginated page also removes that page.
+        article_removal = any(path.startswith("posts/") for path in removed)
+        expected_pages = (sum(not item.get("archived") for item in json.loads(
+            (ROOT / "studio/index.json").read_text(encoding="utf8"))["posts"]) - 1) // cfg["build"]["postsPerPage"] + 1
+        protected = []
+        for name in previous - current:
+            if name in removed:
+                continue
+            number = re.fullmatch(r"posts/page/(\d+)/index\.html", name)
+            if number and article_removal and int(number[1]) > expected_pages:
+                continue
+            if name.startswith(("assets/tools/", "assets/bg/")) or (
+                name.startswith(("posts/", "projects/", "lab/", "docs/")) and name.endswith("index.html")):
+                protected.append(name)
         require(not protected, f"Unexpected removals: {protected[:5]}")
+
     candidate = git("-c", "user.name=luoyebai studio", "-c",
                     "user.email=41898282+github-actions[bot]@users.noreply.github.com",
                     "commit-tree", tree, "-p", base, data=note.encode("utf8"))
