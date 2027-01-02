@@ -5,8 +5,8 @@ date: 2027-01-02
 updated: 2027-01-02
 tags: [机械臂, 运动规划, 运动控制, MuJoCo]
 summary: 先试两道会动的闸门，再趁 UR5e 往返时拖动挡板。同样的动作，一次停下来再算，一次边走边改道，差了多久？
-cover: assets/paper/arm-planner/gates.webp
-featured: false
+cover: assets/images/avatar.jpeg
+featured: true
 draft: false
 archived: false
 coverPos: 50% 50%

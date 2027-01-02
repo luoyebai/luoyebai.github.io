@@ -6,7 +6,7 @@ updated: 2027-01-02
 tags: [MPC, 全身控制, 运动控制, MuJoCo, C++]
 summary: 把横杆往前送 60 厘米，车要不要动？再让分部 QP 和 MPC 跟同一条轨迹，看看腰腿提前 5 拍换向，双手差了多少。
 cover: assets/uploads/dp99xm-dp99xm-119b493c79.webp
-featured: false
+featured: true
 draft: false
 archived: false
 coverPos: 50% 50%

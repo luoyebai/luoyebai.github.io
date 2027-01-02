@@ -5,8 +5,8 @@ date: 2027-01-02
 updated: 2027-01-02
 tags: [机械臂, 运动规划, C++, MuJoCo]
 summary: 从上面看，法兰离挡板还有 20 厘米，前臂却已经撞上了。换成整条手臂检查，再看 RRT-Connect 怎么绕路、删掉多余的停顿。
-cover: assets/paper/arm-planner/route.webp
-featured: false
+cover: assets/uploads/studio/bc507d33760546a49f1ab9f26fbeae9c.webp
+featured: true
 draft: false
 archived: false
 coverPos: 50% 50%

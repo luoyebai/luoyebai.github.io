@@ -2,13 +2,11 @@
   "schema": 1,
   "release": {
     "kind": "publish",
-    "base": "7d9741fb61e3ed8bd9c37562fe45639703d4ef25",
-    "id": "e7c718f5d9e5498bb5e380128e526fb2",
+    "base": "399fd02c8c33c4bf27875b7b36f3b58dc8db57bd",
+    "id": "059578931f4046fba4d7dc3776c325b1",
     "slug": "agibot-g2-whole-body-mpc",
-    "origin": "665dc4d324dd68294fdbf2e373fa6bdfd5a1b38d",
-    "removed": [
-      "content/posts/ur5e-delay-distance-check.md"
-    ]
+    "origin": "4ee1af73e84e2b6ccd4e0aa4710eaa371b8174a3",
+    "removed": []
   },
   "posts": [
     {
@@ -24,9 +22,9 @@
         "MuJoCo",
         "C++"
       ],
-      "featured": false,
+      "featured": true,
       "cover": "assets/uploads/dp99xm-dp99xm-119b493c79.webp",
-      "blob": "81ce090fe38b6baf2714a17549051715c66e3c18",
+      "blob": "19eb1de43a770ea16d7bcce631291e43c0ab79e3",
       "archived": false
     },
     {
@@ -320,9 +318,9 @@
         "运动控制",
         "MuJoCo"
       ],
-      "featured": false,
-      "cover": "assets/paper/arm-planner/gates.webp",
-      "blob": "8cdc46c1e0af9f37bf9f1649a8b249d5c32818c0",
+      "featured": true,
+      "cover": "assets/images/avatar.jpeg",
+      "blob": "88b33b2938e9d7e232f8b831fe2670da72639447",
       "archived": false
     },
     {
@@ -337,9 +335,9 @@
         "C++",
         "MuJoCo"
       ],
-      "featured": false,
-      "cover": "assets/paper/arm-planner/route.webp",
-      "blob": "7af632e2946e5d31bc3052f72468398a3c5aa079",
+      "featured": true,
+      "cover": "assets/uploads/studio/bc507d33760546a49f1ab9f26fbeae9c.webp",
+      "blob": "585762a603bc233d57385165e07ebdf6cb3bf4e8",
       "archived": false
     }
   ]
