@@ -66,6 +66,22 @@ def validate():
     return request
 
 
+def restore_variants(base):
+    # responsive.py names each encoded file after the full-size source digest
+    # and its target width. Reuse the current branch's matching derivatives.
+    dest = ROOT / ".cache/compiled/webp-82-v1"
+    dest.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for name in git("ls-tree", "-r", "--name-only", base, "--", "assets/responsive").splitlines():
+        if not re.fullmatch(r"assets/responsive/[0-9a-f]{20}-(?:480|864|1280)\.webp", name):
+            continue
+        data = subprocess.check_output(["git", "show", base + ":" + name], cwd=ROOT)
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            (dest / Path(name).name).write_bytes(data)
+            count += 1
+    print(f"Reused {count} published WebP derivatives", flush=True)
+
+
 def stage(request, push):
     slug = request["slug"]
     source = git("rev-parse", "HEAD")
@@ -136,5 +152,7 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "validate"
     require(mode in ("validate", "stage", "dry-run"), "Unknown mode")
     info = validate()
-    if mode != "validate":
+    if mode == "validate":
+        restore_variants(info["base"])
+    else:
         stage(info, mode == "stage")
