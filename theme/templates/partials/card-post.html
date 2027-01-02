@@ -1,0 +1,24 @@
+<article class="card post-card reveal" data-tiltable data-minutes="{{minutes}}" data-featured="{{#if featured}}true{{/if}}" data-reading-url="{{build.basePath}}{{url}}">
+  {{! 命中层：绝对定位铺满整张卡片，永不参与变形，所以点击永远可靠。
+      标签要单独可点，所以不能把内容包进这个 <a>（<a> 不能嵌套）。 }}
+  <a class="card-link" href="{{build.basePath}}{{url}}"><span class="sr-only">{{title}}</span></a>
+  <div class="card-tilt">
+    {{> partials/card-cover.html}}
+    <div class="card-body">
+      {{#if tag_links}}
+      <div class="card-tags">
+        {{#each tag_links}}<a class="pill" href="{{build.basePath}}/tags/{{slug}}/">{{name}}</a>{{/each}}
+      </div>
+      {{/if}}
+      <h3 class="card-title">{{title}}</h3>
+      <p class="card-summary">{{summary}}</p>
+      <span class="card-progress" data-card-progress hidden></span>
+      <div class="card-meta">
+        <time datetime="{{date}}" title="{{date_text}}">{{date}}</time>
+        <span class="sep" aria-hidden="true"></span>
+        <span>{{minutes}} 分钟</span>
+        {{> partials/card-meta-end.html}}
+      </div>
+    </div>
+  </div>
+</article>

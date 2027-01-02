@@ -1,0 +1,94 @@
+<section class="ui-panel lab-invitation go2-play lab-ui lab-surface" id="experiment" aria-label="Go2 驾驶挑战" tabindex="-1">
+  <div class="go2-intro">
+    <div class="go2-copy">
+      <span class="go2-kicker">Unitree Go2 <i></i> 交互实验</span>
+      <h2 data-field="title">开着 Go2 穿过光环</h2>
+      <p data-field="brief">方向键或摇杆控制 Go2。按顺序穿过 5 个光环，挑战最短用时。</p>
+      <div class="go2-tracks" role="group" aria-label="选择关卡">
+        <button type="button" data-course="walk" aria-pressed="true">穿光环</button>
+        <button type="button" data-course="narrow" aria-pressed="false">窄沟 12 cm</button>
+        <button type="button" data-course="wide" aria-pressed="false">宽沟 30 cm</button>
+      </div>
+      <div class="go2-links">
+        <button type="button" class="btn primary small" data-play="start">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8Z" fill="currentColor"/></svg>开始挑战
+        </button>
+        <button type="button" class="ui-action" data-play="demo">看演示</button>
+        {{#if go2_page}}<a class="more" href="#go2-notes">怎么玩 ↓</a>{{else}}<a class="more" data-go2-page href="{{build.basePath}}/lab/go2/">单独打开 {{> partials/catalog-arrow.html}}</a>{{/if}}
+      </div>
+      <noscript><p>启用 JavaScript 后即可开始仿真。</p></noscript>
+    </div>
+    <button type="button" class="go2-poster" data-play="poster" aria-label="开始 Go2 挑战">
+      <img src="{{build.basePath}}/assets/tools/go2/rings.webp?v={{asset_version}}" width="1440" height="800" loading="lazy" decoding="async" alt="Unitree Go2 在仿真赛道上奔跑">
+    </button>
+  </div>
+  <div class="go2-machine" hidden>
+    <div class="go2-toolbar">
+      <div class="go2-tracks" role="group" aria-label="切换关卡">
+        <button type="button" data-course="walk" aria-pressed="true">穿光环</button>
+        <button type="button" data-course="narrow" aria-pressed="false">窄沟 12 cm</button>
+        <button type="button" data-course="wide" aria-pressed="false">宽沟 30 cm</button>
+      </div>
+      <div class="go2-tools">
+        <button type="button" data-play="pause" aria-label="暂停" title="暂停">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="go2-pause-icon" d="M8 5v14m8-14v14" stroke-width="3.5"/>
+            <path class="go2-resume-icon" d="M7 4l12 8-12 8Z" fill="currentColor"/>
+          </svg>
+        </button>
+        <button type="button" data-play="retry" aria-label="重来" title="重来">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .6 6"/></svg>
+        </button>
+        <button type="button" data-play="view" aria-label="切换俯视" title="切换俯视" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </button>
+        <button type="button" data-play="expand" aria-label="全屏" title="全屏">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+        </button>
+        <button type="button" data-play="exit" aria-label="退出挑战" title="退出挑战">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="go2-screen" tabindex="0" role="group" aria-label="Go2 仿真赛道" aria-describedby="go2-help">
+      <div class="go2-world"></div>
+      <div class="go2-hud">
+        <div class="go2-stats"><b data-field="score"></b><span data-field="time"></span><span data-field="speed"></span></div>
+        <span class="go2-actor" data-field="actor"></span>
+      </div>
+      <div class="go2-nav">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 19-9-4-9 4Z" fill="currentColor"/></svg>
+        <b data-field="next"></b>
+      </div>
+      <div class="go2-gap" hidden>
+        <div class="go2-gauge"><i></i><b></b></div>
+        <span data-field="cue"></span>
+      </div>
+      <div class="go2-stick" aria-hidden="true"><span></span></div>
+      <button type="button" class="go2-jump" data-play="jump" hidden>起跳</button>
+      <button type="button" class="go2-take" data-play="take" hidden>我来试试</button>
+      <div class="go2-overlay" hidden>
+        <div class="go2-dialog">
+          <h3 data-field="status" role="status"></h3>
+          <p data-field="details"></p>
+          <div class="go2-options">
+            <button type="button" class="btn primary small" data-play="confirm"></button>
+            <button type="button" class="ui-action" data-play="other"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="go2-hints">
+      <span id="go2-help" data-field="help"></span>
+      <span data-field="best"></span>
+    </div>
+  </div>
+</section>
+<script type="importmap">{"imports":{
+  {{> partials/lab-module.html}}
+  "three":"{{build.basePath}}/assets/vendor/three/three.module.min.js",
+  "{{build.basePath}}/assets/vendor/three/loaders/GLTFLoader.js":"{{build.basePath}}/assets/vendor/three/loaders/GLTFLoader.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/vendor/three/utils/BufferGeometryUtils.js":"{{build.basePath}}/assets/vendor/three/utils/BufferGeometryUtils.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/go2/course.mjs":"{{build.basePath}}/assets/tools/go2/course.mjs?v={{asset_version}}"
+}}</script>
+<script type="module" src="{{build.basePath}}/assets/tools/go2/play.mjs?v={{asset_version}}"></script>

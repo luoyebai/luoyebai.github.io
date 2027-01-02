@@ -1,0 +1,19 @@
+<section class="kv-controls lab-controls ap-controls ap-stream" aria-label="实时工位">
+  <div class="ui-segment" id="ap-cell" role="group" aria-label="重新布置工位">
+    <button type="button" data-cell="single" aria-pressed="true">单挡板</button>
+    <button type="button" data-cell="pair" aria-pressed="false">双挡板</button>
+  </div>
+  <div class="ap-stream-intro">
+    <h2>拖动橙色挡板</h2>
+    <p>不用松手，手臂会边走边改道。虚框是你指的位置，实心挡板按设定速度追过去。</p>
+  </div>
+  <div id="ap-pick" class="ui-segment" role="group" aria-label="选择要移动的挡板" hidden></div>
+  <div class="ap-places" role="group" aria-label="移动所选挡板">
+    <button class="ui-action" type="button" data-place="route">挡住中间</button>
+    <button class="ui-action" type="button" data-place="goal">挡住终点</button>
+    <button class="ui-action" type="button" data-place="out">移开</button>
+  </div>
+  <div class="ap-fields" id="ap-drag-fields"></div>
+  <button class="btn primary small" id="ap-script" type="button">演示一次改道</button>
+  <p class="ap-stream-note">切换工位或演示会从 A 重新出发。拖动或点上方按钮可随时接手。</p>
+</section>

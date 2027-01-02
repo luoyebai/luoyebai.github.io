@@ -1,0 +1,4 @@
+# Ubuntu x86-64, CPython 3.13
+pillow==12.2.0 \
+  --hash=sha256:03f6fab9219220f041c74aeaa2939ff0062bd5c364ba9ce037197f4c6d498cd9 \
+  --hash=sha256:eedf4b74eda2b5a4b2b2fb4c006d6295df3bf29e459e198c90ea48e130dc75c3

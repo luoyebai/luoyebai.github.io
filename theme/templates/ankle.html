@@ -1,0 +1,122 @@
+{{> partials/head.html}}
+
+{{> partials/lab-setup.html}}
+
+<script type="importmap">{"imports":{
+  {{> partials/lab-module.html}}
+  "three":"{{build.basePath}}/assets/vendor/three/three.module.min.js",
+  "{{build.basePath}}/assets/tools/ankle/ankle-model.js":"{{build.basePath}}/assets/tools/ankle/ankle-model.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/ankle/ankle-math.js":"{{build.basePath}}/assets/tools/ankle/ankle-math.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/ankle/simulation.js":"{{build.basePath}}/assets/tools/ankle/simulation.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/ankle/comparison.js":"{{build.basePath}}/assets/tools/ankle/comparison.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/ankle/mujoco-engine.js":"{{build.basePath}}/assets/tools/ankle/mujoco-engine.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/ankle/renderer.js":"{{build.basePath}}/assets/tools/ankle/renderer.js?v={{asset_version}}"
+}}</script>
+
+{{> partials/catalog-head.html}}
+<div class="section lab-ui ankle-lab">
+  <section class="experiment ui-panel lab-surface lab-workspace" aria-label="并联踝物理实验">
+    <header class="experiment-top">
+      <div>
+        <span class="live-dot" aria-hidden="true"></span>
+        <strong>MuJoCo</strong>
+        <span id="engine-badge">按需加载</span>
+      </div>
+      <label class="model-choice ui-field">机构模型
+        <select id="model">
+          <option value="limx">LimX HU-D04 · 真实闭环</option>
+          <option value="teaching">双杆教学模型 · 公式对照</option>
+        </select>
+      </label>
+    </header>
+    <div class="experiment-grid">
+      <div class="ankle-main">
+        <div class="scene-column lab-pin">
+          <div id="viewport" class="viewport lab-stage" role="group" aria-label="并联踝三维视图，橙色为 A 支链，青色为 B 支链">
+            <div class="scene-label" id="scene-name">LimX HU-D04 · 左踝</div>
+            <div id="load-cover" class="load-cover">
+{{> partials/ankle-preview.html}}
+              <div class="ankle-preview" data-ankle-preview="teaching" role="img" aria-label="双杆教学模型，从两个方向观察绕 Y 轴转动的电机和脚板" hidden>
+                <figure><img width="460" height="680" src="{{build.basePath}}/assets/docs/lab/teaching.webp" alt="" loading="lazy"><figcaption>双杆教学模型</figcaption></figure>
+                <figure><img width="460" height="680" src="{{build.basePath}}/assets/docs/lab/teaching-xray.webp" alt="" loading="lazy"><figcaption><i class="dot-a"></i>A <i class="dot-b"></i>B 连杆</figcaption></figure>
+              </div>
+              <button id="load" class="btn primary" type="button">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16a1 1 0 0 0 1.5.9l13-8a1 1 0 0 0 0-1.8l-13-8A1 1 0 0 0 6 4Z"/></svg>
+                <span>加载物理实验</span>
+              </button>
+              <p id="load-message" role="status">首次下载约 14 MB，仿真在浏览器内运行。</p>
+            </div>
+            <div id="point-labels" class="point-labels" aria-hidden="true"></div>
+            <div class="scene-hint">拖动旋转 · 滚轮缩放 · 右键平移</div>
+            <div class="scene-tools"><button class="ui-action" id="camera" type="button" title="回到默认视角" disabled>重置视角</button><button class="ui-action" id="xray" type="button" aria-pressed="true" disabled>透视小腿</button><button class="ui-action" id="fullscreen" type="button">全屏</button></div>
+          </div>
+          <div class="scene-key"><span><i class="dot-a"></i>A 电机 / 支链</span><span><i class="dot-b"></i>B 电机 / 支链</span><span><i class="dot-foot"></i>被动脚底</span><span>X 前 · Y 左 · Z 上</span></div>
+          <div class="readouts lab-metrics" aria-label="仿真实时读数">
+            <div><span>实际 Roll</span><output id="actual-roll">—</output></div>
+            <div><span>实际 Pitch</span><output id="actual-pitch">—</output></div>
+            <div><span title="闭环残差的无穷范数">闭环残差</span><output id="closure-error">—</output></div>
+            <div><span>仿真时间</span><output id="sim-time">0.00 s</output></div>
+          </div>
+        </div>
+        <aside class="control-column lab-controls">
+          <fieldset id="controls" disabled>
+            <h2>电机输入</h2>
+            <label class="input-field" for="target-a">电机 A 目标 <output for="target-a" id="target-a-value" aria-hidden="true">0.0°</output><input id="target-a" type="range" min="-20" max="20" step="0.5" value="0" aria-label="电机A目标角度"></label>
+            <div class="motor-feedback">实际 <output id="motor-a-angle">—</output><span>力矩 <output id="motor-a-torque">—</output></span></div>
+            <label class="input-field" for="target-b">电机 B 目标 <output for="target-b" id="target-b-value" aria-hidden="true">0.0°</output><input id="target-b" type="range" min="-20" max="20" step="0.5" value="0" aria-label="电机B目标角度"></label>
+            <div class="motor-feedback">实际 <output id="motor-b-angle">—</output><span>力矩 <output id="motor-b-torque">—</output></span></div>
+            <div class="presets"><button class="ui-action" type="button" data-preset="single">只动 A</button><button class="ui-action" type="button" data-preset="same">同向输入</button><button class="ui-action" type="button" data-preset="opposite">反向输入</button></div>
+            <div class="motor-power" role="group" aria-label="电机通断电对照">
+              <label><input id="enable-a" class="ui-check" type="checkbox" checked>电机 A 通电</label>
+              <label><input id="enable-b" class="ui-check" type="checkbox" checked>电机 B 通电</label>
+              <p>断电后关节仍可被动运动。暂停时，切换在下一物理步生效。</p>
+            </div>
+            <div class="run-actions"><button id="play" class="btn primary small" type="button">开始仿真</button><button class="ui-action" id="step" type="button">单步 20 ms</button><button class="ui-action" id="reset" type="button">复位</button></div>
+            <p id="sim-status" class="status" role="status" aria-live="polite">加载后调节电机目标，再开始仿真。</p>
+            <details class="controller-details"><summary>控制器与外力</summary>
+              <label class="input-field" for="kp">刚度 Kp <output for="kp" id="kp-value" aria-hidden="true">80</output><input id="kp" type="range" min="10" max="240" step="5" value="80" aria-label="电机位置控制刚度"></label>
+              <label class="input-field" for="kd">阻尼 Kd <output for="kd" id="kd-value" aria-hidden="true">3.0</output><input id="kd" type="range" min="0.5" max="10" step="0.5" value="3" aria-label="电机位置控制阻尼"></label>
+              <label class="input-field" for="external-load">脚底外加 Pitch 力矩 <output for="external-load" id="load-value" aria-hidden="true">0.0 N·m</output><input id="external-load" type="range" min="-2" max="2" step="0.1" value="0" aria-label="脚底俯仰广义外力矩"></label>
+              <div class="ankle-calculation">{{{notes.motor}}}</div></details>
+            <details id="formula-panel" class="formula-details" hidden><summary>文章公式对照</summary>
+              <div class="ankle-calculation">{{{notes.inverse}}}</div>
+              <label class="input-field" for="desired-roll">期望 Roll <output for="desired-roll" id="desired-roll-value" aria-hidden="true">0.0°</output><input id="desired-roll" type="range" min="-8" max="8" step="0.5" value="0" aria-label="期望翻滚角"></label>
+              <label class="input-field" for="desired-pitch">期望 Pitch <output for="desired-pitch" id="desired-pitch-value" aria-hidden="true">0.0°</output><input id="desired-pitch" type="range" min="-10" max="10" step="0.5" value="0" aria-label="期望俯仰角"></label>
+              <button class="ui-action" id="apply-ik" type="button">用 IK 生成电机目标</button><div class="math-readout"><span>FK(实际电机) → Roll / Pitch</span><output id="fk-prediction">—</output><span>雅可比矩阵 J</span><output id="jacobian">—</output><span>条件数 κ₂(J)</span><output id="condition">—</output></div></details>
+          </fieldset>
+        </aside>
+      </div>
+      <div class="traces">
+          <div class="trace"><div class="trace-title"><span>输入 / 电机响应</span><small><i class="dot-a"></i>A <i class="dot-b"></i>B</small></div><p class="trace-note">虚线为目标，实线为实际电机角 · 最近 6 秒</p><canvas id="motor-plot" width="800" height="140" role="img" aria-label="电机A和B的目标角（虚线）与实际角（实线）随仿真时间变化的曲线"></canvas></div>
+          <div class="trace"><div class="trace-title"><span>输出 / 被动脚底姿态</span><small><i class="dot-a"></i>Roll <i class="dot-b"></i>Pitch</small></div><p class="trace-note">读取 MuJoCo 积分结果 · 最近 6 秒</p><canvas id="plot" width="800" height="140" role="img" aria-label="脚底Roll和Pitch随仿真时间变化的曲线"></canvas></div>
+      </div>
+      <section class="lab-explainer" aria-labelledby="ankle-guide">
+        <h2 id="ankle-guide">试试这三步</h2>
+        <ol class="lab-steps">
+          <li><h3>只动一台电机</h3><p>选择「只动 A」并开始仿真。B 的目标仍是零，观察它为保持零位施加的力矩。</p></li>
+          <li><h3>让 B 断电</h3><p>取消「电机 B 通电」。此时 B 的驱动力矩为零，连杆和重力还能带动它吗？</p></li>
+          <li><h3>给脚底施加外力</h3><p>重新接通 B。在「控制器与外力」里改变脚底力矩，比较姿态偏差和闭环残差。</p></li>
+        </ol>
+      </section>
+    </div>
+    <section class="comparison" aria-labelledby="comparison-title">
+      <div class="comparison-heading"><h2 id="comparison-title">六组驱动对照</h2><div class="comparison-actions"><button id="compare" class="btn primary small" type="button" disabled>运行对照实验</button><button class="ui-action" id="compare-cancel" type="button" hidden>取消计算</button></div></div>
+      <p class="small">每组从零位、静止开始，按默认 PD 参数仿真 2 秒，保留重力，不加外力。前五组两台电机通电，最后一组撤去 B 的驱动力。对照实验独立运行，不改变当前仿真。</p>
+      <p id="comparison-status" class="comparison-status" role="status" aria-live="polite">先加载模型，再比较单电机与双电机输入的影响。</p>
+      <div id="comparison-results" hidden>
+        <div class="comparison-scroll" role="region" aria-label="六组驱动与脚底响应对照表，可横向滚动" tabindex="0"><table><caption id="comparison-caption"></caption><thead><tr><th scope="col">输入方式</th><th scope="col">目标 A / B</th><th scope="col">实际 A / B</th><th scope="col">脚底 Roll / Pitch</th><th scope="col">力矩 A / B（N·m）</th><th scope="col">闭环残差</th><th scope="col">三维复现</th></tr></thead><tbody id="comparison-rows"></tbody></table></div>
+        <p class="small"><strong>对比「只给 A」和「B 断电」。</strong> 两行给的目标相同。先找 B 的力矩，再看脚底倾角差了多少。窄屏可左右滑动表格。</p>
+        <p class="small">点「观察」会从头播放，到第 2 秒暂停。此时机构可能还在动。手动改参数会退出回放，导出 JSON 会保留本次对照数据。</p>
+      </div>
+    </section>
+    <footer class="experiment-footer" data-lab-actions><span id="model-note">采用 LimX 官方 HU-D04 左踝局部模型，固定小腿；不模拟整机行走及足地接触。</span><div class="lab-result-actions">
+      <button id="share-inputs" class="ui-action" data-lab-share type="button" disabled title="分享当前控制参数，从零时刻开始仿真">复制参数链接</button>
+      <button id="export" class="btn ghost small" type="button" disabled>导出当前数据 JSON ↓</button>
+    </div></footer>
+  </section>
+  <details class="model-sources"><summary>模型来源、约束与计算范围</summary><p>默认模型来自 <a href="https://github.com/limxdynamics/humanoid-description" target="_blank" rel="noopener">LimX 官方 humanoid-description</a>（Apache-2.0），保留两电机、球铰连杆、被动 Pitch/Roll 与两条 connect 约束。实验固定小腿，沿用原模型的几何和惯性，单独设置 PD 参数和观察范围。仿真结果不能代替真机参数标定。</p><p>教学模型使用明确标注的自定义尺寸，对应文章的双 Y 轴电机推导；两台电机也用力矩驱动，连杆通过闭环约束连接。MuJoCo 用软约束维持闭环，残差可以略大于零。</p><p><a href="{{build.basePath}}/assets/tools/ankle/limx/SOURCES.md" target="_blank">模型修改与固定版本</a> · <a href="{{build.basePath}}/assets/tools/ankle/limx/limx-left-ankle.xml" download>下载 LimX MJCF</a> · <a href="{{build.basePath}}/assets/vendor/mujoco/PROVENANCE.md" target="_blank">引擎来源</a> · <a href="{{build.basePath}}/posts/parallel-ankle-kinematics/">文章与推导</a></p></details>
+  <noscript><p>此实验需要 JavaScript、WebAssembly 与 WebGL。你仍可阅读文章推导或下载模型。</p></noscript>
+</div>
+<script defer src="{{build.basePath}}/assets/tools/embed.js?v={{asset_version}}"></script>
+<script type="module" src="{{build.basePath}}/assets/tools/ankle/app.js?v={{asset_version}}"></script>
+{{> partials/foot.html}}

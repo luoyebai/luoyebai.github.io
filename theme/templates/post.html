@@ -1,0 +1,153 @@
+{{> partials/head.html}}
+
+<article class="post">
+  {{! 宽屏右侧展示封面，窄屏图片移到标题上方。coverPos 沿用作者指定的裁切焦点。 }}
+  <header class="phero{{#if post.cover}} {{#if post.cover_hd}}has-media{{else}}has-media is-soft{{/if}}{{else}} is-plain{{/if}}">
+    {{#if post.cover}}
+    <div class="phero-media media-shim">
+      <img src="{{build.basePath}}/{{post.cover}}"
+           {{#if post.cover_alt}}alt="{{post.cover_alt}}"{{else}}alt="" aria-hidden="true"{{/if}}
+           {{#if post.cover_w}}width="{{post.cover_w}}" height="{{post.cover_h}}"{{/if}}
+           style="object-position: {{post.cover_pos}}"
+           fetchpriority="high" decoding="async">
+    </div>
+    {{/if}}
+    <span class="phero-scrim" aria-hidden="true"></span>
+
+    <div class="phero-inner">
+      <nav class="crumbs" aria-label="文章导航">
+        <a href="{{build.basePath}}/posts/">← 返回文章列表</a>
+      </nav>
+
+      {{#if post.tags}}
+      <div class="post-tags">
+        {{#each post.tag_links}}
+        <a class="pill" href="{{build.basePath}}/tags/{{slug}}/">{{name}}</a>
+        {{/each}}
+      </div>
+      {{/if}}
+
+      <h1 class="phero-title">{{post.title}}</h1>
+      {{#if post.summary}}<p class="phero-lede">{{post.summary}}</p>{{/if}}
+
+      <div class="phero-meta">
+        <span class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>
+          </svg>
+          <time datetime="{{post.date}}" title="{{post.date_text}}">{{post.date}}</time>
+        </span>
+        <span class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+          </svg>
+          {{post.minutes}} 分钟
+        </span>
+        {{#if post.updated_text}}
+        <span class="meta-item muted">更新于 <time datetime="{{post.updated}}" title="{{post.updated_text}}">{{post.updated}}</time></span>{{/if}}
+      </div>
+    </div>
+  </header>
+
+  <div class="post-layout">
+    {{#if post.toc}}
+    <aside class="post-aside">
+      <nav class="toc" data-toc aria-label="目录">
+        <noscript><p class="toc-title">目录</p></noscript>
+        <div class="toc-tools">
+          <button class="toc-head" type="button" data-toc-toggle aria-expanded="true"
+                  aria-controls="toc-list" aria-label="折叠或展开目录">
+            <span class="toc-title">目录</span>
+            <span class="toc-current" data-toc-current aria-hidden="true"></span>
+            <span class="toc-count">{{post.toc_count}} 节</span>
+            <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+        </div>
+        <div id="toc-list">{{{post.toc_html}}}</div>
+      </nav>
+    </aside>
+    {{/if}}
+
+    <div class="post-main">
+      {{#if post.toc}}
+      <details class="mobile-toc">
+        <summary>
+          <span>目录</span>
+          <span class="toc-section" data-toc-section></span>
+          <span class="toc-percent" data-toc-progress title="正文阅读进度"></span>
+          <svg class="toc-caret" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <nav aria-label="本页目录">{{{post.toc_html}}}</nav>
+      </details>
+      {{/if}}
+
+      {{#if study.sections}}
+      <section class="study-guide" aria-label="阅读导览">
+        <details>
+          <summary>{{#if study.primer}}读前准备与{{/if}}章节提要</summary>
+          {{#if study.primer}}<p><strong>读前准备</strong>{{study.primer}}</p>{{/if}}
+          <ol>{{#each study.sections}}
+            <li><a href="#{{anchor}}">
+              <span class="study-num" aria-hidden="true">{{number}}</span>
+              <span class="study-topic">{{title}}</span><span class="study-time">{{duration}}</span>
+              {{#if summary}}<span class="study-abstract">{{summary}}</span>{{/if}}
+            </a></li>{{/each}}
+          </ol>
+        </details>
+      </section>
+      {{/if}}
+
+      <div class="prose">{{{study.html}}}</div>
+      <script type="application/json" id="study-data">{{{study.data}}}</script>
+
+      <div class="post-end">
+        <span class="end-mark" aria-hidden="true">◆</span>
+      </div>
+      {{#if study.path}}
+      <nav class="study-route" aria-label="学习路径">
+        <h2>接着学什么</h2>
+        <ol>
+          {{#each study.path}}
+          <li><a href="{{build.basePath}}{{href}}">
+            <span>{{kind}}</span><strong>{{title}}</strong><span aria-hidden="true">→</span>
+          </a></li>
+          {{/each}}
+        </ol>
+      </nav>
+      {{/if}}
+    </div>
+  </div>
+
+  {{#if related}}
+  <section class="related">
+    <h2>相关文章</h2>
+    <div class="grid grid-3">
+      {{#each related}}{{> partials/card-post.html}}{{/each}}
+    </div>
+  </section>
+  {{/if}}
+
+  <nav class="post-nav" aria-label="上下篇">
+    {{#if prev_post}}
+    <a class="post-nav-item prev" href="{{build.basePath}}{{prev_post.url}}">
+      <span class="dir">← 上一篇</span>
+      <span class="t">{{prev_post.title}}</span>
+    </a>
+    {{else}}<span class="post-nav-item empty"></span>{{/if}}
+    {{#if next_post}}
+    <a class="post-nav-item next" href="{{build.basePath}}{{next_post.url}}">
+      <span class="dir">下一篇 →</span>
+      <span class="t">{{next_post.title}}</span>
+    </a>
+    {{else}}<span class="post-nav-item empty"></span>{{/if}}
+  </nav>
+</article>
+
+{{> partials/foot.html}}

@@ -1,0 +1,11 @@
+{{> partials/head.html}}
+
+{{> partials/catalog-head.html}}
+
+<section class="section">
+  <div class="grid grid-3">
+    {{#each projects}}{{> partials/card-project.html}}{{/each}}
+  </div>
+</section>
+
+{{> partials/foot.html}}

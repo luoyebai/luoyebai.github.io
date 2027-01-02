@@ -1,0 +1,126 @@
+{{> partials/head.html}}
+
+{{> partials/catalog-head.html}}
+
+<section class="section graph-page" aria-label="浏览知识图谱">
+  <div id="graph-viewer" class="graph-viewer">
+    {{> partials/catalog-tools.html}}
+
+    <div class="ui-panel graph-frame">
+      <div class="graph-stage" id="graph-stage" role="region" aria-label="三维知识书库" aria-describedby="graph-hint" tabindex="0" data-cursor="drag" data-cursor-label="拖动探索">
+        <canvas class="graph-canvas" id="graph-canvas" aria-hidden="true"></canvas>
+        <canvas class="graph-space" id="graph-space" aria-hidden="true" data-engine="{{build.basePath}}/assets/tools/graph/space.js?v={{asset_version}}"></canvas>
+
+        {{! 启动遮罩：3D 这一页要等 site.js + graph.js 两个包下完，
+            再跑一遍建卡片 / 连线 / 拟合镜头，冷启动时舞台会空一小会儿。
+            造型直接借用这座书库自己的视觉语言：线框包围盒 + 强调色辉光。
+            它是**服务端渲染**的，所以在 JS 到位之前就已经盖在舞台上了。 }}
+        <div class="boot" id="graph-boot" data-boot="graph" role="status" aria-live="polite">
+          <div class="boot-visual" aria-hidden="true">
+            <div class="boot-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="boot-corners"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <p class="boot-label">
+            <span class="boot-text">正在取书库数据</span>
+            <span class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </p>
+          <div class="boot-bar" aria-hidden="true"><i></i></div>
+          <p class="boot-hint">书库还在准备。可以先在下方书目目录中阅读。</p>
+        </div>
+
+        <div class="graph-world" id="graph-world">
+          {{#each nodes}}
+          <a class="gcard gcl-{{cloth}}{{#if archived}} is-archived{{/if}}" href="{{url}}"
+             data-idx="{{idx}}" data-kind="{{kind}}" data-year="{{year}}" data-cloth="{{cloth}}"
+             data-date="{{date}}" data-tags="{{tags_csv}}" data-reading-url="{{url}}" aria-label="{{type_label}} · {{title}}">
+            {{#if cover}}<span class="gcard-cover" aria-hidden="true"><img src="{{build.basePath}}/{{cover}}" alt="" decoding="async" loading="lazy" draggable="false"></span>{{/if}}
+            <span class="gcard-frame" aria-hidden="true"></span>
+            <span class="gcard-head" aria-hidden="true"></span>
+            <span class="gcard-edge" aria-hidden="true"></span>
+            <span class="gcard-read" aria-hidden="true">✓</span>
+            <span class="gcard-body">
+              <span class="gcard-top">
+                <span class="gcard-kind">{{type_label}}</span>
+                <span class="gcard-date">{{date_text}}</span>
+              </span>
+              <span class="gcard-title">{{title}}</span>
+              <span class="gcard-sum">{{summary}}</span>
+              <span class="gcard-foot">
+                {{#each tags}}<span class="gcard-tag">{{this}}</span>{{/each}}
+              </span>
+            </span>
+          </a>
+          {{/each}}
+        </div>
+
+        <canvas class="graph-links" id="graph-links" aria-hidden="true"></canvas>
+        <div class="graph-vignette" aria-hidden="true"></div>
+        <div id="graph-inspect" class="graph-inspect" aria-hidden="true" hidden></div>
+
+      </div>
+
+      <div class="graph-flybar" id="graph-flybar" hidden>
+        <button type="button" class="ui-action" id="graph-leave">返回全景</button>
+        <strong id="graph-target" aria-live="polite"></strong>
+        <a class="ui-action" id="graph-open">打开阅读 ↗</a>
+      </div>
+      <div class="graph-domains" id="graph-domains" role="group" aria-label="按技术领域筛选星团" hidden></div>
+      <div class="graph-stage-footer">
+        <div class="graph-stage-meta">
+          <span class="graph-chip" id="graph-status">{{graph.total}} 本书 · 正在准备视图</span>
+          <p id="graph-hint">拖空白处转动 · 拖书本抽出 · Shift + 滚轮缩放</p>
+        </div>
+        <div class="graph-zoom" role="group" aria-label="缩放视图">
+          <button type="button" class="ui-action" id="graph-zoom-out" aria-label="缩小视图">−</button>
+          <output id="graph-zoom-label" aria-label="当前缩放">100%</output>
+          <button type="button" class="ui-action" id="graph-zoom-in" aria-label="放大视图">+</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="graph-reading">
+    <section class="graph-detail ui-panel" id="graph-detail" aria-labelledby="graph-detail-title">
+      <p class="graph-detail-eyebrow">当前条目 <span id="graph-detail-kind">{{graph_initial.type_label}}</span></p>
+      <h2 id="graph-detail-title">{{#if graph_initial}}{{graph_initial.title}}{{else}}书库正在生长{{/if}}</h2>
+      <p id="graph-detail-summary">{{graph_initial.summary}}</p>
+      <div id="graph-detail-tags" class="graph-detail-tags">{{#each graph_initial.tags}}<span>{{this}}</span>{{/each}}</div>
+      <a id="graph-detail-link" class="graph-read-link btn primary small" href="{{#if graph_initial}}{{graph_initial.url}}{{else}}{{build.basePath}}/posts/{{/if}}"{{#unless graph_initial}} hidden{{/unless}}>打开阅读 <span aria-hidden="true">↗</span></a>
+      <div id="graph-detail-related" class="graph-detail-related"></div>
+    </section>
+    <section class="graph-topics ui-panel" aria-labelledby="graph-topics-title">
+      <h2 id="graph-topics-title">按主题探索</h2>
+      <p class="graph-topics-note">选择标签查看关联，重复点击取消筛选。</p>
+      <div class="tag-cloud graph-legend" id="graph-legend">
+        {{#each legend_tags}}
+        <button type="button" class="graph-tag-chip tag-pill" data-tag="{{name}}" aria-pressed="false">
+          <span>{{name}}</span><b>{{count}}</b>
+        </button>
+        {{/each}}
+      </div>
+    </section>
+  </div>
+
+  <details class="graph-results" id="graph-results">
+    <summary><span>书目目录</span><span id="graph-result-count">{{graph.total}} 本，可直接阅读</span></summary>
+    <p id="graph-empty" hidden>没有找到匹配的书目。试试更短的关键词，或清除筛选。</p>
+    <ul class="grid grid-2 catalog-entries graph-result-list" id="graph-result-list">
+      {{#each nodes}}
+      <li class="graph-result" data-idx="{{idx}}" data-kind="{{kind}}">
+        <a class="ui-panel catalog-entry graph-result-link" href="{{url}}" data-reading-url="{{url}}">
+          <div>
+            <span class="graph-result-kind">{{type_label}}{{#if archived}} · 归档{{/if}}</span>
+            <h3>{{title}}</h3>
+            <p class="graph-result-summary">{{summary}}</p>
+            <span class="graph-result-tags">{{#each tags}}<span>{{this}}</span>{{/each}}</span>
+          </div>
+          {{> partials/catalog-arrow.html}}
+        </a>
+      </li>
+      {{/each}}
+    </ul>
+  </details>
+</section>
+
+{{> partials/foot.html}}

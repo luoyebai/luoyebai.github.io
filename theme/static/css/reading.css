@@ -1,0 +1,55 @@
+/* 阅读布局保持适宜行宽；目录在窄屏上仍可使用。 */
+.post-main > .prose { max-width: var(--prose-max); }
+.post-main .prose h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); line-height: 1.5; }
+.post-main .prose h3 { line-height: 1.5; }
+.post-main .prose :is(h2,h3,h4) { text-wrap: balance; }
+.prose .article-derivation {
+  margin: 1.35em 0; border-block: 1px solid var(--border);
+  scroll-margin-top: var(--anchor-offset, 88px);
+}
+.prose .article-derivation > summary {
+  padding: .85em .1em; color: var(--text); font-size: .95em;
+  font-weight: 620; cursor: pointer; line-height: 1.6;
+}
+.prose .article-derivation > summary::marker { color: var(--accent); }
+.prose .article-derivation > summary:is(:hover,:focus-visible) { color: var(--accent); }
+.prose .article-derivation[open] > summary { padding-bottom: .3em; }
+.prose .article-derivation[open] { padding-bottom: .5em; }
+.prose > div[id]:empty { scroll-margin-top: var(--anchor-offset, 88px); }
+.prose .heading-anchor:focus-visible { opacity: 1; }
+.post-main .table-wrap { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.post-main .prose td { vertical-align: top; }
+.post-main .prose tbody tr:nth-child(even) { background: var(--accent-softer); }
+.post-main .prose pre { tab-size: 4; }
+.mobile-toc { display: none; }
+@media (max-width: 1080px) {
+  .mobile-toc { display: block; max-width: var(--prose-max); margin: 0 0 28px; border-block: 1px solid var(--border); }
+  .mobile-toc summary { padding: 15px 4px; color: var(--accent); font-size: .9rem; font-weight: 650; cursor: pointer; }
+  .mobile-toc nav { padding: 0 8px 18px; }
+  .mobile-toc ul { list-style: none; margin: 0; padding: 0; }
+  .mobile-toc a { display: block; padding: 7px 0; line-height: 1.5; color: var(--text-2); }
+  .mobile-toc .toc-l3 { padding-left: 16px; }
+  .mobile-toc .toc-l4 { padding-left: 32px; }
+}
+@media (max-width: 600px) {
+  .post-layout { padding-inline: 16px; gap: 24px; }
+  .post-main .prose { font-size: 1rem; line-height: 1.85; }
+  .post-main .article-derivation .math-block { padding: 10px 8px; font-size: .875rem; }
+  .post-main .article-derivation .katex-display { margin: .55em 0; }
+  /* 简短对照表就地换行，多列表保留容器内的横向滚动。 */
+  .page-post .prose table { font-size: .86rem; }
+  .page-post .prose th { text-wrap: balance; }
+  .page-post .prose table:has(tr > :nth-child(4)) { min-width: 480px; }
+  .page-post .prose table:not(:has(tr > :nth-child(4))) :is(th, td) {
+    padding: .66em .52em; line-height: 1.6; white-space: normal; overflow-wrap: anywhere;
+  }
+  .page-post .prose .code-pre { padding-inline: 12px; }
+  /* 单行说明允许折行，目录树、多行代码等仍保持原有缩进和横向滚动。 */
+  .page-post .code-block[data-lang="text"][data-lines="1"] .code-pre {
+    white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .post-main .prose :not(pre) > code { overflow-wrap: anywhere; }
+  .phero-title { overflow-wrap: anywhere; }
+}
+@media print { .mobile-toc { display: none; } }

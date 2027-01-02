@@ -1,0 +1,17 @@
+  <div class="kv-toolbar" data-lab-actions>
+    <div class="ui-tabs" role="group" aria-label="选择实验">
+{{#each lab_tabs}}
+      <button type="button" data-scene="{{id}}">{{name}}</button>
+{{/each}}
+    </div>
+    <div class="kv-actions">
+      <button type="button" class="ui-action" id="{{lab_id}}-reset">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .5 6"/></svg>
+        {{reset_label}}
+      </button>
+      <button type="button" class="ui-action" id="{{lab_id}}-share" data-lab-share>
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8 12 5a5 5 0 0 1 7 7l-3 3M8 9l-3 3a5 5 0 0 0 7 7l3-3m-7 0 8-8"/></svg>
+        复制链接
+      </button>
+    </div>
+  </div>

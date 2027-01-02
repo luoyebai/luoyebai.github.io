@@ -1,0 +1,111 @@
+{{> partials/head.html}}
+{{> partials/catalog-head.html}}
+
+<section class="section lab-page lab-ui" aria-label="动手实验">
+  <nav class="lab-shortcuts" aria-label="实验室快捷入口">
+    <a href="#lab-directory">全部实验</a>
+    <a href="#scene-directory">三维运动学</a>
+    <a href="{{build.basePath}}/lab/arm-planner/?scene=shuttle">机械臂避障 {{> partials/catalog-arrow.html}}</a>
+    <a href="{{build.basePath}}/lab/workbench/">控制与规划 {{> partials/catalog-arrow.html}}</a>
+    <a href="{{build.basePath}}/lab/g2-mpc/">G2 全身控制 {{> partials/catalog-arrow.html}}</a>
+    <a href="#把控制环调稳">调参挑战</a>
+  </nav>
+  {{> partials/go2-play.html}}
+  <div class="grid grid-2 lab-features">
+    <article class="ui-panel lab-feature" id="mujoco-并联踝实验">
+      <div class="lab-feature-heading">
+        <div>
+          <h2>{{ankle.title}}</h2>
+          <p>{{ankle.summary}}</p>
+        </div>
+        <svg class="lab-wordmark" viewBox="95 30 411 90" role="img" aria-label="MuJoCo"><use href="{{build.basePath}}/assets/docs/brand/mujoco.svg#c"/></svg>
+      </div>
+      <div class="lab-figure">{{> partials/ankle-preview.html}}</div>
+      <div class="lab-cta">
+        <a class="btn primary small" href="{{build.basePath}}{{ankle.href}}">打开实验台 <span aria-hidden="true">↗</span></a>
+        <a class="more" href="{{build.basePath}}/posts/parallel-ankle-kinematics/">阅读推导 →</a>
+      </div>
+    </article>
+
+    <article class="ui-panel lab-feature" id="damping-trial">
+      <div class="lab-feature-heading">
+        <div>
+          <h2>{{response.title}}</h2>
+          <p>{{response.summary}}</p>
+        </div>
+        <span class="lab-type">实时试算</span>
+      </div>
+      <div class="lab-figure">
+        {{> partials/step-chart.html}}
+        <noscript>启用 JavaScript 后可在这里拖动滑块，比较响应曲线。</noscript>
+      </div>
+      <div class="lab-cta">
+        <a class="btn primary small" data-step-transfer href="#把控制环调稳">带入调参挑战 <span aria-hidden="true">↓</span></a>
+        <a class="more" href="{{build.basePath}}/posts/arm-impedance-control/">阻抗控制原理 →</a>
+      </div>
+    </article>
+  </div>
+
+  {{#if experiments}}
+  <section class="lab-catalog" aria-labelledby="lab-directory">
+    <div class="section-head">
+      <h2 id="lab-directory">实验目录</h2>
+      <p>{{direct_count}} 个独立实验{{#if local_count}} · {{local_count}} 个本页挑战{{/if}}{{#if examples}} · {{example_count}} 个文内示例{{/if}}</p>
+    </div>
+    {{> partials/catalog-tools.html}}
+    <div class="lab-library" data-library-grid>
+      {{#if cards}}
+      <div class="lab-scenes" data-lab-section="cards">
+        {{#each cards}}
+        <article class="ui-panel lab-scene" data-group="{{group}}" data-words="{{words}}" data-entry="{{#if direct}}direct{{else}}local{{/if}}"{{#if anchor}} id="{{anchor}}"{{/if}}>
+          <a class="lab-card-link{{#if direct}} lab-direct{{/if}}" href="{{build.basePath}}{{href}}"{{#if frames}} id="scene-directory"{{/if}}>
+            {{#if image}}<div class="lab-shot">
+              <img{{#if model}} class="lab-model"{{/if}} src="{{build.basePath}}/assets/{{image}}" width="600" height="336" alt="" loading="lazy" decoding="async">
+            </div>{{/if}}
+            <div class="lab-blurb">
+              <span class="lab-topic">{{#if direct}}{{group}}{{else}}本页挑战{{/if}} {{> partials/catalog-arrow.html}}</span>
+              <h3>{{title}}</h3>
+              <p>{{summary}}</p>
+            </div>
+          </a>
+          {{#if jump}}<a class="lab-alt" href="{{build.basePath}}/lab/go2/?course=wide" aria-label="直接挑战 Go2 宽沟 30 厘米">宽沟 30 cm {{> partials/catalog-arrow.html}}</a>{{/if}}
+        </article>
+        {{/each}}
+      </div>
+      {{/if}}
+      {{#if examples}}
+      <section class="lab-examples" data-lab-section="examples" aria-labelledby="lab-examples">
+        <div class="section-head">
+          <h3 id="lab-examples">文内示例</h3>
+          <p>直接跳到文章里的实验位置，点「运行」试一试。</p>
+        </div>
+        <div class="grid grid-2 catalog-entries">
+          {{#each examples}}
+          <a class="ui-panel catalog-entry" href="{{build.basePath}}{{href}}" data-entry="examples" data-group="{{group}}"{{#if anchor}} id="{{anchor}}"{{/if}}>
+            <span class="catalog-index" aria-hidden="true">{{number}}</span>
+            <div><h4>{{title}}</h4><p>{{summary}}</p></div>
+            {{> partials/catalog-arrow.html}}
+          </a>
+          {{/each}}
+        </div>
+      </section>
+      {{/if}}
+    </div>
+  </section>
+  {{/if}}
+
+  <div class="lab-challenge">
+    <div class="prose">{{{content_page.html}}}</div>
+    <aside class="ui-panel lab-guide" aria-label="挑战提示">
+      <h3>调参顺序</h3>
+      <ol>
+        <li>把第一轮结果设为基准。</li>
+        <li>只改变阻尼 D，对照两条曲线。</li>
+        <li>导出图表，或复制链接分享两组参数。</li>
+      </ol>
+      <a class="more" href="#四个关卡">查看通关条件 ↓</a>
+    </aside>
+  </div>
+</section>
+
+{{> partials/foot.html}}

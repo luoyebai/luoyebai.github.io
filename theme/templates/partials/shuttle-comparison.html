@@ -1,0 +1,24 @@
+<section class="ap-results ap-stream" aria-labelledby="ap-stream-title">
+  <div class="ap-line ap-report-title">
+    <h2 id="ap-stream-title">这次绕行，停过几次？</h2>
+    <div class="ui-segment" id="ap-reading" role="group" aria-label="实时曲线">
+      <button type="button" data-reading="speed" aria-pressed="true">关节速率</button>
+      <button type="button" data-reading="gap" aria-pressed="false">间隙</button>
+    </div>
+  </div>
+  <table class="ap-score" aria-label="相同挡板指令下的两种规划策略">
+    <thead><tr><th scope="col">策略</th><th scope="col">首次到 B</th><th scope="col">到达</th><th scope="col">制动</th><th scope="col">当前间隙</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">边走边改</th><td id="ap-f-first">—</td><td id="ap-f-arr">0</td><td id="ap-f-stop">0</td><td id="ap-f-gap">—</td></tr>
+      <tr><th scope="row">先停再算</th><td id="ap-b-first">—</td><td id="ap-b-arr">0</td><td id="ap-b-stop">0</td><td id="ap-b-gap">—</td></tr>
+    </tbody>
+  </table>
+
+  <canvas id="ap-roll" role="img" aria-label="两种策略最近 8 秒的关节速率"></canvas>
+  <p id="ap-last">等待第一次改道。</p>
+  <p>三维画面显示第一组。两组都从 A 出发，收到相同的挡板指令。每到一端记一次，正常掉头不计入制动。挡板若会穿过手臂，各组会独立限制它的移动。</p>
+  <div class="ap-line ap-stream-tools">
+    <button class="ap-link" type="button" id="ap-record">导出最近 30 秒 CSV</button>
+    <a class="ap-link" href="#ap-stage">回到机械臂</a>
+  </div>
+</section>

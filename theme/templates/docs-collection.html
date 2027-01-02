@@ -1,0 +1,40 @@
+{{> partials/head.html}}
+{{> partials/catalog-head.html}}
+
+<section class="section docs-page">
+  <p class="docs-stats">
+    {{#if collection.subtitle}}<span>{{collection.subtitle}}</span>{{/if}}
+    <span><b>{{collection.count}}</b> 篇</span>
+    <span><b>{{slide_total}}</b> 页幻灯片</span>
+    {{#if collection.pending}}<span><b>{{collection.pending_count}}</b> 篇待更新</span>{{/if}}
+  </p>
+
+  {{#if collection.refs}}
+  <p class="ds-refs ds-refs--top">
+    <span class="ds-refs-label">相关</span>
+    {{#each collection.refs}}
+    <a class="ds-ref" href="{{href}}" rel="noopener" target="_blank">
+      {{#if img}}<img src="{{build.basePath}}/{{img}}" alt="" loading="lazy" decoding="async">{{/if}}
+      {{name}}
+    </a>
+    {{/each}}
+  </p>
+  {{/if}}
+
+  <ol class="ds-list ds-list--wide">
+    {{#each collection.docs}}
+    {{> partials/doc-entry.html}}
+    {{/each}}
+  </ol>
+
+  {{#if collection.pending}}
+  <p class="ds-pending">
+    <span class="ds-pending-label">还没写完</span>
+    {{#each collection.pending}}<span class="ds-pending-item">{{title}}<i>{{note}}</i></span>{{/each}}
+  </p>
+  {{/if}}
+
+  {{#if docs_source}}<p class="ds-source">课件基于 <a href="{{docs_source}}" rel="noopener" target="_blank">doc_html</a> 修订，补充了环境说明、练习答案和参考资料。</p>{{/if}}
+</section>
+
+{{> partials/foot.html}}

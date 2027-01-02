@@ -1,0 +1,27 @@
+{{> partials/head.html}}
+<section class="lost" aria-labelledby="lost-title">
+  <div class="lost-panel">
+    <header>
+      <span class="lost-code">404</span>
+      <h1 id="lost-title">找不到这个页面</h1>
+    </header>
+    <form role="search" class="lost-search" id="lost-search" hidden>
+      <svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+      <input id="lost-query" type="search" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="搜文章、实验或课件" aria-label="搜索标题、标签和站内内容" aria-controls="lost-results">
+      <button type="submit" class="btn primary">搜全站</button>
+    </form>
+    <div id="lost-results" hidden>
+      <p role="status" aria-live="polite"></p>
+      <ul></ul>
+    </div>
+    <nav class="lost-nav" aria-label="继续浏览">
+      <button type="button" id="lost-back" hidden>返回上页</button>
+      <a href="{{build.basePath}}/">回首页</a>
+      <a href="{{build.basePath}}/posts/">文章</a>
+      <a href="{{build.basePath}}/lab/">实验室</a>
+      <a href="{{build.basePath}}/docs/">课件</a>
+    </nav>
+  </div>
+  <template id="lost-routes">{{#each rescue_routes}}<a href="{{url}}" data-kind="{{kind}}" data-tags="{{tags}}">{{title}}</a>{{/each}}</template>
+</section>
+{{> partials/foot.html}}

@@ -1,0 +1,15 @@
+{{> partials/head.html}}
+
+{{> partials/catalog-head.html}}
+
+<section class="section">
+  <div class="tag-cloud big reveal">
+    {{#each tags}}
+    <a class="tag-pill" href="{{build.basePath}}/tags/{{slug}}/">
+      <span>{{name}}</span><b>{{count}}</b>
+    </a>
+    {{/each}}
+  </div>
+</section>
+
+{{> partials/foot.html}}

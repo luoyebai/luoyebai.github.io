@@ -1,0 +1,16 @@
+/* 支链颜色与实验中的 MuJoCo 模型一致。 */
+.ankle-lab, .ankle-preview { --ankle-a: #ffb264; --ankle-b: #60dccc; }
+html[data-mode="light"] :is(.ankle-lab, .ankle-preview) { --ankle-a: #ac5208; --ankle-b: #007972; }
+.ankle-preview {
+  width: min(100%, 450px); height: 225px; display: flex; justify-content: center; gap: 1%;
+  color: var(--text-2); text-align: center;
+}
+.ankle-preview figure { display: grid; grid-template-rows: minmax(0,1fr) auto; flex: 1; margin: 0; min-width: 0; max-width: 44%; }
+.ankle-preview img {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 8px 9px rgb(5 25 54 / 15%));
+}
+.ankle-preview figcaption { font-size: .74rem; line-height: 1.65; margin-top: 3px; }
+.ankle-preview i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; vertical-align: 1px; margin-right: 4px; }
+.ankle-preview .dot-a { background: var(--ankle-a); }
+.ankle-preview .dot-b { background: var(--ankle-b); margin-left: 4px; }

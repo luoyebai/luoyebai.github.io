@@ -1,0 +1,64 @@
+<footer class="footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="footer-grid" aria-hidden="true"></div>
+  <span class="footer-corner tl" aria-hidden="true"></span>
+  <span class="footer-corner tr" aria-hidden="true"></span>
+
+  <div class="footer-inner">
+    <div class="footer-col footer-brand">
+      <a class="footer-identity" aria-label="{{site.title}}首页" href="{{build.basePath}}/">
+        <div class="brand-mark lg" aria-hidden="true">{{> partials/mark.html}}</div>
+        <div><p class="footer-title">{{site.title}}</p><p class="footer-tag">{{site.tagline}}</p></div>
+      </a>
+      {{#if site.nowDoing}}
+      <p class="footer-now"><span class="pulse" aria-hidden="true"></span>{{site.nowDoing}}</p>
+      {{/if}}
+
+      <div class="footer-social">
+        {{#each social}}
+        <a class="footer-chip" href="{{href}}" rel="noopener">{{label}}</a>
+        {{/each}}
+      </div>
+
+      <dl class="footer-stats">
+        <div><dt>{{footer.stats.posts}}</dt><dd>篇文章</dd></div>
+        <div><dt>{{footer.stats.docs}}</dt><dd>篇文档</dd></div>
+        <div><dt>{{footer.stats.projects}}</dt><dd>个项目</dd></div>
+      </dl>
+    </div>
+
+    <div class="footer-col">
+      <h4>推荐阅读</h4>
+      {{#each footer.latest}}
+      <a class="footer-link" href="{{build.basePath}}{{url}}">
+        <span class="t">{{title}}</span>
+        {{> partials/catalog-arrow.html}}
+      </a>
+      {{/each}}
+      <a class="footer-more" href="{{build.basePath}}/learning/">探索学习路线 {{> partials/catalog-arrow.html}}</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>站点导航</h4>
+      <nav class="footer-nav" aria-label="页脚导航">
+        {{#each footer.nav}}<a href="{{build.basePath}}{{href}}">{{label}}</a>{{/each}}
+        <a href="{{build.basePath}}/tags/">标签</a>
+        {{#if build.enableRss}}<a href="{{build.basePath}}/feed.xml">RSS</a>{{/if}}
+      </nav>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-colophon">
+      <span>© {{site.startYear}}–{{page.year}} {{site.author}}</span>
+      <span>{{site.footerNote}}</span>
+    </p>
+    <span>无追踪 · 无 Cookie</span>
+  </div>
+</footer>
+
+<button class="to-top" type="button" data-to-top aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/>
+  </svg>
+</button>

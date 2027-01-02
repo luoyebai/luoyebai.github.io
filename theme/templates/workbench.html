@@ -1,0 +1,78 @@
+{{> partials/head.html}}
+{{> partials/lab-setup.html}}
+
+<script type="importmap">{"imports":{
+  {{> partials/lab-module.html}}
+  "{{build.basePath}}/assets/ui/plot.js":"{{build.basePath}}/assets/ui/plot.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/workbench/model.js":"{{build.basePath}}/assets/tools/workbench/model.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/workbench/draw.js":"{{build.basePath}}/assets/tools/workbench/draw.js?v={{asset_version}}"
+}}</script>
+{{> partials/catalog-head.html}}
+<section class="section lab-ui lab-bench workbench" id="workbench" aria-label="控制与规划实验">
+{{> partials/lab-toolbar.html}}
+
+  <div class="ui-panel lab-surface kv-body lab-workspace">
+    <div class="kv-visual lab-stage lab-pin">
+      <div id="wb-caption"><span id="kv-status"></span><span id="wb-legend"></span></div>
+      <div class="wb-stage"><canvas id="wb-plot" role="img"></canvas></div>
+      <div class="kv-player">
+        <button class="btn primary small" type="button" id="wb-play">播放</button>
+        <button class="ui-action" type="button" id="wb-step">单步</button>
+        <input type="range" min="0" step="1" id="wb-time" aria-label="回放位置">
+        <output for="wb-time" id="wb-now"></output>
+      </div>
+      <div id="kv-readings" class="lab-metrics" aria-label="实验结果"></div>
+    </div>
+    <section class="kv-controls lab-controls" aria-label="调整参数">
+      <h2 id="wb-prompt"></h2>
+      <div id="wb-controls"></div>
+      <div id="kv-presets"></div>
+      <p id="kv-note"></p>
+    </section>
+  </div>
+  <noscript>请开启 JavaScript 以运行本地实验。</noscript>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="pid">
+    <div>
+      <h2>只开比例，为什么还差 15 厘米？</h2>
+      {{{notes.pid}}}
+      <a class="more" href="{{build.basePath}}/posts/mujoco-dynamics-viewer/">用 MuJoCo 核对滑块受力 →</a>
+    </div>
+    <div class="kv-math">
+      <h3>停下来时，谁在拉着滑块？</h3>
+      {{{notes.pid_math}}}
+    </div>
+  </section>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="pendulum" hidden>
+    <div>
+      <h2>摆杆往右倒，小车该往哪边走？</h2>
+      {{{notes.pendulum}}}
+    </div>
+    <div class="kv-math">
+      <h3>手心里的一把尺子</h3>
+      {{{notes.pendulum_math}}}
+    </div>
+  </section>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="kalman" hidden>
+    <div>
+      <h2>读数突然跳了一下，该信多少？</h2>
+      {{{notes.kalman}}}
+    </div>
+    <div class="kv-math">
+      <h3>用一次测量修正估计</h3>
+      {{{notes.kalman_math}}}
+    </div>
+  </section>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="astar" hidden>
+    <div>
+      <h2>隔着一堵墙，到底要多走几步？</h2>
+      {{{notes.astar}}}
+    </div>
+    <div class="kv-math">
+      <h3>A* 先检查哪个格子？</h3>
+      {{{notes.astar_math}}}
+    </div>
+  </section>
+</section>
+<script defer src="{{build.basePath}}/assets/tools/embed.js?v={{asset_version}}"></script>
+<script type="module" src="{{build.basePath}}/assets/tools/workbench/app.js?v={{asset_version}}"></script>
+{{> partials/foot.html}}

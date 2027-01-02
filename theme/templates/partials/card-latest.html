@@ -1,0 +1,19 @@
+<article class="latest-entry card" data-reading-url="{{build.basePath}}{{url}}" data-minutes="{{minutes}}">
+  <a class="card-link latest-link" href="{{build.basePath}}{{url}}" aria-label="{{title}}">
+{{#if cover}}
+    <span class="latest-cover">
+      <img src="{{build.basePath}}/{{cover}}" alt="" loading="lazy" decoding="async"
+           {{#if cover_w}}width="{{cover_w}}" height="{{cover_h}}"{{/if}}
+           sizes="(max-width: 460px) 80px, 136px" style="object-position: {{#if thumbPos}}{{thumbPos}}{{else}}{{cover_pos}}{{/if}}">
+    </span>
+{{/if}}
+    <strong class="card-title">{{title}}</strong>
+    <span class="latest-meta">
+      <time datetime="{{activity_date}}" title="{{activity_text}}">{{activity_date}}</time>
+      <span class="latest-duration">{{minutes}} 分钟</span>
+      <span class="card-progress" data-card-progress hidden></span>
+    </span>
+    <span class="latest-summary card-summary" hidden>{{summary}}</span>
+  </a>
+  {{> partials/card-options.html}}
+</article>

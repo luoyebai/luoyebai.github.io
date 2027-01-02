@@ -1,0 +1,24 @@
+{{> partials/head.html}}
+{{> partials/catalog-head.html}}
+<section class="section go2-page lab-ui">
+  {{> partials/go2-play.html}}
+  <section class="go2-notes ui-panel lab-guide lab-columns" id="go2-notes" aria-label="玩法和原理">
+    <div>
+      <h2>先穿环，再跨沟</h2>
+      <ol>
+        <li><strong>练方向。</strong> 按 W、S 前进和后退，A、D 转弯，Q、E 横移。手机上直接拖左下角的摇杆。</li>
+        <li><strong>找下一个环。</strong> 对准亮着的环穿过去，依次穿过 5 个就过关。自己开的成绩才会记入纪录。</li>
+        <li><strong>试试跨沟。</strong> Go2 会自己助跑。指针进入绿色区时，按空格或点「起跳」。再试一次不跳，比较窄沟和宽沟。</li>
+      </ol>
+    </div>
+    <div>
+      <h2>谁在控制这 12 个关节？</h2>
+      <p>你给方向，行走策略每隔 20 毫秒看一次机身姿态和关节状态，算出下一组目标角度。</p>
+      <p>12 厘米和 30 厘米的沟各有一套跳跃策略。发出起跳指令后，对应的策略在沟边接手。</p>
+      <small>三套策略来自 <a href="https://github.com/SafeRoboticsLab/go2_atomic_skills">Safe Robotics Lab</a>。ONNX 推理和 MuJoCo 仿真在本机运行，成绩按仿真时间计算。</small>
+
+      <a class="more" href="{{build.basePath}}/lab/kinematics/?scene=gait">慢放看四条腿如何交接 →</a>
+    </div>
+  </section>
+</section>
+{{> partials/foot.html}}

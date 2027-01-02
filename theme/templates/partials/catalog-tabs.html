@@ -1,0 +1,5 @@
+<div class="ui-tabs" id="{{controls.name}}-kind" role="group" aria-label="快速筛选">
+  {{#each controls.tabs}}
+  <button type="button" data-filter="{{value}}"{{#if graph}} data-kind="{{value}}"{{/if}} aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}</button>
+  {{/each}}
+</div>

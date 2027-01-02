@@ -1,0 +1,126 @@
+{{> partials/head.html}}
+{{> partials/lab-setup.html}}
+
+<script type="importmap">{"imports":{
+  {{> partials/lab-module.html}}
+  "three":"{{build.basePath}}/assets/vendor/three/three.module.min.js",
+  "{{build.basePath}}/assets/vendor/three/loaders/GLTFLoader.js":"{{build.basePath}}/assets/vendor/three/loaders/GLTFLoader.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/vendor/three/utils/BufferGeometryUtils.js":"{{build.basePath}}/assets/vendor/three/utils/BufferGeometryUtils.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/model.js":"{{build.basePath}}/assets/tools/kinematics/model.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/tf.js":"{{build.basePath}}/assets/tools/kinematics/tf.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/tracking.mjs":"{{build.basePath}}/assets/tools/kinematics/tracking.mjs?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/state.js":"{{build.basePath}}/assets/tools/kinematics/state.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/handles.js":"{{build.basePath}}/assets/tools/kinematics/handles.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/view.js":"{{build.basePath}}/assets/tools/kinematics/view.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/models.js":"{{build.basePath}}/assets/tools/kinematics/models.js?v={{asset_version}}"
+}}</script>
+{{> partials/catalog-head.html}}
+<section class="section lab-ui lab-bench kine" id="kinematics" aria-label="三维运动学实验">
+  <noscript>开启 JavaScript 即可操作三维模型。也可先读下方的计算说明。</noscript>
+{{> partials/lab-toolbar.html}}
+
+  <div class="ui-panel lab-surface kv-body lab-workspace">
+    <div class="kv-visual lab-stage lab-pin">
+      <div id="kv-tf-bar" hidden>
+        <div id="kv-tf-pick" class="kv-tf-row"></div>
+        <div class="ui-segment" role="group" aria-label="拖动坐标轴">
+          <button type="button" data-tf-mode="translate" aria-pressed="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3M9 18l3 3 3-3"/></svg>
+            平移
+          </button>
+          <button type="button" data-tf-mode="rotate" aria-pressed="false">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/><circle cx="12" cy="12" r="1.4"/></svg>
+            旋转
+          </button>
+        </div>
+      </div>
+      <div class="kv-view" id="kv-view">
+        <div class="kv-labels" aria-hidden="true"></div>
+        <div class="kv-target" aria-hidden="true" title="拖动目标位置" hidden></div>
+        <div class="kv-stage-info">
+          <span id="kv-status"></span>
+          <small class="kv-wire" hidden>线框模式<button type="button" class="kv-retry" hidden>重载模型</button></small>
+        </div>
+        <p class="kv-loading" role="status">正在载入三维模型…</p>
+        <p class="kv-issue" role="alert" hidden>图形设备暂时断开，恢复后会重新绘制。</p>
+      </div>
+      <div class="kv-camera" role="group" aria-label="三维视图操作">
+        <span>拖空白处转视角 · 滚轮或双指缩放</span>
+        <button class="ui-action" data-camera="home" type="button">复位视角</button>
+        <button class="ui-action" data-camera="front" type="button">侧视</button>
+        <button class="ui-action" data-camera="top" type="button">俯视</button>
+        <button class="ui-action" id="kv-labels" aria-pressed="true" type="button">标注</button>
+      </div>
+      <div id="kv-readings" class="lab-metrics" aria-label="实时计算结果"></div>
+    </div>
+    <section class="kv-controls lab-controls" aria-label="实验参数">
+      <div class="kv-panel-head">
+        <h2 id="kv-prompt"></h2>
+        <div class="kv-tf-row" id="kv-tf-tools" hidden></div>
+      </div>
+      <div id="kv-controls"></div>
+      <div id="kv-presets" role="group" aria-label="参数预设"></div>
+      <p id="kv-note"></p>
+    </section>
+  </div>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="frames">
+    <div class="kv-explain">
+      <h2>点跟着坐标轴转，哪个读数会变？</h2>
+      {{{notes.frames}}}
+      <a class="more" href="{{build.basePath}}/docs/camera-handeye-calibration/">相机看到的点，机械臂怎么找到 →</a>
+    </div>
+    <div class="kv-math">
+      <h3 id="kv-direction">B 到 A 的齐次变换</h3>
+      <div class="math-block" id="kv-matrix" aria-label="齐次变换矩阵，右列为平移量，单位厘米"></div>
+      <p id="kv-back"></p>
+      <small id="kv-chain"></small>
+    </div>
+  </section>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="arm" hidden>
+    <div class="kv-explain">
+      <h2>同一个目标，UR5e 的肘为什么能朝两边弯？</h2>
+      {{{notes.arm}}}
+      <a class="more" href="{{build.basePath}}/posts/quadruped-mpc-kinematics/#逆运动学">换成机器狗的一条腿怎么算 →</a>
+    </div>
+    <div class="kv-math">
+      <h3>手臂能伸多远？</h3>
+      <p>两段臂长分别为 42.5 和 39.2 cm。伸直有 81.7 cm，折到头还剩 3.3 cm。</p>
+      <div id="kv-cosine" class="math-block"></div>
+      <p id="kv-wrist"></p>
+      <small>法兰朝下，只算几何位置，未检查关节限位和碰撞。</small>
+    </div>
+  </section>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="trajectory" hidden>
+    <div class="kv-explain">
+      <h2>提前看一眼，能少走多少弯路？</h2>
+      {{{notes.trajectory}}}
+      <a class="more" href="https://github.com/luoyebai/TinyMPC-portable">查看我的 TinyMPC 源码 →</a>
+      <a class="more" href="{{build.basePath}}/lab/arm-planner/">给这台 UR5e 加一道挡板 →</a>
+    </div>
+    <div class="kv-math">
+      <h3>全程跟踪误差 · 均方根</h3>
+      <div id="kv-comparison">
+        <div><span>只看当前</span><b>—</b><i></i></div>
+        <div><span>预瞄 0.3 秒</span><b>—</b><i></i></div>
+      </div>
+      <p id="kv-solver" role="status"></p>
+      <small>TinyMPC 每 20 ms 算一次末端加速度，再由逆解摆出姿势。模型把末端当作质点，未模拟负载和碰撞。</small>
+    </div>
+  </section>
+  <section class="kv-guide lab-guide lab-columns ui-panel" data-guide="gait" hidden>
+    <div class="kv-explain">
+      <h2>Go2 什么时候四脚都离地？</h2>
+      {{{notes.gait}}}
+      <a class="more" href="{{build.basePath}}/lab/go2/">自己开 Go2 试试跨沟 →</a>
+    </div>
+    <div class="kv-math">
+      <h3>按现在的步幅，能走多快？</h3>
+      <div id="kv-speed" class="math-block"></div>
+      <p>脚下亮圈表示这只脚该落地了。拖动相位，看两组对角腿怎么换班。</p>
+      <small>这里只回放步态，跨沟挑战里才会模拟重力和落地冲击。</small>
+    </div>
+  </section>
+</section>
+<script defer src="{{build.basePath}}/assets/tools/embed.js?v={{asset_version}}"></script>
+<script type="module" src="{{build.basePath}}/assets/tools/kinematics/app.js?v={{asset_version}}"></script>
+{{> partials/foot.html}}

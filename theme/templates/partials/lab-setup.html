@@ -1,0 +1,7 @@
+<script>
+  // The embedding article already owns the backdrop, navigation and appearance controls.
+  if (new URLSearchParams(location.search).get('embed') === '1') {
+    document.documentElement.classList.add('lab-embed', '{{embed_class}}');
+    document.querySelector('.bg-layer')?.remove();
+  }
+</script>

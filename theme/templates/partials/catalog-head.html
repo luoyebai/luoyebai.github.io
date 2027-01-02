@@ -1,0 +1,17 @@
+<header class="list-head catalog-head">
+  <div>
+    {{#if back_href}}<a class="back" href="{{build.basePath}}{{back_href}}">{{back_label}}</a>{{/if}}
+    <h1>{{heading}}</h1>
+    {{#if subheading}}<p>{{subheading}}</p>{{/if}}
+  </div>
+  {{#if catalog_links}}
+  <nav class="catalog-links" aria-label="相关入口">
+    {{#each catalog_links}}
+    <a href="{{build.basePath}}{{href}}">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{path}}"/></svg>
+      {{label}}
+    </a>
+    {{/each}}
+  </nav>
+  {{/if}}
+</header>

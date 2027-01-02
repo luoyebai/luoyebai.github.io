@@ -1,0 +1,174 @@
+{{> partials/head.html}}
+{{> partials/lab-setup.html}}
+<script type="importmap">{"imports":{
+  {{> partials/lab-module.html}}
+  "three":"{{build.basePath}}/assets/vendor/three/three.module.min.js",
+  "{{build.basePath}}/assets/vendor/three/OrbitControls.js":"{{build.basePath}}/assets/vendor/three/OrbitControls.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/vendor/three/loaders/GLTFLoader.js":"{{build.basePath}}/assets/vendor/three/loaders/GLTFLoader.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/vendor/three/utils/BufferGeometryUtils.js":"{{build.basePath}}/assets/vendor/three/utils/BufferGeometryUtils.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/model.js":"{{build.basePath}}/assets/tools/kinematics/model.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/kinematics/models.js":"{{build.basePath}}/assets/tools/kinematics/models.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/ui/plot.js":"{{build.basePath}}/assets/ui/plot.js?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/arm-planner/state.mjs":"{{build.basePath}}/assets/tools/arm-planner/state.mjs?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/arm-planner/readings.mjs":"{{build.basePath}}/assets/tools/arm-planner/readings.mjs?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/arm-planner/plot.mjs":"{{build.basePath}}/assets/tools/arm-planner/plot.mjs?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/arm-planner/shuttle.mjs":"{{build.basePath}}/assets/tools/arm-planner/shuttle.mjs?v={{asset_version}}",
+  "{{build.basePath}}/assets/tools/arm-planner/view.mjs":"{{build.basePath}}/assets/tools/arm-planner/view.mjs?v={{asset_version}}"
+}}</script>
+{{> partials/catalog-head.html}}
+<section class="section lab-ui lab-bench ap" id="ap-lab" aria-label="机械臂避障实验">
+  <noscript>实验在浏览器里计算。启用 JavaScript 后可拖动挡板，或直接阅读下方的规划说明。</noscript>
+  {{> partials/lab-toolbar.html}}
+  <div class="lab-surface ui-panel" data-yield-corner>
+    <div class="kv-body lab-workspace">
+      <div class="ap-left lab-pin">
+        <div id="ap-stage" class="lab-stage">
+          <canvas id="ap-view" tabindex="0" aria-label="UR5e 工作台。拖动挡板或 A、B 改变位置，拖动空白处转动视角，方向键转动，加减键缩放。"></canvas>
+          <div id="ap-badge">正在准备工位</div>
+          <div class="ap-cameras" role="group" aria-label="观察方向">
+            <button type="button" data-view="iso" aria-pressed="true">斜视</button>
+            <button type="button" data-view="top" aria-pressed="false">俯视</button>
+            <button type="button" data-view="side" aria-pressed="false">正视</button>
+          </div>
+          <div class="ap-mark" data-marker="s" aria-hidden="true">A</div>
+          <div class="ap-mark" data-marker="g" aria-hidden="true">B</div>
+          <div id="ap-ghost" title="同一时刻，若不等待，法兰中心会在这里" aria-hidden="true" hidden></div>
+          <div id="ap-witness" hidden></div>
+          <div class="ap-overlays">
+            <button type="button" id="ap-shell" aria-pressed="false">碰撞体</button>
+            <button type="button" id="ap-live" hidden>我来放挡板</button>
+            <span id="ap-legend"><i></i><span>规划路线</span><i></i><span>原路</span></span>
+          </div>
+          <div id="ap-loading" role="status">加载 UR5e 和规划器…</div>
+        </div>
+        <div class="ap-stream-player ap-stream">
+          <button class="btn primary small" type="button" id="ap-hold">暂停</button>
+          <output id="ap-elapsed">0.00 s</output>
+          <span id="ap-direction">前往 B</span>
+          <button type="button" class="ui-action" id="ap-pace">1×</button>
+        </div>
+        <div class="ap-player ap-once">
+          <button class="btn small primary" id="ap-play" type="button" disabled>播放</button>
+          <button class="ui-action" type="button" id="ap-prev" aria-label="后退一帧" disabled>−</button>
+          <input id="ap-time" type="range" aria-label="回放时间" min="0" max="1" value="0" step="1" disabled>
+          <button class="ui-action" type="button" id="ap-next" aria-label="前进一帧" disabled>+</button>
+          <output id="ap-clock" for="ap-time">0.00 / — s</output>
+          <button class="ui-action" type="button" id="ap-rate" aria-label="切换回放速度">1×</button>
+        </div>
+        <div class="ap-metrics lab-metrics">
+          <div><span>当前间隙</span><b id="ap-gap">—</b></div>
+          <div><span>最近部位</span><b id="ap-link">—</b></div>
+          <div class="ap-stream"><span>行进中改道</span><b id="ap-switches">0 次</b></div>
+          <div class="ap-stream"><span>到达端点</span><b id="ap-arrivals">0 次</b></div>
+          <div class="ap-once"><span>等待时间</span><b id="ap-wait">—</b></div>
+          <div class="ap-once"><span id="ap-end-label">到达时间</span><b id="ap-end">—</b></div>
+        </div>
+      </div>
+      {{> partials/shuttle-controls.html}}
+      <section class="kv-controls lab-controls ap-controls ap-once" aria-label="规划设置">
+        <div class="ui-segment" id="ap-panels" role="group" aria-label="参数分类">
+          <button type="button" data-panel="environment" aria-pressed="true">工位</button>
+          <button type="button" data-panel="ends" aria-pressed="false">起终点</button>
+          <button type="button" data-panel="planner" aria-pressed="false">规划参数</button>
+        </div>
+        <div class="ap-panel" data-page="environment">
+          <div id="ap-presets" role="group" aria-label="工位预设"></div>
+          <div class="ap-line ap-select">
+            <select id="ap-target" aria-label="选择挡板"></select>
+            <button type="button" class="ui-action" id="ap-add" aria-label="增加固定挡板">＋</button>
+            <button type="button" class="ui-action" id="ap-remove" aria-label="移除所选挡板">−</button>
+          </div>
+          <div class="ap-fields" id="ap-env"></div>
+        </div>
+        <div class="ap-panel" data-page="ends" hidden>
+          <div class="ap-line">
+            <div class="ui-segment" id="ap-points" role="group" aria-label="选择端点">
+              <button type="button" data-point="s" aria-pressed="true">A 起点</button>
+              <button type="button" data-point="g" aria-pressed="false">B 终点</button>
+            </div>
+            <button type="button" class="ui-action" id="ap-swap">交换</button>
+          </div>
+          <div class="ap-fields" id="ap-pose"></div>
+          <p>拖动图中的 A 或 B 可在当前高度平移。起终点法兰朝下，途中允许翻转手腕。</p>
+        </div>
+        <div class="ap-panel" data-page="planner" hidden>
+          <div class="ap-fields" id="ap-settings"></div>
+          <div class="ui-segment" id="ap-policy" role="group" aria-label="动态规划策略" hidden>
+            <button type="button" data-policy="auto">自动选</button>
+            <button type="button" data-policy="wait">只走原路</button>
+            <button type="button" data-policy="move">不等待</button>
+          </div>
+          <p id="ap-help"></p>
+        </div>
+        <div class="ap-apply">
+          <button class="btn primary small" type="button" id="ap-run">换个种子规划</button>
+          <button class="ui-action" type="button" id="ap-encounter" title="按当前回放时间设置原路上的发现时刻" hidden>按此时间</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="ap-summary" id="ap-summary" role="status">
+      <b id="ap-outcome">正在规划</b><span id="ap-explain">参数更改后自动重算。拖动空白处可转动视角。</span>
+      <button type="button" id="ap-retry" class="ui-action" hidden>重新加载</button>
+    </div>
+    {{> partials/shuttle-comparison.html}}
+    <section class="ap-results ap-once" aria-labelledby="ap-results-title">
+      <div class="ap-line ap-report-title">
+        <h2 id="ap-results-title">沿途离挡板有多近？</h2>
+        <div class="ui-segment" role="group" id="ap-plots" aria-label="曲线类型">
+          <button type="button" data-plot="gap" aria-pressed="true">间隙</button>
+          <button type="button" data-plot="speed" aria-pressed="false">关节速率</button>
+        </div>
+      </div>
+      <div class="ap-line" id="ap-choices" role="group" aria-label="选择回放路线">
+        <button type="button" data-path="trajectory" class="ui-action">规划路线</button>
+        <button type="button" data-path="reference" class="ui-action">原路预览</button>
+        <button type="button" data-path="rejectedBrake" class="ui-action" hidden>刹车预演</button>
+        <button type="button" data-path="raw" class="ui-action">简化前</button>
+      </div>
+      <div id="ap-events" aria-label="关键时刻"></div>
+      <canvas id="ap-trace" role="img" aria-label="两条路线的沿途间隙，横轴为秒"></canvas>
+      <div class="ap-line ap-jumps">
+        <button class="ap-link" type="button" id="ap-risk" disabled>原路何时受阻</button>
+        <button class="ap-link" type="button" id="ap-closest" disabled>规划路线最小间隙</button>
+        <a class="ap-link" id="ap-back" href="#ap-stage">回到机械臂 ↑</a>
+        <span id="ap-sample">拖动曲线，逐帧检查。</span>
+      </div>
+      <div id="ap-compare"></div>
+      <details id="ap-detail">
+        <summary>本次求解和关节读数</summary>
+        <p id="ap-stats"></p>
+        <div class="ap-joints"></div>
+        <div class="ap-line">
+          <button class="ap-link" type="button" id="ap-csv">导出回放 CSV ↓</button>
+          <button class="ap-link" type="button" id="ap-json">导出规划输入 JSON ↓</button>
+          <a href="https://github.com/luoyebai/arm-motion-planner" class="more">C++ 源码 ↗</a>
+        </div>
+      </details>
+    </section>
+  </div>
+  <section class="lab-guide lab-columns ui-panel" data-guide="avoid">
+    <div><h2>末端过去了，前臂呢？</h2>{{{notes.avoid}}}
+      <a class="more" href="{{build.basePath}}/posts/ur5e-rrt-connect/">从一次碰撞看懂 RRT-Connect →</a></div>
+    <div><h3>间隙怎么量？</h3>{{{notes.distance}}}</div>
+  </section>
+  <section class="lab-guide lab-columns ui-panel" data-guide="moving" hidden>
+    <div><h2>等它过去，还是绕路？</h2>{{{notes.moving}}}
+      <a class="more" href="{{build.basePath}}/posts/ur5e-moving-obstacles/">把时间加进规划 →</a></div>
+    <div><h3>为什么是候选路线？</h3>{{{notes.time}}}</div>
+  </section>
+  <section class="lab-guide lab-columns ui-panel" data-guide="replan" hidden>
+    <div><h2>走到一半才发现挡板</h2>{{{notes.replan}}}
+      <a class="more" href="{{build.basePath}}/posts/ur5e-moving-obstacles/">从发现障碍算到刹停 →</a></div>
+    <div><h3>从哪里重新出发？</h3>{{{notes.brake}}}</div>
+  </section>
+  <section class="lab-guide lab-columns ui-panel" data-guide="shuttle" hidden>
+    <div><h2>拖动时看哪里？</h2>{{{notes.shuttle}}}
+      <a class="more" href="{{build.basePath}}/posts/ur5e-moving-obstacles/#能不能边走边改道">边走边改道，速度怎么接？ →</a></div>
+    <div><h3>为什么有时还会停？</h3>{{{notes.guard}}}</div>
+  </section>
+  <p class="ap-caution">用胶囊体近似连杆，检查非相邻连杆、台面和挡板。未模拟负载、跟踪误差或感知噪声，结果不可直接下发真机。 <a href="{{build.basePath}}/projects/arm-motion-planner/">如何换成自己的机械臂 →</a></p>
+</section>
+<script defer src="{{build.basePath}}/assets/tools/embed.js?v={{asset_version}}"></script>
+<script type="module" src="{{build.basePath}}/assets/tools/arm-planner/app.mjs?v={{asset_version}}"></script>
+{{> partials/foot.html}}

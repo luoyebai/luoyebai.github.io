@@ -1,0 +1,62 @@
+{{> partials/head.html}}
+{{> partials/catalog-head.html}}
+
+<section class="section docs-page">
+  <p class="docs-stats">
+    <span><b>{{docs_stats.collections}}</b> 个系列</span>
+    <span><b>{{docs_stats.docs}}</b> 篇</span>
+    <span><b>{{docs_stats.slides}}</b> 页幻灯片</span>
+    {{#if docs_stats.pending}}<span><b>{{docs_stats.pending}}</b> 篇待更新</span>{{/if}}
+  </p>
+
+  <div class="ds-collections">
+    {{#each collections}}
+    <section class="ds-collection" id="collection-{{id}}">
+      <header class="ds-col-head">
+        <div class="ds-col-text">
+          <p class="ds-col-sub">{{subtitle}}</p>
+          <h2><a href="{{build.basePath}}{{url}}">{{title}}</a></h2>
+          <p class="ds-col-desc">{{description}}</p>
+        </div>
+        <p class="ds-col-meta"><b>{{count}}</b> 篇 · <b>{{slide_total}}</b> 页</p>
+      </header>
+
+      <ol class="ds-list">
+        {{#each brief}}
+        {{> partials/doc-entry.html}}
+        {{/each}}
+      </ol>
+
+      {{#if pending}}
+      <p class="ds-pending">
+        <span class="ds-pending-label">还没写完</span>
+        {{#each pending}}<span class="ds-pending-item">{{title}}<i>{{note}}</i></span>{{/each}}
+      </p>
+      {{/if}}
+
+      {{#if refs}}
+      <p class="ds-refs">
+        <span class="ds-refs-label">相关</span>
+        {{#each refs}}
+        <a class="ds-ref" href="{{href}}" rel="noopener" target="_blank">
+          {{#if img}}<img src="{{build.basePath}}/{{img}}" alt="" loading="lazy" decoding="async">{{/if}}
+          {{name}}
+        </a>
+        {{/each}}
+      </p>
+      {{/if}}
+    </section>
+    {{/each}}
+  </div>
+
+  {{#if links_page}}
+  <aside class="ds-aside">
+    <p class="ds-aside-kicker">外部资源</p>
+    <h2><a href="{{build.basePath}}/{{links_page.slug}}/">{{links_page.title}}</a></h2>
+    <p class="ds-aside-desc">{{links_page.summary}}</p>
+  </aside>
+  {{/if}}
+  {{#if docs_source}}<p class="ds-source">课件基于 <a href="{{docs_source}}" rel="noopener" target="_blank">doc_html</a> 修订，补充了环境说明、练习答案和参考资料。</p>{{/if}}
+</section>
+
+{{> partials/foot.html}}
