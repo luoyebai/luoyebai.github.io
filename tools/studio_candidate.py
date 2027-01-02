@@ -76,8 +76,15 @@ def stage(request, push):
         name = path.relative_to(OUT)
         require(not path.is_symlink() and not any(p.startswith(".") and p != ".nojekyll" for p in name.parts),
                 f"Unexpected path under public/{name}")
+    cfg = json.loads((ROOT / "site.config.json").read_text(encoding="utf8"))
+    if cfg["build"].get("enableRss"):
+        require((OUT / "feed.xml").is_file(), "Missing RSS feed")
+    for theme in cfg["themes"]:
+        meta = json.loads((ROOT / "assets/bg/manifest.json").read_text(encoding="utf8"))[theme["id"]]
+        if meta.get("video"):
+            require((OUT / meta["video"]).is_file(), "Missing wallpaper video")
     for name in (".nojekyll", "404.html", "assets/site.js", "lab/index.html",
-                 "assets/tools/arm-planner/armplan-core.wasm", "feed.xml", "sitemap.xml",
+                 "assets/tools/arm-planner/armplan-core.wasm", "sitemap.xml",
                  "posts/index.html", "search-index.json", "index.html"):
         require((OUT / name).is_file(), f"Missing site artifact {name}")
     article = f"posts/{slug}/index.html"
